@@ -17,6 +17,10 @@ The layers are:
 
 Ear protection muffles the range. Electronic ear protection keeps the coach voice clearer than the gunfire, because the voice uses the browser speech engine and the gunfire uses the muffled audio bus.
 
+## Range
+
+Ground, dirt, gravel, and plank textures, the club and Texas skies, grass clumps, shrubs, and rocks are CC0 assets from Poly Haven. The bench carbine is the CC0 assault rifle model from tevy.dev. Scope, suppressor, and bipod shapes on that carbine are original geometry for this trainer.
+
 ## Marks
 
 Brand names identify the owner’s equipment in this private trainer. They are not an endorsement, and trademark licensing needs a review before any US commercial launch.

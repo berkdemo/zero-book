@@ -148,6 +148,7 @@ export interface SavedState {
   voiceCoach: boolean;
   earPro: "off" | "passive" | "electronic";
   colorblind: boolean;
+  quality: "low" | "medium" | "high";
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

@@ -6,7 +6,7 @@ The owner-approved UI/UX rules live in [`docs/ux-requirements.md`](docs/ux-requi
 
 ## Feel
 
-A club range on a warm afternoon, and a paper DOPE book you would actually take to the bench. Daylight, not a night HUD. Ink, kraft paper, walnut, olive drab, and one brass accent. The scope view stays clear: coaching lives in a side panel (desktop) or a sheet under the scope (phone).
+A full-window 3D range. The shooting view is the scene itself: photographic ground, sky, and a real optic over it. HUD cards are dark translucent glass with one brass accent. Coaching is a short card, and the longer lesson stays in a drawer. Menus use the same dark glass language.
 
 ## Colour
 

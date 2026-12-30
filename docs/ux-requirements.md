@@ -5,7 +5,7 @@ Onboarding
 2. Experience question (New shooter / Hunter / Competitor) that sets the starting path.
 3. "Pick your rifle" within the first 2 minutes, searchable with brand list.
 4. Play as guest; later one-tap Sign in with Apple/Google (placeholder in MVP).
-5. Short safety rules card, not skippable but not boring.
+5. Safety stays in the background: an optional Academy lesson, and at most one quiet line in Settings. No gate, banner, or repeated warning before play.
 
 Visual identity
 6. Real American range feel: wooden benches, red range flag, dirt berms, steel gongs, Texas/Wyoming scenery.

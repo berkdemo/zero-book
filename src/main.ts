@@ -63,6 +63,7 @@ import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard, reticleId } from "./render/reticleArt";
 import { TurretCutaway } from "./render/turretCutaway";
 import { residualCantDeg } from "./game/support";
+import { mountGearPreview } from "./render/gearPreview";
 
 import type { PaperKind } from "./render/textures";
 
@@ -152,9 +153,9 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "lesson"
+    route.name === "academy"
       ? "train"
-      : route.name === "sandbox"
+      : route.name === "sandbox" || route.name === "lesson"
         ? "range"
         : route.name === "rifle"
           ? "gear"
@@ -697,13 +698,17 @@ function refreshTurretReadouts(): void {
     const v = rifle.elevClicks;
     const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
     const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-    reads[0].textContent = hideTurns ? `${repeatingMark(v, per)}` : `${v > 0 ? "UP" : v < 0 ? "DOWN" : "0"} ${Math.abs(v)}`;
+    reads[0].textContent = hideTurns
+      ? `${repeatingMark(v, per)}`
+      : `${v > 0 ? "UP" : v < 0 ? "DOWN" : "0"} ${Math.abs(v)} · ${Math.floor(Math.abs(v) / per)} ${lang() === "tr" ? "tur" : "turn"}`;
   }
   if (reads[1]) {
     const v = rifle.windClicks;
     const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
     const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-    reads[1].textContent = hideTurns ? `${repeatingMark(v, per)}` : `${v > 0 ? "R" : v < 0 ? "L" : "0"} ${Math.abs(v)}`;
+    reads[1].textContent = hideTurns
+      ? `${repeatingMark(v, per)}`
+      : `${v > 0 ? "R" : v < 0 ? "L" : "0"} ${Math.abs(v)} · ${Math.floor(Math.abs(v) / per)} ${lang() === "tr" ? "tur" : "turn"}`;
   }
   const cap = document.querySelector(".turret .note");
   if (cap) cap.textContent = capLine();
@@ -753,21 +758,6 @@ function saveZero(): void {
 
 function render(): void {
   applyDisplay();
-  if (!state.safetyAck) {
-    app.innerHTML = "";
-    const page = el("main", "page");
-    page.innerHTML = `<h1>${lang() === "tr" ? "Önce güvenlik" : "Safety first"}</h1><p>${lang() === "tr" ? "Namlu güvenli yönde. Parmak tetikte değil. Her silah dolu kabul edilir. Ateş kes dendiğinde dur." : "Muzzle in a safe direction. Finger off the trigger. Every firearm is loaded. Stop on cease fire."}</p>`;
-    page.append(
-      btn(lang() === "tr" ? "Anladım" : "I understand", () => {
-        state.safetyAck = true;
-        persist();
-        go("/sandbox");
-        render();
-      }),
-    );
-    app.append(page);
-    return;
-  }
   if (!state.clickValueAck) {
     app.innerHTML = "";
     const page = el("main", "page");
@@ -798,6 +788,8 @@ function render(): void {
 
   world?.dispose();
   world = null;
+  stopGearPreview?.();
+  stopGearPreview = null;
   app.innerHTML = "";
   app.append(topbar());
   if (route.name === "home") app.append(homePage());
@@ -852,7 +844,7 @@ function homePage(): HTMLElement {
   const hero = el("section", "hero");
   hero.innerHTML = `<h1>${t("homeTitle")}</h1><p>${t("homeLead")}</p>`;
   const actions = el("div", "row");
-  const next = LESSONS.find((l) => !state.lessonsDone.includes(l.id));
+  const next = LESSONS.find((l) => l.id !== "safety" && !state.lessonsDone.includes(l.id));
   actions.append(
     btn(lang() === "tr" ? "Devam et" : "Continue", () => go(next ? `/lesson/${next.id}` : "/sandbox")),
     btn(t("sandbox"), () => go("/sandbox"), "quiet"),
@@ -902,7 +894,8 @@ function academyPage(): HTMLElement {
     item.className = `lesson-item${done ? " done" : ""}`;
     const title = lesson.title[lang()];
     const summary = lesson.summary[lang()];
-    item.innerHTML = `<span class="lesson-num">${lesson.number}</span><span><strong>${title}</strong><br><span class="muted">${summary}</span></span><span>${done ? t("done") : t("open")}</span>`;
+    const optional = lesson.id === "safety" ? (lang() === "tr" ? " · isteğe bağlı" : " · optional") : "";
+    item.innerHTML = `<span class="lesson-num">${lesson.number}</span><span><strong>${title}</strong><br><span class="muted">${summary}${optional}</span></span><span>${done ? t("done") : t("open")}</span>`;
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
@@ -1211,6 +1204,18 @@ function rangePage(): HTMLElement {
     );
   }
   coach.append(coachActions);
+  const drawer = document.createElement("details");
+  drawer.className = "coach-drawer";
+  const drawerTitle = document.createElement("summary");
+  drawerTitle.textContent = lang() === "tr" ? "Ders ve ölçüm" : "Lesson and measure";
+  drawer.open = Boolean(session?.shots.length || session?.kind === "lesson");
+  drawer.append(drawerTitle);
+  const movable = [...coach.children].filter((node) => {
+    const elNode = node as HTMLElement;
+    return !elNode.classList.contains("coach-msg") && elNode.tagName !== "H2" && !elNode.classList.contains("muted") && node !== coachActions;
+  });
+  for (const node of movable) drawer.append(node);
+  if (drawer.children.length > 1) coach.append(drawer);
 
   const stage = el("section", "stage");
   const wrap = el("div", "scope-wrap");
@@ -1312,9 +1317,13 @@ function rangePage(): HTMLElement {
   diop.addEventListener("input", () => {
     diopter = Number(diop.value);
   });
-  bar.append(
-    fireBtn,
-    labeled(lang() === "tr" ? "Büyütme" : "Magnification", mag),
+  bar.append(fireBtn, labeled(`${lang() === "tr" ? "Büyütme" : "Magnification"} ${rifle.mag.toFixed(1)}×`, mag));
+  const more = document.createElement("details");
+  more.className = "hud-more";
+  const moreTitle = document.createElement("summary");
+  moreTitle.textContent = lang() === "tr" ? "Dürbün ve hat" : "Scope and lane";
+  more.append(moreTitle);
+  more.append(
     labeled(lang() === "tr" ? "Paralaks" : "Parallax", para),
     labeled(t("eye"), eye),
     labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
@@ -1330,11 +1339,17 @@ function rangePage(): HTMLElement {
     light.addEventListener("input", () => {
       illum = Number(light.value) / 100;
     });
-    bar.append(labeled(lang() === "tr" ? "Artı ışığı" : "Reticle light", light));
+    more.append(labeled(lang() === "tr" ? "Artı ışığı" : "Reticle light", light));
   }
   if (session?.kind === "sandbox") {
-    bar.append(targetSelect(), groupSizeSelect(), supportToggles(), timeSelect(), positionSelect());
-    bar.append(
+    more.append(
+      labeled(t("target"), targetSelect()),
+      labeled(t("groupSize"), groupSizeSelect()),
+      supportToggles(),
+      labeled(lang() === "tr" ? "Günün saati" : "Time of day", timeSelect()),
+      labeled(t("position"), positionSelect()),
+    );
+    more.append(
       btn(lang() === "tr" ? "Kutu testi" : "Box test", () => runBoxTest(), "quiet"),
       btn(lang() === "tr" ? "Namlu temiz" : "Bore just cleaned", () => {
         cleanBarrel(barrel);
@@ -1348,12 +1363,13 @@ function rangePage(): HTMLElement {
     temp.max = "30";
     temp.value = String(state.powderTempC);
     temp.setAttribute("aria-label", lang() === "tr" ? "Barut sıcaklığı" : "Powder temperature");
+    more.append(labeled(lang() === "tr" ? "Barut sıcaklığı" : "Powder temperature", temp));
     temp.addEventListener("change", () => {
       state.powderTempC = Number(temp.value);
       persist();
     });
-    bar.append(temp);
   }
+  bar.append(more);
   stage.append(wrap, bar);
   const replayBox = el("div", "replay");
   replayBox.id = "replay";
@@ -1951,15 +1967,12 @@ function turretPanel(): HTMLElement {
   const h3 = document.createElement("h3");
   h3.textContent = lang() === "tr" ? "Yan" : "Windage";
   box.append(h3, drum("wind"));
-  const cap = el("p", "note");
-  cap.textContent = capLine();
-  box.append(cap);
   const meta = el("p", "muted");
   const clickCm = clickTravelAtRange({ unit: rifle.profile.unit, clickValue: rifle.profile.clickValue }, 100, state.units);
   meta.textContent =
     lang() === "tr"
-      ? `Bir tık 100 m’de ${clickCm} · ${rifle.mag.toFixed(1)}× · ${rifle.profile.bulletWeightGr} gr`
-      : `One click is ${clickCm} at 100 m · ${rifle.mag.toFixed(1)}× · ${rifle.profile.bulletWeightGr} gr`;
+      ? `1 tık · 100 m · ${clickCm}`
+      : `1 click · 100 m · ${clickCm}`;
   box.append(meta);
   box.append(
     btn(t("undo"), () => {
@@ -1967,6 +1980,14 @@ function turretPanel(): HTMLElement {
       refreshTurretReadouts();
     }, "quiet"),
   );
+  const moreTurret = document.createElement("details");
+  moreTurret.className = "coach-drawer";
+  const moreTurretTitle = document.createElement("summary");
+  moreTurretTitle.textContent = lang() === "tr" ? "Kule notu" : "Turret note";
+  moreTurret.append(moreTurretTitle);
+  const cap = el("p", "note");
+  cap.textContent = capLine();
+  moreTurret.append(cap);
   if (session && session.shots.length >= 2) {
     const line = el("p", "note");
     line.textContent = currentGroupLine();
@@ -1982,7 +2003,7 @@ function turretPanel(): HTMLElement {
     card.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""}`;
     box.append(card);
   }
-  box.append(
+  moreTurret.append(
     btn(lang() === "tr" ? "Rüzgâr sayısı" : "Wind numbers", () => {
       meta.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
     }, "quiet"),
@@ -1994,17 +2015,22 @@ function turretPanel(): HTMLElement {
       );
     }, "quiet"),
   );
+  box.append(moreTurret);
   if (session?.kind === "sandbox" || session?.lessonId === "wind") {
     const lab = el("label", "field");
-    lab.textContent = t("wind");
+    const windValue = document.createElement("strong");
+    windValue.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
+    lab.append(document.createTextNode(`${t("wind")} `), windValue);
     const input = document.createElement("input");
     input.type = "range";
     input.min = "0";
     input.max = "8";
     input.step = "0.5";
     input.value = String(wind.speedMps);
+    input.setAttribute("aria-label", t("wind"));
     input.addEventListener("input", () => {
       wind.speedMps = Number(input.value);
+      windValue.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
       syncRange();
     });
     box.append(lab, input);
@@ -2127,6 +2153,7 @@ function syncRange(): void {
     eyeOffsetM,
     laneView,
     timeOfDay: state.timeOfDay,
+    quality: state.quality,
   });
 }
 
@@ -2313,9 +2340,19 @@ function downloadDope(): void {
   URL.revokeObjectURL(url);
 }
 
+let stopGearPreview: (() => void) | null = null;
+
 function riflePage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("rifle")}</h1>`;
+  const preview = document.createElement("canvas");
+  preview.className = "gear-preview";
+  preview.id = "gear-preview";
+  page.append(preview);
+  queueMicrotask(() => {
+    stopGearPreview?.();
+    stopGearPreview = mountGearPreview(preview);
+  });
   const note = el("p", "muted");
   note.textContent =
     lang() === "tr"
@@ -2798,11 +2835,14 @@ function settingsPage(): HTMLElement {
       },
       "quiet",
     ),
-    btn(state.guided ? t("guided") : lang() === "tr" ? "Rehberli mod kapalı" : "Guided mode off", () => {
-      state.guided = !state.guided;
-      persist();
-      render();
-    }, "quiet"),
+    pressed(
+      btn(state.guided ? t("guided") : lang() === "tr" ? "Rehberli mod kapalı" : "Guided mode off", () => {
+        state.guided = !state.guided;
+        persist();
+        render();
+      }, "quiet"),
+      state.guided,
+    ),
     btn(`${t("position")}: ${t(state.position)}`, () => {
       const order = ["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const;
       state.position = order[(order.indexOf(state.position) + 1) % order.length];
@@ -2810,29 +2850,41 @@ function settingsPage(): HTMLElement {
       persist();
       render();
     }, "quiet"),
-    btn(state.leftHanded ? "Solak: açık" : t("leftHand"), () => {
-      state.leftHanded = !state.leftHanded;
-      persist();
-      render();
-    }, "quiet"),
-    btn(state.colorblind ? (lang() === "tr" ? "Renk körü paleti açık" : "Colour-safe palette on") : lang() === "tr" ? "Renk körü paleti" : "Colour-safe palette", () => {
-      state.colorblind = !state.colorblind;
-      applyDisplay();
-      persist();
-      render();
-    }, "quiet"),
-    btn(state.dark ? (lang() === "tr" ? "Koyu mod" : "Dark mode") : lang() === "tr" ? "Gündüz modu" : "Daylight mode", () => {
-      state.dark = !state.dark;
-      applyDisplay();
-      persist();
-      render();
-    }, "quiet"),
-    btn(state.largeText ? (lang() === "tr" ? "Büyük yazı açık" : "Large text on") : lang() === "tr" ? "Büyük yazı" : "Large text", () => {
-      state.largeText = !state.largeText;
-      applyDisplay();
-      persist();
-      render();
-    }, "quiet"),
+    pressed(
+      btn(state.leftHanded ? "Solak: açık" : t("leftHand"), () => {
+        state.leftHanded = !state.leftHanded;
+        persist();
+        render();
+      }, "quiet"),
+      state.leftHanded,
+    ),
+    pressed(
+      btn(state.colorblind ? (lang() === "tr" ? "Renk körü paleti açık" : "Colour-safe palette on") : lang() === "tr" ? "Renk körü paleti" : "Colour-safe palette", () => {
+        state.colorblind = !state.colorblind;
+        applyDisplay();
+        persist();
+        render();
+      }, "quiet"),
+      state.colorblind,
+    ),
+    pressed(
+      btn(state.dark ? (lang() === "tr" ? "Koyu mod" : "Dark mode") : lang() === "tr" ? "Gündüz modu" : "Daylight mode", () => {
+        state.dark = !state.dark;
+        applyDisplay();
+        persist();
+        render();
+      }, "quiet"),
+      state.dark,
+    ),
+    pressed(
+      btn(state.largeText ? (lang() === "tr" ? "Büyük yazı açık" : "Large text on") : lang() === "tr" ? "Büyük yazı" : "Large text", () => {
+        state.largeText = !state.largeText;
+        applyDisplay();
+        persist();
+        render();
+      }, "quiet"),
+      state.largeText,
+    ),
     btn(`${lang() === "tr" ? "Baskın göz" : "Dominant eye"}: ${state.dominantEye === "right" ? t("eyeRight") : t("eyeLeft")}`, () => {
       state.dominantEye = state.dominantEye === "right" ? "left" : "right";
       persist();
@@ -2855,25 +2907,39 @@ function settingsPage(): HTMLElement {
       },
       "quiet",
     ),
+    btn(
+      lang() === "tr"
+        ? `Görüntü: ${state.quality === "high" ? "yüksek" : state.quality === "medium" ? "orta" : "düşük"}`
+        : `Picture: ${state.quality}`,
+      () => {
+        state.quality = state.quality === "high" ? "medium" : state.quality === "medium" ? "low" : "high";
+        persist();
+        render();
+      },
+      "quiet",
+    ),
     btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
       state.sensitivity = state.sensitivity >= 1.4 ? 0.7 : Number((state.sensitivity + 0.3).toFixed(1));
       persist();
       render();
     }, "quiet"),
-    btn(
-      state.voiceCoach
-        ? lang() === "tr"
-          ? "Sesli koç açık"
-          : "Voice coach on"
-        : lang() === "tr"
-          ? "Sesli koç kapalı"
-          : "Voice coach off",
-      () => {
-        state.voiceCoach = !state.voiceCoach;
-        persist();
-        render();
-      },
-      "quiet",
+    pressed(
+      btn(
+        state.voiceCoach
+          ? lang() === "tr"
+            ? "Sesli koç açık"
+            : "Voice coach on"
+          : lang() === "tr"
+            ? "Sesli koç kapalı"
+            : "Voice coach off",
+        () => {
+          state.voiceCoach = !state.voiceCoach;
+          persist();
+          render();
+        },
+        "quiet",
+      ),
+      state.voiceCoach,
     ),
     btn(
       `${lang() === "tr" ? "Alet" : "Instruments"}: ${state.instrumentTier === "cheap" ? (lang() === "tr" ? "ucuz" : "cheap") : lang() === "tr" ? "iyi" : "good"}`,
@@ -2892,7 +2958,13 @@ function settingsPage(): HTMLElement {
     lang() === "tr"
       ? "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir."
       : "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.";
-  page.append(unitsNote);
+  const about = document.createElement("p");
+  about.className = "muted about-note";
+  about.textContent =
+    lang() === "tr"
+      ? "Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir."
+      : "This is a training bench. Real shooting follows the range rules.";
+  page.append(unitsNote, about);
   return page;
 }
 
@@ -3039,6 +3111,11 @@ function labeled(label: string, control: HTMLElement): HTMLElement {
   return lab;
 }
 
+function pressed(button: HTMLButtonElement, on: boolean): HTMLButtonElement {
+  button.setAttribute("aria-pressed", on ? "true" : "false");
+  return button;
+}
+
 function btn(label: string, onClick: () => void, kind = ""): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
@@ -3159,6 +3236,8 @@ window.addEventListener("keyup", (e) => {
 applyDisplay();
 render();
 requestAnimationFrame(frame);
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
   navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+} else if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => undefined);
 }

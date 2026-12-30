@@ -44,7 +44,7 @@ export function paintReticle(
   const scale = ffp ? mag / magMax : 1;
   const post = radius * 0.78 * scale;
   const gap = radius * 0.16 * scale;
-  ctx.lineWidth = Math.max(ffp ? 0.6 : 3.2, radius * 0.045 * scale);
+  ctx.lineWidth = Math.max(ffp ? 0.6 : 1.6, radius * 0.018 * scale);
   ctx.beginPath();
   ctx.moveTo(-post, 0);
   ctx.lineTo(-gap, 0);

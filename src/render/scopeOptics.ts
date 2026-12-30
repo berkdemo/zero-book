@@ -1,3 +1,5 @@
+import { SCOPE_RADIUS } from "./fov";
+
 /** Scope-glass effects drawn over the live view. */
 
 export type GlassTier = "cheap" | "mid" | "good";
@@ -24,7 +26,7 @@ export function paintScopeGlass(
 ): void {
   const cx = w / 2;
   const cy = h / 2;
-  const radius = Math.min(w, h) * 0.46;
+  const radius = Math.min(w, h) * SCOPE_RADIUS;
   const reliefMiss = Math.abs(opts.eyeRelief - 0.5);
   const shadow = Math.min(0.72, Math.abs(opts.eyeOffsetM) * 55 + reliefMiss * 0.9);
   if (shadow > 0.04) {

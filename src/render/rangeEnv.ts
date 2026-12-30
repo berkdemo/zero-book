@@ -1,14 +1,12 @@
 import * as THREE from "three";
 import type { RangeMap } from "../data/maps";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import {
-  dirtTexture,
-  grassTexture,
-  gravelTexture,
   labelTexture,
   paperTexture,
   roofTexture,
   skyTexture,
-  woodTexture,
   type PaperKind,
 } from "./textures";
 
@@ -34,7 +32,30 @@ const LANE = 3.2;
 const DISTANCES = [25, 50, 100, 200, 300, 400, 600, 800, 1000, 1200, 1500, 1800, 2000];
 
 function mat(map: THREE.Texture | null, color: string, rough = 0.9): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ map: map ?? undefined, color, roughness: rough, metalness: 0.02 });
+  const material = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
+  if (map) material.map = map;
+  return material;
+}
+
+function photo(name: string, repeat: number, color = false, repeatY = repeat): THREE.Texture {
+  const tex = new THREE.TextureLoader().load(`./range/tex/${name}`);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeat, repeatY);
+  tex.anisotropy = 8;
+  if (color) tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function pbr(base: string, repeat: number, tint: string, repeatY = repeat): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    map: photo(`${base}_diff.jpg`, repeat, true, repeatY),
+    normalMap: photo(`${base}_nor_gl.jpg`, repeat, false, repeatY),
+    roughnessMap: photo(`${base}_rough.jpg`, repeat, false, repeatY),
+    color: tint,
+    roughness: 1,
+    metalness: 0.02,
+  });
 }
 
 function box(
@@ -59,22 +80,18 @@ export function buildRange(map: RangeMap): EnvHandles {
   const dry = map.ground === "dry-grass";
   const farM = Math.max(...map.distancesM, 300);
   const backZ = -(farM + 22);
-  const wood = woodTexture(false);
-  const woodDark = woodTexture(true);
-  const dirt = dirtTexture();
-  dirt.repeat.set(6, 2);
-  const gravel = gravelTexture();
-  gravel.repeat.set(10, 4);
-  const grass = grassTexture(dry);
-  grass.repeat.set(48, 48);
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(2600, 24, 16),
     new THREE.MeshBasicMaterial({ map: skyTexture(map.sky, map.fog), side: THREE.BackSide, fog: false }),
   );
+  sky.name = "fallback-sky";
   root.add(sky);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(5200, 5200), mat(grass, dry ? "#c2b07a" : "#6d7c4c", 1));
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(5200, 5200),
+    pbr(dry ? "aerial_grass_rock" : "leafy_grass", 420, dry ? "#d7c48a" : "#ffffff"),
+  );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   root.add(ground);
@@ -82,20 +99,20 @@ export function buildRange(map: RangeMap): EnvHandles {
   // Worn lanes and the gravel firing pad.
   for (let lane = -2; lane <= 2; lane++) {
     const laneLen = farM + 80;
-    const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.15, laneLen), mat(dirt, dry ? "#a68452" : "#7a6240", 1));
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.15, laneLen), pbr("brown_mud_leaves_01", 1.2, dry ? "#c4a06a" : "#ffffff", Math.max(8, laneLen / 2.4)));
     strip.rotation.x = -Math.PI / 2;
     strip.position.set(lane * LANE, 0.015, -laneLen / 2 + 20);
     strip.receiveShadow = true;
     root.add(strip);
   }
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(20, 6.2), mat(gravel, "#9a9182", 1));
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(20, 6.2), pbr("gravel_concrete_03", 8, "#d5d0c6", 3));
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(0, 0.02, 1.4);
   pad.receiveShadow = true;
   root.add(pad);
 
-  const timber = mat(wood, "#8a6238", 0.78);
-  const timberDark = mat(woodDark, "#5a3d24", 0.82);
+  const timber = pbr("wood_planks", 1.4, "#c4a574");
+  const timberDark = pbr("wood_planks", 1.4, "#6e5336");
   const steelMat = new THREE.MeshStandardMaterial({ color: "#6d675e", roughness: 0.45, metalness: 0.55 });
 
   // Side fences, not a mountain wall.
@@ -213,40 +230,13 @@ export function buildRange(map: RangeMap): EnvHandles {
   }
 
   // Fence-line growth stays low. The backstop carries the only tree line.
-  const trunkMat = mat(woodDark, "#4a3422", 0.9);
-  for (let i = 0; i < 10; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const z = -24 - i * 26;
-    const bush = new THREE.Mesh(
-      new THREE.SphereGeometry(dry ? 0.45 : 0.7, 6, 5),
-      mat(null, dry ? "#7a7340" : "#4a5c38", 0.95),
-    );
-    bush.scale.y = 0.7;
-    bush.position.set(side * 12.4, dry ? 0.35 : 0.5, z);
-    root.add(bush);
-  }
-  for (let i = 0; i < 9; i++) {
-    const x = -16 + i * 4;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, dry ? 2.2 : 3.4, 6), trunkMat);
-    trunk.position.set(x, dry ? 1.1 : 1.7, backZ - 10);
-    root.add(trunk);
-    for (const [dx, dy, r] of [[-0.6, 0.2, 1.1], [0.5, 0.5, 1.3], [0.1, 1.1, 1.0]] as const) {
-      const crown = new THREE.Mesh(
-        new THREE.SphereGeometry(dry ? r * 0.7 : r, 6, 5),
-        mat(null, dry ? "#6a6836" : "#3c5134", 0.95),
-      );
-      crown.position.set(x + dx, (dry ? 2.4 : 3.6) + dy, backZ - 10);
-      root.add(crown);
-    }
-  }
-
-  const back = new THREE.Mesh(new THREE.BoxGeometry(28, 7.5, 10), mat(dirt, "#7a5c3a", 1));
+  const back = new THREE.Mesh(new THREE.BoxGeometry(28, 7.5, 10), pbr("brown_mud_leaves_01", 6, "#8a6840"));
   back.position.set(0, 3.1, backZ);
   back.receiveShadow = true;
   back.castShadow = true;
   root.add(back);
 
-  const berm = new THREE.Mesh(new THREE.BoxGeometry(10, 2.6, 3.2), mat(dirt, "#c4a574", 1));
+  const berm = new THREE.Mesh(new THREE.BoxGeometry(10, 2.6, 3.2), pbr("brown_mud_leaves_01", 3, "#c4a574"));
   berm.position.set(0, 1.15, -104);
   berm.receiveShadow = true;
   berm.castShadow = true;
@@ -256,7 +246,7 @@ export function buildRange(map: RangeMap): EnvHandles {
   const paperMat = new THREE.MeshBasicMaterial({ map: paperTexture("grid") });
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paperMat);
   paper.position.set(0, 1.2, 0.03);
-  const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), mat(woodDark, "#3a2a1c", 0.85));
+  const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), timberDark);
   backing.position.set(0, 1.2, 0.01);
   const postL = box(0.07, 1.7, 0.07, timberDark, -0.42, 0.85, 0);
   const postR = box(0.07, 1.7, 0.07, timberDark, 0.42, 0.85, 0);
@@ -343,14 +333,19 @@ export function buildRange(map: RangeMap): EnvHandles {
       material.map = paperTexture(kind);
       material.needsUpdate = true;
       paper.scale.set(w, h, 1);
-      backing.scale.set(w, h, 1);
+      backing.scale.set(w + 0.08, h + 0.08, 1);
       paper.position.y = 1.2;
       backing.position.y = 1.2;
-      const half = w / 2 + 0.08;
-      postL.position.x = -half;
-      postR.position.x = half;
+      const half = w / 2 + 0.06;
+      const top = 1.2 + h / 2 + 0.06;
+      const bottom = 1.2 - h / 2 - 0.28;
+      const standH = top - bottom;
+      postL.position.set(-half, (top + bottom) / 2, 0);
+      postR.position.set(half, (top + bottom) / 2, 0);
+      postL.scale.y = standH / 1.7;
+      postR.scale.y = standH / 1.7;
       rail.scale.x = (half * 2) / 0.95;
-      rail.position.y = 1.2 + h / 2 + 0.05;
+      rail.position.y = top;
     },
     setDistance(distanceM, steelOn) {
       active.position.set(0, 0, -distanceM);
@@ -403,6 +398,75 @@ export function buildRange(map: RangeMap): EnvHandles {
 
   handles.setDistance(100, false);
   return handles;
+}
+
+/** Photographic ground cover and scanned plants. Loaded after the range exists. */
+export function dressRange(root: THREE.Group, dry: boolean): void {
+  const draco = new DRACOLoader().setDecoderPath("./range/draco/");
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  const place = (url: string, spots: Array<[number, number, number, number]>) => {
+    loader.load(url, (gltf) => {
+      const source = gltf.scene;
+      const meshes: THREE.Mesh[] = [];
+      source.traverse((child) => {
+        if (child instanceof THREE.Mesh) meshes.push(child);
+      });
+      const lod = meshes.filter((mesh) => /LOD0/i.test(`${mesh.name} ${mesh.parent?.name ?? ""}`));
+      const pool = lod.length ? lod : meshes;
+      const pick =
+        pool.find((mesh) => /_a_|medium_a/i.test(`${mesh.name} ${mesh.parent?.name ?? ""}`)) ?? pool[0] ?? source;
+      for (const [x, z, scale, rot] of spots) {
+        const node = pick.clone(true);
+        node.position.set(x, 0, z);
+        node.rotation.set(0, rot, 0);
+        node.scale.setScalar(scale);
+        node.updateMatrixWorld(true);
+        node.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            child.frustumCulled = true;
+            const materials = Array.isArray(child.material) ? child.material : [child.material];
+            for (const material of materials) {
+              if (material.transparent) {
+                material.transparent = false;
+                material.alphaTest = 0.35;
+                material.depthWrite = true;
+                material.side = THREE.DoubleSide;
+              }
+            }
+          }
+        });
+        root.add(node);
+      }
+    });
+  };
+  const grassSpots: Array<[number, number, number, number]> = [];
+  for (let i = 0; i < (dry ? 22 : 42); i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    grassSpots.push([side * (1.7 + (i % 6) * 0.55), -2.2 - i * 1.8, 1.15 + (i % 3) * 0.18, i * 0.7]);
+  }
+  place("./range/models/grass_medium_01/grass_medium_01_1k.gltf", grassSpots);
+  place("./range/models/shrub_01/shrub_01_1k.gltf", [
+    [-12.4, -12, 2.2, 0.2],
+    [12.6, -14, 2.4, 1.1],
+    [-13.2, -22, 2.6, 2.2],
+    [13.4, -28, 2.3, 0.6],
+    [-13.5, -18, 2.0, 0.4],
+    [13.8, -26, 2.1, 1.1],
+    [-14.2, -48, 2.4, 2.2],
+    [14.4, -70, 2.2, 0.6],
+    [-13.2, -96, 2.5, 1.8],
+    [13.6, -120, 2.6, 2.6],
+  ]);
+  place("./range/models/rock_07/rock_07_1k.gltf", [
+    [-9.5, -14, 1.3, 0.4],
+    [10.2, -22, 1.1, 1.7],
+    [-11.4, -60, 1.6, 2.4],
+    [12.1, -88, 1.4, 0.9],
+  ]);
+  // The compressed sapling kept bark and dead twigs only, so it reads as bare sticks.
+  // Shrubs and grass carry the fence line until a foliaged tree can ship.
 }
 
 function frameAt(

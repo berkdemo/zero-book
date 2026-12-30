@@ -72,8 +72,8 @@ export function formatRange(yards: number, units: UnitSystem): string {
 }
 
 export function formatLengthInches(inches: number, units: UnitSystem, digits = 1): string {
-  if (units === "us") return `${inches.toFixed(digits)} in`;
-  return `${(inches * 2.54).toFixed(digits)} cm`;
+  if (units === "us") return `${plainFixed(inches, digits)} in`;
+  return `${plainFixed(inches * 2.54, digits)} cm`;
 }
 
 export function formatAngle(moa: number, unit: "MOA" | "MRAD", digits = 2): string {

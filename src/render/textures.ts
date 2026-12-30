@@ -253,8 +253,8 @@ export function paperTexture(kind: PaperKind): THREE.CanvasTexture {
     ctx.fillStyle = "#f6f1e6";
     ctx.fillRect(0, 0, s, s);
     if (kind === "grid" || kind === "zero") {
-      ctx.strokeStyle = "rgba(70, 90, 120, 0.35)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(40, 62, 92, 0.55)";
+      ctx.lineWidth = 1.4;
       const step = kind === "grid" ? s / 8.5 : s / 26;
       for (let p = 0; p <= s; p += step) {
         ctx.beginPath();

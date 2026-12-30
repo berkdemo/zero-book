@@ -821,6 +821,288 @@ html.colorblind {
   }
 }
 
+/* Presentation rebuild: full-bleed range, dark glass HUD, shared menu language. */
+:root {
+  --glass: rgba(10, 12, 14, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --hud-ink: #f4f1ea;
+  --hud-soft: #c8c2b6;
+  --accent: #d7a441;
+}
+
+body {
+  background: #101214;
+  color: var(--hud-ink);
+}
+
+.topbar {
+  background: rgba(8, 9, 10, 0.88);
+  color: var(--hud-ink);
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.topbar button {
+  color: var(--hud-ink);
+  border-color: var(--glass-edge);
+}
+
+.topbar button.on {
+  background: var(--accent);
+  color: #16120c;
+  border-color: var(--accent);
+}
+
+.page {
+  background:
+    linear-gradient(180deg, rgba(8, 10, 12, 0.72), rgba(8, 10, 12, 0.88)),
+    url("../range/tex/leafy_grass_diff.jpg") center / cover fixed;
+}
+
+.page,
+.card,
+.coach,
+.turret-col,
+.dope-book {
+  color: var(--hud-ink);
+}
+
+.gear-preview {
+  display: block;
+  width: 100%;
+  height: 280px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-edge);
+  background: #0c0e10;
+}
+
+.about-note {
+  margin-top: 18px;
+  font-size: 0.86rem;
+}
+
+.card,
+.lesson-item,
+.map-card,
+.dope-book,
+.ballistic-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  color: var(--hud-ink);
+  box-shadow: none;
+  backdrop-filter: blur(16px);
+}
+
+.muted,
+.hero p,
+.note {
+  color: var(--hud-soft);
+}
+
+.btn.quiet {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--glass-edge);
+  color: var(--hud-ink);
+}
+
+body[data-area="range"] {
+  overflow: hidden;
+  background: #070808;
+}
+
+body[data-area="range"] .topbar {
+  position: fixed;
+  z-index: 6;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 24px));
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  background: rgba(8, 9, 10, 0.55);
+  backdrop-filter: blur(16px);
+}
+
+body[data-area="range"] .brand {
+  font-size: 1.15rem;
+}
+
+body[data-area="range"] .brand span {
+  display: none;
+}
+
+body[data-area="range"] #app {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body[data-area="range"] .range-shell {
+  position: fixed;
+  inset: 0;
+  display: block;
+  min-height: 100dvh;
+  background: #070808;
+}
+
+body[data-area="range"] .stage,
+body[data-area="range"] .scope-wrap,
+body[data-area="range"] .scope-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+}
+
+body[data-area="range"] .coach,
+body[data-area="range"] .turret-col {
+  position: absolute;
+  z-index: 4;
+  top: 68px;
+  width: min(248px, calc(100vw - 24px));
+  max-height: calc(100dvh - 156px);
+  padding: 12px 12px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass);
+  color: var(--hud-ink);
+  backdrop-filter: blur(18px);
+  overflow: auto;
+}
+
+body[data-area="range"] .coach .muted,
+body[data-area="range"] .turret-col .muted,
+body[data-area="range"] .turret-col .note {
+  font-size: 0.86rem;
+}
+
+body[data-area="range"] .field {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.86rem;
+  color: var(--hud-soft);
+}
+
+body[data-area="range"] .field input[type="range"] {
+  width: 100%;
+}
+
+body[data-area="range"] .coach {
+  left: 16px;
+  top: auto;
+  bottom: 86px;
+  max-height: 34vh;
+}
+
+body[data-area="range"] .turret-col {
+  right: 16px;
+}
+
+body[data-area="range"] .range-shell.lefty .coach {
+  left: auto;
+  right: 16px;
+}
+
+body[data-area="range"] .range-shell.lefty .turret-col {
+  right: auto;
+  left: 16px;
+}
+
+body[data-area="range"] .coach h2,
+body[data-area="range"] .turret h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hud-ink);
+}
+
+body[data-area="range"] .coach-msg {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+body[data-area="range"] .stage-bar {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(980px, calc(100% - 24px));
+  max-height: 28vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+}
+
+body[data-area="range"] .stage-bar .btn,
+body[data-area="range"] .stage-bar select,
+body[data-area="range"] .drum button {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--hud-ink);
+  border-color: var(--glass-edge);
+}
+
+body[data-area="range"] .btn.fire {
+  background: var(--accent);
+  color: #16120c;
+  border-color: var(--accent);
+}
+
+body[data-area="range"] .drum .readout {
+  font-size: 1.35rem;
+  color: var(--hud-ink);
+}
+
+.coach-drawer {
+  margin-top: 10px;
+}
+
+.coach-drawer summary,
+.hud-more summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hud-more {
+  min-width: 10rem;
+}
+
+.hud-more[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.diagram {
+  background: #1a1d20;
+  border-radius: 8px;
+}
+
+@media (max-width: 959px) {
+  body[data-area="range"] .coach,
+  body[data-area="range"] .turret-col {
+    top: auto;
+    bottom: 118px;
+    width: calc(100vw - 20px);
+    max-height: 28vh;
+  }
+  body[data-area="range"] .turret-col {
+    bottom: 118px;
+  }
+  body[data-area="range"] .coach {
+    bottom: calc(118px + 30vh);
+  }
+}
+
 @media print {
   .topbar,
   .no-print {
