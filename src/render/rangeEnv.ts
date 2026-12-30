@@ -243,10 +243,18 @@ export function buildRange(map: RangeMap): EnvHandles {
   root.add(berm);
 
   const active = new THREE.Group();
-  const paperMat = new THREE.MeshBasicMaterial({ map: paperTexture("grid") });
+  const paperMat = new THREE.MeshBasicMaterial({
+    map: paperTexture("grid"),
+    fog: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paperMat);
   paper.position.set(0, 1.2, 0.03);
-  const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), timberDark);
+  const backingMat = timberDark.clone();
+  backingMat.fog = false;
+  const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), backingMat);
   backing.position.set(0, 1.2, 0.01);
   const postL = box(0.07, 1.7, 0.07, timberDark, -0.42, 0.85, 0);
   const postR = box(0.07, 1.7, 0.07, timberDark, 0.42, 0.85, 0);
@@ -260,6 +268,7 @@ export function buildRange(map: RangeMap): EnvHandles {
     roughness: 0.4,
     metalness: 0.65,
     side: THREE.DoubleSide,
+    fog: false,
   }));
   gong.position.set(0, 1.15, 0.04);
   const hanger = box(0.03, 0.28, 0.03, steelMat, 0, 1.42, 0.02, false);

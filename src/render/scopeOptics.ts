@@ -80,9 +80,3 @@ export function paintScopeGlass(
     ctx.restore();
   }
 }
-
-export function focusBlurPx(distanceM: number, parallaxM: number, diopter: number): number {
-  const para = Math.min(4, Math.abs(distanceM - parallaxM) / 80);
-  const diop = Math.min(3, Math.abs(diopter) * 1.4);
-  return para + diop;
-}

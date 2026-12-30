@@ -72,7 +72,13 @@ export class RangeWorld {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     try {
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+      this.renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+        logarithmicDepthBuffer: true,
+      });
     } catch {
       this.ok = false;
       return;
@@ -159,6 +165,9 @@ export class RangeWorld {
     const y = (h - size) / 2;
     this.scope.fov = this.fovDeg();
     this.scope.aspect = 1;
+    // A 0.05–2800 m depth range loses the paper against its backing past a few hundred metres.
+    this.scope.near = Math.max(0.2, this.view.distanceM - 12);
+    this.scope.far = this.view.distanceM + 24;
     this.scope.updateProjectionMatrix();
     this.scope.position.set(this.view.eyeOffsetM, 1.28, 0.35);
     this.scope.lookAt(0, 1.2, -this.view.distanceM);

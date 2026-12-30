@@ -6,7 +6,8 @@ export function scopeFovDeg(distanceM: number, paperH: number, mag: number): num
   const fill = Math.min(0.46, Math.max(0.34, 0.06 * Math.max(mag, 1)));
   const span = paperH / fill;
   const fov = (Math.atan(span / (2 * Math.max(distanceM, 1))) * 360) / Math.PI;
-  return Math.min(18, Math.max(0.9, fov));
+  // A 0.9° floor kept close paper readable and then shrank a 28 cm target below a pixel at 2000 m.
+  return Math.min(18, Math.max(0.004, fov));
 }
 
 export function scopePixelsPerMetre(glassPx: number, distanceM: number, paperH: number, mag: number): number {

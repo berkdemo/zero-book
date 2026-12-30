@@ -52,7 +52,7 @@ import { TARGETS, targetById } from "./data/targets";
 import { mapById, RANGE_MAPS } from "./data/maps";
 import { playClick, playMagInsert, playMagRing, playShot, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
-import { focusBlurPx, glassTier } from "./render/scopeOptics";
+import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
 import { atmosphereFor, mirageMoa, rangeReading, windReading } from "./game/instruments";
 import { speedOfSound } from "./ballistics/atmosphere";
@@ -3192,10 +3192,7 @@ function frame(now: number): void {
       );
     }
     const worldCanvas = document.querySelector<HTMLCanvasElement>("#world");
-    const paraM = rifle.profile.parallaxFixedM ?? rifle.parallaxM;
-    if (worldCanvas && session) {
-      worldCanvas.style.filter = `blur(${focusBlurPx(session.distanceM, paraM, 0).toFixed(2)}px)`;
-    }
+    if (worldCanvas) worldCanvas.style.filter = "none";
     if (overlay && session) overlay.style.filter = `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)`;
     paintFocalLesson();
   }
