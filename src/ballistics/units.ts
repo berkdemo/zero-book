@@ -95,9 +95,14 @@ export function formatRangeM(rangeM: number, units: UnitSystem): string {
   return `${Math.round(metersToYards(rangeM))} yd`;
 }
 
+function plainFixed(value: number, digits: number): string {
+  const rounded = Number(value.toFixed(digits));
+  return (Object.is(rounded, -0) ? 0 : rounded).toFixed(digits);
+}
+
 export function formatLengthM(metres: number, units: UnitSystem, digits = 1): string {
-  if (units === "metric") return `${(metres * 100).toFixed(digits)} cm`;
-  return `${metersToInches(metres).toFixed(digits)} in`;
+  if (units === "metric") return `${plainFixed(metres * 100, digits)} cm`;
+  return `${plainFixed(metersToInches(metres), digits)} in`;
 }
 
 export function laneMetricLabel(yd: number): string {

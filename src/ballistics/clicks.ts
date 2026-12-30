@@ -41,6 +41,7 @@ export function correctionForGroup(
   scope: ScopeClicks,
   units: UnitSystem,
   rangeLabel: string,
+  lang: "tr" | "en" = "en",
 ): Correction {
   const size = clickSizeM(scope.unit, scope.clickValue, offset.rangeM);
   const elevNeeded = size > 0 ? -offset.yM / size : 0;
@@ -54,21 +55,46 @@ export function correctionForGroup(
   const yIn = metersToInches(offset.yM);
   const xIn = metersToInches(offset.xM);
   const vert =
-    Math.abs(yIn) < 0.05 ? "on elevation" : yIn < 0 ? `${formatLengthInches(Math.abs(yIn), units)} low` : `${formatLengthInches(yIn, units)} high`;
+    Math.abs(yIn) < 0.05
+      ? lang === "tr"
+        ? "yükseklikte yerinde"
+        : "on elevation"
+      : yIn < 0
+        ? `${formatLengthInches(Math.abs(yIn), units)} ${lang === "tr" ? "alçak" : "low"}`
+        : `${formatLengthInches(yIn, units)} ${lang === "tr" ? "yüksek" : "high"}`;
   const horiz =
-    Math.abs(xIn) < 0.05 ? "on windage" : xIn > 0 ? `${formatLengthInches(xIn, units)} right` : `${formatLengthInches(Math.abs(xIn), units)} left`;
+    Math.abs(xIn) < 0.05
+      ? lang === "tr"
+        ? "yanda yerinde"
+        : "on windage"
+      : xIn > 0
+        ? `${formatLengthInches(xIn, units)} ${lang === "tr" ? "sağ" : "right"}`
+        : `${formatLengthInches(Math.abs(xIn), units)} ${lang === "tr" ? "sol" : "left"}`;
 
   const parts: string[] = [];
   if (elevationClicks !== 0) parts.push(`${elevationDir} ${Math.abs(elevationClicks)}`);
   if (windageClicks !== 0) parts.push(`${windageDir} ${Math.abs(windageClicks)}`);
-  const dial = parts.length ? `dial ${parts.join(", ")}` : "hold — the group is on the mark";
+  const dial = parts.length
+    ? lang === "tr"
+      ? `${parts.join(", ")} çevir`
+      : `dial ${parts.join(", ")}`
+    : lang === "tr"
+      ? "dokunma, grup nişanda"
+      : "hold — the group is on the mark";
 
   const ang =
     scope.unit === "MOA"
-      ? `${offsetToMoa(offset.yM, offset.rangeM).toFixed(2)} MOA vert, ${offsetToMoa(offset.xM, offset.rangeM).toFixed(2)} MOA horiz`
-      : `${offsetToMrad(offset.yM, offset.rangeM).toFixed(2)} MRAD vert, ${offsetToMrad(offset.xM, offset.rangeM).toFixed(2)} MRAD horiz`;
+      ? lang === "tr"
+        ? `${offsetToMoa(offset.yM, offset.rangeM).toFixed(2)} MOA dikey, ${offsetToMoa(offset.xM, offset.rangeM).toFixed(2)} MOA yatay`
+        : `${offsetToMoa(offset.yM, offset.rangeM).toFixed(2)} MOA vert, ${offsetToMoa(offset.xM, offset.rangeM).toFixed(2)} MOA horiz`
+      : lang === "tr"
+        ? `${offsetToMrad(offset.yM, offset.rangeM).toFixed(2)} MRAD dikey, ${offsetToMrad(offset.xM, offset.rangeM).toFixed(2)} MRAD yatay`
+        : `${offsetToMrad(offset.yM, offset.rangeM).toFixed(2)} MRAD vert, ${offsetToMrad(offset.xM, offset.rangeM).toFixed(2)} MRAD horiz`;
 
-  const line = `Group is ${vert} and ${horiz} at ${rangeLabel}: ${dial}. (${ang})`;
+  const line =
+    lang === "tr"
+      ? `Grup ${rangeLabel} mesafede ${vert} ve ${horiz}: ${dial}. (${ang})`
+      : `Group is ${vert} and ${horiz} at ${rangeLabel}: ${dial}. (${ang})`;
   return { elevationClicks, windageClicks, elevationDir, windageDir, line };
 }
 

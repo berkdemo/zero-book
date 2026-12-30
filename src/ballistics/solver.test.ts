@@ -194,5 +194,13 @@ describe("click math and turret directions", () => {
     expect(c.elevationClicks).toBe(8);
     expect(c.windageClicks).toBe(-3);
     expect(c.line).toMatch(/dial UP 8, LEFT 3/);
+    const tr = correctionForGroup(
+      { xM: 0.8 * 0.0254, yM: -2.1 * 0.0254, rangeM: yardsToMeters(100) },
+      { unit: "MOA", clickValue: 0.25 },
+      "us",
+      "100 yd",
+      "tr",
+    );
+    expect(tr.line).toMatch(/UP 8, LEFT 3 çevir/);
   });
 });

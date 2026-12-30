@@ -479,6 +479,7 @@ function currentGroupLine(): string {
     { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue },
     state.units,
     rangeLabel(session.distanceM),
+    lang(),
   ).line;
 }
 
@@ -546,12 +547,7 @@ function breakShot(quality: number): void {
   }
   speakCoach(session.message);
   syncRange();
-  const missed = steel ? !onSteel : !onPaper;
-  if (session.review || missed || showTrace) {
-    render();
-    return;
-  }
-  paintCoach();
+  render();
   paintHitCard();
   window.setTimeout(() => {
     if (session) session.flash = 0;
@@ -1243,7 +1239,7 @@ function rangePage(): HTMLElement {
   mag.max = String(rifle.profile.magMax);
   mag.step = "0.5";
   mag.value = String(rifle.mag);
-  mag.setAttribute("aria-label", "Magnification");
+  mag.setAttribute("aria-label", lang() === "tr" ? "Büyütme" : "Magnification");
   mag.addEventListener("input", () => {
     rifle.mag = Number(mag.value);
     playMagRing();
@@ -1262,7 +1258,7 @@ function rangePage(): HTMLElement {
       ? "Bu dürbünde netlik düğmesi yok. Netlik yaklaşık 100 m’ye ayarlı."
       : "This scope has no distance sharpness knob. It is set sharp at about 100 m."
     : "Parallax";
-  para.setAttribute("aria-label", "Parallax");
+  para.setAttribute("aria-label", lang() === "tr" ? "Paralaks" : "Parallax");
   para.addEventListener("input", () => {
     if (rifle.profile.parallaxFixedM) return;
     rifle.parallaxM = Number(para.value);
@@ -1318,9 +1314,9 @@ function rangePage(): HTMLElement {
   });
   bar.append(
     fireBtn,
-    mag,
-    para,
-    eye,
+    labeled(lang() === "tr" ? "Büyütme" : "Magnification", mag),
+    labeled(lang() === "tr" ? "Paralaks" : "Parallax", para),
+    labeled(t("eye"), eye),
     labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
     labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
   );
@@ -1750,6 +1746,11 @@ function onLessonContinue(): void {
       return;
     }
   }
+  if (id === "fifty-hundred" && session.step === 1 && session.shots.length < 3) {
+    session.message = t("needGroup");
+    render();
+    return;
+  }
   if (id === "fifty-hundred" && session.step === 0) {
     session.step = 1;
     session.distanceM = 100;
@@ -2026,7 +2027,9 @@ function drum(axis: "elev" | "wind"): HTMLElement {
   const dir = axis === "elev" ? (value > 0 ? "UP" : value < 0 ? "DOWN" : "0") : value > 0 ? "R" : value < 0 ? "L" : "0";
   const perRev = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
   const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
-  read.textContent = hideTurns ? `${repeatingMark(value, perRev)}` : `${dir} ${Math.abs(value)} · ${Math.floor(Math.abs(value) / perRev)}`;
+  read.textContent = hideTurns
+    ? `${repeatingMark(value, perRev)}`
+    : `${dir} ${Math.abs(value)} · ${Math.floor(Math.abs(value) / perRev)} ${lang() === "tr" ? "tur" : "turn"}`;
   const step = axis === "elev" ? (d: number) => applyTypedOrDelta(d, 0) : (d: number) => applyTypedOrDelta(0, d);
   bindHold(minus, () => step(-1));
   bindHold(plus, () => step(1));
@@ -2784,11 +2787,17 @@ function settingsPage(): HTMLElement {
       },
       "quiet",
     ),
-    btn(state.units === "metric" ? t("unitsMetric") : t("unitsUs"), () => {
-      state.units = state.units === "metric" ? "us" : "metric";
-      persist();
-      render();
-    }, "quiet"),
+    btn(
+      lang() === "tr"
+        ? `Birim: ${state.units === "metric" ? t("unitsMetric") : t("unitsUs")}`
+        : `Units: ${state.units === "metric" ? t("unitsMetric") : t("unitsUs")}`,
+      () => {
+        state.units = state.units === "metric" ? "us" : "metric";
+        persist();
+        render();
+      },
+      "quiet",
+    ),
     btn(state.guided ? t("guided") : lang() === "tr" ? "Rehberli mod kapalı" : "Guided mode off", () => {
       state.guided = !state.guided;
       persist();
@@ -3120,6 +3129,7 @@ function frame(now: number): void {
 window.addEventListener("hashchange", () => {
   session = null;
   render();
+  window.scrollTo(0, 0);
 });
 window.addEventListener("keydown", (e) => {
   if (!session) return;

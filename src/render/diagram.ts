@@ -35,7 +35,7 @@ export function drawTrajectory(
   );
 
   const padL = 36;
-  const padR = 12;
+  const padR = 28;
   const padT = 16;
   const padB = 26;
   const ys = path.map((p) => p.yM * 100);

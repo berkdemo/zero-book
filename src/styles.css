@@ -299,8 +299,8 @@ body[data-area="range"] { background: var(--paper); }
 
 @media (max-width: 959px) {
   .range-shell .stage { order: 1; }
-  .range-shell .turret-col { order: 2; }
-  .range-shell .coach { order: 3; }
+  .range-shell .coach { order: 2; }
+  .range-shell .turret-col { order: 3; }
 }
 
 .range-shell .scope-wrap,
@@ -802,7 +802,13 @@ html.colorblind {
 
 .stage-bar input[type="range"] {
   width: 7.5rem;
-  min-height: 28px;
+  min-height: 44px;
+}
+
+.stage-bar .field {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 959px) {
