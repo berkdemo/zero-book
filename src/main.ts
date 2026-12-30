@@ -1,0 +1,3154 @@
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/600.css";
+import "@fontsource/caveat/600.css";
+import "./styles.css";
+
+import { correctionForGroup, clickTravelAtRange } from "./ballistics/clicks";
+import { impactFromZero } from "./ballistics/solver";
+import {
+  formatLengthM,
+  formatRangeM,
+  offsetToMoa,
+  offsetToMrad,
+  yardsToMeters,
+} from "./ballistics/units";
+import { CAMPAIGNS } from "./data/campaigns";
+import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
+import { GEAR, LEVELS, defaultLoadout, laserOffsetMoa, mountedSuppressor, profileFromLoadout, supersonicRangeM, type GearLoadout } from "./data/gear";
+import { LESSONS, lessonById } from "./data/lessons";
+import { REAL_CASES } from "./data/cases";
+import type { DopeEntry, SavedState } from "./data/schema";
+import { analyzeGroup } from "./game/analysis";
+import { coolBarrel, freshBarrel, type BarrelState } from "./game/barrel";
+import { extremeSpreadM, groupCentre } from "./game/dispersion";
+import { emptyReplay, type ShotReplay } from "./game/replay";
+import {
+  applyDial,
+  fireRound,
+  freshRifle,
+  loadFromProfile,
+  saveMechanicalZero,
+  settleTurret,
+  undoDial,
+  type LiveRifle,
+} from "./game/rifle";
+import { cleanBarrel } from "./game/barrel";
+import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
+import {
+  beginPress,
+  freshShooter,
+  inRespiratoryPause,
+  releasePress,
+  tickShooter,
+  type ShooterState,
+} from "./game/shooter";
+import { loadState, saveState } from "./game/storage";
+import { holdMoa, windValue, type WindState } from "./game/wind";
+import { coachLine } from "./i18n/coach";
+import { getLanguage, setLanguage, t } from "./i18n";
+import { buildDopeCard, dopeCardPdf } from "./dope/card";
+import { TARGETS, targetById } from "./data/targets";
+import { mapById, RANGE_MAPS } from "./data/maps";
+import { playClick, playMagInsert, playMagRing, playShot, setAudioScene, unlockAudio } from "./game/audio";
+import { sfpHoldError } from "./game/focal";
+import { focusBlurPx, glassTier } from "./render/scopeOptics";
+import { paintReticle } from "./render/reticleArt";
+import { atmosphereFor, mirageMoa, rangeReading, windReading } from "./game/instruments";
+import { speedOfSound } from "./ballistics/atmosphere";
+import { explainSession } from "./game/explain";
+import { drawMissReplay, drawTrajectory } from "./render/diagram";
+import { drawReticle, RangeWorld } from "./render/range3d";
+import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
+import { paintReticleCard, reticleId } from "./render/reticleArt";
+import { TurretCutaway } from "./render/turretCutaway";
+import { residualCantDeg } from "./game/support";
+
+import type { PaperKind } from "./render/textures";
+
+type Route =
+  | { name: "home" }
+  | { name: "academy" }
+  | { name: "lesson"; id: string }
+  | { name: "sandbox" }
+  | { name: "dope" }
+  | { name: "rifle" }
+  | { name: "settings" };
+
+interface Shot {
+  xM: number;
+  yM: number;
+}
+
+interface Session {
+  kind: "lesson" | "sandbox";
+  lessonId?: string;
+  step: number;
+  distanceM: number;
+  shots: Shot[];
+  marker: { xM: number; yM: number } | null;
+  measuring: boolean;
+  message: string;
+  detail: string;
+  flash: number;
+  notes: string;
+  review: boolean;
+  prevShots: Shot[];
+  lastHit: string;
+}
+
+const app = document.querySelector<HTMLDivElement>("#app")!;
+let state: SavedState = loadState();
+setLanguage(state.language);
+let rifle: LiveRifle = freshRifle(state.profile, state.zeroDistanceM);
+let shooter: ShooterState = freshShooter(state.position);
+let barrel: BarrelState = freshBarrel();
+let wind: WindState = { speedMps: 0, clock: 3 };
+let eyeOffsetM = 0;
+let rifleCategory = "all";
+let looseMount = false;
+let eyesShut = false;
+let cutaway: TurretCutaway | null = null;
+let replay: ShotReplay = emptyReplay();
+let replaying = false;
+let replayT = 0;
+let hudHidden = false;
+let laneView = false;
+let session: Session | null = null;
+let world: RangeWorld | null = null;
+let holdTimer: number | null = null;
+let lastFrame = performance.now();
+let lastBreakAt = 0;
+let splitS = 0;
+let showTrace = false;
+let boxNote = "";
+let padPrev: boolean[] = [];
+let usedRangeM: number | null = null;
+let troublePick: string | null = null;
+let dirAnswered = 0;
+let eyeRelief = 0.5;
+let diopter = 0;
+let illum = 0.7;
+
+function parseHash(): Route {
+  const h = location.hash.replace(/^#\/?/, "");
+  if (h.startsWith("lesson/")) return { name: "lesson", id: h.slice(7) };
+  if (h === "academy") return { name: "academy" };
+  if (h === "sandbox") return { name: "sandbox" };
+  if (h === "dope") return { name: "dope" };
+  if (h === "rifle") return { name: "rifle" };
+  if (h === "settings") return { name: "settings" };
+  return { name: "home" };
+}
+
+function go(path: string): void {
+  location.hash = path;
+}
+
+function applyDisplay(): void {
+  document.documentElement.classList.toggle("dark", state.dark);
+  document.documentElement.classList.toggle("large-text", state.largeText);
+  document.documentElement.classList.toggle("colorblind", state.colorblind);
+  document.documentElement.lang = state.language;
+  const route = parseHash();
+  const area =
+    route.name === "academy" || route.name === "lesson"
+      ? "train"
+      : route.name === "sandbox"
+        ? "range"
+        : route.name === "rifle"
+          ? "gear"
+          : route.name === "dope"
+            ? "logbook"
+            : route.name === "settings"
+              ? "settings"
+              : "home";
+  document.body.dataset.area = area;
+}
+
+function clickSound(): void {
+  playClick();
+}
+
+function armRangeAudio(): void {
+  const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
+  setAudioScene({
+    indoor: map.coveredLine,
+    tunnel: map.id === "tunnel",
+    earPro: state.earPro,
+    windMps: wind.speedMps,
+  });
+  unlockAudio();
+}
+
+function applyMapWind(): void {
+  const map = mapById(state.mapId);
+  wind = { speedMps: map.defaultWindMps, clock: map.defaultWindClock };
+}
+
+function persist(): void {
+  state.profile = rifle.profile;
+  state.zeroDistanceM = rifle.zeroDistanceM;
+  state.language = getLanguage();
+  saveState(state);
+}
+
+function lang() {
+  return getLanguage();
+}
+
+function lessonBoxAir(): boolean {
+  return session?.lessonId === "fifty-hundred" || session?.lessonId === "wind";
+}
+
+function rememberBestGroup(): void {
+  if (!session || session.shots.length < 2) return;
+  const spreadM = extremeSpreadM(session.shots);
+  if (state.bestGroup && state.bestGroup.distanceM === session.distanceM && state.bestGroup.spreadM <= spreadM) return;
+  state.bestGroup = { distanceM: session.distanceM, spreadM, shots: session.shots.map((s) => ({ xM: s.xM, yM: s.yM })) };
+  persist();
+}
+
+function elevStop(): number {
+  return -halfTravelClicks(rifle.profile.clickValue, rifle.profile.travelMoa ?? 90);
+}
+
+function storyFirstZero(): number {
+  return firstZeroFromStop(elevStop(), 1, clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12));
+}
+
+function capLine(): string {
+  const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+  const elev = repeatingMark(rifle.elevClicks, per);
+  const wind = repeatingMark(rifle.windClicks, per);
+  const hideTurns = session?.lessonId === "turret-turns" && (session.step ?? 0) < 4;
+  if (hideTurns) {
+    return lang() === "tr" ? `Kapak: yükseklik ${elev}, yan ${wind}. Tur sayısı görünmüyor.` : `Cap: elevation ${elev}, windage ${wind}. The turn count is hidden.`;
+  }
+  const fromStop = turnsAndClicksFromStop(0, elevStop(), per);
+  return lang() === "tr"
+    ? `Kapak ${elev}. Gerçek yer: sıfırdan ${rifle.elevClicks} tık. Duraktan sıfıra ${fromStop.turns} tur + ${fromStop.clicks} tık.`
+    : `Cap ${elev}. True place: ${rifle.elevClicks} clicks from zero. From the stop to zero: ${fromStop.turns} turns + ${fromStop.clicks} clicks.`;
+}
+
+function rangeLabel(m: number): string {
+  return formatRangeM(m, state.units);
+}
+
+function startLesson(id: string): void {
+  const lesson = lessonById(id);
+  if (!lesson) return;
+  const zeroed =
+    id === "fifty-hundred" ||
+    id === "confirm" ||
+    id === "wind" ||
+    id === "turret-turns" ||
+    id === "reindex" ||
+    id === "cold-confirm" ||
+    id === "travel" ||
+    id === "turret-dir";
+  const lessonProfile =
+    id === "fifty-hundred" || id === "wind" || id === "turret-turns" || id === "travel"
+      ? profileFromLoadout({ ...state.loadout, rifleId: "saint-223", ammoId: "sts-223-55", suppressorId: null, mountId: "mount-ar" })
+      : state.profile;
+  const zeroAt = id === "wind" || id === "fifty-hundred" || id === "confirm" || id === "travel" ? 100 : 50;
+  rifle = freshRifle(lessonProfile, zeroed ? zeroAt : state.zeroDistanceM);
+  if (zeroed) saveMechanicalZero(rifle, zeroAt);
+  looseMount = id === "loose-mount";
+  eyesShut = false;
+  if (id === "fouling") cleanBarrel(barrel);
+  if (id === "ammo-lot") state.lotDeltaMps = 6;
+  if (id === "mirage") {
+    state.timeOfDay = "midday";
+    rifle.mag = rifle.profile.magMax;
+  }
+  dirAnswered = 0;
+  if (id === "travel") {
+    const max = halfTravelClicks(rifle.profile.clickValue, rifle.profile.travelMoa ?? 90);
+    rifle.elevClicks = max - 4;
+  }
+  if (id === "groups" || id === "measure" || id === "clicks") {
+    rifle.zeroDistanceM = null;
+    rifle.boreElevRad = 0.0009;
+    rifle.boreWindRad = -0.00055;
+  }
+  if (id === "bore") {
+    rifle.zeroDistanceM = null;
+    rifle.boreElevRad = 0.0024;
+    rifle.boreWindRad = 0.0011;
+  }
+  if (id === "suppressor") {
+    rifle = freshRifle(profileFromLoadout({ ...state.loadout, suppressorId: null }), 50);
+    saveMechanicalZero(rifle, 50);
+  }
+  if (id === "wind") wind = { speedMps: 2, clock: 3 };
+  else wind = { speedMps: mapById("club").defaultWindMps, clock: mapById("club").defaultWindClock };
+  if (id === "bipod") {
+    state.position = "prone";
+    state.loadout = { ...state.loadout, bipodLoaded: false, groundCantDeg: 6, bipodCantDeg: 0, surface: "dirt" };
+    shooter = freshShooter("prone");
+  } else shooter = freshShooter(state.position);
+  if (id !== "fouling") barrel = freshBarrel();
+  else barrel = freshBarrel();
+  if (id === "fouling") cleanBarrel(barrel);
+  eyeOffsetM = 0;
+  session = {
+    kind: "lesson",
+    lessonId: id,
+    step: 0,
+    distanceM: id === "fifty-hundred" ? 50 : id === "travel" ? 300 : lesson.distanceM,
+    shots: [],
+    marker: null,
+    measuring: id === "measure",
+    message: coachLine(id, 0, lang()),
+    detail: lessonDetail(id, 0),
+    flash: 0,
+    notes: "",
+    review: false,
+    prevShots: [],
+    lastHit: "",
+  };
+  rifle.parallaxM = rifle.profile.parallaxFixedM ?? lesson.distanceM;
+  rifle.cantDeg = id === "mount" ? 8 : id === "bipod" ? residualCantDeg(state.loadout) : 0;
+  if (id === "focal-plane") rifle.mag = 4;
+  armRangeAudio();
+  playMagInsert();
+  render();
+}
+
+function startSandbox(): void {
+  rifle = freshRifle(state.profile, state.zeroDistanceM);
+  shooter = freshShooter(state.position);
+  barrel = freshBarrel();
+  eyeOffsetM = 0;
+  applyMapWind();
+  armRangeAudio();
+  playMagInsert();
+  const map = mapById(state.mapId);
+  session = {
+    kind: "sandbox",
+    step: 0,
+    distanceM:
+      !state.zeroDistanceM && map.distancesM.includes(25)
+        ? 25
+        : map.distancesM.includes(100)
+          ? 100
+          : map.distancesM[0],
+    shots: [],
+    marker: null,
+    measuring: false,
+    message:
+      !state.zeroDistanceM
+        ? lang() === "tr"
+          ? "Önce 25 m’de kâğıda gir. Sonra mesafeyi aç. Mermi bitmez."
+          : "Get on paper at 25 m first. Then move out. Ammo does not run out."
+        : lang() === "tr"
+          ? "Antrenman. Mesafe, hedef, rüzgâr ve tüfek serbest. Mermi bitmez."
+          : "Training. Distance, target, wind and rifle are free. Ammo does not run out.",
+    detail:
+      lang() === "tr"
+        ? "Kuleyi çevirirken hedef ortada kalır. Geri al her zaman bir dokunuş uzakta."
+        : "The target stays centred while you dial. Undo is always one tap away.",
+    flash: 0,
+    notes: "",
+    review: false,
+    prevShots: [],
+    lastHit: "",
+  };
+  render();
+}
+
+function lessonDetail(id: string, step: number): string {
+  if (id === "turret-turns") {
+    const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+    const known = turnsAndClicksFromStop(0, elevStop(), per);
+    if (step <= 3) {
+      return lang() === "tr"
+        ? "Kapak yalnız 0–23 arası sayıyı gösterir. Bir tur 24 tık, 12 MOA. Bu adımda tur sayacı kapalı."
+        : "The cap only shows a number from 0 to 23. One turn is 24 clicks, 12 MOA. The turn counter is hidden on this step.";
+    }
+    return lang() === "tr"
+      ? `Kesitte tur görünür. Bu tezgahta gerçek sıfır, alt duraktan ${known.turns} tur + ${known.clicks} tık uzaktadır. Bir tur 50 m’de yaklaşık 17 cm, iki tur yaklaşık 35 cm kaydırır.`
+      : `The cutaway shows the turn. On this bench the true zero is ${known.turns} turns + ${known.clicks} clicks from the down stop. One turn moves the hit about 17 cm at 50 m, two turns about 35 cm.`;
+  }
+  if (id === "fifty-hundred" && step === 0) {
+    return lang() === "tr"
+      ? "Kutu şartı: 16 inç namlu, 20 °C, 1013 hPa, yüzde 50 nem, 100 m sıfır, nişan yüksekliği 7,0 cm. 50 m’de düşüş 1,9 cm. Susturucu takılıysa hız değişir; kutu tablosu susturucusuzdur."
+      : "Box conditions: 16 in barrel, 20 °C, 1013 hPa, 50% humidity, 100 m zero, 7.0 cm sight height. Drop at 50 m is 1.9 cm. A mounted can changes speed; the box table is without the can.";
+  }
+  if (id === "fifty-hundred" && step === 1) {
+    return lang() === "tr"
+      ? "3,8 cm ÷ 1,5 cm ≈ 2,6 tık. Yarım tık yok, bu yüzden 3 tık aşağı. 50 m’deki 0,7 cm’lik tık boyunu 100 m’de kullanma."
+      : "3.8 cm ÷ 1.5 cm ≈ 2.6 clicks. There is no half click, so use 3 clicks down. Do not use the 0.7 cm click size from 50 m at 100 m.";
+  }
+  if (id === "clicks" || (id === "fifty-hundred" && step >= 2)) {
+    const scope = { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue };
+    return lang() === "tr"
+      ? `Bir tık 25 m’de ${clickTravelAtRange(scope, 25, state.units)}, 50 m’de ${clickTravelAtRange(scope, 50, state.units)}, 100 m’de ${clickTravelAtRange(scope, 100, state.units)} yürür. 50 m’deki boy 100 m’dekinin yarısıdır.`
+      : `One click moves ${clickTravelAtRange(scope, 25, state.units)} at 25 m, ${clickTravelAtRange(scope, 50, state.units)} at 50 m, and ${clickTravelAtRange(scope, 100, state.units)} at 100 m. The 50 m size is half the 100 m size.`;
+  }
+  if (id === "wind" && step >= 1) {
+    const box =
+      lang() === "tr"
+        ? "Kutu satırı, 2 m/s: 100 m 1,6 cm · 200 m 7,1 cm · 300 m 17,2 cm."
+        : "Box row, 2 m/s: 100 m 1.6 cm · 200 m 7.1 cm · 300 m 17.2 cm.";
+    return `${box} ${windHolds()}`;
+  }
+  if (id === "scope") {
+    const scope = { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue };
+    if (step <= 1) {
+      return lang() === "tr"
+        ? `Bir tık 100 m’de ${clickTravelAtRange(scope, 100, state.units)}, 50 m’de ${clickTravelAtRange(scope, 50, state.units)}. Kapaklı düğme, bir turda 24 tık, sıfırda duran kilit yok.`
+        : `One click is ${clickTravelAtRange(scope, 100, state.units)} at 100 m and ${clickTravelAtRange(scope, 50, state.units)} at 50 m. Capped knobs, 24 clicks in one turn, no stop at zero.`;
+    }
+    if (step === 2) {
+      return lang() === "tr"
+        ? "Büyütünce hedef büyür, artı aynı kalır. Alt çizgiler yalnız 7× büyütmede doğru mesafeyi gösterir."
+        : "When you zoom, the target grows and the cross stays the same size. The lower marks show the right distance only at 7×.";
+    }
+    return lang() === "tr"
+      ? "Göz camın ortasında değilse artı hedefte yürür. 50 m ve 200 m’de bu daha çok belli olur. Göz kaydırıcısını dene."
+      : "If the eye is not in the middle of the glass, the cross walks on the target. This shows more at 50 m and 200 m. Try the eye slider.";
+  }
+  if (id === "bipod") {
+    return lang() === "tr"
+      ? "Yüklemeden atılan grup daha dağınık olur. Eğri zemin artıyı yatırır ve vuruşu yana kaydırır."
+      : "A group fired without loading spreads more. Uneven ground tilts the cross and walks the hit sideways.";
+  }
+  return lang() === "tr" ? "Dürbün camı açık kalsın. Ben bu paneldeyim." : "Keep the scope view clear. I will stay in this panel.";
+}
+
+function windHolds(): string {
+  const load = loadFromProfile(rifle.profile);
+  const sight = rifle.profile.sightHeightIn * 0.0254;
+  const parts = [100, 200, 300].map((m) => {
+    const air = lessonBoxAir() ? STS_BOX_ATM : undefined;
+    const calm = impactFromZero({ load, sightHeightM: sight, zeroRangeM: 100, atmosphere: air }, m);
+    const blown = impactFromZero(
+      { load, sightHeightM: sight, zeroRangeM: 100, atmosphere: air, windMps: { x: 0, y: 0, z: -wind.speedMps } },
+      m,
+    );
+    const drift = blown.zM - calm.zM;
+    return `${m} m: ${formatLengthM(Math.abs(drift), state.units)} · ${holdMoa(drift, m).toFixed(1)} MOA`;
+  });
+  const value = windValue(wind.clock);
+  const head =
+    lang() === "tr"
+      ? `${wind.speedMps} m/s, saat ${wind.clock}, ${value === "full" ? "tam" : value === "half" ? "yarım" : "yok"} değer.`
+      : `${wind.speedMps} m/s, ${wind.clock} o’clock, ${value} value.`;
+  return `${head} ${parts.join(" · ")}`;
+}
+
+function explainShot(shooterMoa: number, triggerQuality: number) {
+  const paper = activeTarget();
+  const zero = rifle.zeroDistanceM;
+  let predictedYM: number | null = null;
+  if (zero != null && session) {
+    predictedYM = impactFromZero(
+      {
+        load: loadFromProfile(rifle.profile),
+        sightHeightM: rifle.profile.sightHeightIn * 0.0254,
+        zeroRangeM: zero,
+      },
+      session.distanceM,
+    ).yM;
+  }
+  return explainSession({
+    lang: lang(),
+    units: state.units,
+    rangeM: session?.distanceM ?? 100,
+    angularUnit: rifle.profile.unit,
+    clickValue: rifle.profile.clickValue,
+    target: paper,
+    holeRadiusM: (rifle.profile.diameterIn * 0.0254) / 2,
+    shots: session?.shots ?? [],
+    groupSize: state.groupSize,
+    zeroDistanceM: zero,
+    predictedYM,
+    shooterMoa,
+    breathMoving: !inRespiratoryPause(shooter),
+    triggerQuality,
+  });
+}
+
+function currentGroupLine(): string {
+  if (!session || session.shots.length < 2) return "";
+  const c = groupCentre(session.shots);
+  return correctionForGroup(
+    { xM: c.xM, yM: c.yM, rangeM: session.distanceM },
+    { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue },
+    state.units,
+    rangeLabel(session.distanceM),
+  ).line;
+}
+
+function breakShot(quality: number): void {
+  if (!session) return;
+  if (session.lessonId === "safety") return;
+  const shot = fireRound(
+    rifle,
+    session.distanceM,
+    {
+      shooter,
+      triggerQuality: quality,
+      wind,
+      barrel,
+      support: { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling },
+      loadout: state.loadout,
+      eyeOffsetM,
+      now: performance.now(),
+      atmosphere: lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay),
+      mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : mirageMoa(state.timeOfDay),
+      velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps,
+      looseMount,
+    },
+  );
+  state.roundsFired += 1;
+  const nowMs = performance.now();
+  splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
+  lastBreakAt = nowMs;
+  session.shots.push(shot);
+  if (session.shots.length >= 2) rememberBestGroup();
+  replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
+  replaying = true;
+  replayT = 0;
+  session.flash = 1;
+  const paper = activeTarget();
+  const steel = paper.kind === "steel";
+  const onSteel = steel && Math.hypot(shot.xM, shot.yM) <= paper.widthM / 2;
+  const onPaper = !steel && Math.abs(shot.xM) <= paper.widthM / 2 && Math.abs(shot.yM) <= paper.heightM / 2;
+  const air = lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay);
+  playShot({
+    suppressed: Boolean(rifle.profile.suppressorPoiMoa),
+    distanceM: session.distanceM,
+    timeOfFlightS: shot.timeS,
+    speedOfSoundMps: speedOfSound(air),
+    muzzleVelocityMps: rifle.profile.muzzleVelocityMps,
+    impact: steel && onSteel ? "steel" : steel || !onPaper ? "dirt" : "paper",
+  });
+  if (steel && onSteel) {
+    session.lastHit = t("steelHit");
+  } else if (steel) {
+    session.lastHit = t("steelMiss");
+  } else if (onPaper) {
+    session.lastHit = "";
+  } else {
+    session.lastHit = t("offPaper");
+  }
+  world?.noteHit(shot.xM, shot.yM, onSteel);
+  if (session.kind === "lesson") afterLessonShot();
+  const note = explainShot(shot.shooterMoa, quality);
+  session.message = note.short;
+  session.detail = note.detail;
+  if (session.shots.length >= state.groupSize) session.measuring = true;
+  if (splitS > 0) {
+    session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
+  }
+  speakCoach(session.message);
+  syncRange();
+  const missed = steel ? !onSteel : !onPaper;
+  if (session.review || missed || showTrace) {
+    render();
+    return;
+  }
+  paintCoach();
+  paintHitCard();
+  window.setTimeout(() => {
+    if (session) session.flash = 0;
+  }, 140);
+}
+
+function afterLessonShot(): void {
+  if (!session?.lessonId) return;
+  const id = session.lessonId;
+  const n = session.shots.length;
+  if (id === "mount" && session.step === 1 && n >= 3) {
+    session.step = 2;
+    session.message = coachLine(id, 2, lang());
+    session.shots = [];
+  } else if (id === "mount" && session.step === 2 && n >= 3) {
+    completeLesson(id);
+  }
+  if (id === "bore" && n >= 1) {
+    session.message = t("onPaper");
+    session.step = 1;
+  }
+  if (id === "groups") {
+    if (n === 1) session.message = t("stopOne");
+    else if (n >= 5) {
+      session.step = 1;
+      session.message = coachLine(id, 1, lang());
+      session.detail = currentGroupLine();
+    }
+  }
+  if ((id === "measure" || id === "clicks") && n >= 3) {
+    session.measuring = true;
+    const note = analyzeGroup(session.shots)[0];
+    session.detail = `${currentGroupLine()} ${note ? note[lang()] : ""}`;
+  }
+  if (id === "fifty-hundred") {
+    if (session.step === 1 && n >= 3) {
+      session.step = 2;
+      session.measuring = true;
+      session.message = coachLine(id, 2, lang());
+      session.detail =
+        lang() === "tr"
+          ? "Sık hatalar: tek atışı kovalamak, yanlış yön, 50 m klik boyunu 100 m’de kullanmak, yanak kaynağını değiştirmek, paralaksı unutmak."
+          : "Common mistakes: chasing one shot, dialing the wrong way, using 50 m click sizes at 100 m, changing cheek weld, leaving parallax wrong.";
+    } else if (session.step === 3 && n >= 3) {
+      session.detail = currentGroupLine();
+      completeLesson(id);
+    }
+  }
+  if (id === "confirm" && session.step === 0 && n >= 3) {
+    session.step = 1;
+    session.message = coachLine(id, 1, lang());
+    session.detail = currentGroupLine();
+  }
+  if (id === "wind" && session.step >= 1 && n >= 3) {
+    session.detail = currentGroupLine();
+    completeLesson(id);
+  }
+  if (id === "turret-turns" && session.step === 3 && n >= 1) {
+    const paper = activeTarget();
+    const shot = session.shots[session.shots.length - 1];
+    const off = Math.abs(shot.xM) > paper.widthM / 2 || Math.abs(shot.yM) > paper.heightM / 2;
+    session.detail = off
+      ? lang() === "tr"
+        ? "Atış kâğıdın dışında. Kapak 0 diyor ama sıfır bu değil."
+        : "The shot is off the paper. The cap says 0, but this is not the zero."
+      : session.detail;
+  }
+  if (id === "loose-mount" && session.step === 1 && n >= 3) {
+    session.detail = currentGroupLine();
+  }
+  if (id === "fouling" && n >= 1 && n < 3) {
+    session.message = lang() === "tr" ? "Bu atış temizlik atışı olabilir. Kuleye dokunma." : "This may be a fouling shot. Do not touch the turrets.";
+  }
+  if (id === "bipod" && n >= 3) {
+    session.detail = currentGroupLine();
+    if (session.step < 2) {
+      session.step += 1;
+      session.shots = [];
+      session.message = coachLine(id, session.step, lang());
+    } else completeLesson(id);
+  }
+  if (id === "suppressor" && session.step === 1 && n >= 3) {
+    session.step = 2;
+    session.measuring = true;
+    session.message = coachLine(id, 2, lang());
+    session.detail = currentGroupLine();
+  }
+}
+
+function completeLesson(id: string): void {
+  if (!state.lessonsDone.includes(id)) state.lessonsDone.push(id);
+  persist();
+  if (session) {
+    session.message = t("lessonComplete");
+    session.review = true;
+  }
+}
+
+function dialBlocked(): boolean {
+  if (!session || session.kind !== "lesson") return false;
+  if (session.lessonId === "groups" && session.shots.length > 0 && session.shots.length < 5) return true;
+  if (session.lessonId === "fifty-hundred" && session.step === 1 && session.shots.length > 0 && session.shots.length < 3) {
+    return true;
+  }
+  if (session.lessonId === "turret-turns" && session.step !== 5) return true;
+  if (session.lessonId === "fouling") return true;
+  if (session.lessonId === "cold-confirm" && session.shots.length < 3) return true;
+  return false;
+}
+
+function applyTypedOrDelta(dElev: number, dWind: number): void {
+  if (dialBlocked()) {
+    if (session) session.message = t("finishGroup");
+    paintCoach();
+    return;
+  }
+  if (session && session.shots.length > 0 && session.shots.length < 3) {
+    session.message =
+      lang() === "tr"
+        ? "Tek atıştan sonra kuleyi çevirme. Düzeltmek için 3 atış, doğrulamak için 5 atış."
+        : "Do not adjust after one shot. Use 3 shots to correct, and 5 shots to confirm.";
+  }
+  applyDial(rifle, dElev, dWind);
+  clickSound();
+  if (session?.lessonId === "clicks" && session.step === 0) {
+    session.step = 1;
+    session.shots = [];
+    session.message = coachLine("clicks", 1, lang());
+    render();
+    return;
+  }
+  if (session?.lessonId === "fifty-hundred" && session.step === 2) {
+    session.step = 3;
+    session.prevShots = session.shots.slice();
+    session.shots = [];
+    session.measuring = false;
+    session.message = coachLine("fifty-hundred", 3, lang());
+    render();
+    return;
+  }
+  refreshTurretReadouts();
+}
+
+function refreshTurretReadouts(): void {
+  const reads = document.querySelectorAll<HTMLButtonElement>(".drum .readout");
+  if (reads[0]) {
+    const v = rifle.elevClicks;
+    const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
+    const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+    reads[0].textContent = hideTurns ? `${repeatingMark(v, per)}` : `${v > 0 ? "UP" : v < 0 ? "DOWN" : "0"} ${Math.abs(v)}`;
+  }
+  if (reads[1]) {
+    const v = rifle.windClicks;
+    const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
+    const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+    reads[1].textContent = hideTurns ? `${repeatingMark(v, per)}` : `${v > 0 ? "R" : v < 0 ? "L" : "0"} ${Math.abs(v)}`;
+  }
+  const cap = document.querySelector(".turret .note");
+  if (cap) cap.textContent = capLine();
+  const log = document.querySelector(".click-log");
+  if (log) log.textContent = clickLogLine(rifle.elevClicks, rifle.windClicks, lang());
+  cutaway?.setView({
+    clicks: rifle.elevClicks,
+    perRev: clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12),
+    backlash: Math.abs(rifle.elevBacklashMoa) > 0,
+  });
+}
+
+function setDistance(m: number): void {
+  if (!session) return;
+  session.distanceM = m;
+  if (session.shots.length) session.prevShots = session.shots.slice();
+  session.shots = [];
+  session.marker = null;
+  rifle.parallaxM = rifle.profile.parallaxFixedM ?? m;
+  syncRange();
+  render();
+}
+
+function saveZero(): void {
+  if (!session) return;
+  saveMechanicalZero(rifle, session.distanceM);
+  const entry: DopeEntry = {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    rifleName: rifle.profile.name,
+    ammo: `${rifle.profile.caliber} ${rifle.profile.bulletWeightGr} gr`,
+    zeroDistanceM: session.distanceM,
+    sightHeightIn: rifle.profile.sightHeightIn,
+    velocityMps: rifle.profile.muzzleVelocityMps,
+    bc: rifle.profile.bc,
+    dragModel: rifle.profile.dragModel,
+    scopeUnit: rifle.profile.unit,
+    clickValue: rifle.profile.clickValue,
+    notes: session.notes || currentGroupLine() || t("savedZero"),
+    confirmed: session.shots.length >= 3,
+  };
+  state.dope.unshift(entry);
+  persist();
+  session.message = t("savedZero");
+  paintCoach();
+}
+
+function render(): void {
+  applyDisplay();
+  if (!state.safetyAck) {
+    app.innerHTML = "";
+    const page = el("main", "page");
+    page.innerHTML = `<h1>${lang() === "tr" ? "Önce güvenlik" : "Safety first"}</h1><p>${lang() === "tr" ? "Namlu güvenli yönde. Parmak tetikte değil. Her silah dolu kabul edilir. Ateş kes dendiğinde dur." : "Muzzle in a safe direction. Finger off the trigger. Every firearm is loaded. Stop on cease fire."}</p>`;
+    page.append(
+      btn(lang() === "tr" ? "Anladım" : "I understand", () => {
+        state.safetyAck = true;
+        persist();
+        go("/sandbox");
+        render();
+      }),
+    );
+    app.append(page);
+    return;
+  }
+  if (!state.clickValueAck) {
+    app.innerHTML = "";
+    const page = el("main", "page");
+    const click = rifle.profile.clickValue;
+    page.innerHTML =
+      lang() === "tr"
+        ? `<h1>Önce tık değeri</h1><p>Bu dürbünde bir tık ${click === 0.5 ? "yarım" : "çeyrek"} MOA. 100 m’de bir tık ${clickTravelAtRange({ unit: rifle.profile.unit, clickValue: click }, 100, state.units)} yürür. Tık değerini yanlış saymak sıfırlamanın en sık hatasıdır. Önce dürbününün bir tık değerini öğren, sonra tıkları say.</p>`
+        : `<h1>Click value first</h1><p>On this scope one click is ${click === 0.5 ? "half" : "a quarter"} MOA. At 100 m one click moves ${clickTravelAtRange({ unit: rifle.profile.unit, clickValue: click }, 100, state.units)}. Miscounting the click value is the most common zeroing struggle. Learn your scope’s click value before you count clicks.</p>`;
+    page.append(
+      btn(lang() === "tr" ? "Tık değerini biliyorum" : "I know the click value", () => {
+        state.clickValueAck = true;
+        persist();
+        render();
+      }),
+    );
+    app.append(page);
+    return;
+  }
+  const route = parseHash();
+  if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
+    startLesson(route.id);
+    return;
+  }
+  if (route.name === "sandbox" && (!session || session.kind !== "sandbox")) {
+    startSandbox();
+    return;
+  }
+
+  world?.dispose();
+  world = null;
+  app.innerHTML = "";
+  app.append(topbar());
+  if (route.name === "home") app.append(homePage());
+  else if (route.name === "academy") app.append(academyPage());
+  else if (route.name === "dope") app.append(dopePage());
+  else if (route.name === "rifle") {
+    app.append(riflePage());
+    paintReticleCards();
+  } else if (route.name === "settings") app.append(settingsPage());
+  else app.append(rangePage());
+  mountWorld();
+  paintDiagram();
+  const cut = document.querySelector<HTMLCanvasElement>("#turret-cut");
+  if (cut) {
+    cutaway?.dispose();
+    cutaway = new TurretCutaway(cut);
+    cutaway.setView({
+      clicks: rifle.elevClicks,
+      perRev: clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12),
+      backlash: Math.abs(rifle.elevBacklashMoa) > 0,
+    });
+  }
+}
+
+function topbar(): HTMLElement {
+  const bar = el("header", "topbar");
+  const brand = document.createElement("button");
+  brand.className = "brand";
+  brand.type = "button";
+  brand.innerHTML = `${t("appName")}<span>${t("tagline")}</span>`;
+  brand.addEventListener("click", () => go("/"));
+  const nav = document.createElement("nav");
+  const route = parseHash();
+  const tab = (label: string, path: string, on: boolean) => {
+    const b = navBtn(label, () => go(path));
+    if (on) b.classList.add("on");
+    return b;
+  };
+  nav.append(
+    tab(t("train"), "/academy", route.name === "academy" || route.name === "lesson"),
+    tab(t("range"), "/sandbox", route.name === "sandbox"),
+    tab(t("gear"), "/rifle", route.name === "rifle"),
+    tab(t("logbook"), "/dope", route.name === "dope"),
+    tab(t("settings"), "/settings", route.name === "settings"),
+  );
+  bar.append(brand, nav);
+  return bar;
+}
+
+function homePage(): HTMLElement {
+  const page = el("main", "page");
+  const hero = el("section", "hero");
+  hero.innerHTML = `<h1>${t("homeTitle")}</h1><p>${t("homeLead")}</p>`;
+  const actions = el("div", "row");
+  const next = LESSONS.find((l) => !state.lessonsDone.includes(l.id));
+  actions.append(
+    btn(lang() === "tr" ? "Devam et" : "Continue", () => go(next ? `/lesson/${next.id}` : "/sandbox")),
+    btn(t("sandbox"), () => go("/sandbox"), "quiet"),
+  );
+  hero.append(actions);
+  const grid = el("div", "grid two");
+  const card = el("article", "card");
+  const zero = rifle.zeroDistanceM ? rangeLabel(rifle.zeroDistanceM) : t("notZeroed");
+  card.innerHTML = `<h2>${t("todayRifle")}</h2><p class="muted">${escapeHtml(rifle.profile.name)} · ${escapeHtml(rifle.profile.caliber)} · ${rifle.profile.bulletWeightGr} gr · ${escapeHtml(rifle.profile.scopeName)}</p><p>${t("zeroLabel")}: ${zero}</p><p class="hand">${t("groupsNote")}</p>`;
+  const card2 = el("article", "card");
+  const map = mapById(state.mapId);
+  card2.innerHTML = `<h2>${map.name[lang()]}</h2><p>${map.place[lang()]}</p><p class="muted">${map.blurb[lang()]}</p>`;
+  grid.append(card, card2);
+  const maps = el("section", "map-grid");
+  const mapHead = document.createElement("h2");
+  mapHead.textContent = t("maps");
+  maps.append(mapHead);
+  for (const item of RANGE_MAPS) {
+    const cardMap = document.createElement("button");
+    cardMap.type = "button";
+    cardMap.className = `map-card${item.id === state.mapId ? " on" : ""}${item.status === "planned" ? " later" : ""}`;
+    cardMap.innerHTML = `<strong>${item.name[lang()]}</strong><span>${item.place[lang()]}</span><em>${item.status === "planned" ? t("later") : item.blurb[lang()]}</em>`;
+    cardMap.disabled = item.status === "planned";
+    cardMap.addEventListener("click", () => {
+      if (item.id !== "club" && item.id !== "texas") return;
+      state.mapId = item.id;
+      persist();
+      session = null;
+      go("/sandbox");
+    });
+    maps.append(cardMap);
+  }
+  const camp = CAMPAIGNS[0];
+  const locked = el("p", "locked-line");
+  locked.textContent = `${camp.title[lang()]} · ${t("later")} · ${camp.stages.map((s) => `${s.distanceM} m`).join(" · ")}`;
+  page.append(hero, grid, maps, locked);
+  return page;
+}
+
+function academyPage(): HTMLElement {
+  const page = el("main", "page");
+  page.innerHTML = `<h1>${t("academy")}</h1><p class="muted">${t("academyLead")}</p>`;
+  const list = el("div", "lesson-list");
+  for (const lesson of LESSONS) {
+    const done = state.lessonsDone.includes(lesson.id);
+    const item = document.createElement("button");
+    item.className = `lesson-item${done ? " done" : ""}`;
+    const title = lesson.title[lang()];
+    const summary = lesson.summary[lang()];
+    item.innerHTML = `<span class="lesson-num">${lesson.number}</span><span><strong>${title}</strong><br><span class="muted">${summary}</span></span><span>${done ? t("done") : t("open")}</span>`;
+    item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
+    list.append(item);
+  }
+  page.append(list, troubleWizard(), realCases());
+  return page;
+}
+
+function troubleWizard(): HTMLElement {
+  const box = el("section", "card");
+  const title = document.createElement("h2");
+  title.textContent = lang() === "tr" ? "Ne bozuldu?" : "What went wrong?";
+  const tree: Record<string, { tr: string; en: string; whyTr: string; whyEn: string; lessons: { id: string; tr: string; en: string }[] }> = {
+    big: {
+      tr: "Gruplar büyük",
+      en: "Groups are big",
+      whyTr: "Önce halka vidalarına, bipod yüküne ve doğal nişan noktasına bak.",
+      whyEn: "Check the ring screws, the bipod load, and natural point of aim first.",
+      lessons: [
+        { id: "loose-mount", tr: "Gevşek halka", en: "Loose rings" },
+        { id: "bipod", tr: "Bipod", en: "Bipod" },
+        { id: "npa", tr: "Doğal nişan", en: "Natural point of aim" },
+      ],
+    },
+    paper: {
+      tr: "Kâğıda değmiyor",
+      en: "Not hitting the paper",
+      whyTr: "Önce 25 m’de kâğıda gir. Sonra kule turunu ve yönünü kontrol et.",
+      whyEn: "Get on paper at 25 m first. Then check the turret turn and the arrow direction.",
+      lessons: [
+        { id: "bore", tr: "25 m namlu hattı", en: "25 m bore sight" },
+        { id: "turret-turns", tr: "Hocamın sıfırı", en: "The instructor’s zero" },
+        { id: "turret-dir", tr: "UP ve R", en: "UP and R" },
+      ],
+    },
+    shift: {
+      tr: "Sıfır kaydı",
+      en: "Zero shifts",
+      whyTr: "Susturucu, temizlik, yeni kutu, soğuk namlu ve kaymış dürbünü ayır.",
+      whyEn: "Separate the can, a cleaning, a new box, a cold bore, and a slipped scope.",
+      lessons: [
+        { id: "cold-confirm", tr: "Ertesi gün soğuk namlu", en: "Next-day cold bore" },
+        { id: "fouling", tr: "Temizlik", en: "Cleaning" },
+        { id: "ammo-lot", tr: "Yeni kutu", en: "New lot" },
+        { id: "witness", tr: "Tanık çizgisi", en: "Witness marks" },
+        { id: "suppressor", tr: "Susturucu", en: "Suppressor" },
+      ],
+    },
+  };
+  box.append(title);
+  for (const [id, choice] of Object.entries(tree)) {
+    box.append(
+      btn(lang() === "tr" ? choice.tr : choice.en, () => {
+        troublePick = id;
+        render();
+      }, troublePick === id ? "" : "quiet"),
+    );
+  }
+  const picked = troublePick ? tree[troublePick] : null;
+  if (picked) {
+    const why = document.createElement("p");
+    why.className = "note";
+    why.textContent = lang() === "tr" ? picked.whyTr : picked.whyEn;
+    box.append(why);
+    for (const lesson of picked.lessons) {
+      box.append(btn(lang() === "tr" ? lesson.tr : lesson.en, () => go(`/lesson/${lesson.id}`), "quiet"));
+    }
+  }
+  return box;
+}
+
+function realCases(): HTMLElement {
+  const box = el("section", "card");
+  const title = document.createElement("h2");
+  title.textContent = lang() === "tr" ? "Gerçek vakalar" : "Real cases";
+  box.append(title);
+  for (const item of REAL_CASES) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "lesson-item";
+    row.innerHTML = `<span><strong>${item.title[lang()]}</strong><br><span class="muted">${item.problem[lang()]}</span></span>`;
+    row.addEventListener("click", () => go(`/lesson/${item.lessonId}`));
+    box.append(row);
+  }
+  return box;
+}
+
+function rangePage(): HTMLElement {
+  const shell = el("div", `range-shell${state.leftHanded ? " lefty" : ""}${hudHidden ? " hud-hidden" : ""}`);
+  const coach = el("aside", "coach");
+  const lesson = session?.lessonId ? lessonById(session.lessonId) : null;
+  const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
+  coach.innerHTML = `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`;
+  if (session?.kind === "sandbox") {
+    const ammo = el("p", "muted");
+    ammo.textContent = t("unlimited");
+    coach.append(ammo);
+  }
+  if (session?.lastHit) {
+    const hit = el("p", "note");
+    hit.id = "hit-line";
+    hit.textContent = session.lastHit;
+    coach.append(hit);
+  }
+  if (session && (session.shots.length || session.review)) coach.append(groupCard());
+  if (session?.review) coach.append(reviewCard());
+  if (session?.lessonId === "fifty-hundred" || session?.lessonId === "wind") {
+    coach.append(ammoBox());
+  }
+  if (session?.lessonId === "turret-turns") coach.append(turretStoryPanel());
+  if (session?.lessonId === "fifty-hundred" && session.step === 0) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "diagram";
+    canvas.id = "traj";
+    coach.append(canvas);
+  }
+  const picture = lessonPicture(session?.lessonId, session?.step ?? 0);
+  if (picture) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "diagram";
+    canvas.id = "lesson-pic";
+    coach.append(canvas);
+  }
+  const lastShot = session?.shots.at(-1);
+  const paperNow = activeTarget();
+  const missedNow =
+    !!lastShot &&
+    (paperNow.kind === "steel"
+      ? Math.hypot(lastShot.xM, lastShot.yM) > paperNow.widthM / 2
+      : Math.abs(lastShot.xM) > paperNow.widthM / 2 || Math.abs(lastShot.yM) > paperNow.heightM / 2);
+  if (missedNow && lastShot && session) {
+    const side = document.createElement("canvas");
+    side.className = "diagram";
+    side.id = "miss-side";
+    const top = document.createElement("canvas");
+    top.className = "diagram";
+    top.id = "miss-top";
+    const why = el("p", "note");
+    why.textContent =
+      lang() === "tr"
+        ? `Iska. Yan görünüş yükseklik sapmasını, üst görünüş rüzgâr ve yan sapmayı gösterir. Son delik ${formatLengthM(lastShot.yM, state.units)} / ${formatLengthM(lastShot.xM, state.units)}.`
+        : `Miss. The side view shows the height error. The top view shows wind and lateral error. Last hole ${formatLengthM(lastShot.yM, state.units)} / ${formatLengthM(lastShot.xM, state.units)}.`;
+    coach.append(why, side, top);
+  }
+  if (showTrace && replay.samples.length) {
+    const trace = document.createElement("canvas");
+    trace.className = "diagram";
+    trace.id = "trace";
+    coach.append(trace);
+  }
+  if (session?.kind === "sandbox") coach.append(instrumentPanel());
+  if (session?.lessonId === "npa") {
+    coach.append(
+      btn(eyesShut ? (lang() === "tr" ? "Gözünü aç" : "Open your eyes") : lang() === "tr" ? "Gözünü kapat" : "Close your eyes", () => {
+        eyesShut = !eyesShut;
+        if (!eyesShut) eyeOffsetM = 0.008;
+        render();
+      }),
+    );
+    if (eyesShut) {
+      const shut = el("p", "note");
+      shut.textContent = lang() === "tr" ? "Gözler kapalı. Nefes ver, sonra aç." : "Eyes closed. Breathe out, then open them.";
+      coach.append(shut);
+    }
+  }
+  if (state.loadout.levelId) {
+    const bubble = el("p", "note");
+    const cant = residualCantDeg(state.loadout);
+    bubble.textContent =
+      lang() === "tr"
+        ? `Su terazisi: ${Math.abs(cant) < 0.6 ? "kabarcık ortada" : `kabarcık ${cant > 0 ? "sağa" : "sola"} kaçmış`}. Yatık tüfek uzakta vuruşu yana taşır.`
+        : `Bubble level: ${Math.abs(cant) < 0.6 ? "bubble centred" : `bubble off to the ${cant > 0 ? "right" : "left"}`}. A canted rifle walks the hit sideways at distance.`;
+    coach.append(bubble);
+  }
+  if (session?.lessonId === "suppressor") {
+    coach.append(
+      btn(
+        state.loadout.suppressorId || rifle.profile.suppressorPoiMoa
+          ? lang() === "tr"
+            ? "S44 takılı"
+            : "S44 mounted"
+          : lang() === "tr"
+            ? "S44’ü tak"
+            : "Mount the S44",
+        () => mountLessonCan(),
+        rifle.profile.suppressorPoiMoa ? "quiet" : "",
+      ),
+    );
+  }
+  if (boxNote) {
+    const box = el("p", "note");
+    box.textContent = boxNote;
+    coach.append(box);
+  }
+  if (session?.lessonId === "scope" && session.step === 5) {
+    const quiz = el("div", "quiz");
+    quiz.append(btn("UP", () => answerQuiz("up")), btn("DOWN", () => answerQuiz("down"), "quiet"));
+    coach.append(quiz);
+  }
+  if (session?.lessonId === "turret-dir") coach.append(directionDrill());
+  if (session?.lessonId === "focal-plane") coach.append(focalPlanePanel());
+  if (rifle.profile.reticle === "BDC-1 Quadplex" && rifle.profile.focalPlane === "SFP") {
+    const magTrue = rifle.profile.magTrue ?? rifle.profile.magMax;
+    if (Math.abs(rifle.mag - magTrue) > 0.2) {
+      const hold = el("p", "note");
+      const shown = sfpHoldError(2.75, rifle.mag, magTrue);
+      hold.textContent =
+        lang() === "tr"
+          ? `BDC çizgisi ${magTrue}× için. Şimdi ${rifle.mag.toFixed(1)}×. 200 m çizgisi hedefte yaklaşık ${shown.toFixed(1)} MOA tutar, 2,8 MOA değil.`
+          : `The BDC mark is cut for ${magTrue}×. Now ${rifle.mag.toFixed(1)}×. The 200 m mark holds about ${shown.toFixed(1)} MOA on the target, not 2.8 MOA.`;
+      coach.append(hold);
+    }
+  }
+  if (session?.lessonId === "travel") coach.append(travelReadout());
+  if (session?.lessonId === "cold-confirm" && session.shots.length === 1) {
+    const warn = el("p", "note");
+    warn.textContent =
+      lang() === "tr"
+        ? "Bu ilk soğuk atış. Kuleyi çevirme. Aynı nişanla iki atış daha."
+        : "That was the cold first shot. Do not turn the turrets. Fire two more with the same aim.";
+    coach.append(warn);
+  }
+  if (session?.lessonId === "bipod") {
+    coach.append(
+      btn(
+        state.loadout.bipodLoaded
+          ? lang() === "tr"
+            ? "Tüfek yüklü"
+            : "Rifle loaded"
+          : lang() === "tr"
+            ? "Tüfeği öne yasla"
+            : "Lean the rifle forward",
+        () => {
+          state.loadout = { ...state.loadout, bipodLoaded: true };
+          persist();
+          render();
+        },
+        state.loadout.bipodLoaded ? "quiet" : "",
+      ),
+      btn(lang() === "tr" ? "Tüfeği düzelt" : "Level the rifle", () => {
+        state.loadout = { ...state.loadout, bipodCantDeg: state.loadout.groundCantDeg };
+        rifle.cantDeg = residualCantDeg(state.loadout);
+        persist();
+        render();
+      }, "quiet"),
+    );
+  }
+  if (session?.lessonId === "mount") {
+    const lab = el("label", "field");
+    lab.innerHTML = `${lang() === "tr" ? "Retikül yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = "-12";
+    input.max = "12";
+    input.value = String(rifle.cantDeg);
+    input.addEventListener("input", () => {
+      rifle.cantDeg = Number(input.value);
+      lab.innerHTML = `${lang() === "tr" ? "Retikül yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
+      syncRange();
+    });
+    coach.append(lab, input);
+  }
+  if (state.guided) coach.append(guidedHud());
+  if (session?.measuring && session.shots.length) coach.append(measureReadout());
+
+  const coachActions = el("div", "row");
+  if (session?.kind === "lesson") {
+    coachActions.append(btn(t("continue"), onLessonContinue));
+    coachActions.append(
+      btn(lang() === "tr" ? "Bunu biliyorum" : "I know this", () => {
+        if (session?.lessonId) {
+          completeLesson(session.lessonId);
+          go("/academy");
+        }
+      }, "quiet"),
+    );
+  }
+  if (session?.shots.length) {
+    coachActions.append(
+      btn(lang() === "tr" ? "Namlu izi" : "Muzzle trace", () => {
+        showTrace = !showTrace;
+        render();
+      }, "quiet"),
+    );
+    coachActions.append(
+      btn(t("measure"), () => {
+        if (!session) return;
+        session.measuring = true;
+        if (!session.marker) session.marker = groupCentre(session.shots);
+        render();
+      }, "quiet"),
+    );
+  }
+  if (session?.kind === "sandbox" || session?.lessonId === "confirm") coachActions.append(btn(t("saveZero"), saveZero));
+  if (session?.kind === "sandbox") {
+    coachActions.append(
+      btn(t("newGroup"), () => {
+        if (!session) return;
+        session.prevShots = session.shots.slice();
+        session.shots = [];
+        session.marker = null;
+        session.measuring = false;
+        session.message = lang() === "tr" ? "Yeni grup. Mesafe, hedef ve rüzgâr senin." : "New group. Distance, target and wind are yours.";
+        session.detail = t("unlimited");
+        render();
+      }, "quiet"),
+    );
+  }
+  coach.append(coachActions);
+
+  const stage = el("section", "stage");
+  const wrap = el("div", "scope-wrap");
+  const gl = document.createElement("canvas");
+  gl.id = "world";
+  const overlay = document.createElement("canvas");
+  overlay.id = "reticle";
+  overlay.className = "reticle";
+  const edge = el("div", "edge");
+  edge.innerHTML = "<span id='breath-edge'></span>";
+  wrap.append(gl, overlay, edge);
+  const bar = el("div", "stage-bar");
+  const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
+  for (const m of distances) {
+    bar.append(btn(rangeLabel(m), () => setDistance(m), session && Math.abs(session.distanceM - m) < 0.6 ? "" : "quiet"));
+  }
+  const viewBtn = btn(laneView ? t("scopeView") : t("laneView"), () => {
+    laneView = !laneView;
+    render();
+  }, "quiet");
+  viewBtn.title = t("laneHint");
+  bar.append(viewBtn);
+  const mag = document.createElement("input");
+  mag.type = "range";
+  mag.min = String(rifle.profile.magMin);
+  mag.max = String(rifle.profile.magMax);
+  mag.step = "0.5";
+  mag.value = String(rifle.mag);
+  mag.setAttribute("aria-label", "Magnification");
+  mag.addEventListener("input", () => {
+    rifle.mag = Number(mag.value);
+    playMagRing();
+    syncRange();
+    paintFocalLesson();
+  });
+  const para = document.createElement("input");
+  para.type = "range";
+  para.min = "25";
+  para.max = "300";
+  para.step = "25";
+  para.value = String(Math.round(rifle.profile.parallaxFixedM ?? rifle.parallaxM));
+  para.disabled = Boolean(rifle.profile.parallaxFixedM);
+  para.title = rifle.profile.parallaxFixedM
+    ? lang() === "tr"
+      ? "Bu dürbünde netlik düğmesi yok. Netlik yaklaşık 100 m’ye ayarlı."
+      : "This scope has no distance sharpness knob. It is set sharp at about 100 m."
+    : "Parallax";
+  para.setAttribute("aria-label", "Parallax");
+  para.addEventListener("input", () => {
+    if (rifle.profile.parallaxFixedM) return;
+    rifle.parallaxM = Number(para.value);
+  });
+  const fireBtn = btn(`${t("fire")} · ${t("fireHint")}`, () => undefined);
+  fireBtn.classList.add("fire");
+  fireBtn.title = `${t("holdFire")} · ${t("hudHint")}`;
+  fireBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (session?.lessonId === "safety") return;
+    replay = emptyReplay();
+    beginPress(shooter);
+  });
+  const release = () => {
+    if (!shooter.pressing) return;
+    const result = releasePress(shooter, performance.now());
+    if (result.broke) breakShot(result.quality);
+    else if (session) {
+      session.message = lang() === "tr" ? "Tetik kırılmadı. Basılı tut, sonra bırak." : "The trigger did not break. Hold, then release.";
+      paintCoach();
+    }
+  };
+  fireBtn.addEventListener("pointerup", release);
+  fireBtn.addEventListener("pointerleave", release);
+  const eye = document.createElement("input");
+  eye.type = "range";
+  eye.min = "-8";
+  eye.max = "8";
+  eye.step = "1";
+  eye.value = String(eyeOffsetM * 1000);
+  eye.setAttribute("aria-label", t("eye"));
+  eye.addEventListener("input", () => {
+    eyeOffsetM = (Number(eye.value) / 1000) * state.sensitivity;
+  });
+  const relief = document.createElement("input");
+  relief.type = "range";
+  relief.min = "0";
+  relief.max = "100";
+  relief.value = String(Math.round(eyeRelief * 100));
+  relief.setAttribute("aria-label", lang() === "tr" ? "Göz mesafesi" : "Eye relief");
+  relief.addEventListener("input", () => {
+    eyeRelief = Number(relief.value) / 100;
+  });
+  const diop = document.createElement("input");
+  diop.type = "range";
+  diop.min = "-2";
+  diop.max = "2";
+  diop.step = "0.25";
+  diop.value = String(diopter);
+  diop.setAttribute("aria-label", lang() === "tr" ? "Diyopter" : "Diopter");
+  diop.addEventListener("input", () => {
+    diopter = Number(diop.value);
+  });
+  bar.append(
+    fireBtn,
+    mag,
+    para,
+    eye,
+    labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
+    labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
+  );
+  if (rifle.profile.reticle === "Hellfire Quadplex") {
+    const light = document.createElement("input");
+    light.type = "range";
+    light.min = "0";
+    light.max = "100";
+    light.value = String(Math.round(illum * 100));
+    light.setAttribute("aria-label", lang() === "tr" ? "Artı ışığı" : "Reticle light");
+    light.addEventListener("input", () => {
+      illum = Number(light.value) / 100;
+    });
+    bar.append(labeled(lang() === "tr" ? "Artı ışığı" : "Reticle light", light));
+  }
+  if (session?.kind === "sandbox") {
+    bar.append(targetSelect(), groupSizeSelect(), supportToggles(), timeSelect(), positionSelect());
+    bar.append(
+      btn(lang() === "tr" ? "Kutu testi" : "Box test", () => runBoxTest(), "quiet"),
+      btn(lang() === "tr" ? "Namlu temiz" : "Bore just cleaned", () => {
+        cleanBarrel(barrel);
+        session!.message = lang() === "tr" ? "Namlu temiz. İlk bir iki atış başka yere gidebilir. Kuleye dokunma." : "Bore just cleaned. The first shot or two may print elsewhere. Do not touch the turrets.";
+        paintCoach();
+      }, "quiet"),
+    );
+    const temp = document.createElement("input");
+    temp.type = "range";
+    temp.min = "-15";
+    temp.max = "30";
+    temp.value = String(state.powderTempC);
+    temp.setAttribute("aria-label", lang() === "tr" ? "Barut sıcaklığı" : "Powder temperature");
+    temp.addEventListener("change", () => {
+      state.powderTempC = Number(temp.value);
+      persist();
+    });
+    bar.append(temp);
+  }
+  stage.append(wrap, bar);
+  const replayBox = el("div", "replay");
+  replayBox.id = "replay";
+  stage.append(replayBox);
+
+  const turret = el("aside", "turret-col");
+  turret.append(turretPanel());
+  shell.append(coach, stage, turret);
+  bindScope(gl);
+  return shell;
+}
+
+function guidedHud(): HTMLElement {
+  const box = el("div", "hud");
+  box.id = "hud";
+  box.innerHTML = `<div>${t("breath")} <span id="breath-label"></span></div><div class="meter" id="breath-meter"><span></span></div><div>${t("pulse")}</div><div class="meter" id="pulse-meter"><span></span></div><div>${t("trigger")}</div><div class="meter" id="trigger-meter"><span></span></div>`;
+  return box;
+}
+
+function directionDrill(): HTMLElement {
+  const box = el("div", "quiz");
+  const prompt = el("p", "note");
+  if (dirAnswered === 0) {
+    prompt.textContent = lang() === "tr" ? "Grup alçak. Hangi yöne çevirirsin?" : "The group is low. Which way do you turn?";
+    box.append(prompt, btn("UP", () => answerDirection("up")), btn("DOWN", () => answerDirection("down"), "quiet"));
+  } else if (dirAnswered === 1) {
+    prompt.textContent = lang() === "tr" ? "Grup sağda. Hangi yöne çevirirsin?" : "The group is on the right. Which way do you turn?";
+    box.append(prompt, btn("R", () => answerDirection("r"), "quiet"), btn(lang() === "tr" ? "Sola" : "Left", () => answerDirection("left")));
+  } else {
+    prompt.textContent = lang() === "tr" ? "İki yön de doğru. Ok, vuruşun gideceği yönü söyler." : "Both directions are right. The arrow says where the hit will move.";
+    box.append(prompt);
+  }
+  return box;
+}
+
+function answerDirection(ans: string): void {
+  if (!session) return;
+  if (dirAnswered === 0 && ans === "up") {
+    dirAnswered = 1;
+    session.detail = lang() === "tr" ? "Doğru. Alçak vuruşta UP." : "Right. A low hit needs UP.";
+  } else if (dirAnswered === 1 && ans === "left") {
+    dirAnswered = 2;
+    session.detail = lang() === "tr" ? "Doğru. Sağdaki vuruş için R’nin tersine, sola." : "Right. A hit on the right needs left, the opposite of R.";
+  } else {
+    session.detail = lang() === "tr" ? "Ok, vuruşun gideceği yönü söyler. Alçaksa UP. Sağdaysa sola." : "The arrow says where the hit will move. Low needs UP. Right needs left.";
+  }
+  render();
+}
+
+function focalPlanePanel(): HTMLElement {
+  const box = el("div", "focal-pair");
+  for (const side of ["sfp", "ffp"] as const) {
+    const cell = el("div", "focal-cell");
+    const label = document.createElement("p");
+    label.textContent =
+      side === "sfp"
+        ? lang() === "tr"
+          ? "Whiskey3 · ikinci düzlem"
+          : "Whiskey3 · second focal plane"
+        : lang() === "tr"
+          ? "Birinci düzlem"
+          : "First focal plane";
+    const canvas = document.createElement("canvas");
+    canvas.className = "diagram";
+    canvas.dataset.focal = side;
+    cell.append(label, canvas);
+    box.append(cell);
+  }
+  return box;
+}
+
+function paintFocalLesson(): void {
+  if (session?.lessonId !== "focal-plane") return;
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-focal]")) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) continue;
+    const w = canvas.clientWidth || 240;
+    const h = canvas.clientHeight || 120;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#d7e0c8";
+    ctx.fillRect(0, 0, w, h);
+    const mag = rifle.mag;
+    const paper = 28 * (mag / 4);
+    ctx.fillStyle = "#f7f1e4";
+    ctx.fillRect(w / 2 - paper / 2, h / 2 - paper / 2, paper, paper);
+    const ffp = canvas.dataset.focal === "ffp";
+    const pxPerM = paper / 0.26;
+    paintReticle(ctx, w / 2, h / 2, Math.min(w, h) * 0.42, "BDC-1 Quadplex", 0, {
+      focalPlane: ffp ? "FFP" : "SFP",
+      mag,
+      magMax: 7,
+      magTrue: 7,
+      pxPerM,
+      distanceM: 100,
+      illuminated: false,
+      illum: 0,
+    });
+  }
+}
+
+function travelReadout(): HTMLElement {
+  const box = el("div", "note");
+  const max = halfTravelClicks(rifle.profile.clickValue, rifle.profile.travelMoa ?? 90);
+  const extra = Math.round((rifle.profile.baseCantMoa ?? 0) / rifle.profile.clickValue);
+  const upLeft = max + extra - rifle.elevClicks;
+  const need = impactFromZero(
+    { load: loadFromProfile(rifle.profile), sightHeightM: rifle.profile.sightHeightIn * 0.0254, zeroRangeM: 100 },
+    300,
+  );
+  const needMoa = offsetToMoa(-need.yM, 300);
+  box.textContent =
+    lang() === "tr"
+      ? `100 m sıfırdan 300 m için yaklaşık ${needMoa.toFixed(1)} MOA yukarı gerekir. Kalan yukarı yol: ${upLeft} tık. 20 MOA taban yukarı yolu uzatır.`
+      : `From a 100 m zero, 300 m needs about ${needMoa.toFixed(1)} MOA up. Up travel left: ${upLeft} clicks. A 20 MOA base leaves more upward travel.`;
+  const wrap = el("div", "travel-readout");
+  wrap.append(box);
+  wrap.append(
+    btn(lang() === "tr" ? "20 MOA taban tak" : "Fit a 20 MOA base", () => {
+      rifle.profile = profileFromLoadout({ ...state.loadout, mountId: "mount-20moa" });
+      saveMechanicalZero(rifle, 100);
+      if (session) {
+        session.distanceM = 300;
+        session.shots = [];
+        session.message =
+          lang() === "tr"
+            ? "20 MOA taban takıldı. Sıfır silindi, 100 m’de yeniden sıfırlandı. Şimdi 300 m için yukarı yol kaldı."
+            : "The 20 MOA base is on. The old zero was cleared and reset at 100 m. Up travel remains for 300 m.";
+      }
+      render();
+    }, "quiet"),
+  );
+  return wrap;
+}
+
+function answerQuiz(ans: string): void {
+  if (!session) return;
+  if (ans === "up") {
+    session.detail = t("dialUpYes");
+    completeLesson("scope");
+  } else session.detail = t("dialDownNo");
+  render();
+}
+
+function turretStoryPanel(): HTMLElement {
+  const box = el("div", "turret-story");
+  const step = session?.step ?? 0;
+  const cap = el("p", "note");
+  cap.textContent = capLine();
+  box.append(cap);
+  if (step === 1) {
+    box.append(btn(lang() === "tr" ? "Kuleyi sonuna kadar çevir" : "Turn the turret to the stop", () => {
+      applyDial(rifle, elevStop() - rifle.elevClicks, 0);
+      if (session) {
+        session.step = 2;
+        session.message = coachLine("turret-turns", 2, lang());
+        session.detail = lessonDetail("turret-turns", 2);
+      }
+      render();
+    }));
+  }
+  if (step === 2) {
+    box.append(btn(lang() === "tr" ? "Gördüğün ilk 0’a dön" : "Turn back to the first 0", () => {
+      applyDial(rifle, storyFirstZero() - rifle.elevClicks, 0);
+      settleTurret(rifle);
+      if (session) {
+        session.step = 3;
+        session.shots = [];
+        session.message = coachLine("turret-turns", 3, lang());
+        session.detail = lessonDetail("turret-turns", 3);
+      }
+      render();
+    }));
+  }
+  if (step >= 4) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "cutaway";
+    canvas.id = "turret-cut";
+    box.append(canvas);
+  }
+  if (step === 5) {
+    box.append(btn(lang() === "tr" ? "Son durağa dön" : "Return to the end stop", () => {
+      applyDial(rifle, elevStop() - rifle.elevClicks, 0);
+      render();
+    }, "quiet"));
+  }
+  if (step >= 7) box.append(turretNotebookCard());
+  return box;
+}
+
+function turretNotebookCard(): HTMLElement {
+  const card = el("article", "card");
+  const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+  const known = turnsAndClicksFromStop(0, elevStop(), per);
+  const title = document.createElement("h3");
+  title.textContent = lang() === "tr" ? "Kule defteri" : "Turret notebook";
+  const help = document.createElement("p");
+  help.textContent =
+    lang() === "tr"
+      ? `Bu tezgahta 50 m sıfır, alt duraktan ${known.turns} tur + ${known.clicks} tık uzakta. Kendi tüfeğin için sayıyı sen yaz.`
+      : `On this bench the 50 m zero is ${known.turns} turns + ${known.clicks} clicks from the down stop. Write the number for your own rifle.`;
+  const turns = document.createElement("input");
+  turns.type = "number";
+  turns.min = "0";
+  turns.value = String(state.turretNotebook?.turns ?? known.turns);
+  const clicks = document.createElement("input");
+  clicks.type = "number";
+  clicks.min = "0";
+  clicks.value = String(state.turretNotebook?.clicks ?? known.clicks);
+  const note = document.createElement("input");
+  note.value = state.turretNotebook?.note ?? "";
+  note.placeholder = lang() === "tr" ? "Tüfek ve sıfır notu" : "Rifle and zero note";
+  card.append(
+    title,
+    help,
+    labeled(lang() === "tr" ? "Duraktan tur" : "Turns from the stop", turns),
+    labeled(lang() === "tr" ? "Artı tık" : "Plus clicks", clicks),
+    labeled(lang() === "tr" ? "Not" : "Note", note),
+    btn(lang() === "tr" ? "Deftere yaz" : "Write it down", () => {
+      state.turretNotebook = {
+        turns: Number(turns.value) || 0,
+        clicks: Number(clicks.value) || 0,
+        stop: "down",
+        zeroM: 50,
+        note: note.value,
+      };
+      persist();
+      render();
+    }),
+  );
+  return card;
+}
+
+function onLessonContinue(): void {
+  if (!session?.lessonId) return;
+  if (session.review) {
+    go(session.lessonId === "confirm" ? "/dope" : "/academy");
+    return;
+  }
+  const id = session.lessonId;
+  if (id === "turret-turns") {
+    if (session.step === 0) {
+      session.step = 1;
+      session.message = coachLine(id, 1, lang());
+      session.detail = lessonDetail(id, 1);
+      render();
+      return;
+    }
+    if (session.step === 3 && session.shots.length >= 1) {
+      session.step = 4;
+      session.message = coachLine(id, 4, lang());
+      session.detail = lessonDetail(id, 4);
+      render();
+      return;
+    }
+    if (session.step === 4) {
+      session.step = 5;
+      session.shots = [];
+      session.message = coachLine(id, 5, lang());
+      session.detail = lessonDetail(id, 5);
+      render();
+      return;
+    }
+    if (session.step === 5 && rifle.elevClicks === 0) {
+      session.step = 6;
+      session.shots = [];
+      session.message = coachLine(id, 6, lang());
+      session.detail = lessonDetail(id, 6);
+      render();
+      return;
+    }
+    if (session.step === 5) {
+      session.message = lang() === "tr" ? "Henüz gerçek sıfırda değilsin. Duraktan turları say." : "You are not on the true zero yet. Count the turns from the stop.";
+      render();
+      return;
+    }
+    if (session.step === 6 && session.shots.length >= 3) {
+      session.step = 7;
+      session.message = coachLine(id, 7, lang());
+      session.detail = lessonDetail(id, 7);
+      render();
+      return;
+    }
+    if (session.step >= 7) {
+      completeLesson(id);
+      render();
+      return;
+    }
+    session.message = lang() === "tr" ? "Önce bu adımdaki işi yap." : "Do this step first.";
+    render();
+    return;
+  }
+  if (id === "turret-dir") {
+    if (dirAnswered < 2) {
+      session.message = lang() === "tr" ? "Önce iki soruyu cevapla." : "Answer both questions first.";
+      render();
+      return;
+    }
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "cold-confirm") {
+    if (session.shots.length < 3) {
+      session.message = lang() === "tr" ? "Soğuk namludan sonra üç atışlık grup at. Tek atışı kovalama." : "After the cold bore, fire a three-shot group. Do not chase one shot.";
+      render();
+      return;
+    }
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "reindex" || id === "powder-temp" || id === "npa" || id === "mirage" || id === "fouling" || id === "ammo-lot" || id === "loose-mount" || id === "zero-stop" || id === "witness" || id === "travel" || id === "focal-plane") {
+    const last = coachLine(id, 99, lang());
+    const here = coachLine(id, session.step, lang());
+    if (here !== last || session.step < 1) {
+      session.step += 1;
+      if (id === "loose-mount" && session.step === 2) looseMount = false;
+      if (id === "npa" && session.step === 1) {
+        eyesShut = false;
+        rifle.cantDeg = 0;
+        eyeOffsetM = 0;
+      }
+      session.message = coachLine(id, session.step, lang());
+      session.detail = lessonDetail(id, session.step);
+      render();
+      return;
+    }
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "safety" && session.step < 2) {
+    session.step += 1;
+    session.message = coachLine(id, session.step, lang());
+    render();
+    return;
+  }
+  if (id === "safety" && session.step === 2) {
+    completeLesson(id);
+    render();
+    return;
+  }
+  if ((id === "scope" && session.step < 5) || (id === "wind" && session.step < 2) || (id === "mount" && session.step === 0) || (id === "bipod" && session.step < 2 && session.shots.length === 0)) {
+    session.step += 1;
+    if (id === "scope" && session.step === 3) {
+      session.distanceM = 50;
+      eyeOffsetM = 0.006;
+    }
+    if (id === "scope" && session.step === 4) {
+      session.distanceM = 200;
+      eyeOffsetM = 0.006;
+    }
+    session.message = coachLine(id, session.step, lang());
+    session.detail = lessonDetail(id, session.step);
+    render();
+    return;
+  }
+  if (id === "bore" && session.shots.length >= 1) {
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "groups" && session.shots.length >= 5) {
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "measure" || (id === "clicks" && session.step === 0)) {
+    if (session.shots.length < 3) {
+      session.message = t("needGroup");
+      render();
+      return;
+    }
+    if (id === "clicks") {
+      session.detail = lessonDetail(id, 0);
+      render();
+      return;
+    }
+    if (session.marker) {
+      const truth = groupCentre(session.shots);
+      const err = Math.hypot(session.marker.xM - truth.xM, session.marker.yM - truth.yM);
+      if (err < 0.02) {
+        completeLesson(id);
+        session.detail = currentGroupLine();
+      } else session.message = t("markerOff");
+      render();
+      return;
+    }
+  }
+  if (id === "fifty-hundred" && session.step === 0) {
+    session.step = 1;
+    session.distanceM = 100;
+    session.shots = [];
+    saveMechanicalZero(rifle, 50);
+    rifle.parallaxM = rifle.profile.parallaxFixedM ?? 100;
+    session.message = coachLine(id, 1, lang());
+    session.detail = lessonDetail(id, 1);
+    render();
+    return;
+  }
+  if (id === "confirm" && session.step === 1) {
+    saveMechanicalZero(rifle, 100);
+    session.step = 2;
+    session.message = coachLine(id, 2, lang());
+    render();
+    return;
+  }
+  if (id === "suppressor" && session.step === 0) {
+    if (!rifle.profile.suppressorPoiMoa) {
+      session.message = lang() === "tr" ? "Önce S44’ü tak." : "Mount the S44 first.";
+      render();
+      return;
+    }
+    session.step = 1;
+    session.shots = [];
+    session.message = coachLine(id, 1, lang());
+    render();
+    return;
+  }
+  if (id === "suppressor" && session.step === 2) {
+    saveMechanicalZero(rifle, session.distanceM);
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (id === "confirm" && session.step === 2) {
+    session.notes = session.notes || (lang() === "tr" ? "Sıfır doğrulandı, kapaklar sıfırlandı." : "Confirmed zero, caps reset.");
+    saveZero();
+    completeLesson(id);
+    render();
+    return;
+  }
+  if (state.lessonsDone.includes(id)) {
+    session.review = true;
+    render();
+  }
+}
+
+function clockHour(xM: number, yM: number): number {
+  const deg = (Math.atan2(xM, yM) * 180) / Math.PI;
+  const hour = Math.round(((deg + 360) % 360) / 30);
+  return hour === 0 ? 12 : hour;
+}
+
+function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = "#f6f1e6";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(70,90,120,0.35)";
+  for (let i = 0; i <= 8; i++) {
+    const p = (i / 8) * w;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, h);
+    ctx.moveTo(0, p);
+    ctx.lineTo(w, p);
+    ctx.stroke();
+  }
+  const paper = paperSize();
+  const plot = (list: Shot[], color: string, fill: boolean) => {
+    for (const shot of list) {
+      const x = w / 2 + (shot.xM / paper.w) * w;
+      const y = h / 2 - (shot.yM / paper.h) * h;
+      ctx.beginPath();
+      ctx.arc(x, y, fill ? 4 : 3, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      if (fill) ctx.fill();
+      else ctx.stroke();
+    }
+  };
+  if (state.bestGroup && session && state.bestGroup.distanceM === session.distanceM) {
+    plot(state.bestGroup.shots, state.colorblind ? "#1f4e79" : "#a67c3d", false);
+  }
+  plot(prev, "#8a8174", false);
+  plot(shots, state.colorblind ? "#1f4e79" : "#1c1914", true);
+  if (shots.length) {
+    const c = groupCentre(shots);
+    const x = w / 2 + (c.xM / paper.w) * w;
+    const y = h / 2 - (c.yM / paper.h) * h;
+    ctx.strokeStyle = "#1f4e79";
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y);
+    ctx.lineTo(x + 7, y);
+    ctx.moveTo(x, y - 7);
+    ctx.lineTo(x, y + 7);
+    ctx.stroke();
+  }
+}
+
+function groupCard(): HTMLElement {
+  const box = el("article", "group-card");
+  const canvas = document.createElement("canvas");
+  canvas.width = 220;
+  canvas.height = 220;
+  canvas.className = "group-plot";
+  drawGroup(canvas, session?.shots ?? [], []);
+  const last = session?.shots.at(-1);
+  const size = session && session.shots.length ? extremeSpreadM(session.shots) : 0;
+  const moa = session && session.shots.length ? offsetToMoa(size, session.distanceM) : 0;
+  const centre = session && session.shots.length ? groupCentre(session.shots) : null;
+  box.append(canvas);
+  const text = document.createElement("p");
+  text.textContent = last
+    ? `${t("closeup")}: ${formatLengthM(last.yM, state.units)} / ${formatLengthM(last.xM, state.units)}`
+    : t("groupCard");
+  box.append(text);
+  if (session && session.shots.length >= 2 && centre) {
+    const line = document.createElement("p");
+    line.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""} · ${clockHour(centre.xM, centre.yM)}`;
+    box.append(line);
+  }
+  if (state.bestGroup) {
+    const ghost = document.createElement("p");
+    ghost.className = "muted";
+    ghost.textContent =
+      lang() === "tr"
+        ? `En iyi grup hayaleti: ${formatLengthM(state.bestGroup.spreadM, state.units)}`
+        : `Best-group ghost: ${formatLengthM(state.bestGroup.spreadM, state.units)}`;
+    box.append(ghost);
+  }
+  box.append(
+    btn(lang() === "tr" ? "Grubu resim kaydet" : "Save group picture", () => {
+      const link = document.createElement("a");
+      link.download = "zero-book-group.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }, "quiet"),
+  );
+  return box;
+}
+
+function reviewCard(): HTMLElement {
+  const box = el("article", "review-card");
+  const title = document.createElement("h3");
+  title.textContent = t("progress");
+  box.append(title);
+  if (session?.prevShots.length) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 220;
+    canvas.height = 220;
+    canvas.className = "group-plot";
+    drawGroup(canvas, session.shots, session.prevShots);
+    const cap = document.createElement("p");
+    cap.textContent = t("beforeAfter");
+    box.append(cap, canvas);
+  }
+  for (const note of analyzeGroup(session?.shots.length ? session.shots : session?.prevShots ?? [])) {
+    const p = document.createElement("p");
+    p.textContent = note[lang()];
+    box.append(p);
+  }
+  const done = document.createElement("p");
+  done.className = "muted";
+  done.textContent = `${state.lessonsDone.length} / ${LESSONS.length}`;
+  box.append(done);
+  return box;
+}
+
+function paintHitCard(): void {
+  const line = document.querySelector("#hit-line");
+  if (line && session) line.textContent = session.lastHit;
+}
+
+function measureReadout(): HTMLElement {
+  const box = el("div", "note ok");
+  if (!session?.marker || !session.shots.length) {
+    box.textContent = lang() === "tr" ? "Mavi artıyı grup merkezine sürükle." : "Drag the blue cross to the group centre.";
+    return box;
+  }
+  const rangeM = session.distanceM;
+  const ang =
+    rifle.profile.unit === "MOA"
+      ? `${offsetToMoa(session.marker.yM, rangeM).toFixed(2)} MOA / ${offsetToMoa(session.marker.xM, rangeM).toFixed(2)} MOA`
+      : `${offsetToMrad(session.marker.yM, rangeM).toFixed(2)} MRAD / ${offsetToMrad(session.marker.xM, rangeM).toFixed(2)} MRAD`;
+  box.textContent = `${formatLengthM(session.marker.yM, state.units)} · ${formatLengthM(session.marker.xM, state.units)} · ${ang} · ${formatLengthM(extremeSpreadM(session.shots), state.units)}`;
+  return box;
+}
+
+function turretPanel(): HTMLElement {
+  const box = el("div", "turret");
+  box.innerHTML = `<h3>${lang() === "tr" ? "Yükseklik" : "Elevation"}</h3>`;
+  box.append(drum("elev"));
+  const h3 = document.createElement("h3");
+  h3.textContent = lang() === "tr" ? "Yan" : "Windage";
+  box.append(h3, drum("wind"));
+  const cap = el("p", "note");
+  cap.textContent = capLine();
+  box.append(cap);
+  const meta = el("p", "muted");
+  const clickCm = clickTravelAtRange({ unit: rifle.profile.unit, clickValue: rifle.profile.clickValue }, 100, state.units);
+  meta.textContent =
+    lang() === "tr"
+      ? `Bir tık 100 m’de ${clickCm} · ${rifle.mag.toFixed(1)}× · ${rifle.profile.bulletWeightGr} gr`
+      : `One click is ${clickCm} at 100 m · ${rifle.mag.toFixed(1)}× · ${rifle.profile.bulletWeightGr} gr`;
+  box.append(meta);
+  box.append(
+    btn(t("undo"), () => {
+      undoDial(rifle);
+      refreshTurretReadouts();
+    }, "quiet"),
+  );
+  if (session && session.shots.length >= 2) {
+    const line = el("p", "note");
+    line.textContent = currentGroupLine();
+    box.append(line);
+    const why = btn(lang() === "tr" ? "Neden?" : "Why?", () => {
+      const note = analyzeGroup(session?.shots ?? [])[0];
+      line.textContent = note ? note[lang()] : currentGroupLine();
+    }, "quiet");
+    box.append(why);
+    const size = extremeSpreadM(session.shots);
+    const moa = offsetToMoa(size, session.distanceM);
+    const card = el("p", "note ok");
+    card.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""}`;
+    box.append(card);
+  }
+  box.append(
+    btn(lang() === "tr" ? "Rüzgâr sayısı" : "Wind numbers", () => {
+      meta.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
+    }, "quiet"),
+    btn(lang() === "tr" ? "Tık nedir?" : "What is a click?", () => {
+      window.alert(
+        lang() === "tr"
+          ? "Bir tık, düğmenin bir çıt sesidir. Bu dürbünde bir tık 100 m’de yaklaşık 1,5 cm, 50 m’de yaklaşık 0,7 cm yürür."
+          : "A click is one notch of the knob. On this scope one click moves about 1.5 cm at 100 m and about 0.7 cm at 50 m.",
+      );
+    }, "quiet"),
+  );
+  if (session?.kind === "sandbox" || session?.lessonId === "wind") {
+    const lab = el("label", "field");
+    lab.textContent = t("wind");
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = "0";
+    input.max = "8";
+    input.step = "0.5";
+    input.value = String(wind.speedMps);
+    input.addEventListener("input", () => {
+      wind.speedMps = Number(input.value);
+      syncRange();
+    });
+    box.append(lab, input);
+  }
+  return box;
+}
+
+function drum(axis: "elev" | "wind"): HTMLElement {
+  const wrap = el("div", "drum");
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.textContent = "−";
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+  const read = document.createElement("button");
+  read.type = "button";
+  read.className = "readout";
+  const value = axis === "elev" ? rifle.elevClicks : rifle.windClicks;
+  const dir = axis === "elev" ? (value > 0 ? "UP" : value < 0 ? "DOWN" : "0") : value > 0 ? "R" : value < 0 ? "L" : "0";
+  const perRev = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+  const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
+  read.textContent = hideTurns ? `${repeatingMark(value, perRev)}` : `${dir} ${Math.abs(value)} · ${Math.floor(Math.abs(value) / perRev)}`;
+  const step = axis === "elev" ? (d: number) => applyTypedOrDelta(d, 0) : (d: number) => applyTypedOrDelta(0, d);
+  bindHold(minus, () => step(-1));
+  bindHold(plus, () => step(1));
+  read.addEventListener("click", () => {
+    const typed = window.prompt(lang() === "tr" ? "Klik yaz. + UP veya + R." : "Type clicks. + is UP or RIGHT.", String(value));
+    if (typed == null) return;
+    const n = Number(typed);
+    if (!Number.isFinite(n)) return;
+    if (axis === "elev") applyTypedOrDelta(Math.round(n) - rifle.elevClicks, 0);
+    else applyTypedOrDelta(0, Math.round(n) - rifle.windClicks);
+  });
+  wrap.append(minus, read, plus);
+  return wrap;
+}
+
+function bindHold(button: HTMLButtonElement, fn: () => void): void {
+  const start = () => {
+    fn();
+    holdTimer = window.setInterval(fn, 140);
+  };
+  const stop = () => {
+    if (holdTimer) window.clearInterval(holdTimer);
+    holdTimer = null;
+  };
+  button.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    start();
+  });
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+}
+
+function bindScope(canvas: HTMLCanvasElement): void {
+  const move = (e: PointerEvent) => {
+    if (!session?.measuring || !world) return;
+    const hit = world.pointerToTarget(e.clientX, e.clientY);
+    if (!hit) return;
+    session.marker = hit;
+    syncRange();
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!session?.measuring) return;
+    canvas.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.buttons) move(e);
+  });
+}
+
+function mountWorld(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>("#world");
+  if (!canvas) return;
+  world = new RangeWorld(canvas);
+  if (!world.ok) {
+    const note = document.createElement("p");
+    note.className = "note warn";
+    note.textContent = lang() === "tr" ? "Bu tarayıcı 3B poligonu açamadı." : "This browser could not open the 3D range.";
+    canvas.replaceWith(note);
+    world = null;
+    return;
+  }
+  world.resize();
+  syncRange();
+}
+
+function activeTarget() {
+  return targetById(session?.lessonId === "turret-turns" ? "zero" : state.targetId);
+}
+
+function paperSize() {
+  const paper = activeTarget();
+  return { w: paper.widthM, h: paper.heightM };
+}
+
+function syncRange(): void {
+  if (!world || !session) return;
+  if (session.lessonId !== "mount") rifle.cantDeg = residualCantDeg(state.loadout);
+  const paper = paperSize();
+  const kind = activeTarget().id as PaperKind;
+  world.setView({
+    mapId: session.kind === "lesson" ? "club" : state.mapId,
+    distanceM: session.distanceM,
+    mag: rifle.mag,
+    shots: session.shots,
+    marker: session.marker,
+    cantDeg: rifle.cantDeg,
+    windMps: wind.speedMps,
+    windClock: wind.clock,
+    flash: session.flash,
+    paperW: paper.w,
+    paperH: paper.h,
+    paperKind: kind,
+    eyeOffsetM,
+    laneView,
+    timeOfDay: state.timeOfDay,
+  });
+}
+
+function groupSizeSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", t("groupSize"));
+  for (const n of [2, 3, 5] as const) {
+    const opt = document.createElement("option");
+    opt.value = String(n);
+    opt.textContent = `${t("groupSize")} ${n}`;
+    if (state.groupSize === n) opt.selected = true;
+    select.append(opt);
+  }
+  select.addEventListener("change", () => {
+    state.groupSize = Number(select.value) as 2 | 3 | 5;
+    persist();
+  });
+  return select;
+}
+
+function targetSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", t("target"));
+  for (const target of TARGETS) {
+    const opt = document.createElement("option");
+    opt.value = target.id;
+    opt.textContent = target.name[lang()];
+    if (target.id === state.targetId) opt.selected = true;
+    select.append(opt);
+  }
+  select.addEventListener("change", () => {
+    state.targetId = select.value as typeof state.targetId;
+    persist();
+    syncRange();
+  });
+  return select;
+}
+
+function supportToggles(): HTMLElement {
+  const box = el("div", "row");
+  for (const key of ["bipod", "rearBag", "sling"] as const) {
+    const label = key === "bipod" ? t("bipod") : key === "rearBag" ? t("bag") : t("sling");
+    box.append(
+      btn(`${label}${state[key] ? " ✓" : ""}`, () => {
+        state[key] = !state[key];
+        if (key === "bipod") state.loadout = { ...state.loadout, bipodId: state.bipod ? state.loadout.bipodId ?? "magpul-mag933" : null };
+        persist();
+        render();
+      }, state[key] ? "" : "quiet"),
+    );
+  }
+  return box;
+}
+
+function paintCoach(): void {
+  const msg = document.querySelector(".coach-msg");
+  const detail = document.querySelector(".coach-detail");
+  if (msg && session) msg.textContent = session.message;
+  if (detail && session) detail.textContent = session.detail;
+  const more = document.querySelector<HTMLDetailsElement>(".coach-more");
+  if (more && session?.shots.length) more.open = session.shots.length >= state.groupSize;
+}
+
+function lessonPicture(id: string | undefined, step: number): LessonPicture | null {
+  if (id === "scope" && step <= 1) return "click";
+  if (id === "scope" && step === 2) return "zoom";
+  if (id === "scope" && (step === 3 || step === 4)) return "eye";
+  if (id === "clicks") return "click";
+  if (id === "fifty-hundred" && step >= 2) return "click";
+  if (id === "bipod") return "load";
+  if (id === "turret-dir") return "direction";
+  if (id === "zero-stop") return "oring";
+  if (id === "witness") return "witness";
+  return null;
+}
+
+function paintReticleCards(): void {
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-reticle]")) {
+    paintReticleCard(canvas, reticleId(canvas.dataset.reticle));
+  }
+}
+
+function paintDiagram(): void {
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-zero]")) {
+    drawTrajectory(canvas, loadFromProfile(rifle.profile), rifle.profile.sightHeightIn, Number(canvas.dataset.zero), 220);
+  }
+  const canvas = document.querySelector<HTMLCanvasElement>("#traj");
+  if (canvas) {
+    drawTrajectory(
+      canvas,
+      loadFromProfile(rifle.profile),
+      rifle.profile.sightHeightIn,
+      rifle.zeroDistanceM ?? 100,
+      320,
+      lessonBoxAir() ? STS_BOX_ATM : undefined,
+    );
+  }
+  const pic = document.querySelector<HTMLCanvasElement>("#lesson-pic");
+  const kind = lessonPicture(session?.lessonId, session?.step ?? 0);
+  if (pic && kind) paintLessonVisual(pic, kind, lang());
+  const last = session?.shots.at(-1);
+  if (!last || !session) return;
+  const shot = {
+    load: loadFromProfile(rifle.profile),
+    sightHeightM: rifle.profile.sightHeightIn * 0.0254,
+    zeroRangeM: rifle.zeroDistanceM ?? 50,
+    windMps: { x: 0, y: 0, z: wind.speedMps },
+    atmosphere: lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay),
+  };
+  const side = document.querySelector<HTMLCanvasElement>("#miss-side");
+  const top = document.querySelector<HTMLCanvasElement>("#miss-top");
+  if (side) drawMissReplay(side, shot, last, session.distanceM, "side");
+  if (top) drawMissReplay(top, shot, last, session.distanceM, "top");
+  const trace = document.querySelector<HTMLCanvasElement>("#trace");
+  if (trace) drawTrace(trace);
+}
+
+function paintReplay(): void {
+  const box = document.querySelector("#replay");
+  if (!box || !replay.samples.length) return;
+  const n = replay.samples.length;
+  const i = Math.min(n - 1, Math.floor((replayT / 2) * n));
+  const s = replay.samples[i];
+  const note = replay.cold ? (lang() === "tr" ? "soğuk namlu" : "cold bore") : "";
+  box.textContent = `${t("replay")} ${s.trigger.toFixed(2)} · ${t("breath")} ${s.breath.toFixed(2)} · ${formatLengthM(replay.yM, state.units)} ${note}`;
+}
+
+function paintHud(): void {
+  const breath = document.querySelector<HTMLElement>("#breath-meter span");
+  const pulse = document.querySelector<HTMLElement>("#pulse-meter span");
+  const trigger = document.querySelector<HTMLElement>("#trigger-meter span");
+  const label = document.querySelector("#breath-label");
+  if (breath) breath.style.width = `${shooter.breath * 100}%`;
+  const edge = document.querySelector<HTMLElement>("#breath-edge");
+  if (edge) edge.style.width = `${shooter.breath * 100}%`;
+  if (pulse) pulse.style.width = `${(0.5 + 0.5 * Math.sin(shooter.heart * Math.PI * 2)) * 100}%`;
+  if (trigger) trigger.style.width = `${shooter.trigger * 100}%`;
+  if (label) label.textContent = inRespiratoryPause(shooter) ? t("pause") : "";
+  const meter = document.querySelector("#breath-meter");
+  meter?.classList.toggle("pause", inRespiratoryPause(shooter));
+}
+
+function dopePage(): HTMLElement {
+  const page = el("main", "page");
+  const book = el("article", "dope-book");
+  book.innerHTML = `<h1>${t("dope")}</h1>`;
+  const actions = el("div", "row no-print");
+  actions.append(
+    btn(t("print"), () => window.print()),
+    btn(t("dopeCard"), downloadDope, "quiet"),
+  );
+  book.append(actions);
+  book.append(turretNotebookCard());
+  if (!state.dope.length) {
+    book.append(Object.assign(el("p", "hand"), { textContent: t("noDope") }));
+    page.append(book);
+    return page;
+  }
+  for (const row of state.dope) {
+    const entry = el("section", "dope-entry");
+    entry.innerHTML = `<p class="hand">${row.createdAt.slice(0, 10)} · ${rangeLabel(row.zeroDistanceM)}</p><p><strong>${escapeHtml(row.rifleName)}</strong></p><p>${escapeHtml(row.ammo)}</p><p>${escapeHtml(row.notes)}</p>`;
+    book.append(entry);
+  }
+  page.append(book);
+  return page;
+}
+
+function downloadDope(): void {
+  const zero = rifle.zeroDistanceM ?? 100;
+  const rows = buildDopeCard(rifle.profile, zero);
+  const lines = [
+    `${rifle.profile.name}  ${rifle.profile.bulletWeightGr} gr  zero ${Math.round(zero)} m`,
+    ...rows.map(
+      (r) =>
+        `${r.rangeM} m   drop ${(r.dropM * 100).toFixed(1)} cm   ${r.elevClicks} clicks   wind 4.5 m/s ${r.wind10Clicks}`,
+    ),
+  ];
+  const blob = dopeCardPdf("Zero Book DOPE", lines);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "zero-book-dope.pdf";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function riflePage(): HTMLElement {
+  const page = el("main", "page");
+  page.innerHTML = `<h1>${t("rifle")}</h1>`;
+  const note = el("p", "muted");
+  note.textContent =
+    lang() === "tr"
+      ? "Gerçek marka ve yayımlanmış değerler. Yaklaşık yazan satır üretici sayfasında yok. ABD’de ticari yayın öncesi marka lisansı ayrıca bakılmalı."
+      : "Real brands and published figures. A line marked approximate was not on the manufacturer page. Review trademark licensing before a US commercial launch.";
+  const form = el("form", "card grid");
+  const categories = ["all", ...new Set(GEAR.rifles.map((r) => r.category ?? "carbine"))];
+  const rifles = GEAR.rifles.filter((r) => rifleCategory === "all" || (r.category ?? "carbine") === rifleCategory || r.id === state.loadout.rifleId);
+  form.append(
+    gearSelect(
+      lang() === "tr" ? "Sınıf" : "Class",
+      "category",
+      categories.map((id) => [id, categoryLabel(id)]),
+      rifleCategory,
+    ),
+    gearSelect(lang() === "tr" ? "Tüfek" : "Rifle", "rifle", rifles.map((r) => [r.id, `${r.brand} ${r.name}`]), state.loadout.rifleId),
+    gearSelect(lang() === "tr" ? "Dürbün" : "Scope", "scope", GEAR.scopes.map((s) => [s.id, `${s.brand} ${s.name}`]), state.loadout.scopeId),
+    gearSelect(
+      lang() === "tr" ? "Susturucu" : "Suppressor",
+      "can",
+      [["", lang() === "tr" ? "Yok" : "None"], ...GEAR.suppressors.map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      state.loadout.suppressorId ?? "",
+    ),
+    gearSelect(
+      lang() === "tr" ? "Lazer" : "Laser",
+      "laser",
+      [["", lang() === "tr" ? "Yok" : "None"], ...GEAR.lasers.map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      state.loadout.laserId ?? "",
+    ),
+    gearSelect(lang() === "tr" ? "Montaj" : "Mount", "mount", GEAR.mounts.map((m) => [m.id, `${m.brand} ${m.name}`]), state.loadout.mountId),
+    gearSelect(
+      lang() === "tr" ? "Su terazisi" : "Bubble level",
+      "level",
+      [["", lang() === "tr" ? "Yok" : "None"], ...LEVELS.map((level) => [level.id, `${level.brand} ${level.name}`] as [string, string])],
+      state.loadout.levelId ?? "",
+    ),
+    gearSelect(
+      t("ammo"),
+      "ammo",
+      AMMO_CATALOG.filter((a) => a.caliber === rifle.profile.caliber).map((a) => [a.id, a.name]),
+      state.loadout.ammoId,
+    ),
+  );
+  const scopeRow = GEAR.scopes.find((s) => s.id === state.loadout.scopeId);
+  if (scopeRow?.clickChoices?.length) {
+    form.append(
+      gearSelect(
+        lang() === "tr" ? "Bir tık" : "One click",
+        "click",
+        scopeRow.clickChoices.map((n) => [String(n), n === 0.5 ? (lang() === "tr" ? "Yarım, 100 m’de ≈ 1,5 cm" : "Half, ≈ 1.5 cm at 100 m") : (lang() === "tr" ? "Çeyrek, yedek ayar" : "Quarter, spare setting")]),
+        String(state.loadout.clickMoa),
+      ),
+    );
+  }
+  if (scopeRow?.reticles?.length) form.append(reticlePicker(scopeRow.reticles));
+  form.append(
+    gearSelect(
+      lang() === "tr" ? "Ön destek" : "Front support",
+      "bipod",
+      [["", lang() === "tr" ? "Yok" : "None"], ...GEAR.supports.filter((s) => s.kind !== "bag").map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      state.loadout.bipodId ?? "",
+    ),
+    gearSelect(
+      lang() === "tr" ? "Arka destek" : "Rear support",
+      "rear",
+      [["", lang() === "tr" ? "Yok" : "None"], ...GEAR.supports.filter((s) => s.kind === "bag").map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      state.loadout.rearId ?? "",
+    ),
+    gearSelect(lang() === "tr" ? "Ayak" : "Feet", "feet", [["rubber", lang() === "tr" ? "Kauçuk" : "Rubber"], ["spike", lang() === "tr" ? "Sivri" : "Spike"]], state.loadout.feet),
+    gearSelect(lang() === "tr" ? "Zemin" : "Ground", "surface", [["bench", lang() === "tr" ? "Tezgâh" : "Bench"], ["dirt", lang() === "tr" ? "Toprak" : "Dirt"], ["grass", lang() === "tr" ? "Ot" : "Grass"]], state.loadout.surface),
+  );
+  const legs = document.createElement("input");
+  legs.type = "range";
+  legs.min = "6";
+  legs.max = "12";
+  legs.step = "0.1";
+  legs.value = String(state.loadout.legHeightIn);
+  legs.addEventListener("change", () => applyLoadout({ ...state.loadout, legHeightIn: Number(legs.value) }, false));
+  form.append(labeled(lang() === "tr" ? `Ayak boyu: ${state.loadout.legHeightIn.toFixed(1)} in` : `Leg height: ${state.loadout.legHeightIn.toFixed(1)} in`, legs));
+  const ground = document.createElement("input");
+  ground.type = "range";
+  ground.min = "-8";
+  ground.max = "8";
+  ground.value = String(state.loadout.groundCantDeg);
+  ground.addEventListener("change", () => applyLoadout({ ...state.loadout, groundCantDeg: Number(ground.value) }, false));
+  form.append(labeled(lang() === "tr" ? `Zemin eğimi: ${state.loadout.groundCantDeg}°` : `Ground lean: ${state.loadout.groundCantDeg}°`, ground));
+  const lean = document.createElement("input");
+  lean.type = "range";
+  lean.min = "-8";
+  lean.max = "8";
+  lean.value = String(state.loadout.bipodCantDeg);
+  lean.addEventListener("change", () => applyLoadout({ ...state.loadout, bipodCantDeg: Number(lean.value) }, false));
+  form.append(labeled(lang() === "tr" ? `Bipod düzeltmesi: ${state.loadout.bipodCantDeg}°` : `Bipod level: ${state.loadout.bipodCantDeg}°`, lean));
+  form.append(
+    btn(
+      state.loadout.bipodLoaded ? (lang() === "tr" ? "Tüfek yüklü" : "Rifle loaded") : lang() === "tr" ? "Tüfek yüksüz" : "Rifle not loaded",
+      () => applyLoadout({ ...state.loadout, bipodLoaded: !state.loadout.bipodLoaded }, false),
+      state.loadout.bipodLoaded ? "" : "quiet",
+    ),
+  );
+  const can = mountedSuppressor(state.loadout);
+  if (can?.baffleAdjustable) {
+    const baffles = document.createElement("input");
+    baffles.type = "range";
+    baffles.min = "1";
+    baffles.max = "6";
+    baffles.value = String(state.loadout.baffleCount);
+    baffles.addEventListener("change", () => {
+      applyLoadout({ ...state.loadout, baffleCount: Number(baffles.value) }, true);
+    });
+    form.append(labeled(lang() === "tr" ? `S44 seperatör: ${state.loadout.baffleCount}` : `S44 baffles: ${state.loadout.baffleCount}`, baffles));
+  }
+  const chrono = document.createElement("input");
+  chrono.name = "chrono";
+  chrono.value = state.loadout.chronoVelocityMps ? String(state.loadout.chronoVelocityMps) : "";
+  chrono.placeholder = lang() === "tr" ? "Kronograf m/s" : "Chronograph m/s";
+  form.append(labeled(lang() === "tr" ? "Kronograf" : "Chronograph", chrono));
+  form.append(
+    btn(lang() === "tr" ? "Kronografı uygula" : "True the solver", () => {
+      const n = Number(chrono.value);
+      applyLoadout({ ...state.loadout, chronoVelocityMps: Number.isFinite(n) && n > 0 ? n : null }, true);
+    }),
+    btn(t("restore"), () => applyLoadout(defaultLoadout(), true), "quiet"),
+  );
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("change", (e) => {
+    const target = e.target as HTMLSelectElement;
+    if (!target.name) return;
+    if (target.name === "category") {
+      rifleCategory = target.value;
+      render();
+      return;
+    }
+    const next = { ...state.loadout };
+    if (target.name === "rifle") {
+      next.rifleId = target.value;
+      const rifleRow = GEAR.rifles.find((r) => r.id === target.value);
+      if (rifleRow) next.ammoId = rifleRow.ammoId;
+      next.chronoVelocityMps = null;
+    }
+    if (target.name === "scope") {
+      next.scopeId = target.value;
+      const picked = GEAR.scopes.find((s) => s.id === target.value);
+      next.clickMoa = picked?.clickValue ?? next.clickMoa;
+      next.reticle = picked?.reticles?.[0] ?? next.reticle;
+    }
+    if (target.name === "click") next.clickMoa = Number(target.value);
+    if (target.name === "bipod") next.bipodId = target.value || null;
+    if (target.name === "rear") next.rearId = target.value || null;
+    if (target.name === "feet") next.feet = target.value === "spike" ? "spike" : "rubber";
+    if (target.name === "surface") next.surface = target.value === "dirt" || target.value === "grass" ? target.value : "bench";
+    if (target.name === "can") next.suppressorId = target.value || null;
+    if (target.name === "laser") next.laserId = target.value || null;
+    if (target.name === "mount") next.mountId = target.value;
+    if (target.name === "level") next.levelId = target.value || null;
+    if (target.name === "ammo") {
+      next.ammoId = target.value;
+      next.chronoVelocityMps = null;
+    }
+    const clears = target.name !== "bipod" && target.name !== "rear" && target.name !== "feet" && target.name !== "surface" && target.name !== "click" && target.name !== "level" && target.name !== "category";
+    applyLoadout(next, clears);
+  });
+  page.append(note, form);
+  if (state.loadout.ammoId === "sts-223-55") page.append(ammoBox());
+  const lot = el("article", "card");
+  lot.append(
+    btn(lang() === "tr" ? "Yeni kutu aç" : "Open a new lot", () => {
+      state.lotDeltaMps = state.lotDeltaMps === 0 ? 6 : 0;
+      persist();
+      render();
+    }, "quiet"),
+  );
+  const lotNote = document.createElement("p");
+  lotNote.textContent =
+    state.lotDeltaMps === 0
+      ? lang() === "tr"
+        ? "Kutu hızı değişmedi. Yeni parti hızı biraz kaydırabilir; üç atışla bak."
+        : "Box speed is unchanged. A new lot can move speed a little; check with three shots."
+      : lang() === "tr"
+        ? `Yeni parti, hız farkı yaklaşık ${state.lotDeltaMps.toFixed(0)} m/s. Üç atışla kontrol et.`
+        : `New lot, speed change about ${state.lotDeltaMps.toFixed(0)} m/s. Check with three shots.`;
+  lot.append(lotNote);
+  page.append(lot, gearFacts(), zeroChooser(), ballisticCard(), turretNotebookCard());
+  return page;
+}
+
+function categoryLabel(id: string): string {
+  const tr: Record<string, string> = {
+    all: "Hepsi",
+    carbine: "Karabina",
+    spr: "Uzun karabina",
+    battle: "Muharebe",
+    hunting: "Av",
+    precision: "Hassas",
+    magnum: "Magnum",
+    extreme: "Uzak",
+    rimfire: "Kenar ateşlemeli",
+  };
+  const en: Record<string, string> = {
+    all: "All",
+    carbine: "Carbine",
+    spr: "Long carbine",
+    battle: "Battle",
+    hunting: "Hunting",
+    precision: "Precision",
+    magnum: "Magnum",
+    extreme: "Long range",
+    rimfire: "Rimfire",
+  };
+  return (lang() === "tr" ? tr : en)[id] ?? id;
+}
+
+function flagBadge(): HTMLElement {
+  const badge = el("span", "ua-flag");
+  badge.title = lang() === "tr" ? "Ukrayna" : "Ukraine";
+  badge.setAttribute("aria-label", lang() === "tr" ? "Ukrayna malı" : "Made in Ukraine");
+  return badge;
+}
+
+function ammoBox(): HTMLElement {
+  const box = el("article", "ammo-box");
+  const head = el("div", "ammo-box-head");
+  const mark = el("strong", "ammo-mark");
+  mark.textContent = "STS";
+  const name = el("div", "ammo-name");
+  name.innerHTML = `<p class="ammo-cal">.223 Rem</p><p>FMJ-BT · 55 gr (3.56 g)</p><p class="muted">BC 0.243 G1 · 940 m/s</p>`;
+  head.append(mark, name, flagBadge());
+  const made = el("p", "ammo-made");
+  made.textContent = lang() === "tr" ? "Ukrayna malı" : "Made in Ukraine";
+  const note = el("p", "muted");
+  note.textContent =
+    lang() === "tr"
+      ? "Kutu tablosu: 16 inç, 20 °C, 1013 hPa, %50 nem, 100 m sıfır, nişan 7,0 cm. Düşüş, nişan çizgisinin altındadır. Rüzgâr 2 m/s yan."
+      : "Box table: 16 in, 20 °C, 1013 hPa, 50% RH, 100 m zero, 7.0 cm sight. Drop is below the line of sight. Wind is a 2 m/s crosswind.";
+  const table = document.createElement("table");
+  table.className = "ammo-table";
+  const heads =
+    lang() === "tr"
+      ? ["m", "Düşüş cm", "Rüzgâr cm", "Enerji J", "Hız m/s"]
+      : ["m", "Drop cm", "Wind cm", "Energy J", "Speed m/s"];
+  table.innerHTML = `<thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead>`;
+  const body = document.createElement("tbody");
+  STS_BOX_TABLE.rangeM.forEach((range, i) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${range}</td><td>${STS_BOX_TABLE.dropCm[i].toFixed(1)}</td><td>${STS_BOX_TABLE.windCm[i].toFixed(1)}</td><td>${STS_BOX_TABLE.energyJ[i]}</td><td>${STS_BOX_TABLE.velocityMps[i]}</td>`;
+    body.append(row);
+  });
+  table.append(body);
+  box.append(head, made, note, table);
+  return box;
+}
+
+function reticlePicker(names: string[]): HTMLElement {
+  const box = el("div", "reticle-pick");
+  const title = el("p", "muted");
+  title.textContent =
+    lang() === "tr"
+      ? "Camındaki artıya bak. Hangisi seninkine benziyor? Düz artı, altında çizgiler olan, ya da ortası kırmızı yanan."
+      : "Look at the cross in your glass. Which one matches: a plain cross, lines under the centre, or a centre that lights red.";
+  box.append(title);
+  for (const name of names) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `reticle-card${state.loadout.reticle === name ? " on" : ""}`;
+    const canvas = document.createElement("canvas");
+    canvas.dataset.reticle = name;
+    const label = document.createElement("span");
+    label.textContent =
+      name === "Quadplex"
+        ? lang() === "tr"
+          ? "Düz artı"
+          : "Plain cross"
+        : name === "BDC-1 Quadplex"
+          ? lang() === "tr"
+            ? "Altında tutuş çizgileri"
+            : "Hold lines under the centre"
+          : lang() === "tr"
+            ? "Ortası kırmızı yanar"
+            : "Centre lights red";
+    card.append(canvas, label);
+    card.addEventListener("click", () => applyLoadout({ ...state.loadout, reticle: name }, false));
+    box.append(card);
+  }
+  return box;
+}
+
+function gearSelect(label: string, name: string, options: [string, string][] | string[][], value: string): HTMLElement {
+  const select = document.createElement("select");
+  select.name = name;
+  for (const [id, text] of options) {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = text;
+    if (id === value) opt.selected = true;
+    select.append(opt);
+  }
+  return labeled(label, select);
+}
+
+function applyLoadout(next: GearLoadout, clearZero: boolean): void {
+  state.loadout = next;
+  rifle.profile = profileFromLoadout(next);
+  rifle.mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, rifle.mag));
+  if (rifle.profile.parallaxFixedM) rifle.parallaxM = rifle.profile.parallaxFixedM;
+  state.bipod = Boolean(next.bipodId);
+  state.rearBag = Boolean(next.rearId);
+  if (clearZero) {
+    rifle.zeroDistanceM = null;
+    rifle.zeroPoiMoa = 0;
+    state.zeroDistanceM = null;
+  }
+  persist();
+  render();
+}
+
+function gearFacts(): HTMLElement {
+  const card = el("article", "card");
+  const rifleRow = GEAR.rifles.find((r) => r.id === state.loadout.rifleId);
+  const scope = GEAR.scopes.find((s) => s.id === state.loadout.scopeId);
+  const can = mountedSuppressor(state.loadout);
+  const laser = GEAR.lasers.find((l) => l.id === state.loadout.laserId);
+  const lines: string[] = [];
+  if (rifleRow) {
+    const reach = supersonicRangeM(rifle.profile);
+    const reachText =
+      reach > 0
+        ? lang() === "tr"
+          ? `Önerilen en uzak mesafe yaklaşık ${reach} m, mermi ses hızının üstünde kaldığı yer.`
+          : `Recommended farthest distance about ${reach} m, where the bullet is still above the speed of sound.`
+        : lang() === "tr"
+          ? "Bu yük ses hızının altında kalır."
+          : "This load stays below the speed of sound.";
+    lines.push(
+      `${rifleRow.brand} ${rifleRow.name}: ${rifleRow.barrelIn} in, 1:${rifleRow.twistIn}, ${rifleRow.weightLb} lb. ${categoryLabel(rifleRow.category ?? "carbine")}. ${reachText} ${rifleRow.verified ? "" : lang() === "tr" ? "Yaklaşık. " : "Approximate. "}${rifleRow.source}`,
+    );
+  }
+  if (scope) {
+    lines.push(
+      lang() === "tr"
+        ? `${scope.brand} ${scope.name}: ${scope.magMin}–${scope.magMax}× büyütme. Bir tık ${rifle.profile.clickValue === 0.5 ? "yarım" : "çeyrek"}; 100 m’de yaklaşık ${rifle.profile.clickValue === 0.5 ? "1,5" : "0,7"} cm. Düğmeler kapaklı, bir turdan fazla döner, sıfırda kilit yok. Netlik yaklaşık 100 m’ye ayarlı, ayrı düğme yok. ${scope.source}`
+        : `${scope.brand} ${scope.name}: ${scope.magMin}–${scope.magMax}×. One click is ${rifle.profile.clickValue === 0.5 ? "half" : "a quarter"}; about ${rifle.profile.clickValue === 0.5 ? "1.5" : "0.7"} cm at 100 m. Knobs are capped, turn more than once, and have no stop at zero. Sharpness is set near 100 m, with no separate knob. ${scope.source}`,
+    );
+  }
+  if (can) {
+    const len = can.lengthCm ? `${can.lengthCm.toFixed(1)} cm` : `${can.lengthIn} in`;
+    const wt = can.weightG ? `${Math.round(can.weightG)} g` : `${can.weightOz} oz`;
+    const origin = can.madeInUkraine ? (lang() === "tr" ? " Ukrayna malı." : " Made in Ukraine.") : "";
+    lines.push(
+      `${can.brand} ${can.name}: ${len}, ${wt}${can.thread ? `, ${can.thread}` : ""}${can.priceUah ? `, ${can.priceUah} UAH` : ""}.${origin} ${lang() === "tr" ? "Hız farkı ve vuruş kayması yaklaşık" : "Velocity change and POI shift approximate"}: ${can.velocityDeltaMps.toFixed(1)} m/s, ${can.poiShiftMoa.toFixed(2)} MOA. ${lang() === "tr" ? "Taktıktan veya çıkardıktan sonra sıfırı yeniden kontrol et. Kutu tablosu susturucusuz 940 m/s’dir." : "Re-check zero after mounting or removing it. The box table is the bare 940 m/s load."} ${can.source}`,
+    );
+  }
+  if (laser) {
+    const zero = rifle.zeroDistanceM ?? 50;
+    lines.push(
+      `${laser.brand} ${laser.name}: ${laser.clickMoa} MOA/click, ${laser.weightOz} oz. ${lang() === "tr" ? "Namlu üstü yükseklik yaklaşık" : "Height over bore approximate"} ${laser.heightIn} in. ${lang() === "tr" ? "Lazer ile namlu" : "Laser vs bore"} ${laserOffsetMoa(laser.heightIn, zero).toFixed(1)} MOA @ ${zero} m. ${laser.source}`,
+    );
+  }
+  const box = rifle.profile.boxVelocityMps ?? rifle.profile.muzzleVelocityMps;
+  const chrono = rifle.profile.chronoVelocityMps;
+  lines.push(
+    chrono
+      ? `${lang() === "tr" ? "Kutu hızı" : "Box velocity"} ${box.toFixed(1)} m/s · ${lang() === "tr" ? "kronograf" : "chronograph"} ${chrono.toFixed(1)} m/s · ${lang() === "tr" ? "fark" : "difference"} ${(chrono - box).toFixed(1)} m/s.`
+      : `${lang() === "tr" ? "Kutu hızı" : "Box velocity"} ${box.toFixed(1)} m/s. ${lang() === "tr" ? "Kronograf yok; çözücü kutu hızını kullanır." : "No chronograph yet; the solver is using box velocity."}`,
+  );
+  for (const line of lines) {
+    const p = document.createElement("p");
+    p.textContent = line;
+    card.append(p);
+  }
+  return card;
+}
+
+function zeroChooser(): HTMLElement {
+  const card = el("article", "card");
+  const title = document.createElement("h2");
+  title.textContent = lang() === "tr" ? "Sıfır mesafesi" : "Zero distance";
+  const note = document.createElement("p");
+  note.className = "muted";
+  const iphy = (1.0472).toFixed(2);
+  note.textContent =
+    lang() === "tr"
+      ? `Aynı tüfek ve mermi. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık ${iphy} inçtir. IPHY ise 100 yardda 1 inç kabul eder. İkisi aynı şey değildir. Önce 25 m’de kâğıda gir.`
+      : `Same rifle and load. MOA is a true angle: 1 MOA is about ${iphy} inches at 100 yards. IPHY treats 1 inch at 100 yards as the unit. They are not the same. Get on paper at 25 m first.`;
+  card.append(title, note);
+  const rows: { label: string; zeroM: number }[] = [
+    { label: "25 m", zeroM: 25 },
+    { label: "50 m", zeroM: 50 },
+    { label: "100 m", zeroM: 100 },
+    { label: "200 m", zeroM: 200 },
+    { label: "36 yd", zeroM: yardsToMeters(36) },
+    { label: "50 yd", zeroM: yardsToMeters(50) },
+    { label: "100 yd", zeroM: yardsToMeters(100) },
+    { label: "200 yd", zeroM: yardsToMeters(200) },
+  ];
+  const grid = el("div", "zero-grid");
+  for (const row of rows) {
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = `zero-cell${rifle.zeroDistanceM && Math.abs(rifle.zeroDistanceM - row.zeroM) < 0.2 ? " on" : ""}`;
+    const canvas = document.createElement("canvas");
+    canvas.className = "diagram";
+    canvas.dataset.zero = String(row.zeroM);
+    const cap = document.createElement("p");
+    const at100 = impactFromZero(
+      { load: loadFromProfile(rifle.profile), sightHeightM: rifle.profile.sightHeightIn * 0.0254, zeroRangeM: row.zeroM },
+      100,
+    );
+    const at200 = impactFromZero(
+      { load: loadFromProfile(rifle.profile), sightHeightM: rifle.profile.sightHeightIn * 0.0254, zeroRangeM: row.zeroM },
+      200,
+    );
+    cap.textContent = `${row.label} · 100 m ${formatLengthM(at100.yM, state.units)} · 200 m ${formatLengthM(at200.yM, state.units)}`;
+    cell.append(cap, canvas);
+    cell.addEventListener("click", () => {
+      saveMechanicalZero(rifle, row.zeroM);
+      state.zeroDistanceM = row.zeroM;
+      persist();
+      render();
+    });
+    grid.append(cell);
+  }
+  card.append(grid);
+  return card;
+}
+
+function ballisticCard(): HTMLElement {
+  const zero = rifle.zeroDistanceM ?? 100;
+  const rows = buildDopeCard(rifle.profile, zero);
+  const card = el("article", "ballistic-card");
+  card.innerHTML = `<p class="device-kicker">${t("computer")}</p><h2>${escapeHtml(rifle.profile.name)}</h2><p>${rifle.profile.bulletWeightGr} gr · ${t("zeroLabel")} ${rangeLabel(zero)}</p>`;
+  const grid = el("div", "ballistic-grid");
+  for (const row of rows) {
+    const cell = el("div", "ballistic-cell");
+    cell.innerHTML = `<strong>${rangeLabel(row.rangeM)}</strong><span>${formatLengthM(row.dropM, state.units)}</span><span>${row.elevClicks} clk</span><span>${row.wind10Clicks} / 4.5 m/s</span>`;
+    grid.append(cell);
+  }
+  card.append(grid);
+  return card;
+}
+
+function settingsPage(): HTMLElement {
+  const page = el("main", "page");
+  page.innerHTML = `<h1>${t("settings")}</h1>`;
+  const card = el("div", "card grid");
+  card.append(
+    btn(state.language === "tr" ? "Türkçe" : "English", () => {
+      state.language = state.language === "tr" ? "en" : "tr";
+      setLanguage(state.language);
+      persist();
+      render();
+    }),
+    btn(
+      state.earPro === "off"
+        ? lang() === "tr"
+          ? "Kulaklık yok"
+          : "No ear protection"
+        : state.earPro === "passive"
+          ? lang() === "tr"
+            ? "Pasif kulaklık"
+            : "Passive ear protection"
+          : lang() === "tr"
+            ? "Elektronik kulaklık"
+            : "Electronic ear protection",
+      () => {
+        state.earPro = state.earPro === "off" ? "passive" : state.earPro === "passive" ? "electronic" : "off";
+        armRangeAudio();
+        persist();
+        render();
+      },
+      "quiet",
+    ),
+    btn(state.units === "metric" ? t("unitsMetric") : t("unitsUs"), () => {
+      state.units = state.units === "metric" ? "us" : "metric";
+      persist();
+      render();
+    }, "quiet"),
+    btn(state.guided ? t("guided") : lang() === "tr" ? "Rehberli mod kapalı" : "Guided mode off", () => {
+      state.guided = !state.guided;
+      persist();
+      render();
+    }, "quiet"),
+    btn(`${t("position")}: ${t(state.position)}`, () => {
+      const order = ["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const;
+      state.position = order[(order.indexOf(state.position) + 1) % order.length];
+      shooter.position = state.position;
+      persist();
+      render();
+    }, "quiet"),
+    btn(state.leftHanded ? "Solak: açık" : t("leftHand"), () => {
+      state.leftHanded = !state.leftHanded;
+      persist();
+      render();
+    }, "quiet"),
+    btn(state.colorblind ? (lang() === "tr" ? "Renk körü paleti açık" : "Colour-safe palette on") : lang() === "tr" ? "Renk körü paleti" : "Colour-safe palette", () => {
+      state.colorblind = !state.colorblind;
+      applyDisplay();
+      persist();
+      render();
+    }, "quiet"),
+    btn(state.dark ? (lang() === "tr" ? "Koyu mod" : "Dark mode") : lang() === "tr" ? "Gündüz modu" : "Daylight mode", () => {
+      state.dark = !state.dark;
+      applyDisplay();
+      persist();
+      render();
+    }, "quiet"),
+    btn(state.largeText ? (lang() === "tr" ? "Büyük yazı açık" : "Large text on") : lang() === "tr" ? "Büyük yazı" : "Large text", () => {
+      state.largeText = !state.largeText;
+      applyDisplay();
+      persist();
+      render();
+    }, "quiet"),
+    btn(`${lang() === "tr" ? "Baskın göz" : "Dominant eye"}: ${state.dominantEye === "right" ? t("eyeRight") : t("eyeLeft")}`, () => {
+      state.dominantEye = state.dominantEye === "right" ? "left" : "right";
+      persist();
+      render();
+    }, "quiet"),
+    btn(
+      state.pricePerRound
+        ? lang() === "tr"
+          ? `Mermi tasarrufu: ${(state.roundsFired * state.pricePerRound).toFixed(0)}`
+          : `Ammo saved: ${(state.roundsFired * state.pricePerRound).toFixed(0)}`
+        : lang() === "tr"
+          ? "Mermi fiyatını yaz"
+          : "Enter price per round",
+      () => {
+        const typed = window.prompt(lang() === "tr" ? "Bir merminin gerçek fiyatı" : "Real price of one round", String(state.pricePerRound || ""));
+        const n = Number(typed);
+        if (Number.isFinite(n) && n >= 0) state.pricePerRound = n;
+        persist();
+        render();
+      },
+      "quiet",
+    ),
+    btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
+      state.sensitivity = state.sensitivity >= 1.4 ? 0.7 : Number((state.sensitivity + 0.3).toFixed(1));
+      persist();
+      render();
+    }, "quiet"),
+    btn(
+      state.voiceCoach
+        ? lang() === "tr"
+          ? "Sesli koç açık"
+          : "Voice coach on"
+        : lang() === "tr"
+          ? "Sesli koç kapalı"
+          : "Voice coach off",
+      () => {
+        state.voiceCoach = !state.voiceCoach;
+        persist();
+        render();
+      },
+      "quiet",
+    ),
+    btn(
+      `${lang() === "tr" ? "Alet" : "Instruments"}: ${state.instrumentTier === "cheap" ? (lang() === "tr" ? "ucuz" : "cheap") : lang() === "tr" ? "iyi" : "good"}`,
+      () => {
+        state.instrumentTier = state.instrumentTier === "cheap" ? "good" : "cheap";
+        persist();
+        render();
+      },
+      "quiet",
+    ),
+  );
+  page.append(card);
+  const unitsNote = document.createElement("p");
+  unitsNote.className = "note";
+  unitsNote.textContent =
+    lang() === "tr"
+      ? "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir."
+      : "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.";
+  page.append(unitsNote);
+  return page;
+}
+
+function speakCoach(text: string): void {
+  if (!state.voiceCoach || !text || !window.speechSynthesis) return;
+  const line = new SpeechSynthesisUtterance(text);
+  line.lang = lang() === "tr" ? "tr-TR" : "en-US";
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(line);
+}
+
+function mountLessonCan(): void {
+  if (!session || session.lessonId !== "suppressor") return;
+  rifle.profile = profileFromLoadout({ ...state.loadout, suppressorId: "aftactical-s44" });
+  session.step = 1;
+  session.shots = [];
+  session.message = coachLine("suppressor", 1, lang());
+  session.detail =
+    lang() === "tr"
+      ? "Sıfır henüz eski. Kaymayı grupla gör, sonra yeniden sıfırla."
+      : "The old zero is still on the rifle. See the shift with a group, then re-zero.";
+  render();
+}
+
+function instrumentPanel(): HTMLElement {
+  const box = el("div", "note");
+  const range = rangeReading(session?.distanceM ?? 100, state.instrumentTier);
+  const windRead = windReading(wind.speedMps, state.instrumentTier);
+  const used = usedRangeM ?? range.shownM;
+  box.textContent =
+    lang() === "tr"
+      ? `Mesafe ölçer ${range.shownM} m ± ${range.bandM.toFixed(0)} m. Rüzgâr ölçer ${windRead.shownMps.toFixed(1)} m/s ± ${windRead.bandMps.toFixed(1)}. Hesap ${used} m okumasını kullanır.`
+      : `Rangefinder ${range.shownM} m ± ${range.bandM.toFixed(0)} m. Wind meter ${windRead.shownMps.toFixed(1)} m/s ± ${windRead.bandMps.toFixed(1)}. The card is using the ${used} m reading.`;
+  const use = btn(lang() === "tr" ? "Okumayı hesaba ver" : "Send reading to the card", () => {
+    usedRangeM = range.shownM;
+    wind.speedMps = windRead.shownMps;
+    render();
+  }, "quiet");
+  const wrap = el("div", "card");
+  wrap.append(box, use);
+  return wrap;
+}
+
+function timeSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", lang() === "tr" ? "Günün saati" : "Time of day");
+  for (const [id, tr, en] of [
+    ["morning", "Sabah", "Morning"],
+    ["midday", "Öğle", "Midday"],
+    ["evening", "Akşam", "Evening"],
+  ] as const) {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = lang() === "tr" ? tr : en;
+    if (state.timeOfDay === id) opt.selected = true;
+    select.append(opt);
+  }
+  select.addEventListener("change", () => {
+    state.timeOfDay = select.value as typeof state.timeOfDay;
+    persist();
+    syncRange();
+  });
+  return select;
+}
+
+function positionSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", t("position"));
+  for (const id of ["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const) {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = t(id);
+    if (state.position === id) opt.selected = true;
+    select.append(opt);
+  }
+  select.addEventListener("change", () => {
+    state.position = select.value as typeof state.position;
+    shooter.position = state.position;
+    persist();
+  });
+  return select;
+}
+
+function runBoxTest(): void {
+  const before = rifle.elevClicks;
+  applyDial(rifle, 10, 0);
+  applyDial(rifle, -10, 0);
+  const err = rifle.profile.trackingError ?? 0;
+  boxNote =
+    err > 0.03
+      ? lang() === "tr"
+        ? `Kutu testi: 10 klik yukarı, 10 klik geri. Bu dürbünde takip hatası yaklaşık %${Math.round(err * 100)}. Kule ${before}’a döndü ama vuruş tam dönmeyebilir. Bir grupla kontrol et.`
+        : `Box test: 10 clicks up, 10 clicks back. This scope’s tracking error is about ${Math.round(err * 100)}%. The turret reads ${before} again, but the impact may not fully return. Check with a group.`
+      : lang() === "tr"
+        ? "Kutu testi: kule geri döndü. Takip bu dürbünde sıkı. Yine de bir grupla doğrula."
+        : "Box test: the turret returned. Tracking on this scope is tight. Still confirm with a group.";
+  render();
+}
+
+function drawTrace(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = canvas.clientWidth || 280;
+  const h = canvas.clientHeight || 140;
+  canvas.width = w;
+  canvas.height = h;
+  ctx.fillStyle = "#f3ead7";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#1f4e79";
+  ctx.beginPath();
+  replay.samples.forEach((s, i) => {
+    const x = w / 2 + s.wobbleX * 80;
+    const y = h / 2 - s.wobbleY * 80;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = "#5c564c";
+  ctx.font = "12px Source Sans 3, sans-serif";
+  ctx.fillText(lang() === "tr" ? "Tetik kırılırken namlu izi" : "Muzzle trace around the break", 8, 16);
+}
+
+function pollGamepad(): void {
+  const pad = navigator.getGamepads?.()[0];
+  if (!pad || !session) return;
+  const pressed = pad.buttons.map((b) => b.pressed);
+  const edge = (i: number) => pressed[i] && !padPrev[i];
+  if (edge(12)) applyTypedOrDelta(1, 0);
+  if (edge(13)) applyTypedOrDelta(-1, 0);
+  if (edge(15)) applyTypedOrDelta(0, 1);
+  if (edge(14)) applyTypedOrDelta(0, -1);
+  if (pressed[7] && !shooter.pressing) beginPress(shooter);
+  if (!pressed[7] && padPrev[7] && shooter.pressing) {
+    const result = releasePress(shooter, performance.now());
+    if (result.broke) breakShot(result.quality);
+  }
+  if (Math.abs(pad.axes[0] ?? 0) > 0.25) eyeOffsetM = (pad.axes[0] ?? 0) * 0.006 * state.sensitivity;
+  padPrev = pressed;
+}
+
+function labeled(label: string, control: HTMLElement): HTMLElement {
+  const lab = el("label", "field");
+  lab.append(document.createTextNode(label), control);
+  return lab;
+}
+
+function btn(label: string, onClick: () => void, kind = ""): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = `btn ${kind}`.trim();
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function navBtn(label: string, onClick: () => void): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function el(tag: string, className: string): HTMLElement {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function frame(now: number): void {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  tickShooter(shooter, dt, now);
+  coolBarrel(barrel, dt);
+  pollGamepad();
+  if (shooter.pressing) {
+    replay.samples.push({
+      t: now,
+      breath: shooter.breath,
+      trigger: shooter.trigger,
+      wobbleX: Math.sin(shooter.breath * Math.PI * 2) * 0.4,
+      wobbleY: Math.sin(shooter.heart * Math.PI * 2) * 0.3,
+    });
+  }
+  if (replaying) {
+    replayT += dt;
+    paintReplay();
+    if (replayT > 2.2) replaying = false;
+  }
+  if (world) {
+    world.resize();
+    world.render();
+    const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
+    if (overlay && session) {
+      drawReticle(
+        overlay,
+        rifle.profile.unit,
+        session.distanceM,
+        rifle.mag,
+        rifle.cantDeg,
+        session.marker,
+        paperSize().h,
+        !laneView,
+        rifle.profile.reticle,
+        rifle.profile.magTrue,
+        {
+          focalPlane: rifle.profile.focalPlane,
+          magMax: rifle.profile.magMax,
+          eyeOffsetM,
+          eyeRelief,
+          glass: glassTier(state.loadout.scopeId),
+          mirage: session.lessonId === "mirage" ? 0.22 : mirageMoa(state.timeOfDay),
+          illuminated: rifle.profile.reticle === "Hellfire Quadplex",
+          illum,
+        },
+      );
+    }
+    const worldCanvas = document.querySelector<HTMLCanvasElement>("#world");
+    const paraM = rifle.profile.parallaxFixedM ?? rifle.parallaxM;
+    if (worldCanvas && session) {
+      worldCanvas.style.filter = `blur(${focusBlurPx(session.distanceM, paraM, 0).toFixed(2)}px)`;
+    }
+    if (overlay && session) overlay.style.filter = `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)`;
+    paintFocalLesson();
+  }
+  paintHud();
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("hashchange", () => {
+  session = null;
+  render();
+});
+window.addEventListener("keydown", (e) => {
+  if (!session) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (!shooter.pressing) beginPress(shooter);
+  }
+  if (e.key === "ArrowUp") applyTypedOrDelta(1, 0);
+  if (e.key === "ArrowDown") applyTypedOrDelta(-1, 0);
+  if (e.key === "ArrowRight") applyTypedOrDelta(0, 1);
+  if (e.key === "ArrowLeft") applyTypedOrDelta(0, -1);
+  if (e.key === "h" || e.key === "H") {
+    hudHidden = !hudHidden;
+    render();
+  }
+  if (e.key === "v" || e.key === "V") {
+    laneView = !laneView;
+    render();
+  }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.code !== "Space" || !shooter.pressing) return;
+  const result = releasePress(shooter, performance.now());
+  if (result.broke) breakShot(result.quality);
+});
+
+applyDisplay();
+render();
+requestAnimationFrame(frame);
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+}

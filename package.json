@@ -1,0 +1,26 @@
+{
+  "name": "zero-book",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/caveat": "^6.0.2",
+    "@fontsource/fraunces": "^6.0.3",
+    "@fontsource/source-sans-3": "^6.0.2",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
+  }
+}

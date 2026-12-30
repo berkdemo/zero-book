@@ -1,0 +1,45 @@
+/** Box–Muller gaussian. */
+export function gauss(rng: () => number = Math.random): number {
+  let u = 0;
+  let v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+export interface DispersionSpec {
+  /** Rifle + ammo, MOA extreme-ish 1-sigma */
+  rifleMoa: number;
+  /** Shooter wobble, MOA 1-sigma */
+  shooterMoa: number;
+}
+
+export const BENCH_DISPERSION: DispersionSpec = { rifleMoa: 0.28, shooterMoa: 0.18 };
+
+export function sampleDispersionM(
+  rangeM: number,
+  spec: DispersionSpec = BENCH_DISPERSION,
+  rng: () => number = Math.random,
+): { xM: number; yM: number } {
+  const sigmaMoa = Math.hypot(spec.rifleMoa, spec.shooterMoa);
+  const sigmaRad = (sigmaMoa * Math.PI) / (180 * 60);
+  const sigmaM = Math.tan(sigmaRad) * rangeM;
+  return { xM: gauss(rng) * sigmaM, yM: gauss(rng) * sigmaM };
+}
+
+export function groupCentre(shots: { xM: number; yM: number }[]): { xM: number; yM: number } {
+  if (!shots.length) return { xM: 0, yM: 0 };
+  const xM = shots.reduce((s, p) => s + p.xM, 0) / shots.length;
+  const yM = shots.reduce((s, p) => s + p.yM, 0) / shots.length;
+  return { xM, yM };
+}
+
+export function extremeSpreadM(shots: { xM: number; yM: number }[]): number {
+  let max = 0;
+  for (let i = 0; i < shots.length; i++) {
+    for (let j = i + 1; j < shots.length; j++) {
+      max = Math.max(max, Math.hypot(shots[i].xM - shots[j].xM, shots[i].yM - shots[j].yM));
+    }
+  }
+  return max;
+}

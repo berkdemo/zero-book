@@ -1,0 +1,93 @@
+import { defaultLoadout, profileFromLoadout } from "../data/gear";
+import type { SavedState } from "../data/schema";
+
+const KEY = "zerobook.v2";
+
+export function loadState(): SavedState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return freshState();
+    const parsed = JSON.parse(raw) as SavedState;
+    if (parsed.version !== 2 || !parsed.profile) return freshState();
+    return {
+      ...freshState(),
+      ...parsed,
+      mapId: parsed.mapId === "texas" ? "texas" : "club",
+      groupSize: parsed.groupSize === 2 || parsed.groupSize === 3 ? parsed.groupSize : 5,
+      loadout: migrateLoadout(parsed.loadout),
+      timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" ? parsed.timeOfDay : "midday",
+      instrumentTier: parsed.instrumentTier === "cheap" ? "cheap" : "good",
+      voiceCoach: parsed.voiceCoach !== false,
+      earPro: parsed.earPro === "passive" || parsed.earPro === "electronic" ? parsed.earPro : "off",
+      clickValueAck: Boolean(parsed.clickValueAck),
+      colorblind: Boolean(parsed.colorblind),
+      powderTempC: Number.isFinite(parsed.powderTempC) ? parsed.powderTempC : 20,
+      lotDeltaMps: Number.isFinite(parsed.lotDeltaMps) ? parsed.lotDeltaMps : 0,
+      pricePerRound: Number.isFinite(parsed.pricePerRound) ? parsed.pricePerRound : 0,
+      roundsFired: Number.isFinite(parsed.roundsFired) ? parsed.roundsFired : 0,
+      bestGroup: parsed.bestGroup ?? null,
+      turretNotebook: parsed.turretNotebook ?? null,
+      profile: profileFromLoadout(migrateLoadout(parsed.loadout)),
+    };
+  } catch {
+    return freshState();
+  }
+}
+
+export function saveState(state: SavedState): void {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function migrateLoadout(parsed: SavedState["loadout"] | undefined): SavedState["loadout"] {
+  const base = defaultLoadout();
+  const merged = { ...base, ...parsed, baffleCount: parsed?.baffleCount || base.baffleCount };
+  if (!parsed?.scopeId || parsed.scopeId === "club-quarter") {
+    merged.scopeId = base.scopeId;
+    merged.clickMoa = base.clickMoa;
+    merged.reticle = parsed?.reticle || base.reticle;
+  }
+  if (merged.clickMoa !== 0.25 && merged.clickMoa !== 0.5) merged.clickMoa = 0.5;
+  if (!merged.reticle) merged.reticle = "Quadplex";
+  if (merged.ammoId === "223-55-fmj") merged.ammoId = "sts-223-55";
+  if (merged.levelId === undefined) merged.levelId = null;
+  return merged;
+}
+
+export function freshState(): SavedState {
+  return {
+    version: 2,
+    language: "tr",
+    units: "metric",
+    leftHanded: false,
+    guided: true,
+    dark: false,
+    largeText: false,
+    dominantEye: "right",
+    sensitivity: 1,
+    safetyAck: false,
+    clickValueAck: false,
+    position: "bench",
+    bipod: true,
+    rearBag: true,
+    sling: false,
+    targetId: "grid",
+    mapId: "club",
+    groupSize: 5,
+    loadout: defaultLoadout(),
+    timeOfDay: "midday",
+    instrumentTier: "good",
+    voiceCoach: true,
+    earPro: "electronic",
+    colorblind: false,
+    powderTempC: 20,
+    lotDeltaMps: 0,
+    pricePerRound: 0,
+    roundsFired: 0,
+    bestGroup: null,
+    turretNotebook: null,
+    profile: profileFromLoadout(defaultLoadout()),
+    zeroDistanceM: null,
+    lessonsDone: [],
+    dope: [],
+  };
+}

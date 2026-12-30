@@ -1,0 +1,66 @@
+:root {
+  --paper: #f3ead7;
+  --paper-2: #e7dcc4;
+  --paper-target: #f7f1e4;
+  --ink: #1c1914;
+  --ink-soft: #5c564c;
+  --walnut: #3a2a1c;
+  --olive: #3d4f38;
+  --olive-deep: #2a3826;
+  --brass: #a67c3d;
+  --brass-deep: #7c5a28;
+  --marker: #b4332a;
+  --sky: #c5d0c4;
+  --hit: #1f4e79;
+  --ok: #2f6b45;
+  --warn: #8a4b12;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-ui: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.35rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius: 6px;
+  --tap: 44px;
+  --bar: 56px;
+  --shadow: 0 1px 0 rgba(28, 25, 20, 0.08);
+
+  --focus: 0 0 0 3px rgba(166, 124, 61, 0.45);
+}
+
+html.dark {
+  --paper: #1c1914;
+  --paper-2: #2a241c;
+  --paper-target: #f4efe4;
+  --ink: #f3ead7;
+  --ink-soft: #cbbfa8;
+  --walnut: #120f0c;
+  --sky: #2a332c;
+}
+
+html.large-text {
+  font-size: 18px;
+  --text-md: 1.125rem;
+  --text-lg: 1.4rem;
+  --tap: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

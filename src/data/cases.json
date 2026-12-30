@@ -1,0 +1,42 @@
+[
+  {
+    "id": "lost-turn",
+    "week": "2026-W01",
+    "lessonId": "turret-turns",
+    "title": { "tr": "Çok turlu kulede bir tur kayboldu", "en": "A turn was lost on a multi-turn turret" },
+    "problem": {
+      "tr": "Kapak 0 gösteriyor, ama 50 m’de atışlar kâğıda girmiyor. Kule sona kadar çevrilmiş, sonra ilk 0’a dönülmüş.",
+      "en": "The cap reads 0, but the shots miss the paper at 50 m. The turret was turned to the stop, then back to the first 0."
+    }
+  },
+  {
+    "id": "one-shot-chase",
+    "week": "2026-W02",
+    "lessonId": "groups",
+    "title": { "tr": "Tek atışın peşinden kule çevrildi", "en": "The turret was turned after one shot" },
+    "problem": {
+      "tr": "İlk delik biraz alçak. Hemen UP çevrilmiş. Sonraki atışlar dağılmış, sıfır kaybolmuş.",
+      "en": "The first hole sat a little low. UP was dialled at once. The next shots scattered and the zero was lost."
+    }
+  },
+  {
+    "id": "cleaned-then-zero",
+    "week": "2026-W03",
+    "lessonId": "fouling",
+    "title": { "tr": "Temizlikten sonra sıfır değişti", "en": "Zero moved after a cleaning" },
+    "problem": {
+      "tr": "Namlu temizlenmiş. İlk iki atış başka yere gitmiş. Kule hemen çevrilmiş.",
+      "en": "The bore was cleaned. The first two shots printed elsewhere. The turrets were turned at once."
+    }
+  },
+  {
+    "id": "scope-slipped",
+    "week": "2026-W04",
+    "lessonId": "witness",
+    "title": { "tr": "Dürbün halkada kaymış", "en": "The scope slipped in the rings" },
+    "problem": {
+      "tr": "Sıfır birden kaymış. Kule çevrilmiş, ama boya çizgisi halka ile boruda kırık.",
+      "en": "The zero jumped. The turrets were turned, but the paint line across the ring and tube was broken."
+    }
+  }
+]

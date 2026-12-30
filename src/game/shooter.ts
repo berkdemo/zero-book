@@ -1,0 +1,93 @@
+import type { Position } from "../data/schema";
+import { gauss } from "./dispersion";
+
+export interface ShooterState {
+  breath: number;
+  heart: number;
+  exertion: number;
+  lastShotAt: number;
+  position: Position;
+  trigger: number;
+  pressing: boolean;
+}
+
+const POSITION_MOA: Record<Position, number> = {
+  bench: 0.18,
+  prone: 0.28,
+  sitting: 0.48,
+  kneeling: 0.78,
+  standing: 1.45,
+  barricade: 0.9,
+};
+
+export function freshShooter(position: Position): ShooterState {
+  return {
+    breath: 0,
+    heart: 0,
+    exertion: 0.08,
+    lastShotAt: 0,
+    position,
+    trigger: 0,
+    pressing: false,
+  };
+}
+
+/** Advance breath, pulse and recovery. dt in seconds. */
+export function tickShooter(s: ShooterState, dt: number, now: number): void {
+  s.breath = (s.breath + dt / 4.2) % 1;
+  const bpm = 68 + s.exertion * 46;
+  s.heart = (s.heart + dt * (bpm / 60)) % 1;
+  const since = (now - s.lastShotAt) / 1000;
+  if (since > 1.2) s.exertion = Math.max(0.06, s.exertion - dt * 0.08);
+  if (s.pressing) s.trigger = Math.min(1, s.trigger + dt / 0.55);
+}
+
+/** Natural respiratory pause sits near the bottom of the exhale, phase ~0.72–0.92. */
+export function inRespiratoryPause(s: ShooterState): boolean {
+  return s.breath >= 0.72 && s.breath <= 0.92;
+}
+
+export function beginPress(s: ShooterState): void {
+  s.pressing = true;
+  s.trigger = 0;
+}
+
+export function releasePress(s: ShooterState, now: number): { quality: number; broke: boolean } {
+  s.pressing = false;
+  // A short click still fires. A rushed press is a poor shot, not a missed input.
+  const broke = true;
+  const timing = s.trigger >= 0.82 ? 1 - Math.abs(s.trigger - 0.94) * 1.4 : 0.28 + s.trigger * 0.2;
+  const pause = inRespiratoryPause(s) ? 1 : 0.45;
+  const quality = Math.max(0.15, Math.min(1, timing * pause));
+  s.trigger = 0;
+  if (broke) {
+    const gap = (now - s.lastShotAt) / 1000;
+    s.exertion = Math.min(1, s.exertion + (gap < 2.2 ? 0.22 : 0.08));
+    s.lastShotAt = now;
+  }
+  return { quality, broke };
+}
+
+export function shooterOffsetM(
+  s: ShooterState,
+  rangeM: number,
+  quality: number,
+  support = 1,
+  rng: () => number = Math.random,
+): { xM: number; yM: number; explainMoa: number } {
+  const base = POSITION_MOA[s.position] * support;
+  const breath = inRespiratoryPause(s) ? 0.08 : 0.28 + Math.sin(s.breath * Math.PI * 2) * 0.12;
+  const pulse = 0.06 + s.exertion * 0.22;
+  const trigger = (1 - quality) * 0.55;
+  const sigmaMoa = Math.hypot(base, breath, pulse, trigger);
+  const sigmaRad = (sigmaMoa * Math.PI) / (180 * 60);
+  const sigmaM = Math.tan(sigmaRad) * rangeM;
+  // Heartbeat nudges the rifle on a regular beat, not only as noise.
+  const beat = Math.sin(s.heart * Math.PI * 2) * pulse * 0.35;
+  const beatM = Math.tan((beat * Math.PI) / (180 * 60)) * rangeM;
+  return {
+    xM: gauss(rng) * sigmaM + beatM * 0.35,
+    yM: gauss(rng) * sigmaM + beatM,
+    explainMoa: sigmaMoa,
+  };
+}

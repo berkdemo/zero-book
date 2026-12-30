@@ -1,0 +1,162 @@
+/**
+ * Equipment schema. MVP ships one editable profile; later catalogues
+ * (rifles, scopes, ammo, suppressors) fill the same shapes.
+ * Brand names can be swapped for generic labels by changing data only.
+ */
+
+export type DragModel = "G1" | "G7";
+export type AngularUnit = "MOA" | "MRAD";
+export type FocalPlane = "FFP" | "SFP";
+
+export interface SourceNote {
+  source: string;
+  date: string;
+}
+
+export interface AmmoSpec {
+  id: string;
+  name: string;
+  caliber: string;
+  bulletWeightGr: number;
+  diameterIn: number;
+  muzzleVelocityMps: number;
+  bc: number;
+  dragModel: DragModel;
+  source?: SourceNote;
+}
+
+export interface ScopeSpec {
+  id: string;
+  name: string;
+  magMin: number;
+  magMax: number;
+  unit: AngularUnit;
+  clickValue: number;
+  focalPlane: FocalPlane;
+  parallaxMinYd: number;
+  source?: SourceNote;
+}
+
+export interface RifleSpec {
+  id: string;
+  name: string;
+  caliber: string;
+  barrelIn: number;
+  twistIn: number;
+  sightHeightIn: number;
+  ammoId: string;
+  scopeId: string;
+  source?: SourceNote;
+}
+
+/** Player-facing editable profile used by the solver and the range. */
+export interface RifleProfile {
+  id: string;
+  name: string;
+  caliber: string;
+  ammoId: string;
+  bulletWeightGr: number;
+  diameterIn: number;
+  muzzleVelocityMps: number;
+  bc: number;
+  dragModel: DragModel;
+  sightHeightIn: number;
+  twistIn: number;
+  barrelIn: number;
+  scopeName: string;
+  magMin: number;
+  magMax: number;
+  unit: AngularUnit;
+  clickValue: number;
+  focalPlane: FocalPlane;
+  /** Fraction of a dial that does not move the impact. Approximate, not a factory spec. */
+  trackingError?: number;
+  suppressorPoiMoa?: number;
+  laserHeightIn?: number;
+  boxVelocityMps?: number;
+  chronoVelocityMps?: number | null;
+  parallaxFixedM?: number;
+  reticle?: string;
+  travelMoa?: number;
+  moaPerRev?: number;
+  magTrue?: number;
+  /** Extra elevation built into a canted base, MOA. Zeroing absorbs it. */
+  baseCantMoa?: number;
+}
+
+export interface DopeEntry {
+  id: string;
+  createdAt: string;
+  rifleName: string;
+  ammo: string;
+  zeroDistanceM: number;
+  sightHeightIn: number;
+  velocityMps: number;
+  bc: number;
+  dragModel: DragModel;
+  scopeUnit: AngularUnit;
+  clickValue: number;
+  notes: string;
+  confirmed: boolean;
+}
+
+export type Language = "tr" | "en";
+export type Position = "bench" | "prone" | "sitting" | "kneeling" | "standing" | "barricade";
+
+export interface SavedState {
+  version: 2;
+  language: Language;
+  units: "us" | "metric";
+  leftHanded: boolean;
+  guided: boolean;
+  dark: boolean;
+  largeText: boolean;
+  dominantEye: "right" | "left";
+  sensitivity: number;
+  safetyAck: boolean;
+  clickValueAck: boolean;
+  position: Position;
+  bipod: boolean;
+  rearBag: boolean;
+  sling: boolean;
+  targetId: "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1";
+  mapId: "club" | "texas";
+  groupSize: 2 | 3 | 5;
+  loadout: {
+    rifleId: string;
+    scopeId: string;
+    suppressorId: string | null;
+    laserId: string | null;
+    mountId: string;
+    ammoId: string;
+    chronoVelocityMps: number | null;
+    baffleCount: number;
+    bipodId: string | null;
+    rearId: string | null;
+    legHeightIn: number;
+    bipodCantDeg: number;
+    groundCantDeg: number;
+    bipodLoaded: boolean;
+    feet: "rubber" | "spike";
+    surface: "bench" | "dirt" | "grass";
+    clickMoa: number;
+    reticle: string;
+    levelId: string | null;
+  };
+  timeOfDay: "morning" | "midday" | "evening";
+  instrumentTier: "cheap" | "good";
+  voiceCoach: boolean;
+  earPro: "off" | "passive" | "electronic";
+  colorblind: boolean;
+  powderTempC: number;
+  lotDeltaMps: number;
+  pricePerRound: number;
+  roundsFired: number;
+  bestGroup: { distanceM: number; spreadM: number; shots: { xM: number; yM: number }[] } | null;
+  turretNotebook: { turns: number; clicks: number; stop: "down" | "up"; zeroM: number; note: string } | null;
+  profile: RifleProfile;
+  /** Mechanical zero currently on the rifle, metres. */
+  zeroDistanceM: number | null;
+  lessonsDone: string[];
+  dope: DopeEntry[];
+}
