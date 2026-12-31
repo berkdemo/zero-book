@@ -5,7 +5,7 @@ import type { RifleProfile } from "../data/schema";
 import { barrelEffect, type BarrelState } from "./barrel";
 import { sampleDispersionM } from "./dispersion";
 import { parallaxShiftM } from "./parallax";
-import { shooterOffsetM, type ShooterState } from "./shooter";
+import { shooterOffsetM, triggerJerkM, type ShooterState } from "./shooter";
 import { loadSpreadMoa, supportFactor, type SupportGear } from "./support";
 import type { GearLoadout } from "../data/gear";
 import { BACKLASH_MOA } from "./turret";
@@ -110,6 +110,10 @@ export interface FireContext {
   mirageMoa?: number;
   velocityDeltaMps?: number;
   looseMount?: boolean;
+  /** Point under the reticle at the trigger break, metres from the target centre. */
+  aimM?: { xM: number; yM: number };
+  /** Size of the visible wobble, for the coach. */
+  swayMoa?: number;
 }
 
 export function fireRound(
@@ -117,7 +121,7 @@ export function fireRound(
   distanceM: number,
   ctx: FireContext = {},
   rng: () => number = Math.random,
-): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number } {
+): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number; aimM?: { xM: number; yM: number } } {
   const zeroM = rifle.zeroDistanceM ?? 25;
   const track = 1 - (rifle.profile.trackingError ?? 0);
   const clickEl = dialRadians(rifle.profile.unit, rifle.profile.clickValue, rifle.elevClicks * track);
@@ -150,9 +154,11 @@ export function fireRound(
   );
   const support = ctx.shooter && ctx.support ? supportFactor(ctx.shooter.position, ctx.support, ctx.loadout) : 1;
   const loadMoa = ctx.loadout ? loadSpreadMoa(ctx.loadout) : 0;
-  const shooter = ctx.shooter
-    ? shooterOffsetM(ctx.shooter, distanceM, ctx.triggerQuality ?? 0.8, support, rng)
-    : { xM: 0, yM: 0, explainMoa: 0 };
+  const shooter = ctx.aimM
+    ? triggerJerkM(distanceM, ctx.triggerQuality ?? 0.8, rng)
+    : ctx.shooter
+      ? shooterOffsetM(ctx.shooter, distanceM, ctx.triggerQuality ?? 0.8, support, rng)
+      : { xM: 0, yM: 0, explainMoa: 0 };
   const paraShift = parallaxShiftM(distanceM, rifle.parallaxM, ctx.eyeOffsetM ?? 0);
 
   const cant = (rifle.cantDeg * Math.PI) / 180;
@@ -175,9 +181,10 @@ export function fireRound(
       : { xM: 0, yM: 0 };
 
   return {
-    xM: xr + para.xM + mirage.xM + loadSkip.xM * 0.35,
-    yM: yr + para.yM + mirage.yM + loadSkip.yM,
-    shooterMoa: shooter.explainMoa,
+    // The hold is a place on the target, so cant does not rotate it.
+    xM: (ctx.aimM?.xM ?? 0) + xr + para.xM + mirage.xM + loadSkip.xM * 0.35,
+    yM: (ctx.aimM?.yM ?? 0) + yr + para.yM + mirage.yM + loadSkip.yM,
+    shooterMoa: Math.hypot(shooter.explainMoa, ctx.swayMoa ?? 0),
     cold: barrel?.cold ?? false,
     timeS: hit.timeS,
   };

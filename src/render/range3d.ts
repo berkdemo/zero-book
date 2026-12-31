@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { mapById, type MapId } from "../data/maps";
-import { buildRange, dressRange, type EnvHandles } from "./rangeEnv";
+import { buildRange, type EnvHandles } from "./rangeEnv";
 import type { PaperKind } from "./textures";
 import { paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
-import { SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre } from "./fov";
+import { BIPOD_HEAD, BORE_ABOVE_FEET_M, loadRifleModel } from "./rifleModel";
+import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre } from "./fov";
 
 export interface RangeShot {
   xM: number;
@@ -33,6 +33,10 @@ export interface RangeView {
   paperKind: PaperKind;
   eyeOffsetM: number;
   laneView: boolean;
+  /** False when the player looks over the scope with the bare eye. */
+  scoped?: boolean;
+  /** Heat shimmer in the glass, MOA. */
+  mirage?: number;
   timeOfDay?: "morning" | "midday" | "evening";
   quality?: QualityPreset;
 }
@@ -46,15 +50,20 @@ export class RangeWorld {
   private scope = new THREE.PerspectiveCamera(8, 1, 0.35, 6000);
   private holes = new THREE.Group();
   private env: EnvHandles | null = null;
+  private models: GLTFLoader | null = null;
   private mapId: MapId | null = null;
   private paperSize = 0.28;
   private started = performance.now();
   private rifle: THREE.Object3D | null = null;
+  private aimYaw = 0;
+  private aimPitch = 0;
+  private aimCantDeg = 0;
   private hdriFor: MapId | null = null;
   private scopeTarget: THREE.WebGLRenderTarget | null = null;
   private scopeBlit = new THREE.Scene();
   private scopeBlitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   private scopeDisc: THREE.Mesh | null = null;
+  private shimmer = { uShimmer: { value: 0 }, uShimmerTime: { value: 0 }, uShimmerDrift: { value: 0 } };
   private view: RangeView = {
     mapId: "club",
     distanceM: 100,
@@ -94,7 +103,8 @@ export class RangeWorld {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.applyQuality("high");
-    this.loadMap("club");
+    const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(this.renderer);
+    this.models = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
     this.loadRifle();
   }
 
@@ -116,6 +126,18 @@ export class RangeWorld {
     this.rebuildHoles();
   }
 
+  /** Where the rifle points, radians from the line to the target centre. Called every frame. */
+  setAim(yaw: number, pitch: number, cantDeg: number): void {
+    this.aimYaw = yaw;
+    this.aimPitch = pitch;
+    this.aimCantDeg = cantDeg;
+  }
+
+  /** Eye to target plane. The reticle, the hole and the aim point all use this length. */
+  eyeToTargetM(): number {
+    return this.view.distanceM - SCOPE_AHEAD_M;
+  }
+
   noteHit(xM: number, yM: number, steel: boolean): void {
     this.env?.hit(steel, xM, yM);
   }
@@ -134,6 +156,7 @@ export class RangeWorld {
 
   fovDeg(): number {
     if (this.view.laneView) return 48;
+    if (this.view.scoped === false) return 52;
     return scopeFovDeg(this.view.distanceM, this.view.paperH, this.view.mag);
   }
 
@@ -146,7 +169,10 @@ export class RangeWorld {
     const h = this.canvas.clientHeight;
     if (w < 2 || h < 2) return;
 
-    if (this.rifle) this.rifle.visible = true;
+    if (this.rifle) {
+      this.rifle.visible = true;
+      this.rifle.rotation.set(this.aimPitch, -this.aimYaw, (-this.aimCantDeg * Math.PI) / 180, "YXZ");
+    }
 
     this.wide.fov = this.view.laneView ? 34 : 52;
     this.wide.aspect = w / h;
@@ -168,18 +194,24 @@ export class RangeWorld {
     }
     if (this.view.laneView) {
       // Left three-quarter, close enough that the stock, bipod, scope, and suppressor all stay readable.
-      this.wide.position.set(-0.92, 1.06, 1.08);
-      this.wide.lookAt(0.02, 0.93, -0.28);
+      this.wide.position.set(-1.42, 1.42, 0.86);
+      this.wide.lookAt(0, 1.02, -0.04);
     } else {
       this.wide.position.set(0.12, 1.58, 2.55);
-      this.wide.lookAt(0.0, 1.45, -78);
+      // The head turns with the rifle, so the view around the tube follows the aim.
+      const reach = this.view.distanceM + 2.55;
+      this.wide.lookAt(
+        Math.tan(this.aimYaw) * reach,
+        this.env.active.position.y + 1.2 + Math.tan(this.aimPitch) * reach,
+        -this.view.distanceM,
+      );
     }
 
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, w, h);
     this.renderer.render(this.scene, this.wide);
 
-    if (this.view.laneView) return;
+    if (this.view.laneView || this.view.scoped === false) return;
 
     const radius = Math.min(w, h) * SCOPE_RADIUS;
     const size = radius * 2;
@@ -191,15 +223,20 @@ export class RangeWorld {
     this.scope.far = 6000;
     this.scope.updateProjectionMatrix();
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
-    this.scope.position.set(this.view.eyeOffsetM, 1.34, -0.85);
-    // Crosshair sits on the paper centre. The glass still holds the bank, grass, and sky around it.
+    this.scope.position.set(this.view.eyeOffsetM, 1.34, -SCOPE_AHEAD_M);
+    // Zero aim is the paper centre. Everything else is where the player points the rifle.
     const paperY = this.env.active.position.y + 1.2;
-    this.scope.lookAt(0, paperY, -this.view.distanceM);
+    const reach = this.eyeToTargetM();
+    this.scope.lookAt(
+      Math.tan(this.aimYaw) * reach,
+      paperY + Math.tan(this.aimPitch) * reach,
+      -this.view.distanceM,
+    );
     this.paintScopeCircle(x, y, size);
   }
 
   pointerToTarget(clientX: number, clientY: number): { xM: number; yM: number } | null {
-    if (!this.env || this.view.laneView || this.view.paperKind === "steel") return null;
+    if (!this.env || this.view.laneView || this.view.scoped === false || this.view.paperKind === "steel") return null;
     const rect = this.canvas.getBoundingClientRect();
     const radius = Math.min(rect.width, rect.height) * SCOPE_RADIUS;
     const cx = rect.left + rect.width / 2;
@@ -207,6 +244,8 @@ export class RangeWorld {
     const ndc = new THREE.Vector2((clientX - cx) / radius, -((clientY - cy) / radius));
     if (ndc.length() > 1.05) return null;
     const ray = new THREE.Raycaster();
+    // The aim may have moved since the last drawn frame.
+    this.scope.updateMatrixWorld();
     ray.setFromCamera(ndc, this.scope);
     const hit = ray.intersectObject(this.env.paper, false)[0];
     if (!hit) return null;
@@ -215,6 +254,7 @@ export class RangeWorld {
   }
 
   dispose(): void {
+    this.env?.dispose();
     this.scopeTarget?.dispose();
     this.renderer?.dispose();
   }
@@ -229,6 +269,9 @@ export class RangeWorld {
       this.scopeTarget = new THREE.WebGLRenderTarget(rtSize, rtSize, {
         depthBuffer: true,
         stencilBuffer: false,
+        // Tone mapping happens at the blit, so the picture needs its highlights until then.
+        type: THREE.HalfFloatType,
+        samples: 4,
       });
       this.scopeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
       this.scopeTarget.texture.minFilter = THREE.LinearFilter;
@@ -240,8 +283,8 @@ export class RangeWorld {
     const fogNear = fog instanceof THREE.Fog ? fog.near : 0;
     const fogFar = fog instanceof THREE.Fog ? fog.far : 0;
     if (fog instanceof THREE.Fog) {
-      fog.near = this.view.distanceM + 1500;
-      fog.far = this.view.distanceM + 4200;
+      fog.near = this.view.distanceM + 260;
+      fog.far = this.view.distanceM + 7000;
     }
     this.renderer.setRenderTarget(this.scopeTarget);
     this.renderer.setScissorTest(false);
@@ -262,10 +305,33 @@ export class RangeWorld {
         depthWrite: false,
         toneMapped: true,
       });
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, this.shimmer);
+        // Boiling air bends the picture. Its waves run with the crosswind, which is how a shooter reads them.
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;")
+          .replace(
+            "#include <map_fragment>",
+            `vec2 air = vMapUv * vec2(34.0, 58.0);
+            air.x -= uShimmerDrift;
+            float rise = uShimmerTime * 4.0;
+            vec2 bend = vec2(
+              sin(air.y - rise + sin(air.x * 0.6)) + 0.5 * sin(air.x * 1.7 + air.y * 0.5),
+              0.7 * sin(air.x + sin(air.y * 0.7 - rise))
+            );
+            diffuseColor *= texture2D(map, vMapUv + bend * uShimmer);`,
+          );
+      };
       this.scopeDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 80), material);
       this.scopeBlit.add(this.scopeDisc);
       this.scopeBlitCam.position.z = 1;
     }
+    const now = performance.now() / 1000;
+    const dt = Math.min(0.1, now - this.shimmer.uShimmerTime.value);
+    const cross = Math.sin(((this.view.windClock % 12) / 12) * Math.PI * 2) * this.view.windMps;
+    this.shimmer.uShimmer.value = Math.min(0.0009, (this.view.mirage ?? 0) * 0.0036);
+    this.shimmer.uShimmerTime.value = now;
+    this.shimmer.uShimmerDrift.value -= cross * 1.6 * dt;
     const discMat = this.scopeDisc.material as THREE.MeshBasicMaterial;
     discMat.map = this.scopeTarget.texture;
     discMat.needsUpdate = true;
@@ -294,6 +360,7 @@ export class RangeWorld {
   }
 
   private loadMap(id: MapId): void {
+    if (!this.models) return;
     const map = mapById(id);
     this.mapId = map.id;
     this.hdriFor = null;
@@ -322,9 +389,9 @@ export class RangeWorld {
     sun.shadow.normalBias = 0.03;
     sun.target.position.set(0, 0.4, -20);
     this.scene.add(hemi, sun, sun.target, benchFill, rifleKey);
-    this.env = buildRange(map);
+    this.env?.dispose();
+    this.env = buildRange(map, this.models, this.view.quality ?? "high");
     this.scene.add(this.env.root);
-    dressRange(this.env.root, map.ground === "dry-grass", this.view.quality ?? "high");
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
     this.env.setDistance(this.view.distanceM, this.view.paperKind === "steel");
@@ -365,127 +432,18 @@ export class RangeWorld {
   }
 
   private loadRifle(): void {
-    if (!this.renderer) return;
-    const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(this.renderer);
-    const draco = new DRACOLoader().setDecoderPath("./range/draco/");
-    const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(draco);
-    loader.load("./__cursor/assets/range/models/carbine.glb", (gltf) => {
-      const rifle = gltf.scene;
-      rifle.traverse((node) => {
-        if (node instanceof THREE.Mesh) {
-          node.castShadow = true;
-          node.receiveShadow = true;
-          const material = node.material;
-          const materials = Array.isArray(material) ? material : [material];
-          for (const item of materials) {
-            const std = item as THREE.MeshStandardMaterial;
-            if (std.isMeshStandardMaterial) {
-              std.envMapIntensity = 1.15;
-              std.roughness = Math.min(std.roughness ?? 0.6, 0.72);
-            }
-          }
-        }
-      });
-      const box = new THREE.Box3().setFromObject(rifle);
-      const size = box.getSize(new THREE.Vector3());
-      const longest = Math.max(size.x, size.y, size.z, 0.01);
-      rifle.scale.setScalar(0.98 / longest);
-      rifle.rotation.set(0, Math.PI, 0);
-      rifle.updateMatrixWorld(true);
-      const fitted = new THREE.Box3().setFromObject(rifle);
-      const center = fitted.getCenter(new THREE.Vector3());
-      rifle.position.set(-center.x, 0.84 - fitted.min.y, 0.28 - center.z);
-      this.attachKit(rifle);
-      rifle.updateMatrixWorld(true);
-      const seated = new THREE.Box3().setFromObject(rifle);
-      // Bench boards top out at 0.82 m. Sit the bipod feet on the wood.
-      rifle.position.y += 0.822 - seated.min.y;
-      rifle.visible = true;
-      this.rifle = rifle;
-      this.scene.add(rifle);
-    });
-  }
-
-  private attachKit(rifle: THREE.Object3D): void {
-    rifle.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(rifle);
-    const size = box.getSize(new THREE.Vector3());
-    const kit = new THREE.Group();
-    kit.name = "rifle-kit";
-    // Kit is built in rifle-local units, then the parent scale turns it into metres.
-    const unit = Math.max(size.x, size.y, size.z, 0.01) / Math.max(rifle.scale.x, 0.001);
-    const metal = new THREE.MeshStandardMaterial({ color: "#2a2e31", metalness: 0.82, roughness: 0.28 });
-    const metalDark = new THREE.MeshStandardMaterial({ color: "#1a1d1f", metalness: 0.7, roughness: 0.36 });
-    const glass = new THREE.MeshStandardMaterial({ color: "#24343c", metalness: 0.15, roughness: 0.04 });
-    // SIG Whiskey3 2-7x32: 32 mm objective, compact tube, capped turrets.
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.015 * unit, 0.015 * unit, 0.24 * unit, 28), metal);
-    tube.rotation.x = Math.PI / 2;
-    tube.position.set(0, 0.062 * unit, -0.015 * unit);
-    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * unit, 0.016 * unit, 0.048 * unit, 28), metal);
-    bell.rotation.x = Math.PI / 2;
-    bell.position.set(0, 0.062 * unit, -0.168 * unit);
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.0235 * unit, 0.022 * unit, 0.016 * unit, 28), metalDark);
-    shade.rotation.x = Math.PI / 2;
-    shade.position.set(0, 0.062 * unit, -0.198 * unit);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.016 * unit, 28), glass);
-    lens.position.set(0, 0.062 * unit, -0.207 * unit);
-    const ocular = new THREE.Mesh(new THREE.CylinderGeometry(0.019 * unit, 0.015 * unit, 0.046 * unit, 24), metal);
-    ocular.rotation.x = Math.PI / 2;
-    ocular.position.set(0, 0.062 * unit, 0.132 * unit);
-    const magRing = new THREE.Mesh(new THREE.CylinderGeometry(0.0185 * unit, 0.0185 * unit, 0.028 * unit, 24), metalDark);
-    magRing.rotation.x = Math.PI / 2;
-    magRing.position.set(0, 0.062 * unit, 0.072 * unit);
-    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.013 * unit, 0.013 * unit, 0.026 * unit, 18), metal);
-    turret.position.set(0, 0.086 * unit, -0.008 * unit);
-    const turretCap = new THREE.Mesh(new THREE.CylinderGeometry(0.014 * unit, 0.014 * unit, 0.008 * unit, 18), metalDark);
-    turretCap.position.set(0, 0.102 * unit, -0.008 * unit);
-    const windage = new THREE.Mesh(new THREE.CylinderGeometry(0.012 * unit, 0.012 * unit, 0.022 * unit, 18), metal);
-    windage.rotation.z = Math.PI / 2;
-    windage.position.set(0.024 * unit, 0.062 * unit, -0.008 * unit);
-    const mount = new THREE.Mesh(new THREE.BoxGeometry(0.024 * unit, 0.018 * unit, 0.078 * unit), metalDark);
-    mount.position.set(0, 0.042 * unit, -0.015 * unit);
-    const canMat = new THREE.MeshStandardMaterial({ color: "#2f332e", metalness: 0.7, roughness: 0.34 });
-    const canDark = new THREE.MeshStandardMaterial({ color: "#1c1e1b", metalness: 0.55, roughness: 0.42 });
-    // AFTactical S44: 21.5 cm long, 4.5 cm across.
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.0225 * unit, 0.0225 * unit, 0.215 * unit, 28), canMat);
-    can.rotation.x = Math.PI / 2;
-    can.position.set(0, 0.014 * unit, -0.338 * unit);
-    const canBand = new THREE.Mesh(new THREE.CylinderGeometry(0.0234 * unit, 0.0234 * unit, 0.014 * unit, 28), canDark);
-    canBand.rotation.x = Math.PI / 2;
-    canBand.position.set(0, 0.014 * unit, -0.248 * unit);
-    const canCap = new THREE.Mesh(new THREE.CylinderGeometry(0.023 * unit, 0.021 * unit, 0.012 * unit, 28), canDark);
-    canCap.rotation.x = Math.PI / 2;
-    canCap.position.set(0, 0.014 * unit, -0.448 * unit);
-    const canMount = new THREE.Mesh(new THREE.CylinderGeometry(0.016 * unit, 0.018 * unit, 0.028 * unit, 20), canDark);
-    canMount.rotation.x = Math.PI / 2;
-    canMount.position.set(0, 0.014 * unit, -0.222 * unit);
-    const bipod = new THREE.Group();
-    const legMat = new THREE.MeshStandardMaterial({ color: "#1a1a1a", roughness: 0.48, metalness: 0.42 });
-    const footMat = new THREE.MeshStandardMaterial({ color: "#2a2a28", roughness: 0.82, metalness: 0.08 });
-    const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.07 * unit, 0.022 * unit, 0.042 * unit), legMat);
-    yoke.position.set(0, -0.006 * unit, -0.155 * unit);
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.01 * unit, 0.01 * unit, 0.016 * unit, 12), legMat);
-    knob.rotation.z = Math.PI / 2;
-    knob.position.set(0.04 * unit, -0.006 * unit, -0.155 * unit);
-    bipod.add(yoke, knob);
-    for (const side of [-1, 1]) {
-      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.009 * unit, 0.009 * unit, 0.02 * unit, 12), legMat);
-      hinge.rotation.z = Math.PI / 2;
-      hinge.position.set(side * 0.034 * unit, -0.016 * unit, -0.155 * unit);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.009 * unit, 0.01 * unit, 0.11 * unit, 12), legMat);
-      upper.position.set(side * 0.062 * unit, -0.068 * unit, -0.148 * unit);
-      upper.rotation.z = side * 0.52;
-      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.0075 * unit, 0.0085 * unit, 0.12 * unit, 12), legMat);
-      lower.position.set(side * 0.128 * unit, -0.168 * unit, -0.142 * unit);
-      lower.rotation.z = side * 0.52;
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.048 * unit, 0.016 * unit, 0.058 * unit), footMat);
-      foot.position.set(side * 0.168 * unit, -0.236 * unit, -0.138 * unit);
-      bipod.add(hinge, upper, lower, foot);
-    }
-    kit.add(tube, bell, shade, lens, ocular, magRing, turret, turretCap, windage, mount, can, canBand, canCap, canMount, bipod);
-    // The carbine is yawed 180°, so the kit's muzzle axis has to turn with it.
-    kit.rotation.y = Math.PI;
-    rifle.add(kit);
+    if (!this.models) return;
+    loadRifleModel(this.models)
+      .then((model) => {
+        // The rifle swings about the bipod head. Bench boards top out at 0.82 m.
+        const pivot = new THREE.Group();
+        model.position.copy(BIPOD_HEAD).negate();
+        pivot.position.set(0, 0.82 + BORE_ABOVE_FEET_M + BIPOD_HEAD.y, -0.14);
+        pivot.add(model);
+        this.rifle = pivot;
+        this.scene.add(pivot);
+      })
+      .catch((err) => console.warn("The rifle model did not load. Run npm run assets.", err));
   }
 
   /** Keep the pasture behind the paper green. Haze belongs on the far ridge, not in the glass. */
@@ -562,7 +520,8 @@ export function drawReticle(
   cantDeg: number,
   marker: { xM: number; yM: number } | null,
   paperSizeM: number,
-  scoped = true,
+  aimM: { xM: number; yM: number },
+  view: "scope" | "eye" | "lane" = "scope",
   reticle = "Quadplex",
   magTrue?: number,
   optics?: {
@@ -571,7 +530,6 @@ export function drawReticle(
     eyeOffsetM: number;
     eyeRelief: number;
     glass: GlassTier;
-    mirage: number;
     illuminated: boolean;
     illum: number;
   },
@@ -587,10 +545,25 @@ export function drawReticle(
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  if (!scoped) return;
+  if (view === "lane") return;
 
   const cx = w / 2;
   const cy = h / 2;
+  if (view === "eye") {
+    // Bare eye over the tube: a faint mark for where the rifle points.
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(6, 7, 8, 0.55)";
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy + 9);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + 9, cy + 9);
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(243, 234, 215, 0.9)";
+    }
+    return;
+  }
   const radius = Math.min(w, h) * SCOPE_RADIUS;
   if (radius < 8) return;
 
@@ -629,8 +602,8 @@ export function drawReticle(
   const pxPerM = scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, mag);
 
   if (marker) {
-    const mx = cx + marker.xM * pxPerM;
-    const my = cy - marker.yM * pxPerM;
+    const mx = cx + (marker.xM - aimM.xM) * pxPerM;
+    const my = cy - (marker.yM - aimM.yM) * pxPerM;
     ctx.strokeStyle = "#7ec8ff";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -663,8 +636,6 @@ export function drawReticle(
       eyeOffsetM: optics.eyeOffsetM,
       eyeRelief: optics.eyeRelief,
       glass: optics.glass,
-      mirage: optics.mirage,
-      now: performance.now(),
     });
   }
   ctx.restore();

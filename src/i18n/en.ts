@@ -77,6 +77,7 @@ export const en = {
   scopeView: "Scope",
   fireHint: "Space",
   laneHint: "V",
+  aimHint: "Click the glass: take the rifle|Mouse: aim|Left button: fire|Shift: hold breath|Wheel: power|Right button, C: scope up or down|Q E: lean the rifle|Esc: let go",
   hudHint: "H hides the bench",
   maps: "Ranges",
   later: "Later",

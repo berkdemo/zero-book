@@ -1,11 +1,13 @@
 import { clickSizeM, formatLengthM, formatRangeM, offsetToMoa, type UnitSystem } from "../ballistics/units";
 import type { TargetPaper } from "../data/targets";
-import { groupCentre } from "./dispersion";
+import { groupCentre, turretError } from "./dispersion";
 import { scoreRing } from "./scoring";
 
 export interface ExplainShot {
   xM: number;
   yM: number;
+  /** Where the reticle was at the break, from the target centre. */
+  aimM?: { xM: number; yM: number };
 }
 
 export interface ExplainInput {
@@ -24,6 +26,8 @@ export interface ExplainInput {
   shooterMoa: number;
   breathMoving: boolean;
   triggerQuality: number;
+  /** Where the reticle was at the break, metres from the target centre. */
+  aimM?: { xM: number; yM: number };
 }
 
 export interface Explanation {
@@ -116,6 +120,22 @@ function whySide(input: ExplainInput, xM: number): string {
     : `The hit is on the ${dir}. If the group centre is ${dir}, dial the windage turret back toward centre: RIGHT if the group is left, LEFT if it is right. Wind can push the same way; read the flag first.`;
 }
 
+/** Says how much of the miss was the hold. Turrets cannot fix that part. */
+function holdNote(input: ExplainInput): string {
+  if (!input.aimM) return "";
+  const { xM, yM } = input.aimM;
+  const moa = offsetToMoa(Math.hypot(xM, yM), input.rangeM);
+  if (moa < 0.7) return "";
+  const tr = input.lang === "tr";
+  const parts = [
+    Math.abs(yM) >= 0.002 ? side(yM, input.units, tr ? "yukarıda" : "high", tr ? "aşağıda" : "low", tr) : "",
+    Math.abs(xM) >= 0.002 ? side(xM, input.units, tr ? "sağda" : "right", tr ? "solda" : "left", tr) : "",
+  ].filter(Boolean);
+  return tr
+    ? `Tetik kırılırken artı merkezin ${parts.join(", ")} idi. Bu payı kule değil, nişan düzeltir.`
+    : `The reticle was ${parts.join(", ")} of centre at the break. Fix that part with the hold, not the turrets.`;
+}
+
 export function explainSession(input: ExplainInput): Explanation {
   const tr = input.lang === "tr";
   const last = input.shots[input.shots.length - 1];
@@ -139,16 +159,20 @@ export function explainSession(input: ExplainInput): Explanation {
   const ring = ringPhrase(last, input);
   const done = input.shots.length >= input.groupSize;
   const centre = groupCentre(input.shots);
-  const groupUp = clicksFor(-centre.yM, input);
-  const groupRight = clicksFor(-centre.xM, input);
+  const error = turretError(input.shots, input.rangeM);
+  const groupUp = clicksFor(-error.yM, input);
+  const groupRight = clicksFor(-error.xM, input);
+  const lessHold = error.heldOff ? (tr ? "Nişan kayması çıkınca kule payı: " : "Without the hold error, the turret share is: ") : "";
 
-  const short = done
+  const hold = holdNote(input);
+  const result = done
     ? tr
-      ? `Grup bitti. Merkez ${side(centre.yM, input.units, "yüksek", "alçak", true)}, ${side(centre.xM, input.units, "sağ", "sol", true)}. ${dialPhrase(groupUp, groupRight, true)}.`
-      : `Group finished. Centre is ${side(centre.yM, input.units, "high", "low", false)} and ${side(centre.xM, input.units, "right", "left", false)}. ${dialPhrase(groupUp, groupRight, false)}.`
+      ? `Grup bitti. Merkez ${side(centre.yM, input.units, "yüksek", "alçak", true)}, ${side(centre.xM, input.units, "sağ", "sol", true)}. ${lessHold}${dialPhrase(groupUp, groupRight, true)}.`
+      : `Group finished. Centre is ${side(centre.yM, input.units, "high", "low", false)} and ${side(centre.xM, input.units, "right", "left", false)}. ${lessHold}${dialPhrase(groupUp, groupRight, false)}.`
     : tr
       ? `${ring}. ${yTxt}, ${xTxt}. Bu tek atış: henüz kule çevirme.`
       : `${ring}. ${yTxt}, ${xTxt}. One shot: do not dial yet.`;
+  const short = hold ? `${result} ${hold}` : result;
 
   const clickCm = formatLengthM(clickSizeM(input.angularUnit, input.clickValue, input.rangeM), input.units, 2);
   const detail = [

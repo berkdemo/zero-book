@@ -21,7 +21,7 @@ import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
 import { coolBarrel, freshBarrel, type BarrelState } from "./game/barrel";
-import { extremeSpreadM, groupCentre } from "./game/dispersion";
+import { extremeSpreadM, groupCentre, turretError } from "./game/dispersion";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
   applyDial,
@@ -33,6 +33,22 @@ import {
   undoDial,
   type LiveRifle,
 } from "./game/rifle";
+import {
+  aimLimits,
+  aimPitch,
+  aimPointM,
+  aimYaw,
+  freshAim,
+  kickAim,
+  leanAim,
+  moveAim,
+  radiansPerPixel,
+  startOffTarget,
+  stickRate,
+  swaySizeMoa,
+  tickAim,
+  type AimState,
+} from "./game/aim";
 import { cleanBarrel } from "./game/barrel";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
@@ -62,7 +78,8 @@ import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard, reticleId } from "./render/reticleArt";
 import { TurretCutaway } from "./render/turretCutaway";
-import { residualCantDeg } from "./game/support";
+import { residualCantDeg, supportFactor, type SupportGear } from "./game/support";
+import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { mountGearPreview } from "./render/gearPreview";
 
 import type { PaperKind } from "./render/textures";
@@ -115,7 +132,17 @@ let replaying = false;
 let replayT = 0;
 let hudHidden = false;
 let laneView = false;
-let coachCollapsed = false;
+/** False when looking over the scope with the bare eye. */
+let scopedIn = true;
+let aim: AimState = freshAim();
+let baseCantDeg = 0;
+const heldKeys = new Set<string>();
+/** Set when the browser refuses pointer lock. Dragging the picture aims instead. */
+let dragAim = false;
+/** Below this width the panels stack over the glass, so they start folded. */
+const narrowScreen = () => window.innerWidth <= 959;
+let coachCollapsed = narrowScreen();
+let turretOpen = false;
 let session: Session | null = null;
 let world: RangeWorld | null = null;
 let heldRangeCanvas: HTMLCanvasElement | null = null;
@@ -312,8 +339,10 @@ function startLesson(id: string): void {
     lastHit: "",
   };
   rifle.parallaxM = rifle.profile.parallaxFixedM ?? lesson.distanceM;
-  rifle.cantDeg = id === "mount" ? 8 : id === "bipod" ? residualCantDeg(state.loadout) : 0;
+  baseCantDeg = id === "mount" ? 8 : id === "bipod" ? residualCantDeg(state.loadout) : 0;
+  rifle.cantDeg = baseCantDeg;
   if (id === "focal-plane") rifle.mag = 4;
+  resetAim();
   armRangeAudio();
   playMagInsert();
   render();
@@ -350,14 +379,15 @@ function startSandbox(): void {
           : "Training. Distance, target, wind and rifle are free. Ammo does not run out.",
     detail:
       lang() === "tr"
-        ? "Kuleyi çevirirken hedef ortada kalır. Geri al her zaman bir dokunuş uzakta."
-        : "The target stays centred while you dial. Undo is always one tap away.",
+        ? "Tüfeği sen gezdirirsin. Atış, tetik kırıldığında artı neredeyse oraya gider. Her atıştan sonra hedefi yeniden bul."
+        : "You move the rifle. The shot goes wherever the reticle is when the trigger breaks. Find the target again after each shot.",
     flash: 0,
     notes: "",
     review: false,
     prevShots: [],
     lastHit: "",
   };
+  resetAim();
   render();
 }
 
@@ -442,7 +472,7 @@ function windHolds(): string {
   return `${head} ${parts.join(" · ")}`;
 }
 
-function explainShot(shooterMoa: number, triggerQuality: number) {
+function explainShot(shooterMoa: number, triggerQuality: number, aimM: { xM: number; yM: number }) {
   const paper = activeTarget();
   const zero = rifle.zeroDistanceM;
   let predictedYM: number | null = null;
@@ -471,24 +501,29 @@ function explainShot(shooterMoa: number, triggerQuality: number) {
     shooterMoa,
     breathMoving: !inRespiratoryPause(shooter),
     triggerQuality,
+    aimM,
   });
 }
 
 function currentGroupLine(): string {
   if (!session || session.shots.length < 2) return "";
-  const c = groupCentre(session.shots);
-  return correctionForGroup(
+  const c = turretError(session.shots, session.distanceM);
+  const { line } = correctionForGroup(
     { xM: c.xM, yM: c.yM, rangeM: session.distanceM },
     { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue },
     state.units,
     rangeLabel(session.distanceM),
     lang(),
-  ).line;
+  );
+  if (!c.heldOff) return line;
+  return `${lang() === "tr" ? "Artı merkezde değildi. O pay çıkarıldı." : "The reticle was off centre. That part is left out."} ${line}`;
 }
 
 function breakShot(quality: number): void {
   if (!session) return;
   if (session.lessonId === "safety") return;
+  const support = currentSupport();
+  const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
   const shot = fireRound(
     rifle,
     session.distanceM,
@@ -497,7 +532,9 @@ function breakShot(quality: number): void {
       triggerQuality: quality,
       wind,
       barrel,
-      support: { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling },
+      support: supportGear(),
+      aimM,
+      swayMoa: swaySizeMoa(shooter, support),
       loadout: state.loadout,
       eyeOffsetM,
       now: performance.now(),
@@ -511,6 +548,7 @@ function breakShot(quality: number): void {
   const nowMs = performance.now();
   splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
   lastBreakAt = nowMs;
+  shot.aimM = aimM;
   session.shots.push(shot);
   if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
@@ -541,7 +579,7 @@ function breakShot(quality: number): void {
   }
   world?.noteHit(shot.xM, shot.yM, onSteel);
   if (session.kind === "lesson") afterLessonShot();
-  const note = explainShot(shot.shooterMoa, quality);
+  const note = explainShot(shot.shooterMoa, quality, aimM);
   session.message = note.short;
   session.detail = note.detail;
   if (session.shots.length >= state.groupSize) session.measuring = true;
@@ -549,12 +587,115 @@ function breakShot(quality: number): void {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
   speakCoach(session.message);
+  kickAim(
+    aim,
+    {
+      position: shooter.position,
+      support,
+      suppressed: Boolean(rifle.profile.suppressorPoiMoa),
+      bipodLoaded: state.loadout.bipodLoaded,
+      jump: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.15 : 1,
+    },
+    currentLimits(),
+  );
   syncRange();
   render();
   paintHitCard();
   window.setTimeout(() => {
     if (session) session.flash = 0;
   }, 140);
+}
+
+function supportGear(): SupportGear {
+  return { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling };
+}
+
+function currentSupport(): number {
+  return supportFactor(shooter.position, supportGear(), state.loadout);
+}
+
+function currentLimits() {
+  return aimLimits(shooter.position, state.loadout);
+}
+
+function resetAim(): void {
+  const lean = aim.cantDeg;
+  aim = startOffTarget(scopeFovDeg(session?.distanceM ?? 100, paperSize().h, rifle.mag), currentLimits());
+  aim.cantDeg = session?.kind === "sandbox" ? lean : 0;
+}
+
+/** Current picture angle and its size on screen. Sensitivity follows both. */
+function viewScale(): { fovDeg: number; px: number } {
+  const box = world?.canvas.getBoundingClientRect();
+  const short = Math.min(box?.width ?? 700, box?.height ?? 700);
+  const fovDeg = world?.fovDeg() ?? 2;
+  return scopedIn && !laneView ? { fovDeg, px: short * SCOPE_RADIUS * 2 } : { fovDeg, px: box?.height ?? 700 };
+}
+
+function aimByPixels(dx: number, dy: number): void {
+  const { fovDeg, px } = viewScale();
+  const k = radiansPerPixel(fovDeg, px, state.sensitivity);
+  moveAim(aim, dx * k, -dy * k, currentLimits());
+}
+
+function aimLocked(): boolean {
+  return document.pointerLockElement === app;
+}
+
+async function lockAim(): Promise<void> {
+  if (aimLocked()) return;
+  try {
+    // The app root survives HUD redraws. Locking the canvas would drop the lock after every shot.
+    await app.requestPointerLock();
+    dragAim = false;
+  } catch {
+    dragAim = true;
+  }
+}
+
+function pressTrigger(): void {
+  if (!session || session.lessonId === "safety" || shooter.pressing) return;
+  replay = emptyReplay();
+  beginPress(shooter);
+}
+
+function releaseTrigger(): void {
+  if (!shooter.pressing) return;
+  const result = releasePress(shooter, performance.now());
+  if (result.broke) breakShot(result.quality);
+}
+
+/** Losing the window or the pointer must not fire the rifle. */
+function dropTrigger(): void {
+  shooter.pressing = false;
+  shooter.trigger = 0;
+  shooter.holding = false;
+  heldKeys.clear();
+}
+
+function toggleScope(on = !scopedIn): void {
+  if (scopedIn === on && !laneView) return;
+  scopedIn = on;
+  laneView = false;
+  syncRange();
+}
+
+function setMag(next: number): void {
+  const mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, next));
+  if (mag === rifle.mag) return;
+  rifle.mag = mag;
+  playMagRing();
+  syncRange();
+  paintFocalLesson();
+  const input = document.querySelector<HTMLInputElement>("#mag-ring");
+  if (!input) return;
+  input.value = String(mag);
+  const label = input.parentElement?.firstChild;
+  if (label) label.textContent = magLabel();
+}
+
+function magLabel(): string {
+  return `${lang() === "tr" ? "Büyütme" : "Magnification"} ${rifle.mag.toFixed(1)}×`;
 }
 
 function afterLessonShot(): void {
@@ -730,6 +871,7 @@ function setDistance(m: number): void {
   session.shots = [];
   session.marker = null;
   rifle.parallaxM = rifle.profile.parallaxFixedM ?? m;
+  resetAim();
   syncRange();
   render();
 }
@@ -1157,7 +1299,7 @@ function rangePage(): HTMLElement {
       ),
       btn(lang() === "tr" ? "Tüfeği düzelt" : "Level the rifle", () => {
         state.loadout = { ...state.loadout, bipodCantDeg: state.loadout.groundCantDeg };
-        rifle.cantDeg = residualCantDeg(state.loadout);
+        baseCantDeg = residualCantDeg(state.loadout);
         persist();
         render();
       }, "quiet"),
@@ -1170,9 +1312,10 @@ function rangePage(): HTMLElement {
     input.type = "range";
     input.min = "-12";
     input.max = "12";
-    input.value = String(rifle.cantDeg);
+    input.value = String(baseCantDeg);
     input.addEventListener("input", () => {
-      rifle.cantDeg = Number(input.value);
+      baseCantDeg = Number(input.value);
+      rifle.cantDeg = baseCantDeg + aim.cantDeg;
       lab.innerHTML = `${lang() === "tr" ? "Retikül yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
       syncRange();
     });
@@ -1248,7 +1391,15 @@ function rangePage(): HTMLElement {
   overlay.className = "reticle";
   const edge = el("div", "edge");
   edge.innerHTML = "<span id='breath-edge'></span>";
-  wrap.append(gl, overlay, edge);
+  const hint = el("ul", "aim-hint");
+  for (const line of t("aimHint").split("|")) {
+    const item = el("li", "");
+    item.textContent = line;
+    hint.append(item);
+  }
+  // After the first shot the coach card grows into this space, and the controls are known by then.
+  hint.hidden = Boolean(session?.shots.length);
+  wrap.append(gl, overlay, edge, hint);
   const bar = el("div", "stage-bar");
   const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
   const distIndex = Math.max(
@@ -1296,12 +1447,8 @@ function rangePage(): HTMLElement {
   mag.step = "0.5";
   mag.value = String(rifle.mag);
   mag.setAttribute("aria-label", lang() === "tr" ? "Büyütme" : "Magnification");
-  mag.addEventListener("input", () => {
-    rifle.mag = Number(mag.value);
-    playMagRing();
-    syncRange();
-    paintFocalLesson();
-  });
+  mag.id = "mag-ring";
+  mag.addEventListener("input", () => setMag(Number(mag.value)));
   const para = document.createElement("input");
   para.type = "range";
   para.min = "25";
@@ -1324,21 +1471,10 @@ function rangePage(): HTMLElement {
   fireBtn.title = `${t("holdFire")} · ${t("hudHint")}`;
   fireBtn.addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    if (session?.lessonId === "safety") return;
-    replay = emptyReplay();
-    beginPress(shooter);
+    pressTrigger();
   });
-  const release = () => {
-    if (!shooter.pressing) return;
-    const result = releasePress(shooter, performance.now());
-    if (result.broke) breakShot(result.quality);
-    else if (session) {
-      session.message = lang() === "tr" ? "Tetik kırılmadı. Basılı tut, sonra bırak." : "The trigger did not break. Hold, then release.";
-      paintCoach();
-    }
-  };
-  fireBtn.addEventListener("pointerup", release);
-  fireBtn.addEventListener("pointerleave", release);
+  fireBtn.addEventListener("pointerup", releaseTrigger);
+  fireBtn.addEventListener("pointerleave", releaseTrigger);
   const eye = document.createElement("input");
   eye.type = "range";
   eye.min = "-8";
@@ -1368,7 +1504,7 @@ function rangePage(): HTMLElement {
   diop.addEventListener("input", () => {
     diopter = Number(diop.value);
   });
-  bar.append(fireBtn, labeled(`${lang() === "tr" ? "Büyütme" : "Magnification"} ${rifle.mag.toFixed(1)}×`, mag));
+  bar.append(fireBtn, labeled(magLabel(), mag));
   const more = document.createElement("details");
   more.className = "hud-more";
   const moreTitle = document.createElement("summary");
@@ -1429,6 +1565,8 @@ function rangePage(): HTMLElement {
   const turret = el("aside", "turret-col");
   turret.append(turretPanel());
   shell.append(coach, stage, turret);
+  // The bar wraps to a different height at each width. The panels above it follow the real height.
+  new ResizeObserver(() => shell.style.setProperty("--stage-bar-h", `${bar.offsetHeight}px`)).observe(bar);
   if (gl.dataset.bound !== "1") {
     bindScope(gl);
     gl.dataset.bound = "1";
@@ -1746,7 +1884,8 @@ function onLessonContinue(): void {
       if (id === "loose-mount" && session.step === 2) looseMount = false;
       if (id === "npa" && session.step === 1) {
         eyesShut = false;
-        rifle.cantDeg = 0;
+        baseCantDeg = 0;
+        rifle.cantDeg = aim.cantDeg;
         eyeOffsetM = 0;
       }
       session.message = coachLine(id, session.step, lang());
@@ -2015,19 +2154,35 @@ function measureReadout(): HTMLElement {
 }
 
 function turretPanel(): HTMLElement {
-  const box = el("div", "turret");
-  box.innerHTML = `<h3>${lang() === "tr" ? "Yükseklik" : "Elevation"}</h3>`;
-  box.append(drum("elev"));
-  const h3 = document.createElement("h3");
-  h3.textContent = lang() === "tr" ? "Yan" : "Windage";
-  box.append(h3, drum("wind"));
+  const panel = el("div", "turret");
+  const dial = (name: string, axis: "elev" | "wind") => {
+    const cell = el("div", "turret-dial");
+    const h3 = document.createElement("h3");
+    h3.textContent = name;
+    cell.append(h3, drum(axis));
+    return cell;
+  };
+  panel.append(dial(lang() === "tr" ? "Yükseklik" : "Elevation", "elev"), dial(lang() === "tr" ? "Yan" : "Windage", "wind"));
+  const box = el("div", `turret-rest${turretOpen ? " open" : ""}`);
+  // Only shown on narrow screens, where the panel would otherwise cover the glass.
+  const fold = btn("", () => {
+    turretOpen = !turretOpen;
+    box.classList.toggle("open", turretOpen);
+    nameFold();
+  }, "quiet");
+  const nameFold = () => {
+    fold.textContent = lang() === "tr" ? (turretOpen ? "Rüzgâr ve notu kapat" : "Rüzgâr ve not") : turretOpen ? "Hide wind and notes" : "Wind and notes";
+    fold.setAttribute("aria-expanded", String(turretOpen));
+  };
+  nameFold();
+  fold.classList.add("turret-fold");
+  panel.append(fold, box);
   const meta = el("p", "muted");
   const clickCm = clickTravelAtRange({ unit: rifle.profile.unit, clickValue: rifle.profile.clickValue }, 100, state.units);
   meta.textContent =
     lang() === "tr"
       ? `1 tık · 100 m · ${clickCm}`
       : `1 click · 100 m · ${clickCm}`;
-  box.append(meta);
   box.append(
     btn(t("undo"), () => {
       undoDial(rifle);
@@ -2038,7 +2193,7 @@ function turretPanel(): HTMLElement {
   moreTurret.className = "coach-drawer";
   const moreTurretTitle = document.createElement("summary");
   moreTurretTitle.textContent = lang() === "tr" ? "Kule notu" : "Turret note";
-  moreTurret.append(moreTurretTitle);
+  moreTurret.append(moreTurretTitle, meta);
   const cap = el("p", "note");
   cap.textContent = capLine();
   moreTurret.append(cap);
@@ -2089,7 +2244,7 @@ function turretPanel(): HTMLElement {
     });
     box.append(lab, input);
   }
-  return box;
+  return panel;
 }
 
 function drum(axis: "elev" | "wind"): HTMLElement {
@@ -2151,14 +2306,57 @@ function bindScope(canvas: HTMLCanvasElement): void {
     session.marker = hit;
     syncRange();
   };
+  let mode: "none" | "marker" | "aim" = "none";
+  let lastX = 0;
+  let lastY = 0;
   canvas.addEventListener("pointerdown", (e) => {
-    if (!session?.measuring) return;
-    canvas.setPointerCapture(e.pointerId);
-    move(e);
+    if (aimLocked() || !session) return;
+    if (e.button === 2) {
+      toggleScope();
+      return;
+    }
+    if (e.button !== 0) return;
+    // While measuring, a press on the paper drags the marker. Anywhere else takes the rifle.
+    mode = session.measuring && world?.pointerToTarget(e.clientX, e.clientY) ? "marker" : "aim";
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (mode === "marker" || e.pointerType !== "mouse" || dragAim) canvas.setPointerCapture(e.pointerId);
+    if (mode === "marker") move(e);
+    else if (e.pointerType === "mouse" && !laneView) void lockAim();
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (e.buttons) move(e);
+    if (!e.buttons || aimLocked()) return;
+    if (mode === "marker") move(e);
+    else if (mode === "aim") {
+      // Finger or a browser without pointer lock: the picture is dragged, so the aim goes the other way.
+      aimByPixels(lastX - e.clientX, lastY - e.clientY);
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
   });
+  const end = () => {
+    mode = "none";
+  };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("wheel", onAimWheel, { passive: false });
+}
+
+function onAimWheel(e: WheelEvent): void {
+  e.preventDefault();
+  if (session && scopedIn && !laneView) setMag(rifle.mag - Math.sign(e.deltaY) * 0.5);
+}
+
+/** Held keys: WASD aims, Q and E lean the rifle, Shift holds the breath. */
+function applyHeldKeys(dt: number): void {
+  if (!session) return;
+  const axis = (minus: string, plus: string) => (heldKeys.has(plus) ? 1 : 0) - (heldKeys.has(minus) ? 1 : 0);
+  const { fovDeg } = viewScale();
+  const rate = ((fovDeg * Math.PI) / 180) * 0.35 * state.sensitivity * dt;
+  const lim = currentLimits();
+  moveAim(aim, axis("KeyA", "KeyD") * rate, axis("KeyS", "KeyW") * rate, lim);
+  leanAim(aim, axis("KeyQ", "KeyE") * 14 * dt, lim);
 }
 
 function mountWorld(): void {
@@ -2193,7 +2391,8 @@ function paperSize() {
 
 function syncRange(): void {
   if (!world || !session) return;
-  if (session.lessonId !== "mount") rifle.cantDeg = residualCantDeg(state.loadout);
+  if (session.lessonId !== "mount") baseCantDeg = residualCantDeg(state.loadout);
+  rifle.cantDeg = baseCantDeg + aim.cantDeg;
   const paper = paperSize();
   const kind = activeTarget().id as PaperKind;
   world.setView({
@@ -2211,6 +2410,8 @@ function syncRange(): void {
     paperKind: kind,
     eyeOffsetM,
     laneView,
+    scoped: scopedIn,
+    mirage: session.lessonId === "mirage" ? 0.22 : mirageMoa(state.timeOfDay),
     timeOfDay: state.timeOfDay,
     quality: state.quality,
   });
@@ -3134,9 +3335,13 @@ function drawTrace(canvas: HTMLCanvasElement): void {
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = "#1f4e79";
   ctx.beginPath();
+  // The trace is the real path of the reticle, centred on the break.
+  const last = replay.samples[replay.samples.length - 1] ?? { wobbleX: 0, wobbleY: 0 };
+  const reach = Math.max(0.5, ...replay.samples.map((s) => Math.hypot(s.wobbleX - last.wobbleX, s.wobbleY - last.wobbleY)));
+  const scale = (Math.min(w, h) * 0.4) / reach;
   replay.samples.forEach((s, i) => {
-    const x = w / 2 + s.wobbleX * 80;
-    const y = h / 2 - s.wobbleY * 80;
+    const x = w / 2 + (s.wobbleX - last.wobbleX) * scale;
+    const y = h / 2 - (s.wobbleY - last.wobbleY) * scale;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
@@ -3146,7 +3351,9 @@ function drawTrace(canvas: HTMLCanvasElement): void {
   ctx.fillText(lang() === "tr" ? "Tetik kırılırken namlu izi" : "Muzzle trace around the break", 8, 16);
 }
 
-function pollGamepad(): void {
+let padHolding = false;
+
+function pollGamepad(dt: number): void {
   const pad = navigator.getGamepads?.()[0];
   if (!pad || !session) return;
   const pressed = pad.buttons.map((b) => b.pressed);
@@ -3155,12 +3362,25 @@ function pollGamepad(): void {
   if (edge(13)) applyTypedOrDelta(-1, 0);
   if (edge(15)) applyTypedOrDelta(0, 1);
   if (edge(14)) applyTypedOrDelta(0, -1);
-  if (pressed[7] && !shooter.pressing) beginPress(shooter);
-  if (!pressed[7] && padPrev[7] && shooter.pressing) {
-    const result = releasePress(shooter, performance.now());
-    if (result.broke) breakShot(result.quality);
-  }
-  if (Math.abs(pad.axes[0] ?? 0) > 0.25) eyeOffsetM = (pad.axes[0] ?? 0) * 0.006 * state.sensitivity;
+  if (edge(7)) pressTrigger();
+  if (!pressed[7] && padPrev[7]) releaseTrigger();
+  if (edge(6)) toggleScope();
+  if (edge(3)) setMag(rifle.mag + 0.5);
+  if (edge(0)) setMag(rifle.mag - 0.5);
+  // Either stick aims. A pressed stick or X / square holds the breath.
+  const { fovDeg } = viewScale();
+  const strongest = (a: number, b: number) => (Math.abs(a) > Math.abs(b) ? a : b);
+  const lim = currentLimits();
+  moveAim(
+    aim,
+    stickRate(strongest(pad.axes[0] ?? 0, pad.axes[2] ?? 0), fovDeg, state.sensitivity) * dt,
+    -stickRate(strongest(pad.axes[1] ?? 0, pad.axes[3] ?? 0), fovDeg, state.sensitivity) * dt,
+    lim,
+  );
+  leanAim(aim, ((pressed[5] ? 1 : 0) - (pressed[4] ? 1 : 0)) * 14 * dt, lim);
+  const holds = Boolean(pressed[2] || pressed[10] || pressed[11]);
+  if (holds !== padHolding) shooter.holding = holds;
+  padHolding = holds;
   padPrev = pressed;
 }
 
@@ -3207,14 +3427,19 @@ function frame(now: number): void {
   lastFrame = now;
   tickShooter(shooter, dt, now);
   coolBarrel(barrel, dt);
-  pollGamepad();
+  pollGamepad(dt);
+  applyHeldKeys(dt);
+  if (session) {
+    tickAim(aim, shooter, currentSupport(), dt);
+    rifle.cantDeg = baseCantDeg + aim.cantDeg;
+  }
   if (shooter.pressing) {
     replay.samples.push({
       t: now,
       breath: shooter.breath,
       trigger: shooter.trigger,
-      wobbleX: Math.sin(shooter.breath * Math.PI * 2) * 0.4,
-      wobbleY: Math.sin(shooter.heart * Math.PI * 2) * 0.3,
+      wobbleX: (aimYaw(aim) * 10800) / Math.PI,
+      wobbleY: (aimPitch(aim) * 10800) / Math.PI,
     });
   }
   if (replaying) {
@@ -3224,6 +3449,7 @@ function frame(now: number): void {
   }
   if (world) {
     world.resize();
+    world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.render();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
     if (overlay && session) {
@@ -3235,7 +3461,8 @@ function frame(now: number): void {
         rifle.cantDeg,
         session.marker,
         paperSize().h,
-        !laneView,
+        aimPointM(aim, world.eyeToTargetM()),
+        laneView ? "lane" : scopedIn ? "scope" : "eye",
         rifle.profile.reticle,
         rifle.profile.magTrue,
         {
@@ -3244,7 +3471,6 @@ function frame(now: number): void {
           eyeOffsetM,
           eyeRelief,
           glass: glassTier(state.loadout.scopeId),
-          mirage: session.lessonId === "mirage" ? 0.22 : mirageMoa(state.timeOfDay),
           illuminated: rifle.profile.reticle === "Hellfire Quadplex",
           illum,
         },
@@ -3260,16 +3486,23 @@ function frame(now: number): void {
 }
 
 window.addEventListener("hashchange", () => {
+  if (aimLocked()) document.exitPointerLock();
+  scopedIn = true;
   session = null;
   render();
   window.scrollTo(0, 0);
 });
 window.addEventListener("keydown", (e) => {
   if (!session) return;
+  const field = e.target as HTMLElement | null;
+  if (field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.code === "Space") {
     e.preventDefault();
-    if (!shooter.pressing) beginPress(shooter);
+    if (!e.repeat) pressTrigger();
   }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) heldKeys.add(e.code);
+  if (e.key === "Shift") shooter.holding = true;
+  if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey) toggleScope();
   if (e.key === "ArrowUp") applyTypedOrDelta(1, 0);
   if (e.key === "ArrowDown") applyTypedOrDelta(-1, 0);
   if (e.key === "ArrowRight") applyTypedOrDelta(0, 1);
@@ -3284,10 +3517,33 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("keyup", (e) => {
-  if (e.code !== "Space" || !shooter.pressing) return;
-  const result = releasePress(shooter, performance.now());
-  if (result.broke) breakShot(result.quality);
+  heldKeys.delete(e.code);
+  if (e.key === "Shift") shooter.holding = false;
+  if (e.code === "Space") releaseTrigger();
 });
+document.addEventListener("mousemove", (e) => {
+  if (aimLocked()) aimByPixels(e.movementX, e.movementY);
+});
+document.addEventListener("mousedown", (e) => {
+  if (!aimLocked()) return;
+  e.preventDefault();
+  if (e.button === 0) pressTrigger();
+  if (e.button === 2) toggleScope();
+});
+document.addEventListener("mouseup", (e) => {
+  if (aimLocked() && e.button === 0) releaseTrigger();
+});
+document.addEventListener("wheel", (e) => {
+  if (aimLocked()) onAimWheel(e);
+}, { passive: false });
+document.addEventListener("contextmenu", (e) => {
+  if (aimLocked()) e.preventDefault();
+});
+document.addEventListener("pointerlockchange", () => {
+  document.body.classList.toggle("aiming", aimLocked());
+  if (!aimLocked()) dropTrigger();
+});
+window.addEventListener("blur", dropTrigger);
 
 applyDisplay();
 render();

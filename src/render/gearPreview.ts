@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { loadRifleModel } from "./rifleModel";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -13,8 +14,8 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 20);
   camera.position.set(0.85, 0.38, 1.15);
   camera.lookAt(0, 0.08, 0);
-  scene.add(new THREE.HemisphereLight("#f4f0e4", "#3a342c", 1.1));
-  const key = new THREE.DirectionalLight("#fff4dc", 2.1);
+  scene.add(new THREE.HemisphereLight("#f4f0e4", "#5a5248", 2.6));
+  const key = new THREE.DirectionalLight("#fff4dc", 4.2);
   key.position.set(2, 3, 2);
   scene.add(key);
   const ground = new THREE.Mesh(
@@ -40,29 +41,18 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
 
   const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(renderer);
   const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
-  loader.load("./__cursor/assets/range/models/carbine.glb", (gltf) => {
-    if (!alive) return;
-    const rifle = gltf.scene;
-    const box = new THREE.Box3().setFromObject(rifle);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    rifle.position.sub(center);
-    const longest = Math.max(size.x, size.y, size.z, 0.01);
-    rifle.scale.setScalar(1.15 / longest);
-    rifle.rotation.y = Math.PI * 0.15;
-    root.add(rifle);
-    const metal = new THREE.MeshStandardMaterial({ color: "#1a1c1e", metalness: 0.72, roughness: 0.32 });
-    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.34, 18), metal);
-    scope.rotation.z = Math.PI / 2;
-    scope.position.set(0.02, 0.12, 0);
-    const can = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.022, 0.022, 0.16, 16),
-      new THREE.MeshStandardMaterial({ color: "#2a2c28", metalness: 0.55, roughness: 0.4 }),
-    );
-    can.rotation.z = Math.PI / 2;
-    can.position.set(-0.52, 0.02, 0);
-    root.add(scope, can);
-  });
+  loadRifleModel(loader)
+    .then((rifle) => {
+      if (!alive) return;
+      const center = new THREE.Box3().setFromObject(rifle).getCenter(new THREE.Vector3());
+      rifle.position.sub(center);
+      const turntable = new THREE.Group();
+      turntable.add(rifle);
+      // Side on, so the whole kit reads at the start of the turn.
+      turntable.rotation.y = Math.PI * 0.42;
+      root.add(turntable);
+    })
+    .catch((err) => console.warn("The rifle model did not load. Run npm run assets.", err));
 
   const tick = () => {
     if (!alive) return;

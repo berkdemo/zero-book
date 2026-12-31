@@ -20,8 +20,6 @@ export function paintScopeGlass(
     eyeOffsetM: number;
     eyeRelief: number;
     glass: GlassTier;
-    mirage: number;
-    now: number;
   },
 ): void {
   const cx = w / 2;
@@ -60,23 +58,5 @@ export function paintScopeGlass(
     ctx.beginPath();
     ctx.arc(cx + fringe, cy, radius - 8, 0, Math.PI * 2);
     ctx.stroke();
-  }
-
-  if (opts.mirage > 0.04) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius - 6, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.globalAlpha = Math.min(0.18, opts.mirage);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 7; i++) {
-      const y = cy - radius * 0.3 + i * 10 + Math.sin(opts.now / 180 + i) * 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - radius * 0.4, y);
-      ctx.quadraticCurveTo(cx, y + Math.sin(opts.now / 140 + i) * 4, cx + radius * 0.4, y);
-      ctx.stroke();
-    }
-    ctx.restore();
   }
 }

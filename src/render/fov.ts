@@ -2,16 +2,31 @@
 
 export const SCOPE_RADIUS = 0.36;
 
+/** The scope camera sits this far ahead of the firing line, so the glass does not look through the receiver. */
+export const SCOPE_AHEAD_M = 0.85;
+
 /** SIG Whiskey3 2-7x32 field of view, feet at 100 yards, from 2× to 7×. */
-function whiskeyFovDeg(mag: number): number {
-  const t = (Math.min(7, Math.max(2, mag)) - 2) / 5;
-  const feet = 47.2 + (13.6 - 47.2) * t;
+function trueFovDeg(mag: number): number {
+  // Between 2x and 7x these are the published ends. Field times power is near constant, so interpolate in 1/mag.
+  const t = (1 / Math.max(mag, 1) - 1 / 7) / (1 / 2 - 1 / 7);
+  const feet = Math.max(1.2, 13.6 + (47.2 - 13.6) * t);
   const metres = feet * 0.3048;
   return (Math.atan(metres / (2 * 91.44)) * 360) / Math.PI;
 }
 
+/**
+ * The 7x picture is fitted to the paper so it stays readable at every lane. Other powers open or close
+ * from there by the true ratio, so 2x really shows about 3.5 times more ground than 7x.
+ */
 export function scopeFovDeg(distanceM: number, paperH: number, mag: number): number {
-  const magFov = whiskeyFovDeg(mag);
+  const fitted = fittedFovDeg(distanceM, paperH);
+  const ratio = Math.tan((trueFovDeg(mag) * Math.PI) / 360) / Math.tan((trueFovDeg(7) * Math.PI) / 360);
+  const fov = (Math.atan(Math.tan((fitted * Math.PI) / 360) * ratio) * 360) / Math.PI;
+  return Math.min(24, Math.max(0.02, fov));
+}
+
+function fittedFovDeg(distanceM: number, paperH: number): number {
+  const magFov = trueFovDeg(7);
   const magSpan = 2 * Math.max(distanceM, 1) * Math.tan((magFov * Math.PI) / 360);
   // Keep the face readable, and open the glass enough that grass, berm, and sky sit around it.
   const minSpan = paperH * 9;

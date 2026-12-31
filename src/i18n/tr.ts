@@ -79,6 +79,7 @@ export const tr: Record<CopyKey, string> = {
   scopeView: "Dürbün",
   fireHint: "Boşluk",
   laneHint: "V",
+  aimHint: "Cama tıkla: tüfeği al|Fare: nişan|Sol tuş: ateş|Shift: nefes tut|Tekerlek: büyütme|Sağ tuş, C: dürbüne gir, çık|Q E: tüfeği yatır|Esc: bırak",
   hudHint: "H tezgâhı gizler",
   maps: "Poligonlar",
   later: "Sonra",

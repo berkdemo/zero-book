@@ -1,10 +1,10 @@
 # Zero Book handoff
 
-Written 31 December 2026 so the next developer or agent can continue with no prior context. This file is the status record. `ROADMAP.md`, `DESIGN.md`, and `docs/ux-requirements.md` are the approved feature lists. Where those files and this handoff disagree about what is finished, this handoff wins: several roadmap rows say MVP for work that is only partly playable, and the range visuals are not done.
+Written 31 December 2026 so the next developer or agent can continue with no prior context. This file is the status record. `ROADMAP.md`, `DESIGN.md`, and `docs/ux-requirements.md` are the approved feature lists. Where those files and this handoff disagree about what is finished, this handoff wins: several roadmap rows say MVP for work that is only partly playable.
 
-Branch: `cursor/zero-book-mvp-6280`. Last code commit before this handoff: `b5988f3` (`Rebuild the outdoor range and keep its media publishable`). Base branch: `main`.
+Branch: `claude/focused-ptolemy-v6zn6b`, continued from `cursor/zero-book-mvp-6280`. Base branch: `main`.
 
-Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. They must be present locally before the range can load, and `publish-app` uploads that folder separately.
+Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. Run `npm run assets` to download them (about 52 MB, pinned by sha256) before the range can load, and `publish-app` uploads that folder separately.
 
 ## Project goal and target user
 
@@ -35,11 +35,12 @@ Default kit:
 ```bash
 npm install
 npm run dev      # Vite on http://127.0.0.1:4173
+npm run assets   # downloads the range media once, see scripts/range-assets.json
 npm test         # vitest run
 npm run build    # tsc --noEmit && vite build
 ```
 
-`npm run dev` is what this workspace uses. The production build passed on 31 December 2026, and `npx vitest run` passed 11 files and 39 tests.
+`npm run dev` is what this workspace uses. The production build and all 47 tests in 12 files passed on 31 December 2026, after the free-aim work. Behind a proxy with its own certificate, run the asset script with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=<ca file>`.
 
 The range will look empty if `public/__cursor/assets/range/` is missing. That folder holds HDRIs, glTF/GLB models, and textures. It is listed in `.gitignore` and named in `cursor-app.json` as `"assets": "public/__cursor/assets"`. Decoder scripts stay in git under `public/range/draco/` and `public/range/basis/`. Loaders in `src/render/range3d.ts`, `src/render/rangeEnv.ts`, and `src/render/gearPreview.ts` read media from `./__cursor/assets/range/...`.
 
@@ -53,7 +54,7 @@ Publish, when the owner asks:
 4. Call `publish-app` with the running preview URL. A first publish only proposes the app. The owner confirms on the Publish card, chooses who can open it (private is the default), and accepts the terms. This agent cannot set visibility and cannot finish a first publish alone.
 5. After it is live, republish only when the owner asks or after a requested app change. Do not republish for documentation-only commits unless asked.
 
-This workspace's headed Chrome check used SwiftShader. That GPU path crashed several times (`GPU process exited unexpectedly`, `exit_code=512`) after canvas readback. Capture with `ffmpeg -f x11grab` on `DISPLAY=:1`. Do not use CDP screenshots. A white or black canvas after a crash needs a fresh Chrome profile.
+Playwright with SwiftShader captured the range without a crash in the free-aim session, at about one frame per second. Freeze `window.__zb.render` before a capture. No frame rate on a real GPU has been measured. The scope view draws roughly 4.2 million triangles per frame on Texas and 4.4 million on the club range, wide view included.
 
 ## Architecture
 
@@ -66,7 +67,7 @@ Rules that should stay true:
 - Lessons, targets, maps, cases, and gear are data.
 - New screens use `src/design/tokens.css`. Do not invent a second look.
 
-Shot path: hold Space or the fire control to press, release to break. `src/game/shooter.ts` turns breath, pulse, trigger, and position into a wobble. `src/game/rifle.ts` applies the live zero, turret clicks, and suppressor point-of-impact shift. The solver returns the impact. The bench draws the hole and the coach line.
+Shot path: hold the left mouse button, Space, the fire button or the gamepad trigger to press, release to break. `src/game/aim.ts` holds where the rifle points and adds sway and recoil. `src/game/shooter.ts` turns breath, pulse, trigger, and position into the state behind that sway. `src/game/rifle.ts` applies the live zero, turret clicks, and suppressor point-of-impact shift, and adds the reticle angle at the break. The bench draws the hole and the coach line. `turretError` in `dispersion.ts` leaves a hold error out of every turret call.
 
 ### Folder and file map
 
@@ -85,7 +86,11 @@ Shot path: hold Space or the fire control to press, release to break. `src/game/
 | `src/game/analysis.ts`, `explain.ts`, `scoring.ts`, `replay.ts`, `instruments.ts` | Group shape, miss explanation, ring scores, slow-motion trace, rangefinder/wind-meter error. |
 | `src/game/storage.ts` | `zerobook.v2` load/save and loadout migration. |
 | `src/render/range3d.ts` | Three.js world, wide camera, magnified scope camera, offscreen scope target, HDRI, carbine load, procedural Whiskey3 / bipod / S44 kit, bench camera. |
-| `src/render/rangeEnv.ts` | Terrain height, ground mesh, benches, berm, instanced grass, shrubs, trees. |
+| `src/render/rangeEnv.ts` | Terrain height, ground mesh, paths, benches, fence, berm, target stands. |
+| `src/render/foliage.ts` | Instanced grass, shrubs, rocks and trees with three detail levels and wind. |
+| `src/render/rifleModel.ts` | The rifle with scope, suppressor and bipod, in metres. Shared by the bench and the gear page. |
+| `src/game/aim.ts` | Free aim: limits, sensitivity, sway, recoil. |
+| `scripts/fetch-range-assets.mjs`, `range-assets.json` | Media download with pinned hashes. |
 | `src/render/fov.ts` | Scope field of view and pixels per metre. |
 | `src/render/reticleArt.ts`, `scopeOptics.ts`, `scope.ts` | Reticle drawing, eye box, mirage, glass overlay. |
 | `src/render/textures.ts`, `diagram.ts`, `lessonVisual.ts`, `turretCutaway.ts`, `gearPreview.ts` | Paper faces, lesson diagrams, turret cutaway, gear-page rifle preview. |
@@ -111,23 +116,23 @@ A separate test band checks a .308 Win 175 gr G7 load against published 100 yd z
 
 ### Scene and 3D
 
-`RangeWorld` in `src/render/range3d.ts` owns the canvas. The wide camera draws the bench or the lane. In scope view a second narrow camera renders into an offscreen target, then a circle is blitted over the wide view. The reticle is a separate 2D canvas. `V` or the lane button switches views.
+`RangeWorld` in `src/render/range3d.ts` owns the canvas. The wide camera draws the bench or the lane. In scope view a second narrow camera renders into an offscreen target, then a circle is blitted over the wide view. The reticle is a separate 2D canvas. `V` or the lane button switches views. Both cameras follow the aim. `setAim` passes yaw, pitch and cant in, and `eyeToTargetM` is the one distance used for camera, reticle and hole.
 
 Texas is the outdoor map used for the visual comparison. Club is the covered default range. Other maps in `src/data/maps.ts` are planned rows and do not open.
 
-Terrain height is `groundHeight` in `src/render/rangeEnv.ts`. The firing corridor stays low so the magnified glass does not see a trench. Side hills start far enough out that the 100 m glass stays open. The backstop is a grassy berm just behind the paper. Grass, shrubs, and trees are instanced Poly Haven models, loaded asynchronously. The first seconds after load can show bare ground and a flat sky until HDRI and plants arrive.
+Terrain height is `groundHeight` in `src/render/rangeEnv.ts`. The firing corridor stays low so the magnified glass does not see a trench. Side hills start far enough out that the 100 m glass stays open. The backstop is a grassy berm just behind the paper. Grass, shrubs, and trees are instanced tevy.dev models, loaded asynchronously. The first seconds after load can show bare ground and a flat sky until HDRI and plants arrive.
 
-The carbine is `carbine.glb`. Scope, suppressor, and bipod are procedural meshes parented to that model in `attachKit`. They are readable only when the bench camera is close enough. The last verified bench screenshot, before the closer camera change, showed the rifle small on the right of the bench with sandbags in front. The closer camera (`fov` 34, position about `(-0.92, 1.06, 1.08)`) was coded and the sandbags were moved to the far side, but that framing was not successfully recaptured before this handoff. Treat the bench rifle as partial.
+The rifle is built in `src/render/rifleModel.ts` from the CC0 carbine plus original scope, suppressor and bipod meshes at their published sizes. The bore line is measured from the barrel, so the parts sit on it. The lane view shows all of them.
 
 ### Scope rendering
 
-Whiskey3 field of view is interpolated in `src/render/fov.ts` from 47.2 ft at 2× to 13.6 ft at 7×, per 100 yards. The gear source note says 47.1 ft and 13.8 ft; the renderer and the note are not the same pair. `scopeFovDeg` then keeps the paper readable and leaves room around it, so the live glass is not always the raw Whiskey3 angle. At 100 m and 7× on the grid paper, the live glass measured about 2.05°. `SCOPE_RADIUS` is 0.36 of the shorter canvas side. The reticle is drawn at a true subtension for the current focal plane. Scope overlay code covers eye relief, parallax blur, glass tier, mirage, and illumination. Verify those overlays on a real GPU before calling them finished; this workspace only had software WebGL.
+`scopeFovDeg` in `src/render/fov.ts` fits the paper at 7× and widens by the true Whiskey3 ratio as power drops, up to 24°. The live glass is therefore not always the raw Whiskey3 angle. The scope renders into a half-float 4× MSAA target, and mirage bends that picture in a shader.
 
 ### HUD
 
 The range is full window. Coach card sits at the lower left and can collapse with `Dersi kapat` / `Hide lesson`. Collapsed, only the fold button remains. A DOM check on the Texas sandbox found coach `overflow: hidden` and no inner scroll (`scrollHeight - clientHeight === 0`). Distance is a compact picker: current readout, a `<select>`, and a slider that snaps to the map's distances. It is not a row of 13 buttons. Magnification, parallax or the fixed-parallax note, fire, and the lane/scope toggle sit in the same bottom bar. `H` hides the HUD.
 
-The coach card must not cover the scope circle. That was true in the desktop captures. Phone layout was not rechecked in this handoff pass.
+The coach card must not cover the scope circle on desktop. Below 960 px it starts folded, the turrets sit in one row above the fire bar, and wind and notes open from a button. An opened lesson covers the glass on a phone and may scroll there, because a long lesson is taller than the screen.
 
 ### Lessons, gear, i18n, audio
 
@@ -242,53 +247,45 @@ These are in the lesson list or bench flow. They were not replayed one by one fo
 | Realistic layered audio | PARTIAL | Procedural layers are coded. Only the delay math is tested. |
 | SFP / FFP | PARTIAL | Lesson `focal-plane`, reticle art, and focal tests exist. |
 | Safety in the background | DONE | Optional academy lesson. No safety gate before the range. Click-value acknowledgement still appears once. |
-| Ballastic-beating visuals | NOT DONE | See the next section. |
+| Free aiming | DONE in code and driven in a browser | See the next section. The feel has not been judged by a person. |
+| Ballastic-beating visuals | NOT DONE | Much closer, but never compared side by side. See "Visual gaps". |
 
-## Top-priority gameplay gap: fixed scope
+## Free aiming
 
-The owner says the scope is static: the player shoots through a fixed, centered scope view. Ballastic does not work that way.
+The owner said the scope was static. It now aims freely.
 
-Required:
+| Input | Aim | Fire | Other |
+| --- | --- | --- | --- |
+| Mouse | Click the glass, then move | Left button | Wheel: power. Right button: scope in and out. Shift: hold breath. Esc: release |
+| Keyboard | W A S D | Space | Q E: lean. C: scope in and out. Arrows: turrets |
+| Gamepad | Either stick | RT | LT: scope. LB RB: lean. X or a pressed stick: breath. Y A: power. D-pad: turrets |
+| Touch | Drag the glass | Fire button | |
 
-- Free aiming with mouse (pointer lock) and gamepad stick. The player moves the rifle and scope across the 3D landscape to find and acquire the target.
-- The scope view pans over the world.
-- Natural sway from breath, pulse, and muscle tremor moves the reticle continuously. Bipod, bag, position, and breath hold reduce that sway.
-- Sensitivity scales with magnification: faster at 2×, slower at 7×.
-- Bipod mode allows limited pan and cant, within the Magpul MAG933 limits.
-- Optional scope-in from a wide unscoped view.
-- Recoil kicks the view, and the player must re-acquire the target.
-- The shot goes wherever the reticle is at trigger break. The solver uses the actual aim angle, not a centered aim.
+- The bipod allows 20° of pan to each side and 25° of cant to each side, the MAG933 limits.
+- Recoil kicks the view and leaves about 30% of the kick behind, so the player must re-acquire.
+- A session starts with the reticle off the target.
+- Sway and recoil sizes in `aim.ts` are teaching approximations, not measured data.
 
-Acceptance: free aiming feels at least as free and alive as Ballastic, which lets the player look around through the scope.
-
-This comes before any other new feature, together with the visual gaps.
+Driven with Playwright on 31 December 2026: pointer lock, mouse, wheel, right button, breath, lean, pan limit, firing while locked, no shot when the pointer is lost, dragging the group marker, a simulated gamepad and simulated touch. Holes landed at the reticle plus normal dispersion. A real gamepad, a real phone and the feel of the sway were not tried.
 
 ## Visual gaps versus Ballastic
 
-Ballastic reference frames used for comparison: scope view `081.webp` and bench/table view `079.webp`. Those files were in the agent upload assets, not in this repo. A finished side-by-side image was never produced. Do not tell the owner the range beats Ballastic.
+Reference frames `081.webp` (scope) and `079.webp` (bench) are not in this repo, so the side-by-side was not made. Do not tell the owner the range beats Ballastic until it is.
 
-Last useful Texas 100 m scope capture in this workspace showed: blue sky, green lawn, instanced grass, a grid target on a wooden stand, trees at the left and right of the glass, and low hills on the horizon. That is better than the earlier beige trench, and it is still short of Ballastic's outdoor read.
+Texas 100 m at 7× now shows sky, trees, grass, target, a worn backstop and the path together. The lane view shows rifle, Whiskey3, S44 and bipod. Captures were also taken at 300, 1000 and 2000 m and on the club range.
 
-Concrete gaps and fix plans:
+Still weak:
 
-1. **Terrain.** The corridor is open, but the ground still reads as a smooth green sheet with gentle rolls. Ballastic shows a dirt path, uneven grass, and a clearer backstop. Fix: keep the firing lane clear inside the 7× cone; add visible but low rolls the glass can see; make the berm a distinct grassy bank behind the paper without raising trench walls; keep distant hills outside the magnified cone so they do not close in as pale slopes. Acceptance: at Texas 100 m and 7×, the glass shows uneven ground and a backstop, and no pale side walls.
-
-2. **Foliage.** Grass cards read as sparse weeds. Horizon trees are thin and few. Some plants arrive seconds after the first frame. Fix: denser near grass that still leaves the paper clear; a readable treeline inside the glass; do not plant trunks on the paper. Acceptance: a capture taken after assets finish loading shows grass and trees without covering the target.
-
-3. **Outdoor landscape inside the scope.** The target now sits in a field, not a beige void. The berm is still easy to miss, and the far band is flat. Fix: raise the grassy backstop until it reads behind the stand, keep its top from covering the paper, and put a treeline on the horizon inside the glass. Acceptance: a scope screenshot shows sky, trees, grass, target, and backstop together.
-
-4. **Bench rifle.** The Saint, procedural Whiskey3, bipod, and S44 can appear on the bench. The last verified framing left the rifle small, with sandbags in front of the bipod. A closer camera and moved sandbags are in the code and were not verified. Fix: recapture lane view after the carbine and plants have loaded; frame stock, scope, bipod feet, and suppressor in one desktop screenshot; if any piece is hidden, move the camera or the bags, not the ballistics. Acceptance: one bench screenshot where all four are identifiable without cropping.
-
-5. **Compact distance selector.** DONE in the HUD: readout, dropdown, and snap slider. Acceptance already met on the Texas sandbox: `100 m`, a select, and a range input. Do not bring back one button per distance.
-
-6. **Collapsible lesson card.** DONE for the sandbox card: fold control, collapsed state hides the lesson, no inner scrollbar in the checked desktop layout. Acceptance: collapsed card does not cover the scope; expanded card has no inner scrollbar on desktop. Recheck phone width before calling the phone layout done.
-
-Also unfinished visually: club range was not recaptured after the Texas work; shadows and haze are light; the wide view around the scope still shows a simple fence and flat pasture.
+1. The leaf clumps on the wide-view ground repeat, and the ground texture is dark between them.
+2. The far hill in the glass is plain and hazy.
+3. The club lawn has bare brown patches.
+4. At 1000 m and beyond, a near grass clump sits in the lower glass. It does not cover the paper.
+5. The wind flag is a flat triangle seen from the side.
 
 ## Known bugs and traps
 
-- Software WebGL in this environment crashes under readback. A white canvas is a dead GPU process, not a game state.
-- Range media is gitignored. Cloning the repo without copying `public/__cursor/assets` yields a range with missing models and textures. The old URLs under `/range/models` now fall through to `index.html`.
+- Software WebGL crashed under readback in an earlier environment. A white canvas is a dead GPU process, not a game state.
+- Range media is gitignored. Without `npm run assets` a clone has a range with missing models and textures. The old URLs under `/range/models` now fall through to `index.html`.
 - HDRI, grass, and trees load after the first frames. A screenshot taken too early shows bare ground and missing trees.
 - The lane button's accessible click was unreliable under automation. The `V` key toggles the same view.
 - `scopeFovDeg` is not always the raw Whiskey3 FOV. Paper size can widen or cap the glass.
@@ -302,20 +299,17 @@ Also unfinished visually: club range was not recaptured after the Texas work; sh
 
 Do not add other features until free aiming and the range visuals clear Ballastic. The owner said that directly. Free aiming and the visual gaps come together, before any other new feature.
 
-1. **Free aiming.** Acceptance: pointer-lock mouse and gamepad stick pan the scope over the 3D landscape; sway moves the reticle continuously and is reduced by bipod, bag, position, and breath hold; sensitivity is faster at 2× and slower at 7×; bipod pan and cant stay within the MAG933 limits; recoil kicks the view and the player must re-acquire; the shot uses the reticle angle at trigger break. The feel is at least as free and alive as Ballastic.
-2. **Restore and confirm assets.** Acceptance: `public/__cursor/assets/range/models/carbine.glb` and `hdri/texas_2k.hdr` load with HTTP 200 from the dev server, and the Texas sandbox draws the carbine and sky.
-3. **Finish the scope landscape.** Acceptance: Texas 100 m, 7×, desktop screenshot after assets load, showing lawn, rolls, grass, trees, backstop, target, and sky, with no trench walls and no beige void.
-4. **Finish the bench rifle.** Acceptance: lane-view screenshot with Saint, Whiskey3, MAG933 bipod, and S44 all readable on the bench.
-5. **Side-by-side against Ballastic.** Acceptance: two comparison images, scope versus `081.webp` and bench versus `079.webp`, at similar framing. Stop only if Zero Book is clearly the stronger range picture. If it is not, keep iterating on terrain, foliage, and framing only.
-6. **Recheck the compact distance picker and collapsible lesson card** on desktop and a phone width. Acceptance: no 13-button distance grid, no inner lesson scrollbar, coach card not covering the glass.
-7. **Commit and push after each visual or aiming improvement** if the owner wants the live app updated, and republish only after the app is actually live and the owner wants that update.
-8. Only after free aiming and the visual bar: replay the academy, Hocamın sıfırı, audio by ear, and the phone layout. Then the untouched roadmap items.
+1. **Owner tries it on a real computer.** Judge the feel of sway, sensitivity and recoil, and the frame rate. Constants are at the top of `src/game/aim.ts`. If it is slow, lower the plant counts in `src/render/foliage.ts` first.
+2. **Side-by-side against Ballastic.** Needs `081.webp` and `079.webp` from the owner. Stop only if Zero Book is clearly the stronger range picture. If not, keep working on terrain, foliage and framing only.
+3. **Commit and push after each improvement.** Republish only after the app is live and the owner wants the update.
+4. Only after that: replay the academy with free aim, Hocamın sıfırı, audio by ear, and the layout on a real phone. Then the untouched roadmap items.
 
 ## Asset sources and licences
 
 See `CREDITS.md`.
 
-- Poly Haven CC0: ground, dirt, gravel, plank, sky HDRIs, grass clumps, shrubs, rocks, horizon trees, hessian.
+- Poly Haven CC0: ground, dirt, gravel, plank, hessian, sky HDRIs.
+- tevy.dev CC0: grass, shrubs, rocks and trees.
 - ambientCG CC0 Grass004: Texas lawn maps (`grass_lawn_*`).
 - tevy.dev CC0 assault rifle, full-detail LOD0: bench carbine. Scope, suppressor, and bipod meshes are original to this trainer.
 - Audio: original procedural Web Audio. No third-party recordings.
@@ -343,4 +337,4 @@ Brand names in `gear.json` are for the private trainer.
 3. `src/render/rangeEnv.ts` and `src/render/range3d.ts` for the visual work.
 4. A fresh Texas sandbox capture after assets load, then the lane view.
 
-The owner wants to play. The trainer runs, the solver tests pass, and the outdoor scope view is underway. The range does not yet beat Ballastic, the closer bench framing is unverified, and the private publish still needs the owner's confirmation.
+The owner wants to play. The trainer runs, the tests pass, and the rifle aims freely. The range has not been compared with Ballastic, nobody has judged the feel on real hardware, and the private publish still needs the owner's confirmation.

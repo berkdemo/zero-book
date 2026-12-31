@@ -34,6 +34,23 @@ export function groupCentre(shots: { xM: number; yM: number }[]): { xM: number; 
   return { xM, yM };
 }
 
+/** Reticle error below this size is normal wobble, and a group already averages it. */
+const HOLD_ERROR_MOA = 0.7;
+
+/**
+ * The part of the group error that the turrets own: impact against where the reticle was, not against
+ * the target centre. Dialling out a hold error would spoil a good zero.
+ */
+export function turretError(
+  shots: { xM: number; yM: number; aimM?: { xM: number; yM: number } }[],
+  rangeM: number,
+): { xM: number; yM: number; heldOff: boolean } {
+  const centre = groupCentre(shots);
+  const hold = groupCentre(shots.map((s) => s.aimM ?? { xM: 0, yM: 0 }));
+  const heldOff = Math.atan2(Math.hypot(hold.xM, hold.yM), rangeM) * (10800 / Math.PI) >= HOLD_ERROR_MOA;
+  return heldOff ? { xM: centre.xM - hold.xM, yM: centre.yM - hold.yM, heldOff } : { ...centre, heldOff };
+}
+
 export function extremeSpreadM(shots: { xM: number; yM: number }[]): number {
   let max = 0;
   for (let i = 0; i < shots.length; i++) {

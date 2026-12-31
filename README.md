@@ -4,6 +4,7 @@ Rifle zeroing trainer for the Springfield Armory Saint. Default load is the owne
 
 ```bash
 npm install
+npm run assets   # once: range models, skies and textures
 npm run dev
 npm test
 npm run build

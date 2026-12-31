@@ -1,0 +1,233 @@
+{
+  "note": "CC0 range media. Sources: polyhaven.com, ambientcg.com, tevy.dev. See CREDITS.md.",
+  "files": [
+    {
+      "path": "tex/grass_ground_diff.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+      "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b"
+    },
+    {
+      "path": "tex/grass_ground_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+      "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826"
+    },
+    {
+      "path": "tex/grass_ground_rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_rough_1k.jpg",
+      "sha256": "111341f948b7e073edf7ac6add8777e1bf10df8959400df3863243e89bbc8c08"
+    },
+    {
+      "path": "tex/dry_ground_rocks_diff.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_diff_1k.jpg",
+      "sha256": "491ac5be54859171730c620ad768a615f600b81ce00d83bbeab8a7aed7b199d8"
+    },
+    {
+      "path": "tex/dry_ground_rocks_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_nor_gl_1k.jpg",
+      "sha256": "0bba49a710d0d1f7497ac7c72db2f0ed622ed07397539ce2d5ba756bf5fb3051"
+    },
+    {
+      "path": "tex/dry_ground_rocks_rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_rough_1k.jpg",
+      "sha256": "7138e6101ccc994eab22d9b02289e72668d2b2c0863e22141cb42b1043e9f122"
+    },
+    {
+      "path": "tex/gravel_concrete_03_diff.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_diff_1k.jpg",
+      "sha256": "ba89e69d3eaf9e4568d5ae62171f042d1ca20f8b500e1d7ff293a99fb4e7cb8d"
+    },
+    {
+      "path": "tex/gravel_concrete_03_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_nor_gl_1k.jpg",
+      "sha256": "a2340aa024cd6c0cf8779eddabcf859effd52303073848225e654d106279accc"
+    },
+    {
+      "path": "tex/gravel_concrete_03_rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_03/gravel_concrete_03_rough_1k.jpg",
+      "sha256": "e285f57403a21a39ee5ee00eb91e01dc1de43b2601f5fcec1e5a247f40a6f603"
+    },
+    {
+      "path": "tex/wood_planks_diff.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_diff_1k.jpg",
+      "sha256": "3b0669f683e4bf10f5a55a381cfa9669a7b8dfd921901829daa3b35acc2bbdec"
+    },
+    {
+      "path": "tex/wood_planks_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_nor_gl_1k.jpg",
+      "sha256": "d02abf113e17a8abe97e1be3e9d6d88add242e8c2291e2200d37aa8c68909f25"
+    },
+    {
+      "path": "tex/wood_planks_rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_rough_1k.jpg",
+      "sha256": "1b7f115bfa25619b0a2db554eb1ab88a6fc5ef0b74ba4890611eae04d00b9829"
+    },
+    {
+      "path": "tex/hessian_230_diff.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_diff_1k.jpg",
+      "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba"
+    },
+    {
+      "path": "tex/hessian_230_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_nor_gl_1k.jpg",
+      "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa"
+    },
+    {
+      "path": "tex/hessian_230_rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_rough_1k.jpg",
+      "sha256": "469ea3c219147ba83d7a650d7769cc43f25b5e3d8ea8ae4e5e89e7226a32658a"
+    },
+    {
+      "path": "tex/grass_lawn_diff.jpg",
+      "url": "https://ambientcg.com/get?file=Grass004_2K-JPG.zip",
+      "member": "Grass004_2K-JPG_Color.jpg",
+      "sha256": "735b141c8f1972e70a45879424f1238fea9f887324173097785f4ac36e67e9a3"
+    },
+    {
+      "path": "tex/grass_lawn_nor_gl.jpg",
+      "url": "https://ambientcg.com/get?file=Grass004_2K-JPG.zip",
+      "member": "Grass004_2K-JPG_NormalGL.jpg",
+      "sha256": "15ccad231764049d6581a52076d02bb6b627df77895cb0508e4017d8a4877fef"
+    },
+    {
+      "path": "tex/grass_lawn_rough.jpg",
+      "url": "https://ambientcg.com/get?file=Grass004_2K-JPG.zip",
+      "member": "Grass004_2K-JPG_Roughness.jpg",
+      "sha256": "c449fdf1e779eb7be5a19c1d58ee28cc155ed0523a141b151f3cbc843c4ae2e3"
+    },
+    {
+      "path": "hdri/club_1k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_1k.hdr",
+      "sha256": "5477b7dbb2aea4a6947cb36b96339c119f90bf36a03b039af3254b5e6a22896d"
+    },
+    {
+      "path": "hdri/texas_2k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+      "sha256": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198"
+    },
+    {
+      "path": "models/carbine.glb",
+      "url": "https://tevy.dev/models/assault-rifle/v1/lod0.glb",
+      "sha256": "283f7dcf592a898eacf73ba0368b9f23d6749568beeb1bc13bf0e0ec817d2371"
+    },
+    {
+      "path": "models/olive-tree_1.glb",
+      "url": "https://tevy.dev/models/olive-tree/v1/lod1.glb",
+      "sha256": "6136438042a18517b06132fe50f094d6dc4b575fb48a97c1958171a9ade0800d"
+    },
+    {
+      "path": "models/olive-tree_2.glb",
+      "url": "https://tevy.dev/models/olive-tree/v1/lod2.glb",
+      "sha256": "c7b9be21aac05b0e49fce02b1456e758be62cf37a1af078e7a75db8907541ff9"
+    },
+    {
+      "path": "models/plane-tree_1.glb",
+      "url": "https://tevy.dev/models/plane-tree/v1/lod1.glb",
+      "sha256": "b2d491951d710e77216bb014b904eee10da1618fba65ef8efd1e5abab1bdd24a"
+    },
+    {
+      "path": "models/plane-tree_2.glb",
+      "url": "https://tevy.dev/models/plane-tree/v1/lod2.glb",
+      "sha256": "76001c5667fb27e2e3da3d9b512ab33a2108dd67bb98231ec69f55f069158da2"
+    },
+    {
+      "path": "models/sugar-maple_1.glb",
+      "url": "https://tevy.dev/models/sugar-maple/v1/lod1.glb",
+      "sha256": "cb73dd1498a88af6956c4f49b6817ba23d9d722d53146ef61d7580b98b677519"
+    },
+    {
+      "path": "models/sugar-maple_2.glb",
+      "url": "https://tevy.dev/models/sugar-maple/v1/lod2.glb",
+      "sha256": "9fb13ffb72b026e824dc747a6d49bf6a842450404b06a78fd9df05c4e965128b"
+    },
+    {
+      "path": "models/silver-birch_1.glb",
+      "url": "https://tevy.dev/models/silver-birch/v1/lod1.glb",
+      "sha256": "ba9ccd03ba2d0ad21f82eb6fd9934712822946b6c869069a17f3d5580b7ddedc"
+    },
+    {
+      "path": "models/silver-birch_2.glb",
+      "url": "https://tevy.dev/models/silver-birch/v1/lod2.glb",
+      "sha256": "a6ae6b4384feeb955fdd5e23d21fa5d1feb821ddda1dd1d95892b82a1728bb92"
+    },
+    {
+      "path": "models/juniper-shrub_1.glb",
+      "url": "https://tevy.dev/models/juniper-shrub/v1/lod1.glb",
+      "sha256": "bdb61a885d4a711853345c9886c770d75cf81db0764ea62158bd266141c5cf17"
+    },
+    {
+      "path": "models/juniper-shrub_2.glb",
+      "url": "https://tevy.dev/models/juniper-shrub/v1/lod2.glb",
+      "sha256": "a564dd6e7326a7ce73a14b02c66c6373f3549c68714cd7dd2bf0bf5f761e566a"
+    },
+    {
+      "path": "models/hazel-shrub_1.glb",
+      "url": "https://tevy.dev/models/hazel-shrub/v1/lod1.glb",
+      "sha256": "f99a1c396f82d554b88dc51cc05856f3abeb27c0f07664e4e0f31896bb225c91"
+    },
+    {
+      "path": "models/hazel-shrub_2.glb",
+      "url": "https://tevy.dev/models/hazel-shrub/v1/lod2.glb",
+      "sha256": "64cae6a617c34e83efcd3db9d03976ca334c6327da91b7eb9817248747d2d789"
+    },
+    {
+      "path": "models/meadow-grass-patch_1.glb",
+      "url": "https://tevy.dev/models/meadow-grass-patch/v1/lod1.glb",
+      "sha256": "278a721e1384ed22e443a562ba1113ad7142e2da43e8412b5afe116bda511f82"
+    },
+    {
+      "path": "models/meadow-grass-patch_2.glb",
+      "url": "https://tevy.dev/models/meadow-grass-patch/v1/lod2.glb",
+      "sha256": "d5788fadc048c9f7817f2b087e0ac0067373eef83c1bdad3fe0b7260020a9ae7"
+    },
+    {
+      "path": "models/grass-clump_1.glb",
+      "url": "https://tevy.dev/models/grass-clump/v1/lod1.glb",
+      "sha256": "4da6d57ecf7138e85524ba459d72ff907f227892914afe9dc828a616af92110b"
+    },
+    {
+      "path": "models/grass-clump_2.glb",
+      "url": "https://tevy.dev/models/grass-clump/v1/lod2.glb",
+      "sha256": "52ae22acce7853d468307bd1ba2c3b4f90a9dba33724d764cc44e02fa412d870"
+    },
+    {
+      "path": "models/grazed-grass-tussock_1.glb",
+      "url": "https://tevy.dev/models/grazed-grass-tussock/v1/lod1.glb",
+      "sha256": "b0e9c43dadae6bd709e8c08a6ccfacb73bf1b81afbc26c5c789b263a7b999fd1"
+    },
+    {
+      "path": "models/grazed-grass-tussock_2.glb",
+      "url": "https://tevy.dev/models/grazed-grass-tussock/v1/lod2.glb",
+      "sha256": "be4cce2b2696bed873f4982116d5caf4f1e07dc3c96dff21f9efbc25b0976249"
+    },
+    {
+      "path": "models/limestone-boulder-large_1.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-large/v1/lod1.glb",
+      "sha256": "679cab1fa25717f6c4aa9e4aaa28a9fa97eb023ca4d3acddee3a4565db558f69"
+    },
+    {
+      "path": "models/limestone-boulder-large_2.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-large/v1/lod2.glb",
+      "sha256": "2e1feca73e4d08a70a0c74d7fb97796f7aa663a4e740a0545483ae5ec17f1cd1"
+    },
+    {
+      "path": "models/limestone-boulder-medium_1.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-medium/v1/lod1.glb",
+      "sha256": "cb9917608d8744b5f68ac937c496bf8d287671c2daa6323ade8a05ee2d825473"
+    },
+    {
+      "path": "models/limestone-boulder-medium_2.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-medium/v1/lod2.glb",
+      "sha256": "5371384e0ed0f6254a11e38d9d81661ec5d488b76a4269152a9e858e4c33f12b"
+    },
+    {
+      "path": "models/limestone-boulder-small_1.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-small/v1/lod1.glb",
+      "sha256": "e1a41a2b6b0f22540cc832a9aa328b2e3b9bbf45aa68579c2602d9f42ed58c3c"
+    },
+    {
+      "path": "models/limestone-boulder-small_2.glb",
+      "url": "https://tevy.dev/models/limestone-boulder-small/v1/lod2.glb",
+      "sha256": "1434fcb48f588b8310aeada4707904f71e2f37b45a119af6d3cd0d2bb213624c"
+    }
+  ]
+}

@@ -95,12 +95,8 @@ button {
 }
 
 body[data-area="train"] .page { border-top: 4px solid var(--olive); }
-body[data-area="gear"] { background: #e4ddd0; }
 body[data-area="gear"] .page { border-top: 4px solid #5c564c; }
-body[data-area="logbook"] { background: #e7d3b0; }
 body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
-body[data-area="home"] .page,
-body[data-area="range"] { background: var(--paper); }
 
 .page {
   max-width: 1080px;
@@ -433,6 +429,16 @@ body[data-area="range"] { background: var(--paper); }
   gap: var(--space-3);
 }
 
+.turret-dial,
+.turret-rest {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.turret-fold {
+  display: none;
+}
+
 .turret h3 {
   margin: 0;
   font-size: var(--text-sm);
@@ -480,6 +486,7 @@ textarea {
   border: 1px solid #cbb892;
   border-radius: var(--radius);
   background: #fffaf0;
+  color: var(--ink);
 }
 
 textarea {
@@ -828,6 +835,7 @@ html.colorblind {
   --hud-ink: #f4f1ea;
   --hud-soft: #c8c2b6;
   --accent: #d7a441;
+  --ink-soft: var(--hud-soft);
 }
 
 body {
@@ -855,7 +863,7 @@ body {
 .page {
   background:
     linear-gradient(180deg, rgba(8, 10, 12, 0.72), rgba(8, 10, 12, 0.88)),
-    url("/__cursor/assets/range/tex/leafy_grass_diff.jpg") center / cover fixed;
+    url("/__cursor/assets/range/tex/grass_lawn_diff.jpg") center / cover fixed;
 }
 
 .page,
@@ -897,6 +905,34 @@ body {
 .hero p,
 .note {
   color: var(--hud-soft);
+}
+
+/* These cards kept their paper colour after the text turned light, so they could not be read. */
+.group-card,
+.review-card,
+.ammo-box,
+.zero-cell,
+.reticle-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--glass-edge);
+  color: var(--hud-ink);
+}
+
+.zero-cell.on {
+  border-color: var(--accent);
+}
+
+.reticle-card canvas {
+  background: #f6f1e6;
+}
+
+.ammo-mark {
+  color: var(--accent);
+}
+
+.dope-entry .muted,
+.dope-entry .note {
+  color: #5c5346;
 }
 
 .btn.quiet {
@@ -992,7 +1028,7 @@ body[data-area="range"] .field input[type="range"] {
 body[data-area="range"] .coach {
   left: 16px;
   top: auto;
-  bottom: 78px;
+  bottom: calc(var(--stage-bar-h, 64px) + 24px);
   max-height: none;
   overflow: hidden;
 }
@@ -1021,6 +1057,14 @@ body[data-area="range"] .coach.collapsed .coach-fold {
 
 body[data-area="range"] .turret-col {
   right: 16px;
+}
+
+body[data-area="range"] .turret-rest {
+  gap: 6px;
+}
+
+body[data-area="range"] .turret-rest .note {
+  margin: 4px 0;
 }
 
 body[data-area="range"] .range-shell.lefty .coach {
@@ -1133,19 +1177,72 @@ body[data-area="range"] .drum .readout {
 }
 
 @media (max-width: 959px) {
+  body[data-area="range"] .topbar {
+    min-height: 0;
+    justify-content: center;
+  }
+  body[data-area="range"] .topbar nav {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  body[data-area="range"] .topbar nav button {
+    padding: 0 9px;
+    font-size: 0.9rem;
+  }
   body[data-area="range"] .coach,
-  body[data-area="range"] .turret-col {
+  body[data-area="range"] .range-shell.lefty .coach {
+    top: 76px;
+    bottom: auto;
+    left: 12px;
+    right: auto;
+    z-index: 5;
+    width: min(420px, calc(100vw - 24px));
+    /* A long lesson is taller than a phone. This is the one panel that may scroll. */
+    max-height: calc(100dvh - 88px);
+    overflow: auto;
+  }
+  body[data-area="range"] .coach.collapsed {
+    width: auto;
+  }
+  body[data-area="range"] .turret-col,
+  body[data-area="range"] .range-shell.lefty .turret-col {
     top: auto;
-    bottom: 118px;
-    width: calc(100vw - 20px);
-    max-height: none;
-    overflow: hidden;
+    bottom: calc(var(--stage-bar-h, 120px) + 22px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 8px 10px;
   }
-  body[data-area="range"] .turret-col {
-    bottom: 118px;
+  .turret {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
   }
-  body[data-area="range"] .coach {
-    bottom: calc(118px + 30vh);
+  .turret-dial {
+    gap: 2px;
+  }
+  .turret-dial .drum {
+    gap: 4px;
+  }
+  body[data-area="range"] .turret-dial .readout {
+    padding: 0 2px;
+    font-size: 0.95rem;
+  }
+  .turret-fold {
+    display: inline-flex;
+    grid-column: 1 / -1;
+    min-height: 40px;
+  }
+  .turret-rest {
+    display: none;
+    grid-column: 1 / -1;
+  }
+  .turret-rest.open {
+    display: grid;
+  }
+  .dist-readout,
+  .dist-pick input[type="range"] {
+    display: none;
   }
 }
 
@@ -1156,5 +1253,42 @@ body[data-area="range"] .drum .readout {
   }
   body {
     background: white;
+  }
+}
+
+.aim-hint {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--bar) + 12px);
+  left: 16px;
+  width: 248px;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass);
+  color: var(--hud-ink);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+body.aiming .aim-hint,
+.aim-hint[hidden],
+.hud-hidden .aim-hint {
+  display: none;
+}
+
+/* The mouse and key list means nothing on a touch screen, where dragging the glass aims. */
+@media (hover: none), (max-width: 959px), (max-height: 760px) {
+  .aim-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 519px) {
+  body[data-area="range"] .brand {
+    display: none;
   }
 }

@@ -9,6 +9,10 @@ export interface ShooterState {
   position: Position;
   trigger: number;
   pressing: boolean;
+  /** Player is holding the breath. */
+  holding: boolean;
+  /** Seconds of air debt. Climbs while holding and falls back after. */
+  holdS: number;
 }
 
 const POSITION_MOA: Record<Position, number> = {
@@ -29,12 +33,20 @@ export function freshShooter(position: Position): ShooterState {
     position,
     trigger: 0,
     pressing: false,
+    holding: false,
+    holdS: 0,
   };
 }
 
 /** Advance breath, pulse and recovery. dt in seconds. */
 export function tickShooter(s: ShooterState, dt: number, now: number): void {
-  s.breath = (s.breath + dt / 4.2) % 1;
+  if (s.holding) {
+    s.holdS += dt;
+    if (s.holdS > 6) s.exertion = Math.min(1, s.exertion + dt * 0.12);
+  } else {
+    s.holdS = Math.max(0, s.holdS - dt * 1.6);
+    s.breath = (s.breath + dt / 4.2) % 1;
+  }
   const bpm = 68 + s.exertion * 46;
   s.heart = (s.heart + dt * (bpm / 60)) % 1;
   const since = (now - s.lastShotAt) / 1000;
@@ -42,8 +54,9 @@ export function tickShooter(s: ShooterState, dt: number, now: number): void {
   if (s.pressing) s.trigger = Math.min(1, s.trigger + dt / 0.55);
 }
 
-/** Natural respiratory pause sits near the bottom of the exhale, phase ~0.72–0.92. */
+/** A held breath counts until the air runs out. Otherwise the natural respiratory pause sits near the bottom of the exhale, phase ~0.72–0.92. */
 export function inRespiratoryPause(s: ShooterState): boolean {
+  if (s.holding) return s.holdS < 7;
   return s.breath >= 0.72 && s.breath <= 0.92;
 }
 
@@ -66,6 +79,20 @@ export function releasePress(s: ShooterState, now: number): { quality: number; b
     s.lastShotAt = now;
   }
   return { quality, broke };
+}
+
+/**
+ * What the trigger finger adds when the player aims freely. Breath, pulse and position
+ * already moved the reticle on screen, so they must not be charged to the shot twice.
+ */
+export function triggerJerkM(
+  rangeM: number,
+  quality: number,
+  rng: () => number = Math.random,
+): { xM: number; yM: number; explainMoa: number } {
+  const sigmaMoa = (1 - quality) * 0.55;
+  const sigmaM = Math.tan((sigmaMoa * Math.PI) / (180 * 60)) * rangeM;
+  return { xM: gauss(rng) * sigmaM, yM: gauss(rng) * sigmaM, explainMoa: sigmaMoa };
 }
 
 export function shooterOffsetM(
