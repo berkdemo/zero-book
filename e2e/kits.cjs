@@ -43,7 +43,7 @@ run(async () => {
   await page.reload();
   check("it is still there after a restart, with its star", /★ Dedemin/.test(await page.locator('select[name="rifle"]').innerText()));
   await page.locator(".kit-card").getByText("Kod ya da dosyadan takım al").click();
-  await page.locator(".kit-card textarea").fill("ZB1.nonsense");
+  await page.locator(".kit-card textarea").fill("ZBK1.nonsense");
   await page.locator(".kit-card").getByRole("button", { name: "Bak" }).click();
   check("a bad code is refused in words", /takım kodu/.test(await page.locator(".kit-card [role=alert]").innerText()));
   await page.locator(".kit-card textarea").fill(code);

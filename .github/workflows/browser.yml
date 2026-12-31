@@ -22,7 +22,7 @@ jobs:
         checks:
           - aim hud title settings
           - bugs phase0 groups lock
-          - gear kits growth practice regress
+          - gear kits growth practice regress pair
           - pistol stages instruments sound
           - routes layout monkey
     steps:

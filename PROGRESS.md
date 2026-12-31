@@ -284,6 +284,8 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1013 | done | Pause: continue, new group, keys, photo, settings, home. |
 | 1018, 1019 | done | Settings can be searched by their Turkish or English name, and each section resets alone. |
 | 1060, 1064, 1075, 1085 | done for 13 pages | `e2e/routes.cjs`: both languages, 1280×720, 960×600 and a phone; `e2e/layout.cjs` for the range up to 3440×1440. The fire button was cut off in the smallest window. |
+| 1034–1036, 1040 | done | The logbook shows the holes of each group; filter by kit, range, distance and time, sort by newest, smallest or farthest. |
+| 1079–1081 | done | Forms name the field and its limits and keep what was typed; the share code copies itself. |
 | 1016, 1023, 1047, 1050, 1057, 1078 | already there, not rechecked against the wording | |
 | the rest | not marked yet | |
 
@@ -296,6 +298,8 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1117–1119 | done | Three exercises for ten minutes, each can be waved away for the day. One day off a week does not break the run. |
 | 1121–1124 | done | Calendar, and a log for days on a real range with rounds and cost. A photo is measured on the paper page but not stored with the day. |
 | 1145 | done | This week against the week before. |
+| 1128 | done | Up to twenty groups are pinned in the logbook and never drop off the end. |
+| 1141, 1142 | done | Two on one computer: turns, scores, rematch. Their groups stay out of the owner's progress. |
 | 1090, 1120, 1154 | not done on purpose | No points for time or rounds, no reminders, nothing sold. |
 | 1094, 1098–1100, 1106, 1108, 1111 | partly there, not rechecked against the wording | |
 | the rest | not marked yet | |

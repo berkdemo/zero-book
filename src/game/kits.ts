@@ -154,7 +154,7 @@ export function checkLoad(raw: unknown): { load: GearLoadout | null; faults: str
 export const ownIn = (load: GearLoadout, own: OwnPart[]): OwnPart[] => own.filter((p) => [load.rifleId, load.scopeId, load.ammoId].includes(p.item.id));
 
 const KIND = "zero-book-kit";
-const PREFIX = "ZB1.";
+const PREFIX = "ZBK1.";
 const ORDER = [...PART_KEYS, "chronoVelocityMps", "ownBc", "baffleCount", "legHeightIn", "bipodCantDeg", "groundCantDeg", "bipodLoaded", "feet", "surface", "clickMoa", "reticle"] as (keyof GearLoadout)[];
 
 export const kitFile = (kit: Kit, own: OwnPart[]): string => JSON.stringify({ kind: KIND, version: 1, name: kit.name, loadout: kit.load, own: ownIn(kit.load, own) }, null, 2);

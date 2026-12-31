@@ -26,6 +26,8 @@ import { breathDebrief, TraceRecorder, type AirState } from "./game/trace";
 import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
 import { groupBook } from "./groupBook";
+import { pairSize } from "./game/pair";
+import { pairBar, pairCard, pairGroup, pairOn } from "./pairDesk";
 import { paintGroupSheet } from "./render/groupSheet";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
@@ -1025,7 +1027,9 @@ function breakShot(quality: number): void {
     session.detail += ` ${word(`Namlu ${hot} °C. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot} °C. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
   if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
-  if (session.kind === "sandbox" && session.shots.length === state.groupSize) {
+  const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
+  // Two players' groups are nobody's own progress.
+  if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
     state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC) });
     persist();
   }
@@ -1057,6 +1061,7 @@ function breakShot(quality: number): void {
     if (session.stage) stageLanded(session.stage, shot, nowMs);
     // In the lost-turn mission the player has to work out from the dust where the shots go.
     if (session.stage?.spec.scoring !== "repair" || onPaper) shotUi.show(record, Boolean(session.stage?.spec.parS));
+    if (pairMoa !== null) pairGroup(pairMoa);
     render();
     paintHitCard();
   }, shot.timeS * 1000);
@@ -1482,13 +1487,21 @@ function drawPage(): void {
     paintReticleCards();
   } else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
-  else if (route.name === "together") app.append(together.page());
+  else if (route.name === "together") {
+    const page = together.page();
+    page.querySelector(".stage-grid")?.append(pairCard(pairHost));
+    app.append(page);
+  }
   else if (route.name === "progress") app.append(growthPage(growthHost()));
   else if (route.name === "wind") app.append(windPage(growthHost()));
   else if (route.name === "account") app.append(accountPage(accountHost()));
   else if (route.name === "pro") app.append(proPage(accountHost()));
   else if (route.name === "settings") app.append(settingsPage());
-  else app.append(rangePage());
+  else {
+    app.append(rangePage());
+    const bar = route.name === "sandbox" && together.role === "off" ? pairBar(pairHost) : null;
+    if (bar) app.append(bar);
+  }
   titleOn = route.name === "home";
   if (!titleOn && world?.scouting?.title) world.stopScout();
   if (!onLine(route) && !titleOn) {
@@ -2891,6 +2904,8 @@ function run(action: Action): void {
     default: return;
   }
 }
+
+const pairHost = { lang, go, render, clear: () => (session?.kind === "sandbox" ? newGroup() : render()), groupSize: () => state.groupSize };
 
 function newGroup(): void {
   if (session?.kind !== "sandbox") return;

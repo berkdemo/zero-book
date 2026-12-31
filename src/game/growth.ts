@@ -19,6 +19,9 @@ export interface GroupLog {
   kit?: string;
   tempC?: number;
   note?: string;
+  /** Where the bullets went, cm right and up of the aim. */
+  holes?: [number, number][];
+  pinned?: boolean;
 }
 
 export const moaAt = (m: number, rangeM: number): number => (Math.atan2(m, rangeM) * 10800) / Math.PI;
@@ -31,9 +34,12 @@ export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], r
   const entry = {
     date: date.toISOString().slice(0, 10), rangeM, shots: shots.length, spreadMoa: round(moaAt(extremeSpreadM(shots), rangeM)),
     offXMoa: round(moaAt(mean("xM"), rangeM)), offYMoa: round(moaAt(mean("yM"), rangeM)), crossMps: round(crossMps),
-    radiusMoa: round(moaAt(groupStats(shots).radiusM, rangeM)), ...about,
+    radiusMoa: round(moaAt(groupStats(shots).radiusM, rangeM)), holes: shots.map((s): [number, number] => [round(s.xM * 100), round(s.yM * 100)]), ...about,
   };
-  return [...log, entry].slice(-KEEP);
+  const all: GroupLog[] = [...log, entry];
+  // The oldest goes first, but never one the player pinned.
+  while (all.length > KEEP) all.splice(Math.max(0, all.findIndex((g) => !g.pinned)), 1);
+  return all;
 }
 
 export interface Trend {

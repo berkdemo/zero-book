@@ -1,0 +1,41 @@
+// Two players taking turns on one computer; then filters, the picture and pins in the group book.
+const { open, run } = require("./lib.cjs");
+const g = (o) => ({ date: "2026-12-30", rangeM: 100, shots: 3, spreadMoa: 2, offXMoa: 0, offYMoa: 0, crossMps: 0, map: "Kulüp", kit: "A", holes: [[1, 2], [-1, 0], [0.5, -2]], ...o });
+const groups = [g({}), g({ rangeM: 300, spreadMoa: 1.1, kit: "B" }), g({ spreadMoa: 0.8 })];
+run(async () => {
+  const { page, check, still, shoot, done } = await open("together", { save: { mapId: "club", groupSize: 2, growth: { groups } } });
+  const card = page.locator(".pair-card");
+  await card.getByLabel("Birinci oyuncu").fill("Ali");
+  await card.getByLabel("İkinci oyuncu").fill("Ayşe");
+  await card.getByLabel("Kişi başı grup").selectOption("1");
+  await card.getByRole("button", { name: "Poligona geç" }).click();
+  await still();
+  const bar = page.locator(".pair-bar");
+  check("the first player is up", /Ali atıyor/.test(await bar.innerText()), await bar.innerText());
+  await shoot();
+  await shoot(1300);
+  check("then the seat changes", /Ali: .*MOA.*Sıra Ayşe/s.test(await bar.innerText()), await bar.innerText());
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/pair.png` });
+  await bar.getByRole("button", { name: "Oturdum" }).click();
+  await shoot();
+  await shoot(1300);
+  check("both groups in, somebody wins", /kazandı|Berabere/.test(await bar.innerText()), await bar.innerText());
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).growth.groups);
+  check("neither group counts as the owner's progress", (await kept()).length === 3);
+  await bar.getByRole("button", { name: "Maçı bitir" }).click();
+  check("the bar goes away", await bar.count() === 0);
+
+  await page.evaluate(() => (location.hash = "#/dope"));
+  const rows = page.locator(".group-entry");
+  check("every group has its picture", await rows.locator(".group-picture").count() === 3);
+  await page.getByLabel("Sırala").selectOption("best");
+  check("the smallest comes first", /0,80 MOA/.test(await rows.first().innerText()));
+  await page.getByLabel("Takım").selectOption("B");
+  check("a filter leaves its own", await rows.count() === 1);
+  await rows.getByRole("button", { name: "Sabitle" }).click();
+  await page.getByLabel("Takım").selectOption("");
+  await page.getByLabel("Göster").selectOption("1");
+  check("pinned groups are found again", await rows.count() === 1 && (await kept())[1].pinned === true);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/book.png`, fullPage: true });
+  await done();
+});

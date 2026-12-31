@@ -46,9 +46,9 @@ run(async () => {
   const [g] = await saved();
   check("the group is in the book with map, kit and note", g?.note === "Rüzgâr soldan" && Boolean(g.map && g.kit) && g.shots === 5, g);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/book.png` });
-  await page.locator(".group-entry button").first().click();
+  await page.locator(".group-entry button").last().click();
   const without = (await saved()).length;
-  await page.locator(".group-entry button").first().click();
+  await page.locator(".group-entry button").last().click();
   check("deleting can be taken back", without === 0 && (await saved()).length === 1, without);
   await done();
 });

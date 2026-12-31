@@ -3167,3 +3167,40 @@ input[type="range"] {
     grid-column: 1 / -1;
   }
 }
+
+.book-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px 18px;
+  align-items: center;
+}
+
+.group-picture {
+  float: right;
+  width: 104px;
+  height: 104px;
+  margin-left: 14px;
+}
+
+.group-picture line {
+  stroke: rgba(23, 19, 10, 0.25);
+  stroke-width: 0.6;
+}
+
+.group-picture .ring {
+  fill: none;
+  stroke: rgba(23, 19, 10, 0.45);
+  stroke-width: 0.8;
+}
+
+.group-picture .hole {
+  fill: #17130a;
+}
+
+.pair-card input {
+  width: 100%;
+}
+
+.group-entry .btn + .btn {
+  margin-left: 8px;
+}

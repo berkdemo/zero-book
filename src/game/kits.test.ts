@@ -41,14 +41,14 @@ describe("kits", () => {
       expect(got.own.map((p) => p.item.id)).toEqual(["own-r1", "own-a1"]);
       expect(GEAR.rifles.some((r) => r.own)).toBe(false);
     }
-    expect(code).toMatch(/^ZB1\.[\w-]+$/);
+    expect(code).toMatch(/^ZBK1\.[\w-]+$/);
   });
   it("refuses what it does not know instead of guessing", () => {
     expect(checkLoad({ ...defaultLoadout(), scopeId: "nope" })).toEqual({ load: null, faults: ["scopeId"] });
     expect(checkLoad({ ...defaultLoadout(), rifleId: "__proto__" }).load).toBeNull();
     expect(checkLoad({ ...defaultLoadout(), chronoVelocityMps: 9999 }).faults).toEqual(["chronoVelocityMps"]);
     expect(checkLoad({ ...defaultLoadout(), ammoId: AMMO_CATALOG.find((a) => a.caliber === ".308 Win")!.id }).faults).toEqual(["caliber"]);
-    for (const bad of ["", "{}", "ZB1.%%%", "ZB1.bnVsbA", "null", "x".repeat(60000)]) expect(readKit(bad, []).load).toBeNull();
+    for (const bad of ["", "{}", "ZBK1.%%%", "ZBK1.bnVsbA", "null", "x".repeat(60000)]) expect(readKit(bad, []).load).toBeNull();
     expect(readOwn({ kind: "ammo", item: { ...ammo.item, bc: -1 } })).toBeNull();
     expect(readOwn({ kind: "ammo", item: { ...ammo.item, id: "sts-223-55" } })).toBeNull();
   });
