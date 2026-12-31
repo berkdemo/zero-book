@@ -58,6 +58,8 @@ import { startHunt } from "./hunt/view";
 import { dailyChallenge, logGroup, skillOf } from "./game/growth";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
+import { accountPage, proPage, type AccountHost } from "./accountDesk";
+import { note, online, sendScore, watchErrors } from "./net/api";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
@@ -137,6 +139,8 @@ type Route =
   | { name: "together" }
   | { name: "progress" }
   | { name: "wind" }
+  | { name: "account" }
+  | { name: "pro" }
   | { name: "rifle" }
   | { name: "settings" };
 
@@ -250,7 +254,7 @@ function parseHash(): Route {
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
-  if (h === "together" || h === "progress" || h === "wind") return { name: h };
+  if (h === "together" || h === "progress" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
 }
@@ -271,7 +275,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "wind" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -418,8 +422,11 @@ function applyMapWind(): void {
   wind = { speedMps: map.defaultWindMps, clock: map.defaultWindClock };
 }
 
+/** A save from the server has been written and the page is about to start again with it. */
+let adopting = false;
+
 function persist(): void {
-  if (guestDistanceM !== null) return;
+  if (guestDistanceM !== null || adopting) return;
   // A stage may be shot with a lent rifle, or with a turret someone else turned. Neither belongs in the save.
   if (!session?.stage) {
     state.profile = rifle.profile;
@@ -1211,6 +1218,7 @@ function afterLessonShot(): void {
 
 function completeLesson(id: string): void {
   if (!state.lessonsDone.includes(id)) state.lessonsDone.push(id);
+  note("lesson_done", id);
   persist();
   if (session) {
     session.message = t("lessonComplete");
@@ -1345,7 +1353,7 @@ function render(): void {
   }
 
   if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
-    const spec = [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK].find((s) => s.id === route.id) ?? stageById(state, route.id);
+    const spec = [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK, duelSpec(route.id)].find((s) => s?.id === route.id) ?? stageById(state, route.id);
     if (spec) startStageSession(spec);
     else go("/stages");
     return;
@@ -1379,6 +1387,8 @@ function render(): void {
   else if (route.name === "together") app.append(together.page());
   else if (route.name === "progress") app.append(growthPage(growthHost()));
   else if (route.name === "wind") app.append(windPage(growthHost()));
+  else if (route.name === "account") app.append(accountPage(accountHost()));
+  else if (route.name === "pro") app.append(proPage(accountHost()));
   else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
   if (!onLine(route)) {
@@ -1422,6 +1432,7 @@ function topbar(): HTMLElement {
     tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
+    ...(online() ? [tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
     tab(t("settings"), "/settings", route.name === "settings"),
   );
   const menu = document.createElement("button");
@@ -1481,6 +1492,23 @@ function homePage(): HTMLElement {
   locked.textContent = `${camp.title[lang()]} · ${t("later")} · ${camp.stages.map((s) => `${s.distanceM} m`).join(" · ")}`;
   page.append(hero, grid, maps, locked);
   return page;
+}
+
+/** A duel is that day's course under its own name. */
+function duelSpec(id: string): StageSpec | undefined {
+  const day = /^duel-[A-Z0-9]{8}-day-(\d{1,6})$/.exec(id);
+  return day ? { ...dailyChallenge(new Date(Number(day[1]) * 86400000)), id, name: { tr: "Düello", en: "Duel" } } : undefined;
+}
+
+function accountHost(): AccountHost {
+  return {
+    state, lang, go, render,
+    adopt: (text) => {
+      saveState(JSON.parse(text) as typeof state);
+      adopting = true;
+      location.reload();
+    },
+  };
 }
 
 function growthHost(): GrowthHost {
@@ -1822,6 +1850,8 @@ function stageOver(run: StageRun): void {
   if (run.inAir) return;
   const result = resultOf(run);
   if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
+  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn).then(() => note("daily_done"), () => {});
+  note("stage_done", run.spec.id);
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
   if (run.spec.id === SKILL_CHECK.id && run.shots.length) state.growth.skill = skillOf(run.shots, 100);
   persist();
@@ -4748,6 +4778,8 @@ if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") lo
 applyDisplay();
 render();
 requestAnimationFrame(loop);
+note("open");
+watchErrors(desktop?.version ?? "web", () => world?.report()?.gpu ?? "");
 if (desktop) {
   document.fonts.ready.then(() => requestAnimationFrame(() => desktop!.titleShown()));
   (window as unknown as { __zbSave: () => string }).__zbSave = () => JSON.stringify(state);

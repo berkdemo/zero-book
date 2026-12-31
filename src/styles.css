@@ -2771,3 +2771,16 @@ canvas.sketch {
 .glossary dd {
   margin: 0 0 var(--space-3);
 }
+.account .card {
+  margin-bottom: var(--space-4);
+}
+.account .btn {
+  margin: var(--space-2) var(--space-2) 0 0;
+}
+.board {
+  max-height: 320px;
+  overflow: auto;
+}
+.account input[type="checkbox"] {
+  justify-self: start;
+}
