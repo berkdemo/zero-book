@@ -198,7 +198,7 @@ export class RangeWorld {
   private bullet = bulletMesh();
   /** Shots on their way. Their holes are not there yet. */
   private airborne = new Set<RangeShot>();
-  private watching: { flight: Flight; path: THREE.Vector3[]; at: number; landed: boolean } | null = null;
+  private watching: { flight: Flight; path: THREE.Vector3[]; t: number; at: number; slow: number; playing: boolean; landed: boolean } | null = null;
   private lifeKey = "";
   private wind: WindZones = [CALM, CALM, CALM];
   private body: BodyState = { ...STILL };
@@ -273,7 +273,14 @@ export class RangeWorld {
     this.loadRifle();
   }
 
+  /** Zoom alone, every frame while the ring turns. */
+  setMag(mag: number): void {
+    this.view.mag = mag;
+  }
+
   setView(view: RangeView): void {
+    // The eased zoom belongs to setMag. A redraw must not jump over it.
+    if (this.view.scoped && view.scoped) view.mag = this.view.mag;
     const paperChanged =
       view.paperKind !== this.view.paperKind || view.paperW !== this.view.paperW || view.paperH !== this.view.paperH;
     const distChanged = view.distanceM !== this.view.distanceM || view.paperKind !== this.view.paperKind;
@@ -453,7 +460,7 @@ export class RangeWorld {
   /** Follow one bullet downrange in slow motion. Null goes back to the player. */
   watch(flight: Flight | null): void {
     this.watching = flight
-      ? { flight, path: flight.points.map(this.placer(flight.rangeM)), at: this.seconds(), landed: false }
+      ? { flight, path: flight.points.map(this.placer(flight.rangeM)), t: 0, at: this.seconds(), slow: WATCH_S / flight.timeS, playing: true, landed: false }
       : null;
     this.bullet.visible = Boolean(flight);
     if (!flight) this.fx.setReplay(null);
@@ -462,10 +469,21 @@ export class RangeWorld {
   /** Where the slow bullet is now, and how much slower than life it runs. */
   watched(): { point: FlightPoint; slow: number; done: boolean } | null {
     if (!this.watching) return null;
-    const { flight, at } = this.watching;
-    const slow = WATCH_S / flight.timeS;
-    const t = (this.seconds() - at) / slow;
-    return { point: flightAt(flight, t), slow, done: t >= flight.timeS };
+    const { flight, at, slow, playing } = this.watching;
+    const t = this.watching.t + (playing ? (this.seconds() - at) / slow : 0);
+    return { point: flightAt(flight, Math.min(t, flight.timeS)), slow, done: t >= flight.timeS };
+  }
+
+  /** Scrub, stop or change the speed of the slow bullet. `slow` is how many times slower than life. Null fits any distance. */
+  watchControl(o: { t?: number; slow?: number | null; playing?: boolean }): void {
+    const w = this.watching;
+    if (!w) return;
+    const now = this.watched()!;
+    w.t = o.t ?? (now.done ? w.flight.timeS : now.point.t);
+    w.at = this.seconds();
+    if (o.slow !== undefined) w.slow = o.slow ?? WATCH_S / w.flight.timeS;
+    if (o.playing !== undefined) w.playing = o.playing;
+    if (w.t < w.flight.timeS) w.landed = false;
   }
 
   private followBullet(): void {

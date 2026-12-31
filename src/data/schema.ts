@@ -156,6 +156,9 @@ export interface SavedState {
   dominantEye: "right" | "left";
   sensitivity: number;
   invertX: boolean;
+  /** Rows of the range card: the lanes of the map, or a fixed step in metres. */
+  cardStep: 0 | 25 | 50 | 100;
+  cardFull: boolean;
   invertY: boolean;
   safetyAck: boolean;
   position: Position;
@@ -191,6 +194,7 @@ export interface SavedState {
     mountId: string;
     ammoId: string;
     chronoVelocityMps: number | null;
+    ownBc?: number | null;
     baffleCount: number;
     bipodId: string | null;
     rearId: string | null;

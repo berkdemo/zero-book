@@ -46,3 +46,9 @@
 - **309, one zero per kit.** The mount and the S44 baffle count are part of the kit too, since both move the hit.
 - **Unreal, suppressor levels.** Calibre names such as ".308 Win" cannot be C++ members, so the plugin would not have compiled. They are now a list of keys and values, and the export stops on such a name.
 
+
+## Instruments
+
+- **Turrets by number in a panel of the game**, not a browser prompt: Electron has none, so typing clicks did nothing in the Mac app.
+- **A found BC belongs to the load.** Choosing another load or rifle drops it.
+- **Escape leaves a text field and closes its panel.** Other keys still type.

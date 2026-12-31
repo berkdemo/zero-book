@@ -211,6 +211,8 @@ export interface GearLoadout {
   mountId: string;
   ammoId: string;
   chronoVelocityMps: number | null;
+  /** Ballistic coefficient found from the player's own hits, for this load only. */
+  ownBc?: number | null;
   baffleCount: number;
   bipodId: string | null;
   rearId: string | null;
@@ -304,7 +306,7 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
     bulletWeightGr: ammo.bulletWeightGr,
     diameterIn: ammo.diameterIn,
     muzzleVelocityMps: (chrono ?? box) + (can?.velocityDeltaMps ?? 0),
-    bc: ammo.bc,
+    bc: load.ownBc ?? ammo.bc,
     dragModel: ammo.dragModel,
     sightHeightIn: mount.sightHeightIn,
     twistIn: rifle.twistIn,

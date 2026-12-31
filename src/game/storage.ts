@@ -96,6 +96,8 @@ export function freshState(): SavedState {
     dominantEye: "right",
     sensitivity: 1,
     invertX: false,
+    cardStep: 0,
+    cardFull: false,
     invertY: false,
     safetyAck: false,
     position: "bench",

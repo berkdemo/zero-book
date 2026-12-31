@@ -203,19 +203,23 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 213, 214, 216 | done | Left-hand twist drifts left. Crosswind lift is an option in the air panel, off by default, Litz's published fit. |
 | 217 | done, was a bug | A leaned rifle was turned about the hit, so a dialled 300 m shot did not move at all, and the side was wrong. The bore now leans and gravity does not. C++ for Unreal has the same change. |
 | 222 | done | "Do your hits disagree?" in the ballistic computer. Moves the velocity by 8 % at most and refuses the rest. |
-| 223 | part | `fitBc` works and is tested; no screen yet. |
+| 223 | done | "BC from two distances" in the ballistic computer; the result stays with the load until another is chosen (`src/loadDesk.ts`). |
+| 242–245 | part | The range card takes rows every 25, 50 or 100 m and shows drift, speed and energy. |
+| 256 | done | Two loads of the same calibre side by side: drop and drift, two charts and a table (`e2e/instruments.cjs`). |
 | 236, 237 | done | Transonic distance, and how far a centre hold works on a 20 cm target. |
 | 250, 251 | done | `docs/ACCURACY.md`, worst gap at 274 m 0.3 cm. |
 | 253 | done, measured | Median 0.36 ms over 3000 paths, without a worker. |
 | 254, 255 | done | `__zbShot()` in the console gives solver version, seed, every input and the path. |
 | 200, 201 | part | The tables are the JBM files; no second source was compared. |
 | 248, 249 | part | Ten real loads with source and conditions. .22 LR, 6 mm Creedmoor and .50 BMG are missing. |
-| 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–247, 256 | not marked yet | |
+| 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–241, 246, 247 | not marked yet | |
 
 ### Phase 3
 
 | Tasks | State | Note |
 |---|---|---|
+| 283 | done | The power glides to its new value in about a tenth of a second; at once with reduced motion. |
+| 298, 301, 322, 324 | done | T and Y open a panel for clicks, MOA or MRAD, with the rounding and where the next hit should land. The old box was a browser prompt, which never opened in the Mac app. |
 | 292 | done | The turret stops, thuds and says so. |
 | 303 | done | Z turns both turrets back to zero. |
 | 309 | done | Every rifle, scope, mount, load and suppressor keeps its own zero. Swapping a part used to wipe it. |
@@ -230,6 +234,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 332, 338, 339, 342, 343, 345–347 | done, measured | `src/game/feel.test.ts`: order of positions, breaths and beats a minute, the still pause, no jumps, speed by power. |
 | 377, 384 | done | X held halves the turn. Both axes can be inverted for mouse and stick (`e2e/aim.cjs`). |
 | 333, 334, 340, 350, 351, 371, 374–376, 378 | already there, not rechecked against the wording | |
+| 379, 380, 396, 397 | done | The path of the reticle over the last second, on the hit card, with what it shows: flinch, snatch, breath, empty lungs, wander or clean (`src/game/trace.ts`). |
 | 341 | differs | A held breath stays steady for 6 to 7 seconds, not 8 to 10. |
 | the rest | not marked yet | |
 
@@ -239,5 +244,13 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 |---|---|---|
 | 400, 401, 403, 405, 406, 408, 415–419, 421, 422, 425, 428, 432, 433, 439–441, 452–454, 462, 466 | already there, not rechecked against the wording | Hit card, tracer, replay, paper, photo import. |
 | 426, 427, 448, 450, 451 | done | Mean radius and deviation on the group card, a 1600 × 1200 picture, and every finished group in the logbook with a note that can be changed or removed (`e2e/groups.cjs`). |
+| 442, 444 | done | The slow bullet can be stopped, scrubbed and set to 1×, 0.25×, 0.1× or 0.025×. |
 | 436, 437 | already there, not rechecked against the wording | `src/game/analysis.ts`. |
+| the rest | not marked yet | |
+
+### Phase 6
+
+| Tasks | State | Note |
+|---|---|---|
+| 493–547, the wind school | on hold | Work on it was stopped by the assistant's safety check on 2026-12-31 and is not being retried. The ten written lessons and the ten-question test stay as they were. |
 | the rest | not marked yet | |

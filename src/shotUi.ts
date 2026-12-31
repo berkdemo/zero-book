@@ -5,6 +5,8 @@ import type { UnitSystem } from "./ballistics/units";
 import { flightAt, type Flight } from "./game/flight";
 import { groupLine, length, missLine, num, placeLine, reasons, type Advice } from "./game/hitReport";
 import { scoreRing } from "./game/scoring";
+import { faultWords, readTrace, type ShotTrace } from "./game/trace";
+import { drawTrace } from "./render/traceDiagram";
 import { drawFlight, fromSight, pointAt, probeFlight } from "./render/flightDiagram";
 import type { RangeWorld } from "./render/range3d";
 import { paperCanvas, type PaperKind } from "./render/textures";
@@ -17,6 +19,7 @@ export interface ShotRecord {
   before: { xM: number; yM: number }[];
   zeroM: number | null;
   advice: Advice;
+  trace?: ShotTrace;
 }
 
 interface Host {
@@ -90,6 +93,7 @@ export class ShotUi {
 
   private fadeSoon(): void {
     window.clearTimeout(this.timer);
+    if (this.card.querySelector("details[open]")) return;
     this.timer = window.setTimeout(() => {
       this.card.classList.add("leaving");
       this.timer = window.setTimeout(() => this.hide(), 450);
@@ -124,6 +128,22 @@ export class ShotUi {
       <p class="hit-why">${why.length ? why.join(" ") : tr ? "Nişan, kule ve rüzgâr yerinde." : "Hold, turret and wind were right."}</p>
       ${group ? `<p class="hit-group">${group}</p>` : ""}
       <p class="hit-fix"><strong>${r.advice.line}</strong><span>${r.advice.note}</span></p>`;
+    if (r.trace) {
+      const trace = r.trace;
+      const fold = document.createElement("details");
+      fold.className = "hit-trace";
+      const canvas = document.createElement("canvas");
+      fold.innerHTML = `<summary>${tr ? "Nişan izi" : "Aim trace"}</summary>`;
+      const say = document.createElement("p");
+      fold.append(canvas, say);
+      fold.addEventListener("toggle", () => {
+        if (!fold.open) return this.fadeSoon();
+        window.clearTimeout(this.timer);
+        say.textContent = readTrace(trace).map((c) => faultWords(c, lang)).join(" ");
+        drawTrace(canvas, trace, lang);
+      });
+      this.card.append(fold);
+    }
     const watch = document.createElement("button");
     watch.type = "button";
     watch.className = "btn";
@@ -197,15 +217,34 @@ export class ShotUi {
       <div class="flight-pair"><canvas data-view="side"></canvas><canvas data-view="top"></canvas></div>
       <div class="flight-actions"><span class="note">${tr ? `Çıkış ${Math.round(f.muzzleMps)} m/s, hedefte ${Math.round(f.impactMps)} m/s. Mermi büyük çizildi.` : `${Math.round(f.muzzleMps)} m/s at the muzzle, ${Math.round(f.impactMps)} m/s at the target. The bullet is drawn large.`}</span></div>`;
     const actions = this.panel.querySelector(".flight-actions")!;
-    const button = (label: string, quiet: boolean, onClick: () => void) => {
+    const button = (label: string, quiet: boolean, onClick: () => void): HTMLButtonElement => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = `btn${quiet ? " quiet" : ""}`;
       b.textContent = label;
       b.addEventListener("click", onClick);
       actions.append(b);
+      return b;
     };
-    button(tr ? "Tekrar oynat" : "Play again", true, () => this.host.world()?.watch(f));
+    const line = document.createElement("input");
+    Object.assign(line, { type: "range", min: "0", max: "1000", value: "0", className: "flight-scrub" });
+    line.setAttribute("aria-label", tr ? "Merminin yolu" : "Along the flight");
+    line.addEventListener("input", () => {
+      this.host.world()?.watchControl({ t: (Number(line.value) / 1000) * f.timeS, playing: false });
+      play.textContent = tr ? "Oynat" : "Play";
+    });
+    const play = button(tr ? "Durdur" : "Pause", true, () => {
+      const now = world.watched();
+      const go = play.textContent !== (tr ? "Durdur" : "Pause") || Boolean(now?.done);
+      world.watchControl({ playing: go, ...(now?.done ? { t: 0 } : {}) });
+      play.textContent = go ? (tr ? "Durdur" : "Pause") : tr ? "Oynat" : "Play";
+    });
+    const speed = document.createElement("select");
+    speed.setAttribute("aria-label", tr ? "Hız" : "Speed");
+    for (const [v, name] of [["", tr ? "Hız: uygun" : "Speed: to fit"], ["1", "1×"], ["4", tr ? "0,25×" : "0.25×"], ["10", tr ? "0,1×" : "0.1×"], ["40", tr ? "0,025×" : "0.025×"]]) speed.add(new Option(name, v));
+    speed.addEventListener("change", () => world.watchControl({ slow: speed.value ? Number(speed.value) : null }));
+    actions.prepend(line);
+    actions.append(speed);
     button(tr ? "Kapat (M)" : "Close (M)", false, () => this.close());
     for (const canvas of this.panel.querySelectorAll("canvas")) {
       probeFlight(canvas, f, (probe) => {
@@ -236,6 +275,8 @@ export class ShotUi {
     const f = this.last.flight;
     const lang = this.host.lang();
     const tr = lang === "tr";
+    const line = this.panel.querySelector<HTMLInputElement>(".flight-scrub");
+    if (line && line !== document.activeElement?.closest(":active")) line.value = String(Math.round((now.done ? 1 : now.point.t / f.timeS) * 1000));
     const x = now.done ? f.rangeM : flightAt(f, now.point.t).x;
     const off = fromSight(f, pointAt(f, x), "side");
     this.panel.querySelector(".flight-speed")!.textContent = `${Math.round(now.point.speed)} m/s`;

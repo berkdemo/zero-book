@@ -3,7 +3,7 @@
 export type Action =
   | "fire" | "breath" | "reload" | "scope" | "view"
   | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight" | "fine"
-  | "elevUp" | "elevDown" | "windRight" | "windLeft" | "toZero"
+  | "elevUp" | "elevDown" | "windRight" | "windLeft" | "toZero" | "dialElev" | "dialWind"
   | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "watch" | "coach" | "hide" | "help";
 
 export type KeyMap = Partial<Record<Action, string>>;
@@ -33,6 +33,8 @@ export const CONTROLS: Control[] = [
   { id: "windRight", key: "ArrowRight", tr: "Yan +1 tık (sağa)", en: "Windage +1 click (right)" },
   { id: "windLeft", key: "ArrowLeft", tr: "Yan −1 tık (sola)", en: "Windage −1 click (left)" },
   { id: "toZero", key: "KeyZ", tr: "Kuleyi sıfıra döndür", en: "Turrets back to zero" },
+  { id: "dialElev", key: "KeyT", tr: "Yüksekliği sayıyla yaz", en: "Type the elevation" },
+  { id: "dialWind", key: "KeyY", tr: "Yanı sayıyla yaz", en: "Type the windage" },
   { id: "range", key: "KeyF", tr: "Mesafe ölç", en: "Range the target" },
   { id: "map", key: "KeyG", tr: "Vadi haritası", en: "Valley map" },
   { id: "dope", key: "KeyK", tr: "Mesafe kartı", en: "Range card" },
