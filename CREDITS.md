@@ -19,7 +19,7 @@ Ear protection muffles the range. Electronic ear protection keeps the coach voic
 
 ## Range
 
-Ground, dirt, gravel, and plank textures, the club and Texas skies, grass clumps, shrubs, and rocks are CC0 assets from Poly Haven. The bench carbine is the CC0 assault rifle model from tevy.dev. Scope, suppressor, and bipod shapes on that carbine are original geometry for this trainer.
+Ground, dirt, gravel, and plank textures, the club sky (Kloofendal partly cloudy) and the Texas noon sky (Kloofendal partly cloudy, pure sky), grass clumps, shrubs, rocks, and the horizon trees are CC0 assets from Poly Haven. Sparse grass, dry ground rock, and hessian sandbag textures are also Poly Haven CC0. The Texas ranch floor uses the ambientCG Grass004 lawn maps, also CC0. The bench carbine is the CC0 assault rifle model from tevy.dev (full-detail LOD0). Scope, suppressor, and bipod shapes on that carbine are original geometry for this trainer. Distant copies of the broadleaf tree and the small pine were simplified so the range stays responsive; the near trees keep the original mesh.
 
 ## Marks
 

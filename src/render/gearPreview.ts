@@ -40,7 +40,7 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
 
   const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(renderer);
   const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
-  loader.load("./range/models/carbine.glb", (gltf) => {
+  loader.load("./__cursor/assets/range/models/carbine.glb", (gltf) => {
     if (!alive) return;
     const rifle = gltf.scene;
     const box = new THREE.Box3().setFromObject(rifle);

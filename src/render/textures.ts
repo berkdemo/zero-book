@@ -174,8 +174,13 @@ function sightBull(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
   ctx.stroke();
 }
 
-export function paperTexture(kind: PaperKind): THREE.CanvasTexture {
-  const tex = canvasTexture((ctx, s) => {
+export function paperTexture(kind: PaperKind): THREE.DataTexture {
+  const s = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = s;
+  canvas.height = s;
+  const ctx = canvas.getContext("2d")!;
+  ((ctx: CanvasRenderingContext2D, s: number) => {
     if (kind === "mishen4") {
       ctx.fillStyle = "#1f5fbf";
       ctx.fillRect(0, 0, s, s);
@@ -306,8 +311,19 @@ export function paperTexture(kind: PaperKind): THREE.CanvasTexture {
       ctx.closePath();
       ctx.stroke();
     }
-  }, 512);
+  })(ctx, s);
+  // Copy the pixels off the canvas. A live canvas can go blank after the GPU upload,
+  // and an opaque paper material then draws that blank face as black.
+  const pixels = ctx.getImageData(0, 0, s, s);
+  const tex = new THREE.DataTexture(pixels.data, s, s, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = true;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
   return tex;
 }

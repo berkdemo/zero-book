@@ -115,8 +115,10 @@ let replaying = false;
 let replayT = 0;
 let hudHidden = false;
 let laneView = false;
+let coachCollapsed = false;
 let session: Session | null = null;
 let world: RangeWorld | null = null;
+let heldRangeCanvas: HTMLCanvasElement | null = null;
 let holdTimer: number | null = null;
 let lastFrame = performance.now();
 let lastBreakAt = 0;
@@ -786,8 +788,17 @@ function render(): void {
     return;
   }
 
-  world?.dispose();
-  world = null;
+  // Keep the WebGL canvas alive across HUD redraws. Recreating it drops the range
+  // and, after enough rebuilds, the browser refuses a new context.
+  const liveCanvas = world?.ok ? world.canvas : null;
+  if (liveCanvas) {
+    liveCanvas.remove();
+    heldRangeCanvas = liveCanvas;
+  } else {
+    world?.dispose();
+    world = null;
+    heldRangeCanvas = null;
+  }
   stopGearPreview?.();
   stopGearPreview = null;
   app.innerHTML = "";
@@ -800,6 +811,10 @@ function render(): void {
     paintReticleCards();
   } else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
+  if (route.name !== "sandbox" && route.name !== "lesson") {
+    world?.dispose();
+    world = null;
+  }
   mountWorld();
   paintDiagram();
   const cut = document.querySelector<HTMLCanvasElement>("#turret-cut");
@@ -984,10 +999,16 @@ function realCases(): HTMLElement {
 
 function rangePage(): HTMLElement {
   const shell = el("div", `range-shell${state.leftHanded ? " lefty" : ""}${hudHidden ? " hud-hidden" : ""}`);
-  const coach = el("aside", "coach");
+  const coach = el("aside", `coach${coachCollapsed ? " collapsed" : ""}`);
   const lesson = session?.lessonId ? lessonById(session.lessonId) : null;
   const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
-  coach.innerHTML = `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`;
+  const fold = btn(coachCollapsed ? (lang() === "tr" ? "Dersi aç" : "Show lesson") : (lang() === "tr" ? "Dersi kapat" : "Hide lesson"), () => {
+    coachCollapsed = !coachCollapsed;
+    render();
+  }, "quiet");
+  fold.classList.add("coach-fold");
+  coach.append(fold);
+  coach.insertAdjacentHTML("beforeend", `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`);
   if (session?.kind === "sandbox") {
     const ammo = el("p", "muted");
     ammo.textContent = t("unlimited");
@@ -1208,18 +1229,19 @@ function rangePage(): HTMLElement {
   drawer.className = "coach-drawer";
   const drawerTitle = document.createElement("summary");
   drawerTitle.textContent = lang() === "tr" ? "Ders ve ölçüm" : "Lesson and measure";
-  drawer.open = Boolean(session?.shots.length || session?.kind === "lesson");
+  drawer.open = false;
   drawer.append(drawerTitle);
   const movable = [...coach.children].filter((node) => {
     const elNode = node as HTMLElement;
-    return !elNode.classList.contains("coach-msg") && elNode.tagName !== "H2" && !elNode.classList.contains("muted") && node !== coachActions;
+    return !elNode.classList.contains("coach-msg") && !elNode.classList.contains("coach-fold") && elNode.tagName !== "H2" && !elNode.classList.contains("muted") && node !== coachActions;
   });
   for (const node of movable) drawer.append(node);
   if (drawer.children.length > 1) coach.append(drawer);
 
   const stage = el("section", "stage");
   const wrap = el("div", "scope-wrap");
-  const gl = document.createElement("canvas");
+  const gl = heldRangeCanvas ?? document.createElement("canvas");
+  heldRangeCanvas = null;
   gl.id = "world";
   const overlay = document.createElement("canvas");
   overlay.id = "reticle";
@@ -1229,9 +1251,38 @@ function rangePage(): HTMLElement {
   wrap.append(gl, overlay, edge);
   const bar = el("div", "stage-bar");
   const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
-  for (const m of distances) {
-    bar.append(btn(rangeLabel(m), () => setDistance(m), session && Math.abs(session.distanceM - m) < 0.6 ? "" : "quiet"));
-  }
+  const distIndex = Math.max(
+    0,
+    distances.findIndex((m) => session && Math.abs(session.distanceM - m) < 0.6),
+  );
+  const distPick = document.createElement("label");
+  distPick.className = "dist-pick";
+  const distRead = document.createElement("strong");
+  distRead.className = "dist-readout";
+  distRead.textContent = rangeLabel(session?.distanceM ?? distances[distIndex] ?? 100);
+  const distSelect = document.createElement("select");
+  distSelect.setAttribute("aria-label", lang() === "tr" ? "Mesafe" : "Distance");
+  distances.forEach((m, i) => {
+    const opt = document.createElement("option");
+    opt.value = String(m);
+    opt.textContent = rangeLabel(m);
+    if (i === distIndex) opt.selected = true;
+    distSelect.append(opt);
+  });
+  distSelect.addEventListener("change", () => setDistance(Number(distSelect.value)));
+  const distSlide = document.createElement("input");
+  distSlide.type = "range";
+  distSlide.min = "0";
+  distSlide.max = String(Math.max(0, distances.length - 1));
+  distSlide.step = "1";
+  distSlide.value = String(distIndex);
+  distSlide.setAttribute("aria-label", lang() === "tr" ? "Mesafe kaydırıcı" : "Distance slider");
+  distSlide.addEventListener("input", () => {
+    const next = distances[Number(distSlide.value)];
+    if (next != null) setDistance(next);
+  });
+  distPick.append(distRead, distSelect, distSlide);
+  bar.append(distPick);
   const viewBtn = btn(laneView ? t("scopeView") : t("laneView"), () => {
     laneView = !laneView;
     render();
@@ -1378,7 +1429,10 @@ function rangePage(): HTMLElement {
   const turret = el("aside", "turret-col");
   turret.append(turretPanel());
   shell.append(coach, stage, turret);
-  bindScope(gl);
+  if (gl.dataset.bound !== "1") {
+    bindScope(gl);
+    gl.dataset.bound = "1";
+  }
   return shell;
 }
 
@@ -2110,6 +2164,11 @@ function bindScope(canvas: HTMLCanvasElement): void {
 function mountWorld(): void {
   const canvas = document.querySelector<HTMLCanvasElement>("#world");
   if (!canvas) return;
+  if (world?.ok && world.canvas === canvas) {
+    world.resize();
+    syncRange();
+    return;
+  }
   world = new RangeWorld(canvas);
   if (!world.ok) {
     const note = document.createElement("p");

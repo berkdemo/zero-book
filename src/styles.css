@@ -855,7 +855,7 @@ body {
 .page {
   background:
     linear-gradient(180deg, rgba(8, 10, 12, 0.72), rgba(8, 10, 12, 0.88)),
-    url("../range/tex/leafy_grass_diff.jpg") center / cover fixed;
+    url("/__cursor/assets/range/tex/leafy_grass_diff.jpg") center / cover fixed;
 }
 
 .page,
@@ -962,14 +962,13 @@ body[data-area="range"] .turret-col {
   z-index: 4;
   top: 68px;
   width: min(248px, calc(100vw - 24px));
-  max-height: calc(100dvh - 156px);
   padding: 12px 12px 10px;
   border: 1px solid var(--glass-edge);
   border-radius: 16px;
   background: var(--glass);
   color: var(--hud-ink);
   backdrop-filter: blur(18px);
-  overflow: auto;
+  overflow: hidden;
 }
 
 body[data-area="range"] .coach .muted,
@@ -993,8 +992,31 @@ body[data-area="range"] .field input[type="range"] {
 body[data-area="range"] .coach {
   left: 16px;
   top: auto;
-  bottom: 86px;
-  max-height: 34vh;
+  bottom: 78px;
+  max-height: none;
+  overflow: hidden;
+}
+
+.coach-fold {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+body[data-area="range"] .coach.collapsed {
+  width: auto;
+  min-width: 0;
+  padding: 8px;
+}
+
+body[data-area="range"] .coach.collapsed > :not(.coach-fold) {
+  display: none;
+}
+
+body[data-area="range"] .coach.collapsed .coach-fold {
+  margin: 0;
+  width: auto;
 }
 
 body[data-area="range"] .turret-col {
@@ -1032,9 +1054,14 @@ body[data-area="range"] .stage-bar {
   bottom: 14px;
   transform: translateX(-50%);
   width: min(980px, calc(100% - 24px));
-  max-height: 28vh;
-  overflow: auto;
-  padding: 10px 12px;
+  max-height: none;
+  overflow: visible;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--glass-edge);
   border-radius: 16px;
   background: var(--glass);
@@ -1058,6 +1085,24 @@ body[data-area="range"] .btn.fire {
 body[data-area="range"] .drum .readout {
   font-size: 1.35rem;
   color: var(--hud-ink);
+}
+
+.dist-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hud-ink);
+}
+
+.dist-readout {
+  min-width: 4.2rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.dist-pick select,
+.dist-pick input[type="range"] {
+  min-width: 7.5rem;
 }
 
 .coach-drawer {
@@ -1093,7 +1138,8 @@ body[data-area="range"] .drum .readout {
     top: auto;
     bottom: 118px;
     width: calc(100vw - 20px);
-    max-height: 28vh;
+    max-height: none;
+    overflow: hidden;
   }
   body[data-area="range"] .turret-col {
     bottom: 118px;
