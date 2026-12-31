@@ -1,5 +1,6 @@
 import { ICAO_SEA_LEVEL, type Atmosphere } from "../ballistics/atmosphere";
-import { impactFromZero, dialRadians, type LoadSpec, type ZeroedShot } from "../ballistics/solver";
+import { impactFromZero, dialRadians, type Earth, type LoadSpec, type ZeroedShot } from "../ballistics/solver";
+import { spinDriftM } from "../ballistics/spin";
 import { inchesToMeters } from "../ballistics/units";
 import type { RifleProfile } from "../data/schema";
 import { barrelEffect, type BarrelState } from "./barrel";
@@ -109,6 +110,11 @@ export interface FireContext {
   atmosphere?: Atmosphere;
   mirageMoa?: number;
   velocityDeltaMps?: number;
+  /** Wind by distance. Replaces the single wind. */
+  windAt?: ZeroedShot["windAt"];
+  earth?: Earth;
+  spinDrift?: boolean;
+  zeroAtmosphere?: Atmosphere;
   looseMount?: boolean;
   /** Point under the reticle at the trigger break, metres from the target centre. */
   aimM?: { xM: number; yM: number };
@@ -140,9 +146,14 @@ export function fireRound(
     dialElevationRad: clickEl + rifle.boreElevRad + poi + baseRad + dialRadians("MOA", 1, rifle.elevBacklashMoa),
     dialWindageRad: clickWi + rifle.boreWindRad + dialRadians("MOA", 1, rifle.windBacklashMoa),
     windMps: { x: -wind.headMps, y: 0, z: wind.crossMps },
+    windAt: ctx.windAt,
+    earth: ctx.earth,
     atmosphere: ctx.atmosphere ?? ICAO_SEA_LEVEL,
+    zeroAtmosphere: rifle.zeroDistanceM ? ctx.zeroAtmosphere : undefined,
   };
   const hit = impactFromZero(solved, distanceM);
+  const { bulletWeightGr, diameterIn, twistIn } = rifle.profile;
+  const spin = ctx.spinDrift ? spinDriftM({ weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: solved.load.muzzleVelocityMps }, hit.timeS) : 0;
 
   const barrel = ctx.barrel ? barrelEffect(ctx.barrel, distanceM, ctx.now ?? Date.now()) : null;
   const rifleDisp = sampleDispersionM(
@@ -161,7 +172,7 @@ export function fireRound(
 
   const cant = (rifle.cantDeg * Math.PI) / 180;
   const y = hit.yM + rifleDisp.yM + shooter.yM + (barrel?.yM ?? 0) + paraShift.yM;
-  const x = hit.zM + rifleDisp.xM + shooter.xM + (barrel?.xM ?? 0) + paraShift.xM;
+  const x = hit.zM + spin + rifleDisp.xM + shooter.xM + (barrel?.xM ?? 0) + paraShift.xM;
   const xr = x * Math.cos(cant) - y * Math.sin(cant);
   const yr = x * Math.sin(cant) + y * Math.cos(cant);
 

@@ -37,9 +37,16 @@ export interface RangeMap {
   coveredLine: boolean;
   defaultWindMps: number;
   defaultWindClock: number;
-  /** 0–1. Gusts nudge the socks; they do not secretly change the solver wind. */
+  /** 0–1. How much the wind differs between bench, half way and target, and over time. The wind card shows it. */
   gust: number;
   heatHaze: number;
+  altitudeM: number;
+  /** Morning, midday, evening. */
+  temperatureC: [number, number, number];
+  humidity: number;
+  latitudeDeg: number;
+  /** Direction of fire, clockwise from north. */
+  headingDeg: number;
 }
 
 export const RANGE_MAPS: RangeMap[] = [
@@ -69,6 +76,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 3,
     gust: 0.25,
     heatHaze: 0,
+    altitudeM: 160,
+    temperatureC: [9, 22, 16],
+    humidity: 0.55,
+    latitudeDeg: 50,
+    headingDeg: 40,
   },
   {
     id: "texas",
@@ -96,6 +108,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 3,
     gust: 0.7,
     heatHaze: 0.55,
+    altitudeM: 620,
+    temperatureC: [14, 31, 25],
+    humidity: 0.35,
+    latitudeDeg: 31,
+    headingDeg: 310,
   },
   {
     id: "wyoming",
@@ -120,6 +137,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 3,
     gust: 0.5,
     heatHaze: 0.1,
+    altitudeM: 1850,
+    temperatureC: [4, 19, 11],
+    humidity: 0.3,
+    latitudeDeg: 42,
+    headingDeg: 275,
   },
   {
     id: "appalachia",
@@ -144,6 +166,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 4,
     gust: 0.8,
     heatHaze: 0,
+    altitudeM: 520,
+    temperatureC: [8, 21, 15],
+    humidity: 0.7,
+    latitudeDeg: 37,
+    headingDeg: 120,
   },
   {
     id: "arizona",
@@ -168,6 +195,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 2,
     gust: 0.4,
     heatHaze: 0.8,
+    altitudeM: 780,
+    temperatureC: [22, 39, 33],
+    humidity: 0.12,
+    latitudeDeg: 33,
+    headingDeg: 200,
   },
   {
     id: "snow",
@@ -192,6 +224,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 9,
     gust: 0.45,
     heatHaze: 0,
+    altitudeM: 1650,
+    temperatureC: [-14, -5, -9],
+    humidity: 0.6,
+    latitudeDeg: 48,
+    headingDeg: 15,
   },
   {
     id: "tunnel",
@@ -216,6 +253,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 3,
     gust: 0,
     heatHaze: 0,
+    altitudeM: 100,
+    temperatureC: [18, 18, 18],
+    humidity: 0.4,
+    latitudeDeg: 50,
+    headingDeg: 90,
   },
   {
     id: "owner",
@@ -243,6 +285,11 @@ export const RANGE_MAPS: RangeMap[] = [
     defaultWindClock: 3,
     gust: 0.3,
     heatHaze: 0,
+    altitudeM: 160,
+    temperatureC: [9, 22, 16],
+    humidity: 0.55,
+    latitudeDeg: 50,
+    headingDeg: 0,
   },
 ];
 

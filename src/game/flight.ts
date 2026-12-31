@@ -48,8 +48,9 @@ export function buildFlight(
 ): Flight {
   const { samples } = trajectoryFromZero(shot, rangeM + 2);
   const windMps = shot.windMps ?? { x: 0, y: 0, z: 0 };
+  const along = shot.windAt;
   const end = sampleAtRange(samples, rangeM);
-  const calm = sampleAtRange(trajectoryFromZero({ ...shot, windMps: { ...windMps, z: 0 } }, rangeM + 2).samples, rangeM);
+  const calm = sampleAtRange(trajectoryFromZero({ ...shot, windMps: { ...windMps, z: 0 }, windAt: along && ((x) => ({ ...along(x), z: 0 })) }, rangeM + 2).samples, rangeM);
   const turnY = (hit.yM - end.y) / rangeM;
   const turnZ = (hit.xM - end.z) / rangeM;
   const points: FlightPoint[] = [];

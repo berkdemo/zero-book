@@ -462,6 +462,11 @@ export function playClick(): void {
   if (navigator.vibrate) navigator.vibrate(8);
 }
 
+/** Hammer on an empty chamber. */
+export function playDryFire(): void {
+  tick(1250, 0.045, 0.5, 0.05);
+}
+
 export function playMagRing(): void {
   tick(700, 0.05, 0.12, -0.2);
 }

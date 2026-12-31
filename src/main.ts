@@ -4,11 +4,12 @@ import "@fontsource/source-sans-3/600.css";
 import "@fontsource/caveat/600.css";
 import "./styles.css";
 
-import { correctionForGroup, clickTravelAtRange } from "./ballistics/clicks";
-import { impactFromZero } from "./ballistics/solver";
+import { correctionForGroup, clickTravelAtRange, dialWords } from "./ballistics/clicks";
+import { impactFromZero, type Earth, type ZeroedShot } from "./ballistics/solver";
 import {
   formatLengthM,
   formatRangeM,
+  grainsToKg,
   offsetToMoa,
   offsetToMrad,
   yardsToMeters,
@@ -54,6 +55,7 @@ import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeat
 import {
   beginPress,
   freshShooter,
+  HOLD_S,
   inRespiratoryPause,
   releasePress,
   tickShooter,
@@ -65,19 +67,24 @@ import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
-import { mapById, RANGE_MAPS } from "./data/maps";
-import { leaveRange, playClick, playMagInsert, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
+import { leaveRange, playClick, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
-import { atmosphereFor, mirageMoa, rangeReading, windReading } from "./game/instruments";
-import { speedOfSound } from "./ballistics/atmosphere";
+import { atmosphereFor, mirageMoa, rangeReading, type AirChoice } from "./game/instruments";
+import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphere";
 import { explainSession } from "./game/explain";
 import { drawTrajectory } from "./render/diagram";
 import { drawFlight, probeFlight } from "./render/flightDiagram";
-import { buildFlight, flightTable, type Flight } from "./game/flight";
+import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
 import { advice, length, num } from "./game/hitReport";
 import { ShotUi } from "./shotUi";
+import { ICONS, RangeHud } from "./rangeHud";
+import { actionFor, CONTROLS, keyFor, keyName, type Action } from "./game/controls";
+import { canFire, freshMagazine, startReload, tickMagazine, type Magazine } from "./game/magazine";
+import { windAlong, windZones, type WindZones } from "./game/windField";
+import { spinDriftM } from "./ballistics/spin";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard, reticleId } from "./render/reticleArt";
@@ -146,12 +153,11 @@ let sideView = false;
 let scopedIn = true;
 let aim: AimState = freshAim();
 let baseCantDeg = 0;
-const heldKeys = new Set<string>();
+const held = new Set<Action>();
 /** Set when the browser refuses pointer lock. Dragging the picture aims instead. */
 let dragAim = false;
 /** Below this width the panels stack over the glass, so they start folded. */
-const narrowScreen = () => window.innerWidth <= 959;
-let coachCollapsed = narrowScreen();
+let coachCollapsed = true;
 let turretOpen = false;
 let session: Session | null = null;
 let world: RangeWorld | null = null;
@@ -164,6 +170,23 @@ let showTrace = false;
 let boxNote = "";
 let padPrev: boolean[] = [];
 let usedRangeM: number | null = null;
+/** Last rangefinder reading on this lane. */
+let ranged: { shownM: number; bandM: number } | null = null;
+let magazine: Magazine = freshMagazine();
+let windSeed = Math.random() * 1000;
+let sheet: null | "dope" | "computer" | "setup" | "air" | "help" = null;
+let menuOpen = false;
+const hud = new RangeHud({
+  lang: () => lang(),
+  zones: () => windNow(),
+  air: () => currentAir(),
+  headingDeg: () => rangeMap().headingDeg + (aimYaw(aim) * 180) / Math.PI,
+  magazine: () => magazine,
+  breath: () => ({ left: Math.max(0, 1 - shooter.holdS / HOLD_S), holding: shooter.holding }),
+  trigger: () => shooter.trigger,
+  reload: () => reload(),
+  openAir: () => openSheet("air"),
+});
 let troublePick: string | null = null;
 let dirAnswered = 0;
 let eyeRelief = 0.5;
@@ -222,6 +245,25 @@ function armRangeAudio(): void {
     volume: state.volume,
   });
   unlockAudio();
+}
+
+function rangeMap(): RangeMap {
+  return mapById(session?.kind === "lesson" ? "club" : state.mapId);
+}
+
+/** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
+function windNow(): WindZones {
+  return windZones(wind, session?.kind === "sandbox" ? rangeMap().gust : 0, windSeed, performance.now() / 1000);
+}
+
+function currentAir(): Atmosphere {
+  if (lessonBoxAir()) return STS_BOX_ATM;
+  return atmosphereFor(rangeMap(), state.timeOfDay, session?.kind === "sandbox" ? state.air : {});
+}
+
+function currentEarth(): Earth | undefined {
+  const { latitudeDeg, headingDeg } = rangeMap();
+  return state.coriolis && !lessonBoxAir() ? { latitudeDeg, headingDeg } : undefined;
 }
 
 function applyMapWind(): void {
@@ -351,6 +393,8 @@ function startLesson(id: string): void {
     prevShots: [],
     lastHit: "",
   };
+  // The page of a lesson is its instruction. On a small screen it opens from its button.
+  coachCollapsed = window.innerWidth < 960;
   rifle.parallaxM = rifle.profile.parallaxFixedM ?? lesson.distanceM;
   baseCantDeg = id === "mount" ? 8 : id === "bipod" ? residualCantDeg(state.loadout) : 0;
   rifle.cantDeg = baseCantDeg;
@@ -358,7 +402,12 @@ function startLesson(id: string): void {
   resetAim();
   armRangeAudio();
   playMagInsert();
-  window.setTimeout(() => world?.startReload(), 300);
+  magazine = freshMagazine();
+  ranged = null;
+  usedRangeM = null;
+  sheet = null;
+  coachCollapsed = true;
+  windSeed = Math.random() * 1000;
   render();
 }
 
@@ -589,12 +638,17 @@ function breakShot(quality: number): void {
       loadout: state.loadout,
       eyeOffsetM,
       now: performance.now(),
-      atmosphere: lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay),
+      windAt: windAlong(windNow(), session.distanceM),
+      earth: currentEarth(),
+      spinDrift: state.spinDrift && !lessonBoxAir(),
+      zeroAtmosphere: lessonBoxAir() ? undefined : state.zeroAir ?? undefined,
+      atmosphere: currentAir(),
       mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : mirageMoa(state.timeOfDay),
       velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps,
       looseMount,
     },
   );
+  magazine.rounds -= 1;
   state.roundsFired += 1;
   const nowMs = performance.now();
   splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
@@ -613,12 +667,11 @@ function breakShot(quality: number): void {
   const steel = paper.kind === "steel";
   const onSteel = steel && onFace(paper, shot.xM, shot.yM);
   const onPaper = !steel && onFace(paper, shot.xM, shot.yM);
-  const air = lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay);
   playShot({
     suppressed: Boolean(rifle.profile.suppressorPoiMoa),
     distanceM: session.distanceM,
     timeOfFlightS: shot.timeS,
-    speedOfSoundMps: speedOfSound(air),
+    speedOfSoundMps: speedOfSound(currentAir()),
     muzzleVelocityMps: rifle.profile.muzzleVelocityMps,
     impact: steel && onSteel ? "steel" : steel || !onPaper ? "dirt" : "paper",
   });
@@ -720,6 +773,12 @@ async function lockAim(): Promise<void> {
 
 function pressTrigger(): void {
   if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  if (!canFire(magazine)) {
+    // An empty rifle only clicks. The next press should not do the same, so the magazine is changed.
+    playDryFire();
+    reload();
+    return;
+  }
   replay = emptyReplay();
   beginPress(shooter);
 }
@@ -735,17 +794,15 @@ function dropTrigger(): void {
   shooter.pressing = false;
   shooter.trigger = 0;
   shooter.holding = false;
-  heldKeys.clear();
+  held.clear();
 }
 
-/** Scope, bench from the front, bench from the side, scope again. */
+/** Scope, bare eye, bench from the front, bench from the side, scope again. */
 function cycleView(): void {
-  if (!laneView) sideView = false;
-  else if (!sideView) {
-    sideView = true;
-    return;
-  }
-  laneView = !laneView;
+  if (!laneView && scopedIn) scopedIn = false;
+  else if (!laneView) [laneView, sideView] = [true, false];
+  else if (!sideView) sideView = true;
+  else [laneView, scopedIn] = [false, true];
 }
 
 function toggleScope(on = !scopedIn): void {
@@ -765,12 +822,12 @@ function setMag(next: number): void {
   const input = document.querySelector<HTMLInputElement>("#mag-ring");
   if (!input) return;
   input.value = String(mag);
-  const label = input.parentElement?.firstChild;
+  const label = input.parentElement?.querySelector("output");
   if (label) label.textContent = magLabel();
 }
 
 function magLabel(): string {
-  return `${lang() === "tr" ? "Büyütme" : "Magnification"} ${rifle.mag.toFixed(1)}×`;
+  return `${num(rifle.mag, 1, lang())}×`;
 }
 
 function afterLessonShot(): void {
@@ -910,17 +967,17 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
   refreshTurretReadouts();
 }
 
-/** "YUKARI 12 · 0 tur". The lost-turn lesson shows only what the ring itself shows. */
+/** "+12 tık yukarı · 0 tur". The lost-turn lesson shows only what the ring itself shows. */
 function dialReadout(clicks: number, plus: string, minus: string): string {
   const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
   if (session?.lessonId === "turret-turns" && session.step < 4) return `${repeatingMark(clicks, per)}`;
-  return `${clicks > 0 ? `${plus} ` : clicks < 0 ? `${minus} ` : ""}${Math.abs(clicks)} · ${Math.floor(Math.abs(clicks) / per)} ${word("tur", "turn")}`;
+  return `${signed(clicks)} ${word("tık", clicks === 1 || clicks === -1 ? "click" : "clicks")}${clicks ? ` ${clicks > 0 ? plus : minus}` : ""} · ${Math.floor(Math.abs(clicks) / per)} ${word("tur", "turn")}`;
 }
 
 function refreshTurretReadouts(): void {
   const reads = document.querySelectorAll<HTMLButtonElement>(".drum .readout");
-  if (reads[0]) reads[0].textContent = dialReadout(rifle.elevClicks, word("YUKARI", "UP"), word("AŞAĞI", "DOWN"));
-  if (reads[1]) reads[1].textContent = dialReadout(rifle.windClicks, word("SAĞ", "RIGHT"), word("SOL", "LEFT"));
+  if (reads[0]) reads[0].textContent = dialReadout(rifle.elevClicks, word("yukarı", "up"), word("aşağı", "down"));
+  if (reads[1]) reads[1].textContent = dialReadout(rifle.windClicks, word("sağ", "right"), word("sol", "left"));
   const cap = document.querySelector(".turret .note");
   if (cap) cap.textContent = capLine();
   const log = document.querySelector(".click-log");
@@ -940,6 +997,8 @@ function setDistance(m: number): void {
   session.shots = [];
   session.marker = null;
   rifle.parallaxM = rifle.profile.parallaxFixedM ?? m;
+  ranged = null;
+  usedRangeM = null;
   resetAim();
   rememberRange();
   syncRange();
@@ -949,6 +1008,7 @@ function setDistance(m: number): void {
 function saveZero(): void {
   if (!session) return;
   saveMechanicalZero(rifle, session.distanceM);
+  state.zeroAir = lessonBoxAir() ? null : currentAir();
   const entry: DopeEntry = {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
@@ -1042,7 +1102,7 @@ function render(): void {
 }
 
 function topbar(): HTMLElement {
-  const bar = el("header", "topbar");
+  const bar = el("header", `topbar${menuOpen ? " open" : ""}`);
   const brand = document.createElement("button");
   brand.className = "brand";
   brand.type = "button";
@@ -1062,7 +1122,17 @@ function topbar(): HTMLElement {
     tab(t("logbook"), "/dope", route.name === "dope"),
     tab(t("settings"), "/settings", route.name === "settings"),
   );
-  bar.append(brand, nav);
+  const menu = document.createElement("button");
+  menu.type = "button";
+  menu.className = "menu-btn";
+  menu.innerHTML = `${ICONS.menu}<em>${word("Menü", "Menu")}</em>`;
+  menu.setAttribute("aria-expanded", String(menuOpen));
+  menu.addEventListener("click", () => {
+    menuOpen = !menuOpen;
+    bar.classList.toggle("open", menuOpen);
+    menu.setAttribute("aria-expanded", String(menuOpen));
+  });
+  bar.append(menu, brand, nav);
   return bar;
 }
 
@@ -1341,7 +1411,6 @@ function rangePage(): HTMLElement {
     trace.id = "trace";
     coach.append(trace);
   }
-  if (session?.kind === "sandbox") coach.append(instrumentPanel());
   if (session?.lessonId === "npa") {
     coach.append(
       btn(eyesShut ? (lang() === "tr" ? "Gözünü aç" : "Open your eyes") : lang() === "tr" ? "Gözünü kapat" : "Close your eyes", () => {
@@ -1488,16 +1557,7 @@ function rangePage(): HTMLElement {
   if (session?.kind === "sandbox" || session?.lessonId === "confirm") coachActions.append(btn(t("saveZero"), saveZero));
   if (session?.kind === "sandbox") {
     coachActions.append(
-      btn(t("newGroup"), () => {
-        if (!session) return;
-        session.prevShots = session.shots.slice();
-        session.shots = [];
-        session.marker = null;
-        session.measuring = false;
-        session.message = lang() === "tr" ? "Yeni grup. Mesafe, hedef ve rüzgâr senin." : "New group. Distance, target and wind are yours.";
-        session.detail = t("unlimited");
-        render();
-      }, "quiet"),
+      btn(t("newGroup"), newGroup, "quiet"),
     );
   }
   coach.append(coachActions);
@@ -1522,184 +1582,18 @@ function rangePage(): HTMLElement {
   const overlay = document.createElement("canvas");
   overlay.id = "reticle";
   overlay.className = "reticle";
-  const edge = el("div", "edge");
-  edge.innerHTML = "<span id='breath-edge'></span>";
-  const hint = el("ul", "aim-hint");
-  for (const line of t("aimHint").split("|")) {
-    const item = el("li", "");
-    item.textContent = line;
-    hint.append(item);
-  }
-  // After the first shot the coach card grows into this space, and the controls are known by then.
-  hint.hidden = Boolean(session?.shots.length);
-  wrap.append(gl, overlay, edge, hint);
-  const bar = el("div", "stage-bar");
-  const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
-  const distIndex = Math.max(
-    0,
-    distances.findIndex((m) => session && Math.abs(session.distanceM - m) < 0.6),
-  );
-  const distPick = document.createElement("label");
-  distPick.className = "dist-pick";
-  const distRead = document.createElement("strong");
-  distRead.className = "dist-readout";
-  distRead.textContent = rangeLabel(session?.distanceM ?? distances[distIndex] ?? 100);
-  const distSelect = document.createElement("select");
-  distSelect.setAttribute("aria-label", lang() === "tr" ? "Mesafe" : "Distance");
-  distances.forEach((m, i) => {
-    const opt = document.createElement("option");
-    opt.value = String(m);
-    opt.textContent = rangeLabel(m);
-    if (i === distIndex) opt.selected = true;
-    distSelect.append(opt);
-  });
-  distSelect.addEventListener("change", () => setDistance(Number(distSelect.value)));
-  const distSlide = document.createElement("input");
-  distSlide.type = "range";
-  distSlide.min = "0";
-  distSlide.max = String(Math.max(0, distances.length - 1));
-  distSlide.step = "1";
-  distSlide.value = String(distIndex);
-  distSlide.setAttribute("aria-label", lang() === "tr" ? "Mesafe kaydırıcı" : "Distance slider");
-  distSlide.addEventListener("input", () => {
-    const next = distances[Number(distSlide.value)];
-    if (next != null) setDistance(next);
-  });
-  distPick.append(distRead, distSelect, distSlide);
-  bar.append(distPick);
-  const viewBtn = btn(!laneView ? t("laneView") : sideView ? t("scopeView") : lang() === "tr" ? "Yandan bak" : "Side view", () => {
-    cycleView();
-    render();
-  }, "quiet");
-  viewBtn.title = t("laneHint");
-  bar.append(viewBtn);
-  const mag = document.createElement("input");
-  mag.type = "range";
-  mag.min = String(rifle.profile.magMin);
-  mag.max = String(rifle.profile.magMax);
-  mag.step = "0.5";
-  mag.value = String(rifle.mag);
-  mag.setAttribute("aria-label", lang() === "tr" ? "Büyütme" : "Magnification");
-  mag.id = "mag-ring";
-  mag.addEventListener("input", () => setMag(Number(mag.value)));
-  const para = document.createElement("input");
-  para.type = "range";
-  para.min = "25";
-  para.max = "300";
-  para.step = "25";
-  para.value = String(Math.round(rifle.profile.parallaxFixedM ?? rifle.parallaxM));
-  para.disabled = Boolean(rifle.profile.parallaxFixedM);
-  para.title = rifle.profile.parallaxFixedM
-    ? lang() === "tr"
-      ? "Bu dürbünde netlik düğmesi yok. Netlik yaklaşık 100 m’ye ayarlı."
-      : "This scope has no distance sharpness knob. It is set sharp at about 100 m."
-    : "Parallax";
-  para.setAttribute("aria-label", lang() === "tr" ? "Paralaks" : "Parallax");
-  para.addEventListener("input", () => {
-    if (rifle.profile.parallaxFixedM) return;
-    rifle.parallaxM = Number(para.value);
-  });
-  const fireBtn = btn(`${t("fire")} · ${t("fireHint")}`, () => undefined);
-  fireBtn.classList.add("fire");
-  fireBtn.title = `${t("holdFire")} · ${t("hudHint")}`;
-  fireBtn.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    pressTrigger();
-  });
-  fireBtn.addEventListener("pointerup", releaseTrigger);
-  fireBtn.addEventListener("pointerleave", releaseTrigger);
-  const eye = document.createElement("input");
-  eye.type = "range";
-  eye.min = "-8";
-  eye.max = "8";
-  eye.step = "1";
-  eye.value = String(eyeOffsetM * 1000);
-  eye.setAttribute("aria-label", t("eye"));
-  eye.addEventListener("input", () => {
-    eyeOffsetM = (Number(eye.value) / 1000) * state.sensitivity;
-  });
-  const relief = document.createElement("input");
-  relief.type = "range";
-  relief.min = "0";
-  relief.max = "100";
-  relief.value = String(Math.round(eyeRelief * 100));
-  relief.setAttribute("aria-label", lang() === "tr" ? "Göz mesafesi" : "Eye relief");
-  relief.addEventListener("input", () => {
-    eyeRelief = Number(relief.value) / 100;
-  });
-  const diop = document.createElement("input");
-  diop.type = "range";
-  diop.min = "-2";
-  diop.max = "2";
-  diop.step = "0.25";
-  diop.value = String(diopter);
-  diop.setAttribute("aria-label", lang() === "tr" ? "Diyopter" : "Diopter");
-  diop.addEventListener("input", () => {
-    diopter = Number(diop.value);
-  });
-  bar.append(fireBtn, labeled(magLabel(), mag));
-  if (shotUi.last) bar.append(btn(lang() === "tr" ? "Son atış (L)" : "Last shot (L)", () => shotUi.reopen(), "quiet"));
-  const more = document.createElement("details");
-  more.className = "hud-more";
-  const moreTitle = document.createElement("summary");
-  moreTitle.textContent = lang() === "tr" ? "Dürbün ve hat" : "Scope and lane";
-  more.append(moreTitle);
-  more.append(
-    labeled(lang() === "tr" ? "Paralaks" : "Parallax", para),
-    labeled(t("eye"), eye),
-    labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
-    labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
-  );
-  more.append(reticleToggle(), tracerToggle(), earProSelect());
-  if (rifle.profile.reticle === "Hellfire Quadplex") {
-    const light = document.createElement("input");
-    light.type = "range";
-    light.min = "0";
-    light.max = "100";
-    light.value = String(Math.round(illum * 100));
-    light.setAttribute("aria-label", lang() === "tr" ? "Artı ışığı" : "Reticle light");
-    light.addEventListener("input", () => {
-      illum = Number(light.value) / 100;
-    });
-    more.append(labeled(lang() === "tr" ? "Artı ışığı" : "Reticle light", light));
-  }
-  if (session?.kind === "sandbox") {
-    more.append(
-      labeled(lang() === "tr" ? "Bu hattaki hedef" : "Target on this lane", targetSelect()),
-      labeled(t("groupSize"), groupSizeSelect()),
-      supportToggles(),
-      labeled(lang() === "tr" ? "Günün saati" : "Time of day", timeSelect()),
-      labeled(t("position"), positionSelect()),
-    );
-    more.append(
-      btn(lang() === "tr" ? "Kutu testi" : "Box test", () => runBoxTest(), "quiet"),
-      btn(lang() === "tr" ? "Namlu temiz" : "Bore just cleaned", () => {
-        cleanBarrel(barrel);
-        session!.message = lang() === "tr" ? "Namlu temiz. İlk bir iki atış başka yere gidebilir. Kuleye dokunma." : "Bore just cleaned. The first shot or two may print elsewhere. Do not touch the turrets.";
-        paintCoach();
-      }, "quiet"),
-    );
-    const temp = document.createElement("input");
-    temp.type = "range";
-    temp.min = "-15";
-    temp.max = "30";
-    temp.value = String(state.powderTempC);
-    temp.setAttribute("aria-label", lang() === "tr" ? "Barut sıcaklığı" : "Powder temperature");
-    more.append(labeled(lang() === "tr" ? "Barut sıcaklığı" : "Powder temperature", temp));
-    temp.addEventListener("change", () => {
-      state.powderTempC = Number(temp.value);
-      persist();
-    });
-  }
-  bar.append(more);
-  stage.append(wrap, bar);
+  wrap.append(gl, overlay);
+  const bar = stageBar();
+  stage.append(wrap, zoomSlider(), parallaxSlider(), bar);
   const replayBox = el("div", "replay");
   replayBox.id = "replay";
   stage.append(replayBox);
 
   const turret = el("aside", "turret-col");
-  turret.append(turretPanel());
-  shell.append(coach, stage, turret);
+  turret.append(hud.wind, turretPanel(), hud.ammo, fireRow());
+  shell.append(coach, stage, hud.compass, turret);
+  const open = sheetPanel();
+  if (open) shell.append(open);
   // The bar wraps to a different height at each width. The panels above it follow the real height.
   new ResizeObserver(() => document.body.style.setProperty("--stage-bar-h", `${bar.offsetHeight}px`)).observe(bar);
   if (gl.dataset.bound !== "1") {
@@ -1707,6 +1601,370 @@ function rangePage(): HTMLElement {
     gl.dataset.bound = "1";
   }
   return shell;
+}
+
+/** Distance, and one round button for everything else. */
+function stageBar(): HTMLElement {
+  const tr = lang() === "tr";
+  const bar = el("div", "stage-bar");
+  const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
+  const pick = el("label", "dist-pick");
+  const read = document.createElement("strong");
+  read.className = "dist-readout";
+  read.textContent = rangeLabel(session?.distanceM ?? 100);
+  const measured = document.createElement("small");
+  measured.className = "dist-measured";
+  measured.textContent = ranged ? `${word("ölçüm", "ranged")} ${rangeLabel(ranged.shownM)} ± ${Math.round(ranged.bandM)}` : word("mesafe", "distance");
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", word("Mesafe", "Distance"));
+  for (const m of distances) select.add(new Option(rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
+  select.addEventListener("change", () => setDistance(Number(select.value)));
+  pick.append(read, measured, select);
+  bar.append(pick);
+  const round = (icon: string, label: string, action: Action, on = false) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `round-btn${on ? " on" : ""}`;
+    b.dataset.act = action;
+    b.title = `${label} (${keyName(keyFor(action, state.keys), lang())})`;
+    b.innerHTML = `<span>${icon}</span><em>${label}</em>`;
+    b.addEventListener("click", () => run(action));
+    bar.append(b);
+  };
+  const seeing = scopedIn && !laneView;
+  round(seeing ? ICONS.eye : ICONS.scope, seeing ? word("Geniş", "Wide") : word("Dürbün", "Scope"), "scope");
+  round(ICONS.range, word("Ölç", "Range"), "range", Boolean(ranged));
+  if (session?.kind === "sandbox") {
+    round(ICONS.dope, word("Kart", "Card"), "dope", sheet === "dope");
+    round(ICONS.computer, word("Hesap", "Computer"), "computer", sheet === "computer");
+  }
+  round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
+  if (session?.kind === "sandbox") round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
+  if (shotUi.last) round(ICONS.last, word("Son atış", "Last shot"), "lastShot");
+  round(ICONS.coach, session?.kind === "lesson" ? word("Ders", "Lesson") : word("Koç", "Coach"), "coach", !coachCollapsed);
+  round(ICONS.help, word("Tuşlar", "Keys"), "help", sheet === "help");
+  bar.setAttribute("aria-label", tr ? "Poligon düğmeleri" : "Range buttons");
+  return bar;
+}
+
+function sideSlider(className: string, name: string, value: string, input: HTMLInputElement): HTMLElement {
+  const box = el("label", `side-slider ${className}`);
+  const top = document.createElement("span");
+  top.textContent = name;
+  const read = document.createElement("output");
+  read.textContent = value;
+  box.append(top, input, read);
+  return box;
+}
+
+function zoomSlider(): HTMLElement {
+  const mag = document.createElement("input");
+  Object.assign(mag, { type: "range", min: String(rifle.profile.magMin), max: String(rifle.profile.magMax), step: "0.5", value: String(rifle.mag), id: "mag-ring" });
+  mag.setAttribute("aria-label", word("Büyütme", "Magnification"));
+  mag.addEventListener("input", () => setMag(Number(mag.value)));
+  return sideSlider("zoom", "Zoom", magLabel(), mag);
+}
+
+function parallaxSlider(): HTMLElement {
+  const fixed = rifle.profile.parallaxFixedM;
+  const input = document.createElement("input");
+  Object.assign(input, { type: "range", min: "25", max: "600", step: "25", value: String(Math.round(fixed ?? rifle.parallaxM)), disabled: Boolean(fixed) });
+  input.setAttribute("aria-label", word("Paralaks", "Parallax"));
+  const box = sideSlider(`parallax${fixed ? " fixed" : ""}`, word("Paralaks", "Parallax"), rangeLabel(fixed ?? rifle.parallaxM), input);
+  if (fixed) box.title = word(`Bu dürbünde paralaks düğmesi yok. ${Math.round(fixed)} m’ye sabit.`, `This scope has no parallax knob. It is fixed at ${Math.round(fixed)} m.`);
+  input.addEventListener("input", () => {
+    rifle.parallaxM = Number(input.value);
+    box.querySelector("output")!.textContent = rangeLabel(rifle.parallaxM);
+  });
+  return box;
+}
+
+/** The one big button. */
+function fireRow(): HTMLElement {
+  const row = el("div", "fire-row");
+  const fire = document.createElement("button");
+  fire.type = "button";
+  fire.className = "fire-btn fire";
+  fire.innerHTML = `${ICONS.fire}<em>${t("fire")}</em>`;
+  fire.title = `${t("holdFire")} (${keyName(keyFor("fire", state.keys), lang())})`;
+  fire.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    pressTrigger();
+  });
+  fire.addEventListener("pointerup", releaseTrigger);
+  fire.addEventListener("pointerleave", releaseTrigger);
+  row.append(hud.body, fire);
+  return row;
+}
+
+function sheetPanel(): HTMLElement | null {
+  if (!sheet) return null;
+  const box = el("aside", `sheet sheet-${sheet}`);
+  box.setAttribute("role", "dialog");
+  const titles = {
+    dope: word("Mesafe kartı", "Range card"),
+    computer: word("Balistik hesap", "Ballistic computer"),
+    setup: word("Dürbün ve hat", "Scope and lane"),
+    air: word("Hava ve rüzgâr", "Air and wind"),
+    help: word("Tuşlar", "Keys"),
+  };
+  const head = document.createElement("header");
+  const title = document.createElement("h2");
+  title.textContent = titles[sheet];
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "sheet-close";
+  close.textContent = "×";
+  close.setAttribute("aria-label", word("Kapat", "Close"));
+  close.addEventListener("click", () => openSheet(null));
+  head.append(title, close);
+  const body = el("div", "sheet-body");
+  body.append(...{ dope: dopeSheet, computer: computerSheet, setup: setupSheet, air: airSheet, help: helpSheet }[sheet]());
+  box.append(head, body);
+  return box;
+}
+
+function openSheet(next: typeof sheet): void {
+  sheet = sheet === next ? null : next;
+  if (aimLocked() && sheet) document.exitPointerLock();
+  render();
+}
+
+function slider(label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void): HTMLElement {
+  const input = document.createElement("input");
+  Object.assign(input, { type: "range", min: String(min), max: String(max), step: String(step), value: String(value) });
+  const read = document.createElement("output");
+  read.textContent = show(value);
+  input.addEventListener("input", () => {
+    change(Number(input.value));
+    read.textContent = show(Number(input.value));
+  });
+  const row = el("label", "setting-row");
+  row.append(document.createTextNode(label), input, read);
+  return row;
+}
+
+function settingRow(label: string, control: HTMLElement): HTMLElement {
+  const row = el("label", "setting-row");
+  row.append(document.createTextNode(label), control);
+  return row;
+}
+
+function setupSheet(): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const view = btn(word("Tezgâhı göster", "Show the bench"), () => run("view"), "quiet");
+  out.push(view, reticleToggle(), tracerToggle());
+  if (rifle.profile.reticle === "Hellfire Quadplex") out.push(slider(word("Artı ışığı", "Reticle light"), 0, 100, 1, Math.round(illum * 100), (v) => `%${v}`, (v) => (illum = v / 100)));
+  out.push(
+    slider(t("eye"), -8, 8, 1, Math.round(eyeOffsetM * 1000), (v) => `${v} mm`, (v) => (eyeOffsetM = v / 1000)),
+    slider(word("Göz mesafesi", "Eye relief"), 0, 100, 1, Math.round(eyeRelief * 100), (v) => `%${v}`, (v) => (eyeRelief = v / 100)),
+    slider(word("Diyopter", "Diopter"), -2, 2, 0.25, diopter, (v) => num(v, 2, lang()), (v) => (diopter = v)),
+    earProSelect(),
+  );
+  if (session?.kind !== "sandbox") return out;
+  out.push(
+    settingRow(word("Bu hattaki hedef", "Target on this lane"), targetSelect()),
+    settingRow(t("groupSize"), groupSizeSelect()),
+    settingRow(t("position"), positionSelect()),
+    supportToggles(),
+    settingRow(word("Günün saati", "Time of day"), timeSelect()),
+    slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, (v) => `${v} °C`, (v) => {
+      state.powderTempC = v;
+      persist();
+    }),
+    btn(word("Kutu testi", "Box test"), () => runBoxTest(), "quiet"),
+    btn(word("Namlu temiz", "Bore just cleaned"), () => {
+      cleanBarrel(barrel);
+      session!.message = word("Namlu temiz. İlk bir iki atış başka yere gidebilir. Kuleye dokunma.", "Bore just cleaned. The first shot or two may print elsewhere. Do not touch the turrets.");
+      paintCoach();
+    }, "quiet"),
+  );
+  return out;
+}
+
+function airSheet(): HTMLElement[] {
+  const air = currentAir();
+  const map = mapById(state.mapId);
+  const facts = el("p", "note");
+  const say = () => {
+    const now = currentAir();
+    facts.textContent = word(
+      `Hava yoğunluğu ${num(airDensity(now), 3, "tr")} kg/m³, basınç ${Math.round(now.pressureHpa)} hPa. İnce ve sıcak havada mermi daha az düşer.`,
+      `Air density ${num(airDensity(now), 3, "en")} kg/m³, pressure ${Math.round(now.pressureHpa)} hPa. In thin, warm air the bullet drops less.`,
+    );
+  };
+  say();
+  const free = session?.kind === "sandbox";
+  const setAir = (change: AirChoice) => {
+    state.air = { ...state.air, ...change };
+    say();
+    persist();
+  };
+  const clockSay = (v: number) => word(`saat ${v === 0 ? 12 : v}`, `${v === 0 ? 12 : v} o’clock`);
+  const blow = [
+    slider(t("wind"), 0, 10, 0.5, wind.speedMps, (v) => `${num(v, 1, lang())} m/s`, (v) => (wind.speedMps = v)),
+    slider(word("Geldiği yön", "Comes from"), 0, 11, 1, Math.round(wind.clock) % 12, clockSay, (v) => (wind.clock = v || 12)),
+  ];
+  const own = [
+    slider(word("Sıcaklık", "Temperature"), -20, 45, 1, Math.round(air.temperatureC), (v) => `${v} °C`, (temperatureC) => setAir({ temperatureC })),
+    slider(word("Rakım", "Altitude"), 0, 3000, 50, Math.round(air.altitudeM), (v) => `${v} m`, (altitudeM) => setAir({ altitudeM })),
+    btn(word("Bu poligonun havasına dön", "Back to this range’s air"), () => {
+      state.air = {};
+      applyMapWind();
+      persist();
+      render();
+    }, "quiet"),
+  ];
+  const heading = Math.round(map.headingDeg);
+  const note = (tr: string, en: string) => Object.assign(el("p", "note"), { textContent: word(tr, en) });
+  const toggle = (label: string, key: "spinDrift" | "coriolis") =>
+    switchRow(label, state[key], (on) => {
+      state[key] = on;
+      persist();
+      render();
+    });
+  return [
+    ...(free ? [...blow, ...own] : []),
+    facts,
+    toggle(word("Dönme kayması", "Spin drift"), "spinDrift"),
+    note("Dönen mermi uçarken yavaşça sağa kayar. 300 m’de birkaç santim, 800 m’de kat kat fazla.", "A spinning bullet slowly walks right. A few centimetres at 300 m, many times that at 800 m."),
+    toggle(word("Coriolis (Dünya’nın dönüşü)", "Coriolis (Earth’s turn)"), "coriolis"),
+    note(`Mermi havadayken Dünya döner, vuruş biraz kayar. Burada atış yönü ${heading}°. Yalnız uzak mesafede hissedilir.`, `The Earth turns while the bullet flies and the hit moves a little. Here you shoot toward ${heading}°. It only shows at long range.`),
+  ];
+}
+
+/** Everything the solver needs for the rifle as it is, in the air as it is. */
+function solverShot(): ZeroedShot {
+  return {
+    load: loadFromProfile(rifle.profile),
+    sightHeightM: rifle.profile.sightHeightIn * 0.0254,
+    zeroRangeM: rifle.zeroDistanceM ?? 100,
+    atmosphere: currentAir(),
+    zeroAtmosphere: rifle.zeroDistanceM ? state.zeroAir ?? undefined : undefined,
+    earth: currentEarth(),
+  };
+}
+
+function solveAt(rangeM: number): { up: number; right: number; dropM: number; driftM: number; timeS: number; speedMps: number } {
+  const shot = solverShot();
+  const hit = impactFromZero({ ...shot, windAt: windAlong(windNow(), rangeM) }, rangeM);
+  const { bulletWeightGr, diameterIn, twistIn, unit, clickValue } = rifle.profile;
+  const driftM = hit.zM + (state.spinDrift ? spinDriftM({ weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: shot.load.muzzleVelocityMps }, hit.timeS) : 0);
+  const { up, right } = clicksToCentre({ xM: driftM, yM: hit.yM }, unit, clickValue, rangeM);
+  return { up, right, dropM: hit.yM, driftM, timeS: hit.timeS, speedMps: hit.speedMps };
+}
+
+const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
+
+function dopeSheet(): HTMLElement[] {
+  const map = mapById(state.mapId);
+  const table = document.createElement("table");
+  table.className = "sheet-table";
+  const now = session?.distanceM;
+  const rows = map.distancesM.filter((m) => m <= 1000).map((m) => {
+    const s = solveAt(m);
+    return `<tr class="${m === now ? "now" : ""}"><th>${rangeLabel(m)}</th><td>${length(s.dropM, state.units, lang())}</td><td>${signed(s.up)}</td><td>${signed(s.right)}</td><td>${num(s.timeS, 2, lang())}</td></tr>`;
+  });
+  table.innerHTML = `<thead><tr><th>${word("Mesafe", "Distance")}</th><th>${word("Düşüş", "Drop")}</th><th>${word("Yükseklik", "Elevation")}</th><th>${word("Yan", "Windage")}</th><th>s</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  const note = el("p", "note");
+  note.textContent = word(
+    `Tıklar, ${rangeLabel(rifle.zeroDistanceM ?? 100)} sıfırından sayılır. Artı yukarı ve sağ. Rüzgâr ve hava şu anki değerler.`,
+    `Clicks count from the ${rangeLabel(rifle.zeroDistanceM ?? 100)} zero. Plus is up and right. Wind and air are the current ones.`,
+  );
+  return [table, note, btn(word("PDF indir", "Download PDF"), downloadDope, "quiet")];
+}
+
+function computerSheet(): HTMLElement[] {
+  const used = usedRangeM ?? ranged?.shownM ?? Math.round(session?.distanceM ?? 100);
+  const input = document.createElement("input");
+  Object.assign(input, { type: "number", min: "25", max: "1500", step: "1", value: String(used) });
+  const result = el("div", "solve");
+  const paint = () => {
+    const m = Math.min(1500, Math.max(25, Number(input.value) || 100));
+    const s = solveAt(m);
+    const cell = (name: string, value: string) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+    const energy = 0.5 * grainsToKg(rifle.profile.bulletWeightGr) * s.speedMps ** 2;
+    result.innerHTML = `<p class="solve-main">${dialWords(s.up, s.right, lang()) ?? word("Kuleye dokunma", "Leave the turrets")}</p><dl>
+      ${cell(word("Düşüş", "Drop"), length(s.dropM, state.units, lang()))}
+      ${cell(word("Yana kayma", "Drift"), length(s.driftM, state.units, lang()))}
+      ${cell(word("Uçuş", "Flight"), `${num(s.timeS, 2, lang())} s`)}
+      ${cell(word("Hız", "Speed"), `${Math.round(s.speedMps)} m/s`)}
+      ${cell(word("Enerji", "Energy"), `${Math.round(energy)} J`)}</dl>`;
+  };
+  input.addEventListener("input", () => {
+    usedRangeM = Number(input.value) || null;
+    paint();
+  });
+  paint();
+  const dial = btn(word("Kuleye uygula", "Dial it"), () => {
+    const s = solveAt(Math.max(25, Number(input.value) || 100));
+    applyTypedOrDelta(s.up - rifle.elevClicks, s.right - rifle.windClicks);
+  });
+  const note = el("p", "note");
+  note.textContent = word("Tıklar sıfırdan sayılır. Mesafeyi önce ölçersen buraya kendisi gelir.", "Clicks count from zero. Range the target first and the distance fills in by itself.");
+  return [settingRow(word("Mesafe (m)", "Distance (m)"), input), result, dial, note];
+}
+
+function helpSheet(): HTMLElement[] {
+  const list = el("dl", "key-list");
+  const line = (key: string, what: string) => `<div><dt>${key}</dt><dd>${what}</dd></div>`;
+  list.innerHTML =
+    line(word("Fare", "Mouse"), word("Nişan. Önce cama tıkla", "Aim. Click the glass first")) +
+    line(word("Tekerlek", "Wheel"), "Zoom") +
+    line(word("Sağ tuş", "Right button"), word("Dürbüne gir, çık", "Scope in, out")) +
+    CONTROLS.map((c) => line(keyName(keyFor(c.id, state.keys), lang()), c[lang()])).join("") +
+    line("Esc", word("Fareyi bırak, paneli kapat", "Free the mouse, close the panel"));
+  const own = btn(word("Tuşları değiştir", "Change keys"), () => go("/settings"), "quiet");
+  return [list, own];
+}
+
+function rangeTarget(): void {
+  if (!session) return;
+  ranged = rangeReading(session.distanceM, state.instrumentTier);
+  usedRangeM = ranged.shownM;
+  playMagRing();
+  render();
+}
+
+function reload(): void {
+  if (!startReload(magazine, performance.now())) return;
+  playMagRelease();
+  window.setTimeout(playMagInsert, 700);
+  world?.startReload();
+}
+
+/** One action, whether it came from a key, a round button or a gamepad. */
+function run(action: Action): void {
+  const step = (dElev: number, dWind: number) => applyTypedOrDelta(dElev, dWind);
+  switch (action) {
+    case "reload": return reload();
+    case "scope": toggleScope(); return render();
+    case "view": cycleView(); return render();
+    case "elevUp": return step(1, 0);
+    case "elevDown": return step(-1, 0);
+    case "windRight": return step(0, 1);
+    case "windLeft": return step(0, -1);
+    case "range": return rangeTarget();
+    case "dope": case "computer": case "setup": case "help": return openSheet(action);
+    case "newGroup": return newGroup();
+    case "lastShot": return shotUi.reopen();
+    case "watch": return shotUi.watching ? shotUi.close() : shotUi.watch();
+    case "coach": coachCollapsed = !coachCollapsed; return render();
+    case "hide": hudHidden = !hudHidden; return render();
+    default: return;
+  }
+}
+
+function newGroup(): void {
+  if (session?.kind !== "sandbox") return;
+  session.prevShots = session.shots.slice();
+  session.shots = [];
+  session.marker = null;
+  session.measuring = false;
+  session.message = lang() === "tr" ? "Yeni grup. Mesafe, hedef ve rüzgâr senin." : "New group. Distance, target and wind are yours.";
+  session.detail = t("unlimited");
+  shotUi.reset();
+  render();
 }
 
 function guidedHud(): HTMLElement {
@@ -2305,7 +2563,7 @@ function turretPanel(): HTMLElement {
     nameFold();
   }, "quiet");
   const nameFold = () => {
-    fold.textContent = lang() === "tr" ? (turretOpen ? "Rüzgâr ve notu kapat" : "Rüzgâr ve not") : turretOpen ? "Hide wind and notes" : "Wind and notes";
+    fold.textContent = lang() === "tr" ? (turretOpen ? "Kule notunu kapat" : "Kule notu") : turretOpen ? "Hide turret note" : "Turret note";
     fold.setAttribute("aria-expanded", String(turretOpen));
   };
   nameFold();
@@ -2331,25 +2589,7 @@ function turretPanel(): HTMLElement {
   const cap = el("p", "note");
   cap.textContent = capLine();
   moreTurret.append(cap);
-  if (session && session.shots.length >= 2) {
-    const line = el("p", "note");
-    line.textContent = currentGroupLine();
-    box.append(line);
-    const why = btn(lang() === "tr" ? "Neden?" : "Why?", () => {
-      const note = analyzeGroup(session?.shots ?? [])[0];
-      line.textContent = note ? note[lang()] : currentGroupLine();
-    }, "quiet");
-    box.append(why);
-    const size = extremeSpreadM(session.shots);
-    const moa = offsetToMoa(size, session.distanceM);
-    const card = el("p", "note ok");
-    card.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""}`;
-    box.append(card);
-  }
   moreTurret.append(
-    btn(lang() === "tr" ? "Rüzgâr sayısı" : "Wind numbers", () => {
-      meta.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
-    }, "quiet"),
     btn(lang() === "tr" ? "Tık nedir?" : "What is a click?", () => {
       window.alert(
         lang() === "tr"
@@ -2359,24 +2599,11 @@ function turretPanel(): HTMLElement {
     }, "quiet"),
   );
   box.append(moreTurret);
-  if (session?.kind === "sandbox" || session?.lessonId === "wind") {
-    const lab = el("label", "field");
-    const windValue = document.createElement("strong");
-    windValue.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
-    lab.append(document.createTextNode(`${t("wind")} `), windValue);
-    const input = document.createElement("input");
-    input.type = "range";
-    input.min = "0";
-    input.max = "8";
-    input.step = "0.5";
-    input.value = String(wind.speedMps);
-    input.setAttribute("aria-label", t("wind"));
-    input.addEventListener("input", () => {
-      wind.speedMps = Number(input.value);
-      windValue.textContent = `${wind.speedMps.toFixed(1)} m/s · ${wind.clock}`;
+  if (session?.lessonId === "wind") {
+    box.append(slider(t("wind"), 0, 8, 0.5, wind.speedMps, (v) => `${num(v, 1, lang())} m/s`, (v) => {
+      wind.speedMps = v;
       syncRange();
-    });
-    box.append(lab, input);
+    }));
   }
   return panel;
 }
@@ -2393,7 +2620,7 @@ function drum(axis: "elev" | "wind"): HTMLElement {
   read.type = "button";
   read.className = "readout";
   const value = axis === "elev" ? rifle.elevClicks : rifle.windClicks;
-  read.textContent = axis === "elev" ? dialReadout(value, word("YUKARI", "UP"), word("AŞAĞI", "DOWN")) : dialReadout(value, word("SAĞ", "RIGHT"), word("SOL", "LEFT"));
+  read.textContent = axis === "elev" ? dialReadout(value, word("yukarı", "up"), word("aşağı", "down")) : dialReadout(value, word("sağ", "right"), word("sol", "left"));
   const step = axis === "elev" ? (d: number) => applyTypedOrDelta(d, 0) : (d: number) => applyTypedOrDelta(0, d);
   bindHold(minus, () => step(-1));
   bindHold(plus, () => step(1));
@@ -2480,12 +2707,12 @@ function onAimWheel(e: WheelEvent): void {
 /** Held keys: WASD aims, Q and E lean the rifle, Shift holds the breath. */
 function applyHeldKeys(dt: number): void {
   if (!session) return;
-  const axis = (minus: string, plus: string) => (heldKeys.has(plus) ? 1 : 0) - (heldKeys.has(minus) ? 1 : 0);
+  const axis = (minus: Action, plus: Action) => (held.has(plus) ? 1 : 0) - (held.has(minus) ? 1 : 0);
   const { fovDeg } = viewScale();
   const rate = ((fovDeg * Math.PI) / 180) * 0.35 * state.sensitivity * dt;
   const lim = currentLimits();
-  moveAim(aim, axis("KeyA", "KeyD") * rate, axis("KeyS", "KeyW") * rate, lim);
-  leanAim(aim, axis("KeyQ", "KeyE") * 14 * dt, lim);
+  moveAim(aim, axis("aimLeft", "aimRight") * rate, axis("aimDown", "aimUp") * rate, lim);
+  leanAim(aim, axis("cantLeft", "cantRight") * 14 * dt, lim);
 }
 
 function mountWorld(): void {
@@ -2534,8 +2761,6 @@ function syncRange(): void {
     shots: session.shots,
     marker: session.marker,
     cantDeg: rifle.cantDeg,
-    windMps: wind.speedMps,
-    windClock: wind.clock,
     flash: session.flash,
     paperW: paper.w,
     paperH: paper.h,
@@ -2672,8 +2897,6 @@ function paintHud(): void {
   const trigger = document.querySelector<HTMLElement>("#trigger-meter span");
   const label = document.querySelector("#breath-label");
   if (breath) breath.style.width = `${shooter.breath * 100}%`;
-  const edge = document.querySelector<HTMLElement>("#breath-edge");
-  if (edge) edge.style.width = `${shooter.breath * 100}%`;
   if (pulse) pulse.style.width = `${(0.5 + 0.5 * Math.sin(shooter.heart * Math.PI * 2)) * 100}%`;
   if (trigger) trigger.style.width = `${shooter.trigger * 100}%`;
   if (label) label.textContent = inRespiratoryPause(shooter) ? t("pause") : "";
@@ -3357,25 +3580,6 @@ function mountLessonCan(): void {
   render();
 }
 
-function instrumentPanel(): HTMLElement {
-  const box = el("div", "note");
-  const range = rangeReading(session?.distanceM ?? 100, state.instrumentTier);
-  const windRead = windReading(wind.speedMps, state.instrumentTier);
-  const used = usedRangeM ?? range.shownM;
-  box.textContent =
-    lang() === "tr"
-      ? `Mesafe ölçer ${range.shownM} m ± ${range.bandM.toFixed(0)} m. Rüzgâr ölçer ${windRead.shownMps.toFixed(1)} m/s ± ${windRead.bandMps.toFixed(1)}. Hesap ${used} m okumasını kullanır.`
-      : `Rangefinder ${range.shownM} m ± ${range.bandM.toFixed(0)} m. Wind meter ${windRead.shownMps.toFixed(1)} m/s ± ${windRead.bandMps.toFixed(1)}. The card is using the ${used} m reading.`;
-  const use = btn(lang() === "tr" ? "Okumayı hesaba ver" : "Send reading to the card", () => {
-    usedRangeM = range.shownM;
-    wind.speedMps = windRead.shownMps;
-    render();
-  }, "quiet");
-  const wrap = el("div", "card");
-  wrap.append(box, use);
-  return wrap;
-}
-
 function timeSelect(): HTMLElement {
   const select = document.createElement("select");
   select.setAttribute("aria-label", lang() === "tr" ? "Günün saati" : "Time of day");
@@ -3598,6 +3802,7 @@ function frame(now: number): void {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
+    world.setWind(windNow());
     world.render();
     shotUi.tick();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
@@ -3633,6 +3838,10 @@ function frame(now: number): void {
     if (overlay && session) overlay.style.filter = diopter ? `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)` : "none";
     paintFocalLesson();
   }
+  if (session) {
+    tickMagazine(magazine, performance.now());
+    hud.tick(now);
+  }
   paintHud();
   requestAnimationFrame(frame);
 }
@@ -3646,6 +3855,9 @@ window.addEventListener("hashchange", () => {
   shotUi.reset();
   if (aimLocked()) document.exitPointerLock();
   scopedIn = true;
+  laneView = false;
+  sheet = null;
+  menuOpen = false;
   session = null;
   render();
   window.scrollTo(0, 0);
@@ -3654,36 +3866,29 @@ window.addEventListener("keydown", (e) => {
   if (!session) return;
   const field = e.target as HTMLElement | null;
   if (field?.matches?.("select, textarea, input:not([type='range'])")) return;
-  if (e.code === "Space") {
-    e.preventDefault();
-    if (!e.repeat) pressTrigger();
+  if (e.key === "Escape") {
+    shotUi.close();
+    if (sheet) openSheet(null);
+    return;
   }
-  if (!e.ctrlKey && !e.metaKey && !e.altKey) heldKeys.add(e.code);
-  if (e.key === "Shift") shooter.holding = true;
-  if (e.code === "KeyC" && !e.repeat && !e.ctrlKey && !e.metaKey) toggleScope();
-  if (e.key === "ArrowUp") applyTypedOrDelta(1, 0);
-  if (e.key === "ArrowDown") applyTypedOrDelta(-1, 0);
-  if (e.key === "ArrowRight") applyTypedOrDelta(0, 1);
-  if (e.key === "ArrowLeft") applyTypedOrDelta(0, -1);
-  if (e.key === "h" || e.key === "H") {
-    hudHidden = !hudHidden;
-    render();
-  }
-  if (e.code === "KeyM" && !e.repeat) {
-    if (shotUi.watching) shotUi.close();
-    else shotUi.watch();
-  }
-  if (e.code === "KeyL" && !e.repeat) shotUi.reopen();
-  if (e.key === "Escape") shotUi.close();
-  if (e.key === "v" || e.key === "V") {
-    cycleView();
-    render();
-  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const action = actionFor(e.code, state.keys);
+  if (!action) return;
+  // A focused slider keeps its own arrow keys.
+  if (field?.matches?.("input[type='range']") && e.code.startsWith("Arrow")) return;
+  e.preventDefault();
+  held.add(action);
+  if (action === "breath") shooter.holding = true;
+  if (action === "fire" && !e.repeat) pressTrigger();
+  const turns = ["elevUp", "elevDown", "windRight", "windLeft"].includes(action);
+  if (!e.repeat || turns) run(action);
 });
 window.addEventListener("keyup", (e) => {
-  heldKeys.delete(e.code);
-  if (e.key === "Shift") shooter.holding = false;
-  if (e.code === "Space") releaseTrigger();
+  const action = actionFor(e.code, state.keys);
+  if (!action) return;
+  held.delete(action);
+  if (action === "breath") shooter.holding = false;
+  if (action === "fire") releaseTrigger();
 });
 document.addEventListener("mousemove", (e) => {
   if (aimLocked()) aimByPixels(e.movementX, e.movementY);

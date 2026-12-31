@@ -1,11 +1,24 @@
 import type { Atmosphere } from "../ballistics/atmosphere";
+import type { RangeMap } from "../data/maps";
 
 export type TimeOfDay = "morning" | "midday" | "evening";
 export type InstrumentTier = "cheap" | "good";
 
-export function atmosphereFor(time: TimeOfDay): Atmosphere {
-  const temperatureC = time === "morning" ? 8 : time === "evening" ? 18 : 31;
-  return { temperatureC, pressureHpa: 1013.25, humidity: 0.35, altitudeM: 0 };
+/** What the player set by hand. Anything missing comes from the range and the time of day. */
+export interface AirChoice {
+  temperatureC?: number;
+  altitudeM?: number;
+}
+
+/** Pressure at a height in the standard atmosphere, hPa. */
+export function stationPressureHpa(altitudeM: number): number {
+  return 1013.25 * (1 - 2.25577e-5 * altitudeM) ** 5.25588;
+}
+
+export function atmosphereFor(map: Pick<RangeMap, "altitudeM" | "temperatureC" | "humidity">, time: TimeOfDay, choice: AirChoice = {}): Atmosphere {
+  const altitudeM = choice.altitudeM ?? map.altitudeM;
+  const hour = time === "morning" ? 0 : time === "midday" ? 1 : 2;
+  return { temperatureC: choice.temperatureC ?? map.temperatureC[hour], pressureHpa: stationPressureHpa(altitudeM), humidity: map.humidity, altitudeM };
 }
 
 export function mirageMoa(time: TimeOfDay): number {

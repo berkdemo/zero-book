@@ -1,3 +1,5 @@
+import type { WindZones } from "../game/windField";
+import { sockTexture, WindMark, windYaw } from "./windFlags";
 import * as THREE from "three";
 import type { RangeMap } from "../data/maps";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -24,12 +26,10 @@ export interface EnvHandles {
   plate: THREE.Group;
   berm: THREE.Mesh;
   fill: THREE.PointLight;
-  socks: THREE.Object3D[];
-  flags: THREE.Object3D[];
   haze: THREE.Mesh | null;
   setPaper: (kind: PaperKind, w: number, h: number) => void;
   setDistance: (distanceM: number, steel: boolean) => void;
-  tick: (time: number, windMps: number, windClock: number, gust: number) => void;
+  tick: (time: number, wind: WindZones, gust: number) => void;
   /** Set a hit plate swinging. */
   swing: (xM: number, yM: number) => void;
   /** Where a bullet that passed the target plane meets the ground. */
@@ -404,33 +404,18 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   // Red range flag at the line.
   root.add(box(0.06, 3.4, 0.06, timberDark, -8.4, 1.7, 0.2));
   const redFlag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 0.55),
+    new THREE.PlaneGeometry(0.9, 0.55).translate(0.45, 0, 0),
     new THREE.MeshStandardMaterial({ color: "#b4332a", side: THREE.DoubleSide, roughness: 0.7 }),
   );
-  redFlag.position.set(-7.9, 3.05, 0.2);
+  redFlag.position.set(-8.37, 3.05, 0.2);
   root.add(redFlag);
 
-  const socks: THREE.Object3D[] = [];
-  const flags: THREE.Object3D[] = [redFlag];
-  for (const z of [-35, -90, -170, -250]) {
-    const pole = box(0.05, 2.4, 0.05, timberDark, 8.6, 1.2, z, false);
-    root.add(pole);
-    const sock = new THREE.Mesh(
-      new THREE.ConeGeometry(0.22, 0.95, 8, 1, true),
-      new THREE.MeshStandardMaterial({ color: "#d4652f", side: THREE.DoubleSide, roughness: 0.65 }),
-    );
-    sock.rotation.z = Math.PI / 2;
-    sock.position.set(8.95, 2.25, z);
-    root.add(sock);
-    socks.push(sock);
-    const flag = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 0.32),
-      new THREE.MeshStandardMaterial({ color: z % 80 === 0 ? "#d8c27a" : "#efe6d2", side: THREE.DoubleSide }),
-    );
-    flag.position.set(8.95, 1.7, z);
-    root.add(flag);
-    flags.push(flag);
-  }
+  // Near, half way and at the target, between two lanes so the far one shows in the glass.
+  const pole = new THREE.MeshStandardMaterial({ color: "#d8d4c8", roughness: 0.6 });
+  const sockMat = new THREE.MeshStandardMaterial({ map: sockTexture(), side: THREE.DoubleSide, roughness: 0.8 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: "#e06a1f", side: THREE.DoubleSide, roughness: 0.8 });
+  const marks = [0, 1, 2].map(() => new WindMark(pole, sockMat, clothMat));
+  root.add(...marks.map((mark) => mark.root));
 
   for (const d of DISTANCES) {
     if (!map.distancesM.includes(d)) continue;
@@ -574,8 +559,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     plate,
     berm,
     fill,
-    socks,
-    flags,
     haze,
     setPaper(kind, w, h) {
       if (isSteel(kind)) {
@@ -616,20 +599,19 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       const bankY = groundHeight(0, bankZ);
       berm.position.set(0, bankY, bankZ);
       foliage.setDistance(distanceM);
+      marks.forEach((mark, i) => {
+        const z = -Math.max(6 + i * 4, distanceM * [0.14, 0.5, 0.97][i]);
+        mark.root.position.set(4.8, groundHeight(4.8, z), z);
+      });
       fill.position.set(0.3, groundY + 1.9, -distanceM + 1.6);
     },
-    tick(time, windMps, windClock, gust) {
-      const ang = ((windClock % 12) / 12) * Math.PI * 2;
-      const lean = Math.min(1.15, windMps * 0.16 + Math.sin(time * 1.7) * gust * 0.12);
-      for (const sock of socks) {
-        sock.rotation.y = ang;
-        sock.rotation.z = Math.PI / 2 - lean;
-      }
-      for (const flag of flags) {
-        flag.rotation.y = ang * 0.4;
-        flag.rotation.z = -lean * 0.7 + Math.sin(time * 3 + flag.position.z) * 0.05 * Math.max(windMps, 0.4);
-      }
-      foliage.tick(time, windMps, windClock, gust);
+    tick(time, wind, gust) {
+      const dt = Math.min(0.1, Math.max(0, time - clock));
+      marks.forEach((mark, i) => mark.tick(time, dt, wind[i]));
+      const { speedMps, clock: from } = wind[0];
+      redFlag.rotation.y = windYaw(wind[0]);
+      redFlag.rotation.z = -Math.max(0, 0.9 - speedMps * 0.2) + Math.sin(time * 3) * 0.05 * Math.min(1, speedMps / 3);
+      foliage.tick(time, speedMps, from, gust);
       clock = time;
       if (swungAt >= 0) {
         const t = time - swungAt;

@@ -1,3 +1,5 @@
+import { windComponents, type WindState } from "../game/wind";
+import type { WindZones } from "../game/windField";
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -81,6 +83,8 @@ function readSky(hdr: THREE.DataTexture): SkyInfo {
   };
 }
 
+const CALM: WindState = { speedMps: 0, clock: 3 };
+
 /** Height of the scope over the firing point. */
 const SCOPE_Y = 1.34;
 /** Length of the slow replay, whatever the distance. */
@@ -93,8 +97,6 @@ export interface RangeView {
   shots: RangeShot[];
   marker: { xM: number; yM: number } | null;
   cantDeg: number;
-  windMps: number;
-  windClock: number;
   flash: number;
   paperW: number;
   paperH: number;
@@ -136,6 +138,7 @@ export class RangeWorld {
   private airborne = new Set<RangeShot>();
   private watching: { flight: Flight; path: THREE.Vector3[]; at: number; landed: boolean } | null = null;
   private lifeKey = "";
+  private wind: WindZones = [CALM, CALM, CALM];
   private body: BodyState = { ...STILL };
   private reloadAt = -9;
   private lastTick = 0;
@@ -157,7 +160,7 @@ export class RangeWorld {
   private scopeBlit = new THREE.Scene();
   private scopeBlitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   private scopeDisc: THREE.Mesh | null = null;
-  private shimmer = { uShimmer: { value: 0 }, uShimmerTime: { value: 0 }, uShimmerDrift: { value: 0 } };
+  private shimmer = { uShimmer: { value: 0 }, uShimmerTime: { value: 0 }, uShimmerDrift: { value: 0 }, uShimmerLean: { value: 0 } };
   private view: RangeView = {
     mapId: "club",
     distanceM: 100,
@@ -165,8 +168,6 @@ export class RangeWorld {
     shots: [],
     marker: null,
     cantDeg: 0,
-    windMps: 0,
-    windClock: 3,
     flash: 0,
     paperW: 0.42,
     paperH: 0.594,
@@ -366,6 +367,10 @@ export class RangeWorld {
     return isSteel(this.view.paperKind) ? "steel" : "paper";
   }
 
+  setWind(zones: WindZones): void {
+    this.wind = zones;
+  }
+
   startReload(): void {
     this.reloadAt = performance.now() / 1000;
   }
@@ -418,7 +423,7 @@ export class RangeWorld {
     const map = mapById(this.view.mapId);
     const t = (performance.now() - this.started) / 1000;
     this.keepPace(performance.now());
-    this.env.tick(t, this.view.windMps, this.view.windClock, map.gust);
+    this.env.tick(t, this.wind, map.gust);
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     if (w < 2 || h < 2) return;
@@ -593,11 +598,12 @@ export class RangeWorld {
         Object.assign(shader.uniforms, this.shimmer);
         // Boiling air bends the picture. Its waves run with the crosswind, which is how a shooter reads them.
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;")
+          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;")
           .replace(
             "#include <map_fragment>",
             `vec2 air = vMapUv * vec2(34.0, 58.0);
-            air.x -= uShimmerDrift;
+            // Calm air boils straight up. Wind lays the waves over.
+            air.x += air.y * uShimmerLean - uShimmerDrift;
             float rise = uShimmerTime * 4.0;
             vec2 bend = vec2(
               sin(air.y - rise + sin(air.x * 0.6)) + 0.5 * sin(air.x * 1.7 + air.y * 0.5),
@@ -614,8 +620,11 @@ export class RangeWorld {
     }
     const now = performance.now() / 1000;
     const dt = Math.min(0.1, now - this.shimmer.uShimmerTime.value);
-    const cross = Math.sin(((this.view.windClock % 12) / 12) * Math.PI * 2) * this.view.windMps;
-    this.shimmer.uShimmer.value = Math.min(0.0009, (this.view.mirage ?? 0) * 0.0036);
+    // Mirage is read near the target, and only high power shows it.
+    const cross = -windComponents(this.wind[2]).crossMps;
+    const power = Math.min(1.4, this.view.mag / 7);
+    this.shimmer.uShimmer.value = Math.min(0.0011, (this.view.mirage ?? 0) * 0.0036 * power);
+    this.shimmer.uShimmerLean.value = Math.max(-1.6, Math.min(1.6, cross * 0.4));
     this.shimmer.uShimmerTime.value = now;
     this.shimmer.uShimmerDrift.value -= cross * 1.6 * dt;
     const discMat = this.scopeDisc.material as THREE.MeshBasicMaterial;

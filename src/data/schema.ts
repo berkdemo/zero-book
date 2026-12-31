@@ -1,3 +1,6 @@
+import type { Atmosphere } from "../ballistics/atmosphere";
+import type { KeyMap } from "../game/controls";
+import type { AirChoice } from "../game/instruments";
 import type { TargetId } from "./targets";
 /**
  * Equipment schema. MVP ships one editable profile; later catalogues
@@ -168,6 +171,14 @@ export interface SavedState {
   volume: number;
   /** Dot grid and 1 m bars on the numbered cross. Off unless asked for. */
   reticleGrid: boolean;
+  /** Keys the player changed. Everything else keeps its default. */
+  keys: KeyMap;
+  /** Air set by hand on the range. Empty means the range's own air. */
+  air: AirChoice;
+  /** Air on the day the zero was saved. */
+  zeroAir: Atmosphere | null;
+  spinDrift: boolean;
+  coriolis: boolean;
   colorblind: boolean;
   /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
   reticleStyle: "scale" | "factory";

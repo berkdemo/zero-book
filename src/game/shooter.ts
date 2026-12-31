@@ -15,6 +15,9 @@ export interface ShooterState {
   holdS: number;
 }
 
+/** Seconds a held breath keeps the rifle still. */
+export const HOLD_S = 7;
+
 const POSITION_MOA: Record<Position, number> = {
   bench: 0.18,
   prone: 0.28,
@@ -56,7 +59,7 @@ export function tickShooter(s: ShooterState, dt: number, now: number): void {
 
 /** A held breath counts until the air runs out. Otherwise the natural respiratory pause sits near the bottom of the exhale, phase ~0.72–0.92. */
 export function inRespiratoryPause(s: ShooterState): boolean {
-  if (s.holding) return s.holdS < 7;
+  if (s.holding) return s.holdS < HOLD_S;
   return s.breath >= 0.72 && s.breath <= 0.92;
 }
 

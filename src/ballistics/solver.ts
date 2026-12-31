@@ -27,8 +27,27 @@ export interface ShotConditions {
   atmosphere?: Atmosphere;
   /** Wind, m/s. +z is wind from the left (pushes bullet right). */
   windMps?: { x: number; y: number; z: number };
+  /** Wind that changes along the way, by metres downrange. Replaces windMps. */
+  windAt?: (xM: number) => { x: number; y: number; z: number };
+  /** Where on Earth and which way the shot goes. Left out, the Earth stands still. */
+  earth?: Earth;
   maxRangeM: number;
   dt?: number;
+}
+
+export interface Earth {
+  latitudeDeg: number;
+  /** Direction of fire, clockwise from north. */
+  headingDeg: number;
+}
+
+const EARTH_RATE = 7.292115e-5;
+
+/** The Earth's turn in the range frame: downrange, up, right. */
+function earthSpin(earth: Earth): { x: number; y: number; z: number } {
+  const lat = (earth.latitudeDeg * Math.PI) / 180;
+  const az = (earth.headingDeg * Math.PI) / 180;
+  return { x: EARTH_RATE * Math.cos(lat) * Math.cos(az), y: EARTH_RATE * Math.sin(lat), z: -EARTH_RATE * Math.cos(lat) * Math.sin(az) };
 }
 
 export interface TrajectorySample {
@@ -68,6 +87,7 @@ function accel(
   sos: number,
   bcSi: number,
   model: DragModel,
+  spin: { x: number; y: number; z: number } | null,
 ): { ax: number; ay: number; az: number } {
   const vrx = vx - wind.x;
   const vry = vy - wind.y;
@@ -78,10 +98,11 @@ function accel(
   const cd = dragCoefficient(model, mach);
   // US BC uses sectional density m/d², not m/A, so the factor is π/8 rather than 1/2.
   const drag = ((Math.PI / 8) * rho * vRel * cd) / bcSi;
+  if (!spin) return { ax: -drag * vrx, ay: -drag * vry - G, az: -drag * vrz };
   return {
-    ax: -drag * vrx,
-    ay: -drag * vry - G,
-    az: -drag * vrz,
+    ax: -drag * vrx - 2 * (spin.y * vz - spin.z * vy),
+    ay: -drag * vry - G - 2 * (spin.z * vx - spin.x * vz),
+    az: -drag * vrz - 2 * (spin.x * vy - spin.y * vx),
   };
 }
 
@@ -90,7 +111,8 @@ export function integrate(cond: ShotConditions): TrajectorySample[] {
   const rho = airDensity(atm);
   const sos = speedOfSound(atm);
   const bcSi = cond.load.bc * BC_LB_IN2_TO_KG_M2;
-  const wind = cond.windMps ?? { x: 0, y: 0, z: 0 };
+  let wind = cond.windMps ?? { x: 0, y: 0, z: 0 };
+  const spin = cond.earth ? earthSpin(cond.earth) : null;
   const dt = cond.dt ?? 0.0004;
   const v0 = cond.load.muzzleVelocityMps;
   const ce = Math.cos(cond.elevationRad);
@@ -112,22 +134,23 @@ export function integrate(cond: ShotConditions): TrajectorySample[] {
 
   const maxT = 8;
   while (x < cond.maxRangeM && t < maxT && vx > 30) {
-    const k1 = accel(vx, vy, vz, wind, rho, sos, bcSi, cond.load.dragModel);
+    if (cond.windAt) wind = cond.windAt(x);
+    const k1 = accel(vx, vy, vz, wind, rho, sos, bcSi, cond.load.dragModel, spin);
 
     const vx2 = vx + k1.ax * dt * 0.5;
     const vy2 = vy + k1.ay * dt * 0.5;
     const vz2 = vz + k1.az * dt * 0.5;
-    const k2 = accel(vx2, vy2, vz2, wind, rho, sos, bcSi, cond.load.dragModel);
+    const k2 = accel(vx2, vy2, vz2, wind, rho, sos, bcSi, cond.load.dragModel, spin);
 
     const vx3 = vx + k2.ax * dt * 0.5;
     const vy3 = vy + k2.ay * dt * 0.5;
     const vz3 = vz + k2.az * dt * 0.5;
-    const k3 = accel(vx3, vy3, vz3, wind, rho, sos, bcSi, cond.load.dragModel);
+    const k3 = accel(vx3, vy3, vz3, wind, rho, sos, bcSi, cond.load.dragModel, spin);
 
     const vx4 = vx + k3.ax * dt;
     const vy4 = vy + k3.ay * dt;
     const vz4 = vz + k3.az * dt;
-    const k4 = accel(vx4, vy4, vz4, wind, rho, sos, bcSi, cond.load.dragModel);
+    const k4 = accel(vx4, vy4, vz4, wind, rho, sos, bcSi, cond.load.dragModel, spin);
 
     x += (dt / 6) * (vx + 2 * vx2 + 2 * vx3 + vx4);
     y += (dt / 6) * (vy + 2 * vy2 + 2 * vy3 + vy4);
@@ -208,11 +231,15 @@ export interface ZeroedShot {
   dialWindageRad?: number;
   atmosphere?: Atmosphere;
   windMps?: { x: number; y: number; z: number };
+  windAt?: ShotConditions["windAt"];
+  earth?: Earth;
+  /** Air on the day the rifle was zeroed. Left out, it was zeroed in the air of this shot. */
+  zeroAtmosphere?: Atmosphere;
 }
 
 export function impactFromZero(shot: ZeroedShot, rangeM: number): Impact {
   const atm = shot.atmosphere ?? ICAO_SEA_LEVEL;
-  const zero = solveZeroAngle(shot.load, shot.sightHeightM, shot.zeroRangeM, atm);
+  const zero = solveZeroAngle(shot.load, shot.sightHeightM, shot.zeroRangeM, shot.zeroAtmosphere ?? atm);
   return impactAt(
     {
       load: shot.load,
@@ -221,6 +248,8 @@ export function impactFromZero(shot: ZeroedShot, rangeM: number): Impact {
       windageRad: shot.dialWindageRad ?? 0,
       atmosphere: atm,
       windMps: shot.windMps,
+      windAt: shot.windAt,
+      earth: shot.earth,
       maxRangeM: rangeM + 2,
     },
     rangeM,
@@ -232,7 +261,7 @@ export function trajectoryFromZero(shot: ZeroedShot, maxRangeM: number): {
   samples: TrajectorySample[];
 } {
   const atm = shot.atmosphere ?? ICAO_SEA_LEVEL;
-  const zero = solveZeroAngle(shot.load, shot.sightHeightM, shot.zeroRangeM, atm);
+  const zero = solveZeroAngle(shot.load, shot.sightHeightM, shot.zeroRangeM, shot.zeroAtmosphere ?? atm);
   const samples = integrate({
     load: shot.load,
     sightHeightM: shot.sightHeightM,
@@ -240,6 +269,8 @@ export function trajectoryFromZero(shot: ZeroedShot, maxRangeM: number): {
     windageRad: shot.dialWindageRad ?? 0,
     atmosphere: atm,
     windMps: shot.windMps,
+    windAt: shot.windAt,
+    earth: shot.earth,
     maxRangeM,
     dt: 0.0008,
   });
