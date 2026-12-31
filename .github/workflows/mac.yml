@@ -52,6 +52,10 @@ jobs:
           sleep 1; cat smoke/report.json || true
           cp ~/Library/Logs/ZeroBook/zerobook.log smoke/ && cat smoke/zerobook.log
           grep -q '"ok": true' smoke/report.json
+          # Once more: now the shaders come from the cache.
+          "/Applications/Zero Book.app/Contents/MacOS/Zero Book" --smoke="$PWD/smoke/again.json" & pid=$!
+          for i in $(seq 100); do [ -f smoke/again.json ] && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
+          cat smoke/again.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

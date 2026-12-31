@@ -7,7 +7,7 @@ run(async () => {
   const read = () => page.evaluate(() => {
     const [w, h] = [innerWidth, innerHeight];
     const r = Math.min(w, h) * 0.36;
-    const parts = [".wind-card", ".turret", ".ammo-card", ".fire-row", ".compass", ".zoom", ".parallax", ".stage-bar", ".menu-btn", ".hit-card", ".coach"];
+    const parts = [".wind-card", ".turret", ".ammo-card", ".fire-row", ".compass", ".zoom", ".parallax", ".stage-bar", ".menu-btn", ".hit-card", ".coach", ".spotter"];
     const boxes = parts.flatMap((sel) => {
       const node = document.querySelector(sel);
       if (!node || !node.checkVisibility({ visibilityProperty: true })) return [];

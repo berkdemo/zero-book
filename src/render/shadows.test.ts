@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shadowEnds } from "./shadows";
+import { covers, shadowEnds, sliceBall } from "./shadows";
 
 describe("shadow slices", () => {
   it("gives every preset one rising end per cascade, in both views", () => {
@@ -19,5 +19,24 @@ describe("shadow slices", () => {
       expect(far).toBeGreaterThan(d);
       expect(far - near).toBeLessThanOrEqual(16);
     }
+  });
+});
+
+describe("one slice of a view", () => {
+  it("fits its ball around all eight corners", () => {
+    for (const [fov, aspect, near, far] of [[52, 1.6, 0.2, 8], [52, 1.6, 40, 220], [3, 1, 92, 108], [46, 0.5, 8, 40]]) {
+      const { ahead, radius } = sliceBall(fov, aspect, near, far);
+      for (const d of [near, far]) {
+        const h = Math.tan((fov * Math.PI) / 360) * d;
+        expect(Math.hypot(h, h * aspect, d - ahead)).toBeLessThanOrEqual(radius * 1.0001);
+      }
+    }
+  });
+
+  it("is drawn again once the view leaves it, or when it has become too coarse", () => {
+    const box = { x: 0, y: 0, half: 12 };
+    expect(covers(box, 1, -1, 10)).toBe(true);
+    expect(covers(box, 3, 0, 10)).toBe(false);
+    expect(covers(box, 0, 0, 4)).toBe(false);
   });
 });

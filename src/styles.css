@@ -1964,13 +1964,18 @@ body.watching .replay {
 .spotter {
   position: fixed;
   z-index: 5;
-  right: 16px;
-  bottom: calc(var(--stage-bar-h, 130px) + 26px);
-  width: 216px;
-  height: 216px;
+  right: 12px;
+  bottom: 128px;
+  width: min(204px, 100dvh - 598px);
+  height: min(204px, 100dvh - 598px);
   border: 2px solid var(--accent);
   border-radius: 10px;
   pointer-events: none;
+}
+@media (max-height: 720px) {
+  .spotter {
+    display: none;
+  }
 }
 .spotter[hidden] {
   display: none;

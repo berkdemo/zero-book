@@ -16,7 +16,13 @@ async function run(win, file, titleMs) {
       await wait(200);
     }
     report.rangeMs = Date.now() - opened;
-    await wait(8000);
+    // Pictures shown in each of eight seconds. The first ones carry the graphics test.
+    report.fps = [];
+    for (let i = 0; i < 8; i++) {
+      const from = await ask("window.__zb.pictures");
+      await wait(1000);
+      report.fps.push((await ask("window.__zb.pictures")) - from);
+    }
     report.info = await ask("window.__zb.report()");
     report.quality = await ask("JSON.parse(window.__zbSave()).quality");
     win.webContents.sendInputEvent({ type: "keyDown", keyCode: "Space" });

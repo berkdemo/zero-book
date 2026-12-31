@@ -18,7 +18,7 @@ module.exports = {
   mac: {
     category: "public.app-category.sports-games",
     icon: "build/icon.icns",
-    target: store === "mas" ? ["mas"] : store === "steam" ? ["dir"] : ["dmg", "zip"],
+    target: store === "mas" ? ["mas"] : store === "steam" ? ["dir"] : process.env.ZB_UPDATES ? ["dmg", "zip"] : ["dmg"],
     identity: signed ? undefined : "-",
     hardenedRuntime: signed,
     gatekeeperAssess: false,

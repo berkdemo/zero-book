@@ -237,14 +237,15 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.font = `700 ${font}px "Source Sans 3", sans-serif`;
   const beside = Math.max(15, radius * 0.05) / 2 + 4;
   const top = Math.max(NUMBERED_MOA, label);
+  // Along the flat arm numbers can touch. Then only every second or fourth one stays.
+  const flat = [1, 2, 4].find((every) => every * label * r.pxPerMoa >= font * 1.7) ?? 8;
   for (let moa = label; moa <= top && moa * r.pxPerMoa < radius * 0.8; moa += label) {
     const at = moa * r.pxPerMoa;
     ctx.textAlign = "left";
     text(String(moa), beside, at);
     text(String(moa), beside, -at);
     ctx.textAlign = "center";
-    // Along the flat arm two numbers can touch. Then every second one is left out.
-    if (label * r.pxPerMoa >= font * 1.35 || (moa / label) % 2 === 0) {
+    if ((moa / label) % flat === 0) {
       text(String(moa), at, -beside - font * 0.42);
       text(String(moa), -at, -beside - font * 0.42);
     }

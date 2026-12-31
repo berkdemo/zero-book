@@ -5,6 +5,7 @@ import type { RangeMap } from "../data/maps";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { meadowMaterial } from "./ground";
+import { joinStill } from "./batch";
 import { Foliage, type FoliageQuality } from "./foliage";
 import { IPSC_OUTLINE } from "../data/targets";
 import {
@@ -17,6 +18,10 @@ import {
 } from "./textures";
 
 export interface EnvHandles {
+  /** Lists the plants for each camera and shadow slice. */
+  plants: Foliage;
+  /** True while a struck plate still moves. */
+  swinging: () => boolean;
   root: THREE.Group;
   active: THREE.Group;
   ownBench: THREE.Group;
@@ -470,6 +475,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     bermOffsetM: BERM_OFFSET_M,
   });
 
+  joinStill(ownBench);
+  const alone = new Set<THREE.Object3D>([ownBench, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
+  joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
+
   const active = new THREE.Group();
   const paperMat = new THREE.MeshBasicMaterial({
     map: paperTexture("mishen4"),
@@ -506,6 +515,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     box(0.05, hangY + 0.2, 0.05, steelMat, barHalf, hangY / 2 - 0.1, 0),
     hanger,
   );
+  joinStill(steel, (node) => node === hanger);
   steel.visible = false;
   root.add(steel);
   const buildPlate = (kind: PaperKind) => {
@@ -552,6 +562,8 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
 
   const handles: EnvHandles = {
     root,
+    plants: foliage,
+    swinging: () => swungAt >= 0,
     active,
     ownBench,
     paper,
@@ -587,6 +599,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
           }
         }
       }
+      joinStill(stand);
     },
     setDistance(distanceM, steelOn) {
       const groundY = groundHeight(0, -distanceM);

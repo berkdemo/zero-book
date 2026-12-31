@@ -9,6 +9,7 @@ import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { setFiringLine, type Calibre } from "../game/audio";
 import { headGear, Person, Shooter, STILL, type BodyState, type PersonId } from "./people";
 import { BIPOD_HEAD, BORE_ABOVE_FEET_M } from "./rifleModel";
+import { joinStill } from "./batch";
 import { LANE, pillowGeometry } from "./rangeEnv";
 import { labelTexture, paperTexture } from "./textures";
 
@@ -174,7 +175,7 @@ export class RangeLife {
       n.castShadow = true;
       n.receiveShadow = true;
     });
-    this.group.add(g);
+    this.group.add(joinStill(g));
     return g;
   }
 
@@ -240,6 +241,9 @@ export class RangeLife {
   private onTripods: THREE.Object3D[] = [];
 
   private async placeProps(): Promise<void> {
+    // Two lots, so a view downrange does not draw the car park.
+    const beside = new THREE.Group();
+    const behind = new THREE.Group();
     await Promise.all(
       Object.entries(PLACED).map(async ([file, spots]) => {
         const { scene } = await this.loader.loadAsync(`${PROPS}${file}.glb`);
@@ -258,25 +262,25 @@ export class RangeLife {
             m.roughness = 0.06;
             m.metalness = 0.4;
           }
-          // One draw per mesh, however many copies stand around.
-          const many = new THREE.InstancedMesh(node.geometry, node.material, spots.length);
-          spots.forEach(([x, z, turn, y], i) => {
-            const place = new THREE.Matrix4()
+          for (const [x, z, turn, y] of spots) {
+            const copy = new THREE.Mesh(node.geometry, node.material);
+            new THREE.Matrix4()
               .makeRotationY((turn * Math.PI) / 180)
-              .setPosition(x, (y ?? (Math.abs(z - 1.4) < 3.1 || z > 6.5 ? 0.02 : this.ground(x, z))) - lift, z);
-            many.setMatrixAt(i, place.multiply(node.matrixWorld));
-          });
-          many.castShadow = true;
-          many.receiveShadow = true;
-          many.computeBoundingSphere();
-          this.group.add(many);
+              .setPosition(x, (y ?? (Math.abs(z - 1.4) < 3.1 || z > 6.5 ? 0.02 : this.ground(x, z))) - lift, z)
+              .multiply(node.matrixWorld)
+              .decompose(copy.position, copy.quaternion, copy.scale);
+            copy.castShadow = copy.receiveShadow = true;
+            (z > 6 ? behind : beside).add(copy);
+          }
         });
       }),
     );
+    if (!this.gone) this.group.add(joinStill(beside), joinStill(behind));
   }
 
   /** Brass, spotting scopes, rifle cases, used sheets, a sign: small shapes made here. */
   private still(): void {
+    const still = new THREE.Group();
     let seed = 5;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const brass = new THREE.InstancedMesh(
@@ -294,7 +298,7 @@ export class RangeLife {
       brass.setMatrixAt(i, m);
     }
     brass.receiveShadow = true;
-    this.group.add(brass);
+    still.add(brass);
 
     const dark = new THREE.MeshStandardMaterial({ color: "#1f2223", roughness: 0.55, metalness: 0.2 });
     const tube = new THREE.MeshStandardMaterial({ color: "#3c4238", roughness: 0.5 });
@@ -332,7 +336,7 @@ export class RangeLife {
       }
       box.position.set(x, 0.085, z);
       box.rotation.y = turn;
-      this.group.add(box);
+      still.add(box);
     }
 
     // Shot sheets leaning on the crates and the end bench.
@@ -341,7 +345,7 @@ export class RangeLife {
       const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.594), used);
       sheet.position.set(x, 0.3, z);
       sheet.rotation.set(-0.22, turn, 0, "YXZ");
-      this.group.add(sheet);
+      still.add(sheet);
     }
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(1.5, 0.4),
@@ -349,10 +353,13 @@ export class RangeLife {
     );
     sign.position.set(-8.4, 2.1, 3.42);
     sign.rotation.y = Math.PI;
-    this.group.add(sign);
-    this.group.traverse((node) => {
+    still.add(sign);
+    still.traverse((node) => {
       if (node instanceof THREE.Mesh && node !== brass) node.castShadow = node.receiveShadow = true;
     });
+    joinStill(still);
+    for (const spot of this.onTripods) joinStill(spot);
+    this.group.add(still);
   }
 }
 

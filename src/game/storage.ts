@@ -22,7 +22,7 @@ export function loadState(): SavedState {
       targetId: parsed.laneTargets ? parsed.targetId : "mishen4",
       laneTargets: parsed.laneTargets ?? {},
       earPro: parsed.earPro === "passive" || parsed.earPro === "electronic" ? parsed.earPro : "off",
-      lastRange: Number.isFinite(parsed.lastRange?.distanceM) ? parsed.lastRange : null,
+      lastRange: wholeRange(parsed.lastRange) ? parsed.lastRange : null,
       volume: Number.isFinite(parsed.volume) ? parsed.volume : 0.8,
       colorblind: Boolean(parsed.colorblind),
       reticleStyle: parsed.reticleStyle === "factory" ? "factory" : "scale",
@@ -121,4 +121,10 @@ export function freshState(): SavedState {
     lessonsDone: [],
     dope: [],
   };
+}
+
+/** A half-written range state would put the camera nowhere. Every number has to be there. */
+function wholeRange(range: SavedState["lastRange"] | undefined): boolean {
+  if (!range) return false;
+  return [range.distanceM, range.mag, range.elevClicks, range.windClicks, range.windMps, range.windClock].every(Number.isFinite);
 }

@@ -4,6 +4,7 @@
  */
 
 import * as THREE from "three";
+import { joinStill } from "./batch";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -54,12 +55,16 @@ export class Person {
       if (!(node instanceof THREE.Mesh)) return;
       node.castShadow = true;
       node.receiveShadow = true;
-      // A posed body leaves the box measured in the rest pose.
-      node.frustumCulled = false;
       for (const material of [node.material].flat() as THREE.MeshStandardMaterial[]) material.envMapIntensity = 0.7;
     });
     // The rest pose looks level along +Z. Remember that in the head's own frame.
     this.root.updateWorldMatrix(true, true);
+    // A posed body leaves the ball measured in the rest pose, so it gets a much bigger one.
+    model.traverse((node) => {
+      if (!(node instanceof THREE.SkinnedMesh)) return;
+      node.computeBoundingSphere();
+      node.boundingSphere!.radius *= 2;
+    });
     const head = this.bone("Head").getWorldQuaternion(new THREE.Quaternion()).invert();
     this.gaze.applyQuaternion(head);
     this.crown.applyQuaternion(head);
@@ -472,6 +477,7 @@ export function headGear(person: Person, options: { cap?: string; muffs?: string
   gear.traverse((node) => {
     if (node instanceof THREE.Mesh) node.castShadow = true;
   });
+  joinStill(gear);
   person.root.add(gear);
   gear.updateWorldMatrix(true, true);
   person.bone("Head").attach(gear);

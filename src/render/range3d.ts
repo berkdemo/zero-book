@@ -10,6 +10,7 @@ import { AIM_Y, buildRange, groundHeight, isSteel, type EnvHandles } from "./ran
 import type { Position } from "../data/schema";
 import { Hills } from "./hills";
 import { GRADE_GLSL, Post } from "./post";
+import { LAYER, type Sight } from "./plants";
 import { SunShadows } from "./shadows";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { STILL, type BodyState } from "./people";
@@ -199,6 +200,9 @@ export class RangeWorld {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.wide.layers.enable(LAYER.wide);
+    this.scope.layers.enable(LAYER.glass);
+    this.spotter.layers.enable(LAYER.spotter);
     this.applyQuality("high");
     const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(this.renderer);
     this.models = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
@@ -261,7 +265,9 @@ export class RangeWorld {
     const at = this.canvas.getBoundingClientRect();
     const left = box.left - at.left;
     const bottom = at.bottom - box.bottom;
-    this.shadows?.fit(this.spotter, back);
+    // It looks at the target too, so the shadows of the glass fit it as they are.
+    this.shadows?.fit("glass", this.placeScope(), view.distanceM, this.glassPace());
+    this.listPlants(LAYER.spotter, this.spotter, box.height);
     this.renderer.setViewport(left, bottom, box.width, box.height);
     this.renderer.setScissor(left, bottom, box.width, box.height);
     this.renderer.setScissorTest(true);
@@ -446,9 +452,73 @@ export class RangeWorld {
       this.life.tick(dt, t, this.body);
     }
     this.lastTick = t;
-    // Drawing behind the loading screen only slows the downloads down. The first ready frame builds the shaders unseen.
+    // Drawing behind the loading screen only slows the downloads down.
     if (!this.progress().ready) return;
+    this.paint(w, h, scoped);
+  }
+
+  /** Lists what one camera can see, again only when it has turned, moved or zoomed past the spare room of the last list. */
+  private listed = new Map<number, Sight & { version: number }>();
+  private listPlants(layer: number, camera: THREE.PerspectiveCamera, lines: number): void {
+    if (!this.env) return;
+    camera.updateMatrixWorld();
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const half = Math.atan(tan * Math.hypot(1, camera.aspect));
+    const eye = camera.getWorldPosition(new THREE.Vector3());
+    const forward = camera.getWorldDirection(new THREE.Vector3());
+    const pixels = lines / 2 / tan;
+    const { version } = this.env.plants;
+    const had = this.listed.get(layer);
+    if (
+      had && had.version === version && had.eye.distanceTo(eye) < 0.8 && forward.angleTo(had.forward) + half <= had.half &&
+      pixels < had.pixels * 1.25 && pixels > had.pixels * 0.6
+    ) return;
+    const sight = { eye, forward, half: half * 1.3 + 0.02, pixels };
+    this.env.plants.look(layer, sight);
+    this.listed.set(layer, { ...sight, version });
+  }
+
+  /** After how many pictures each shadow slice is redrawn. People and the rifle move beside the bench, a struck plate at the target. */
+  private widePace(): number[] {
+    const n = this.shadows!.cascades;
+    return n >= 4 ? [1, 3, 9, 0] : n === 3 ? [1, 6, 0] : [1, 0];
+  }
+
+  private glassPace(): number[] {
+    if (!this.env?.swinging()) return [];
+    return this.shadows?.cascades === 2 ? [1, 0] : [0, 1, 0, 0];
+  }
+
+  /** The surround of the glass is out of focus. A fast or a struggling machine draws it less often. */
+  private surround = { due: 0, key: "" };
+  private surroundDue(key: string): boolean {
+    const every = this.resolution < 0.9 ? 3 : this.budget.target > 70 ? 2 : 1;
+    if (key === this.surround.key && --this.surround.due > 0) return false;
+    this.surround = { due: every, key };
+    return true;
+  }
+
+  private shadeKey = "";
+  /** Pictures drawn since the start, for the start-up check of the app. */
+  pictures = 0;
+  private paint(w: number, h: number, scoped: boolean): void {
+    if (!this.renderer || !this.env) return;
     this.renderer.info.reset();
+    this.pictures++;
+    // A model that came late, a new lane or new plants: all shadows once more.
+    const { version } = this.env.plants;
+    const shadeKey = [traffic.done, version, this.view.distanceM, this.view.paperKind, this.lifeKey, this.life?.settled].join();
+    if (shadeKey !== this.shadeKey) this.shadows?.refresh();
+    this.shadeKey = shadeKey;
+    const spotting = Boolean(this.spotting);
+    if (!scoped) this.surround.key = "";
+    if (!scoped || this.surroundDue([w, h, this.renderer.getPixelRatio(), version, spotting].join())) this.drawWide(w, h, scoped);
+    if (scoped) this.paintScopeCircle(w, h);
+    this.drawSpotter();
+  }
+
+  private drawWide(w: number, h: number, scoped: boolean): void {
+    if (!this.renderer || !this.env) return;
 
     this.wide.fov = this.watching ? 46 : this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
@@ -483,22 +553,17 @@ export class RangeWorld {
     this.fx.tick(this.seconds());
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, w, h);
-    this.shadows?.adopt();
-    this.shadows?.fit(this.wide, null);
+    const pr = this.renderer.getPixelRatio();
+    this.listPlants(LAYER.wide, this.wide, h * pr * (scoped ? 0.5 : 1));
+    if (this.shadows) this.shadows.fit("wide", this.wide, null, this.widePace());
     if (this.post) {
-      const pr = this.renderer.getPixelRatio();
       this.post.render(this.scene, this.wide, w * pr, h * pr, { scoped, focusM: this.view.laneView && !this.watching ? 2.7 : 40 });
     } else this.renderer.render(this.scene, this.wide);
 
-    if (!scoped) {
-      this.drawSpotter();
-      return;
-    }
+  }
 
-    const radius = Math.min(w, h) * SCOPE_RADIUS;
-    const size = radius * 2;
-    const x = (w - size) / 2;
-    const y = (h - size) / 2;
+  /** Point the glass camera where the rifle points. */
+  private placeScope(): THREE.PerspectiveCamera {
     this.scope.fov = this.fovDeg();
     this.scope.aspect = 1;
     this.scope.near = 0.6;
@@ -507,15 +572,14 @@ export class RangeWorld {
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
     this.scope.position.set(this.view.eyeOffsetM, SCOPE_Y, -SCOPE_AHEAD_M);
     // Zero aim is the paper centre. Everything else is where the player points the rifle.
-    const paperY = this.env.active.position.y + AIM_Y;
+    const paperY = (this.env?.active.position.y ?? 0) + AIM_Y;
     const reach = this.eyeToTargetM();
     this.scope.lookAt(
       Math.tan(this.aimYaw) * reach,
       paperY + Math.tan(this.aimPitch) * reach,
       -this.view.distanceM,
     );
-    this.paintScopeCircle(x, y, size);
-    this.drawSpotter();
+    return this.scope;
   }
 
   pointerToTarget(clientX: number, clientY: number): { xM: number; yM: number } | null {
@@ -547,8 +611,12 @@ export class RangeWorld {
   }
 
   /** Draw the magnified lane as a circle so the range stays visible around the glass. */
-  private paintScopeCircle(x: number, y: number, size: number): void {
+  private paintScopeCircle(w: number, h: number): void {
     if (!this.renderer) return;
+    const size = Math.min(w, h) * SCOPE_RADIUS * 2;
+    const x = (w - size) / 2;
+    const y = (h - size) / 2;
+    this.placeScope();
     const pixelRatio = this.renderer.getPixelRatio();
     const rtSize = Math.max(2, Math.round(size * pixelRatio));
     if (!this.scopeTarget || this.scopeTarget.width !== rtSize) {
@@ -576,7 +644,8 @@ export class RangeWorld {
       fog.far = this.view.distanceM + 7000;
     }
     this.scope.updateMatrixWorld();
-    this.shadows?.fit(this.scope, this.view.distanceM);
+    this.listPlants(LAYER.glass, this.scope, rtSize);
+    this.shadows?.fit("glass", this.scope, this.view.distanceM, this.glassPace());
     this.renderer.setRenderTarget(this.scopeTarget);
     this.renderer.setScissorTest(false);
     this.renderer.render(this.scene, this.scope);
@@ -588,8 +657,6 @@ export class RangeWorld {
     if (this.rifle) this.rifle.visible = true;
     if (this.life) this.life.group.visible = true;
 
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
     if (!this.scopeDisc) {
       const material = new THREE.MeshBasicMaterial({
         map: this.scopeTarget.texture,
@@ -632,7 +699,6 @@ export class RangeWorld {
     this.shimmer.uShimmerDrift.value -= cross * 1.6 * dt;
     const discMat = this.scopeDisc.material as THREE.MeshBasicMaterial;
     discMat.map = this.scopeTarget.texture;
-    discMat.needsUpdate = true;
     this.scopeDisc.scale.set(size / 2, size / 2, 1);
     this.scopeDisc.position.set(x + size / 2 - w / 2, h / 2 - (y + size / 2), 0);
     this.scopeBlitCam.left = -w / 2;
@@ -658,6 +724,8 @@ export class RangeWorld {
     this.scopeTarget?.dispose();
     this.scopeTarget = null;
     this.buildShadows();
+    // Another preset means other shaders. They are built behind the loading screen too.
+    this.built = false;
   }
 
   private setResolution(): void {
@@ -750,7 +818,7 @@ export class RangeWorld {
   private buildShadows(): void {
     this.shadows?.dispose();
     const q = QUALITY[this.view.quality ?? "high"];
-    this.shadows = q.cascades ? new SunShadows(this.scene, this.wide, q.cascades, q.shadowMap) : null;
+    this.shadows = q.cascades ? new SunShadows(this.scene, q.cascades, q.shadowMap, (layer, box, sharp) => this.env?.plants.cast(layer, box, sharp)) : null;
     this.lightSun();
   }
 
@@ -774,6 +842,11 @@ export class RangeWorld {
     this.buildShadows();
     this.env?.dispose();
     this.env = buildRange(map, this.models, this.view.quality ?? "high");
+    this.listed.clear();
+    this.ready = false;
+    this.share = 0;
+    this.openedAt = performance.now();
+    this.built = false;
     this.scene.add(this.env.root, this.fx.mesh, this.bullet);
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
@@ -864,11 +937,32 @@ export class RangeWorld {
   }
 
   private built: false | "busy" | "done" = false;
+  private buildRun = 0;
   /** Builds every shader behind the loading screen, so the first look around does not stutter. */
   private buildShaders(): void {
     this.built = "busy";
-    const done = () => (this.built = "done");
-    this.renderer!.compileAsync(this.scene, this.wide).then(done, done);
+    const renderer = this.renderer!;
+    const run = ++this.buildRun;
+    const w = Math.max(2, this.canvas.clientWidth);
+    const h = Math.max(2, this.canvas.clientHeight);
+    const done = () => {
+      if (run !== this.buildRun || this.built === "done") return;
+      // One picture of each kind, still unseen: it fills the shadow maps and sends the textures to the card.
+      this.paint(w, h, false);
+      this.paint(w, h, true);
+      this.built = "done";
+    };
+    this.placeScope();
+    this.listPlants(LAYER.wide, this.wide, h);
+    this.listPlants(LAYER.glass, this.scope, h);
+    this.shadows?.fit("wide", this.wide, null, []);
+    // A shader depends on where it draws. Everything goes to an HDR target except the wide view of the plain path.
+    const hdr = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    renderer.setRenderTarget(hdr);
+    const jobs = [renderer.compileAsync(this.scene, this.wide)];
+    renderer.setRenderTarget(null);
+    if (!this.post) jobs.push(renderer.compileAsync(this.scene, this.wide));
+    Promise.all(jobs).then(done, done).finally(() => hdr.dispose());
     // A driver that never answers must not hold the range back.
     window.setTimeout(done, 15000);
   }

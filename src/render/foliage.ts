@@ -1,7 +1,8 @@
-/** Grass, trees and rock for the outdoor ranges. Instanced in ground cells so each camera only draws what it sees. */
+/** Where grass, trees and rock stand on the outdoor ranges, and how they look. Listing them per camera is in plants.ts. */
 
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Planting, thinCards, type PlantPart, type ShadeBox, type Sight } from "./plants";
 
 export type FoliageQuality = "low" | "medium" | "high" | "ultra";
 
@@ -25,12 +26,6 @@ interface Spot {
   /** Extra vertical squash. Mown grass beside the lane is short. */
   tall: number;
   tint: THREE.Color;
-}
-
-interface Part {
-  geometry: THREE.BufferGeometry;
-  material: THREE.Material;
-  matrix: THREE.Matrix4;
 }
 
 const windUniforms = {
@@ -84,15 +79,15 @@ function growPlant(material: THREE.Material, grass: boolean, leaf: boolean): voi
   material.customProgramCacheKey = () => `zb-plant-${grass}-${leaf}`;
 }
 
-const modelCache = new Map<string, Promise<Part[]>>();
+const modelCache = new Map<string, Promise<PlantPart[]>>();
 
-function loadModel(loader: GLTFLoader, name: string): Promise<Part[]> {
+function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
   const url = `./__cursor/assets/range/models/${name}.glb`;
   let hit = modelCache.get(url);
   if (!hit) {
     hit = loader.loadAsync(url).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
-      const parts: Part[] = [];
+      const parts: PlantPart[] = [];
       gltf.scene.traverse((node) => {
         if (!(node instanceof THREE.Mesh) || /autumn/.test(node.name)) return;
         const material = node.material as THREE.MeshStandardMaterial;
@@ -132,11 +127,39 @@ function patchiness(x: number, z: number, size: number): number {
   return 0.5 + 0.25 * (a + b);
 }
 
-const CELL_M = 28;
+/** Smallest radius in pixels for the near, middle and far model. Below the last one the plant is left out. */
+const STEPS = { grass: [90, 28, 8], tree: [330, 48, 0], rock: [90, 5] };
+const DETAIL: Record<FoliageQuality, number> = { low: 0.4, medium: 0.7, high: 1, ultra: 1.6 };
+
+/** Three looks of one plant: the near model, the far model, and the far model with fewer, larger leaves. */
+async function loadLevels(loader: GLTFLoader, name: string, far: boolean): Promise<PlantPart[][]> {
+  const [near, middle] = await Promise.all([loadModel(loader, `${name}_1`), far ? loadModel(loader, `${name}_2`) : []]);
+  if (!far) return [near];
+  if (/boulder/.test(name)) return [near, middle];
+  return [near, middle, thinned(name, middle)];
+}
+
+const thinCache = new Map<string, PlantPart[]>();
+function thinned(name: string, parts: PlantPart[]): PlantPart[] {
+  let thin = thinCache.get(name);
+  if (thin) return thin;
+  thin = parts.flatMap((part) => {
+    const triangles = part.geometry.index!.count / 3;
+    if (triangles < 60) return [part];
+    if (part.material.side === THREE.DoubleSide) return [{ ...part, geometry: thinCards(part.geometry, 5, 2) }];
+    // Of the wood, the trunk is enough. The small limbs are inside the crown.
+    return triangles < 400 ? [part] : [{ ...part, geometry: thinCards(part.geometry, 4, 1) }];
+  });
+  thinCache.set(name, thin);
+  return thin;
+}
 
 export class Foliage {
   private readonly fixed = new THREE.Group();
   private readonly byTarget = new THREE.Group();
+  private plantings = new Map<THREE.Group, Planting[]>([[this.fixed, []], [this.byTarget, []]]);
+  /** Grows with every plant that arrives or leaves, so old lists and shadows are redone. */
+  version = 0;
   private disposed = false;
   private distanceM = 0;
   private targetBuild = 0;
@@ -166,6 +189,18 @@ export class Foliage {
     windUniforms.uWindPush.value.set(-Math.sin(from) * push, Math.cos(from) * push);
   }
 
+  private each(visit: (planting: Planting) => void): void {
+    for (const list of this.plantings.values()) list.forEach(visit);
+  }
+
+  look(layer: number, sight: Sight): void {
+    this.each((planting) => planting.look(layer, sight, DETAIL[this.opt.quality]));
+  }
+
+  cast(layer: number, box: ShadeBox, sharp: boolean): void {
+    this.each((planting) => planting.cast(layer, box, sharp));
+  }
+
   /** Grass, backstop cover and a treeline that belong to the lane in use. */
   setDistance(distanceM: number): void {
     if (distanceM === this.distanceM) return;
@@ -177,14 +212,12 @@ export class Foliage {
     const { groundHeight, bermHeight, bermOffsetM } = this.opt;
 
     if (distanceM > 130) {
-      const near: Spot[] = [];
-      const far: Spot[] = [];
+      const field: Spot[] = [];
       this.grid(rnd, -18, 18, -distanceM - 60, -distanceM + 26, 2.2, (x, z) => {
         const spot = this.grass(rnd, x, z, 1.05);
-        if (spot) (Math.abs(x) < 6 && Math.abs(z + distanceM) < 9 ? near : far).push(spot);
+        if (spot) field.push(spot);
       });
-      this.plant(this.byTarget, "meadow-grass-patch_1", near, live);
-      this.plant(this.byTarget, "meadow-grass-patch_2", far, live);
+      this.plant(this.byTarget, "meadow-grass-patch", field, live);
     }
 
     const bank: Spot[] = [];
@@ -195,7 +228,7 @@ export class Foliage {
       if (y < groundHeight(x, bankZ + z)) return;
       bank.push({ ...this.spot(rnd, x, bankZ + z, 0.8 + rnd() * 0.3), y: y - 0.05, tall: 0.6 });
     });
-    this.plant(this.byTarget, "meadow-grass-patch_2", bank, live);
+    this.plant(this.byTarget, "meadow-grass-patch", bank, live);
 
     // The skyline behind the paper. Trees stand well past the backstop so the target stays in open light.
     const crowns: Spot[][] = [[], [], []];
@@ -210,9 +243,9 @@ export class Foliage {
       crowns[Math.floor(rnd() * 2.4)].push(this.spot(rnd, x, -distanceM - 150 - rnd() * 70, 0.55 + rnd() * 0.4));
     }
     const names = this.treeNames();
-    this.plant(this.byTarget, `${names[0]}_2`, crowns[0], live);
-    this.plant(this.byTarget, `${names[1]}_2`, crowns[1], live);
-    this.plant(this.byTarget, "hazel-shrub_2", crowns[2], live);
+    this.plant(this.byTarget, names[0], crowns[0], live);
+    this.plant(this.byTarget, names[1], crowns[1], live);
+    this.plant(this.byTarget, "hazel-shrub", crowns[2], live);
   }
 
   private treeNames(): [string, string, string] {
@@ -225,12 +258,11 @@ export class Foliage {
     const rnd = seeded(dry ? 11 : 29);
     const thin = quality === "low" ? 0.14 : quality === "medium" ? 0.65 : 1;
 
-    const close: Spot[] = [];
     const field: Spot[] = [];
     this.grid(rnd, -24, 24, -32, 9, 1.75, (x, z) => {
       if (rnd() > thin) return;
       const spot = this.grass(rnd, x, z, 1);
-      if (spot) (Math.hypot(x, z) < 15 ? close : field).push(spot);
+      if (spot) field.push(spot);
     });
     this.grid(rnd, -32, 32, -150, -32, 2.15, (x, z) => {
       if (rnd() > thin * (0.55 + patchiness(x, z, 9) * 0.6)) return;
@@ -247,12 +279,10 @@ export class Foliage {
       const spot = this.grass(rnd, x, z, 2.3);
       if (spot) field.push(spot);
     });
-    this.plant(this.fixed, "meadow-grass-patch_1", close, live);
-    this.plant(this.fixed, "meadow-grass-patch_2", field, live);
+    this.plant(this.fixed, "meadow-grass-patch", field, live);
 
     // Loose tufts break up the even height of the patches.
     const tufts: Spot[] = [];
-    const farTufts: Spot[] = [];
     for (let i = 0; i < 900 * thin; i++) {
       const side = rnd() < 0.5 ? -1 : 1;
       const x = side * (1.5 + rnd() ** 1.4 * 30);
@@ -260,22 +290,19 @@ export class Foliage {
       const spot = this.grass(rnd, x, z, 0.9 + rnd() * 0.5);
       if (!spot) continue;
       spot.tall = Math.abs(x) < 3.4 ? 0.55 : 1;
-      (Math.hypot(x, z) < 16 ? tufts : farTufts).push(spot);
+      // The green clump's far model is a dark card. The meadow patches already cover that ground.
+      if (dry || Math.hypot(x, z) < 16) tufts.push(spot);
     }
-    const tuft = dry ? "grazed-grass-tussock" : "grass-clump";
-    this.plant(this.fixed, `${tuft}_1`, tufts, live);
-    // The green clump's far model is a dark card. The meadow patches already cover that ground.
-    if (dry) this.plant(this.fixed, `${tuft}_2`, farTufts, live);
+    this.plant(this.fixed, dry ? "grazed-grass-tussock" : "grass-clump", tufts, live, dry);
 
     // Trees gather in groups on the flanks. Nothing stands in the lane at any distance.
     const names = this.treeNames();
-    const nearTrees: Spot[][] = [[], [], [], []];
-    const farTrees: Spot[][] = [[], [], [], []];
+    const trees: Spot[][] = [[], [], [], []];
     const tree = (x: number, z: number, big = 1) => {
       const pick = rnd();
       const kind = pick < 0.38 ? 0 : pick < 0.68 ? 1 : pick < 0.78 ? 2 : 3;
       const scale = (kind === 2 ? 0.45 : kind === 1 && dry ? 1.25 : dry ? 0.95 : 0.6) * (0.8 + rnd() * 0.5) * big;
-      (Math.hypot(x, z) < 85 ? nearTrees : farTrees)[kind].push(this.spot(rnd, x, z, scale));
+      trees[kind].push(this.spot(rnd, x, z, scale));
     };
     this.grid(rnd, -210, 210, -430, 30, 15, (x, z) => {
       const ax = Math.abs(x);
@@ -288,10 +315,7 @@ export class Foliage {
       if (rnd() < 0.5) tree(x + 9, z - 6, 1.2);
     });
     if (!dry) for (let x = -90; x <= 90; x += 7) tree(x + rnd() * 5, -470 - rnd() * 50, 1.4);
-    [...names, "hazel-shrub"].forEach((name, i) => {
-      this.plant(this.fixed, `${name}_1`, nearTrees[i], live);
-      this.plant(this.fixed, `${name}_2`, farTrees[i], live);
-    });
+    [...names, "hazel-shrub"].forEach((name, i) => this.plant(this.fixed, name, trees[i], live));
 
     const rocks: Spot[][] = [[], [], []];
     for (let i = 0; i < 70; i++) {
@@ -303,10 +327,7 @@ export class Foliage {
       spot.tint.setScalar(0.85 + rnd() * 0.2);
       rocks[i % 3].push(spot);
     }
-    ["limestone-boulder-large", "limestone-boulder-medium", "limestone-boulder-small"].forEach((name, i) => {
-      this.plant(this.fixed, `${name}_1`, rocks[i].filter((s) => s.z > -60), live);
-      this.plant(this.fixed, `${name}_2`, rocks[i].filter((s) => s.z <= -60), live);
-    });
+    ["limestone-boulder-large", "limestone-boulder-medium", "limestone-boulder-small"].forEach((name, i) => this.plant(this.fixed, name, rocks[i], live));
   }
 
   private grid(
@@ -351,49 +372,31 @@ export class Foliage {
     return spot;
   }
 
-  private plant(parent: THREE.Group, model: string, spots: Spot[], live: () => boolean): void {
+  private plant(parent: THREE.Group, model: string, spots: Spot[], live: () => boolean, far = true): void {
     if (!spots.length) return;
-    loadModel(this.loader, model)
-      .then((parts) => {
+    loadLevels(this.loader, model, far)
+      .then((levels) => {
         if (!live()) return;
-        const cells = new Map<string, Spot[]>();
-        for (const spot of spots) {
-          // Far cells are bigger. There are few plants out there and draw calls cost more than culling saves.
-          const size = spot.z < -430 ? CELL_M * 6 : /grass|tuss/.test(model) ? CELL_M : CELL_M * 2;
-          const key = `${Math.floor(spot.x / size)}:${Math.floor(spot.z / size)}:${size}`;
-          const cell = cells.get(key);
-          if (cell) cell.push(spot);
-          else cells.set(key, [spot]);
-        }
-        const place = new THREE.Matrix4();
+        const kind = /grass|tuss/.test(model) ? "grass" : /boulder/.test(model) ? "rock" : "tree";
         const turn = new THREE.Quaternion();
         const up = new THREE.Vector3(0, 1, 0);
-        const at = new THREE.Vector3();
-        const size = new THREE.Vector3();
-        for (const cell of cells.values()) {
-          for (const part of parts) {
-            const mesh = new THREE.InstancedMesh(part.geometry, part.material, cell.length);
-            cell.forEach((s, i) => {
-              place.compose(at.set(s.x, s.y, s.z), turn.setFromAxisAngle(up, s.turn), size.set(s.scale, s.scale * s.tall, s.scale));
-              mesh.setMatrixAt(i, place.multiply(part.matrix));
-              mesh.setColorAt(i, s.tint);
-            });
-            mesh.receiveShadow = true;
-            // Grass shades itself in its own colours. Only the best preset spends shadow maps on it.
-            mesh.castShadow = !/grass|tuss/.test(model) || (this.opt.quality === "ultra" && model.endsWith("_1"));
-            mesh.computeBoundingSphere();
-            parent.add(mesh);
-          }
-        }
+        const matrices = spots.map((s) =>
+          new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y, s.z), turn.setFromAxisAngle(up, s.turn), new THREE.Vector3(s.scale, s.scale * s.tall, s.scale)),
+        );
+        // Grass shades itself in its own colours. Only the best preset spends shadow maps on it.
+        const caster = kind !== "grass" ? { sharp: 1, coarse: levels.length - 1 } : this.opt.quality === "ultra" ? { sharp: Math.min(1, levels.length - 1), coarse: levels.length - 1 } : null;
+        const steps = STEPS[kind].slice(0, levels.length);
+        if (levels.length === 1) steps[0] = STEPS[kind][1];
+        this.plantings.get(parent)!.push(new Planting(parent, levels, matrices, spots.map((s) => s.tint), steps, caster));
+        this.version++;
       })
       .catch((err) => console.warn(`Range plant ${model} did not load. Run npm run assets.`, err));
   }
 
   private clear(group: THREE.Group): void {
-    for (const child of [...group.children]) {
-      group.remove(child);
-      // Geometry and material belong to the model cache. Only the instance buffers are ours.
-      if (child instanceof THREE.InstancedMesh) child.dispose();
-    }
+    const list = this.plantings.get(group)!;
+    list.forEach((planting) => planting.dispose());
+    list.length = 0;
+    this.version++;
   }
 }

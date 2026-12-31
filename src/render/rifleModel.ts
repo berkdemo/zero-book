@@ -4,6 +4,7 @@
  */
 
 import * as THREE from "three";
+import { joinStill } from "./batch";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 const SIGHT_HEIGHT_M = 0.07;
@@ -20,13 +21,14 @@ export const BORE_ABOVE_FEET_M = LEG_M + 0.024;
 export function loadRifleModel(loader: GLTFLoader): Promise<THREE.Group> {
   return loader.loadAsync("./__cursor/assets/range/models/carbine.glb").then((gltf) => {
     const rifle = new THREE.Group();
-    rifle.add(seatCarbine(gltf.scene), scope(), suppressor(), bipod());
+    const carbine = seatCarbine(gltf.scene);
+    rifle.add(carbine, scope(), suppressor(), bipod());
     rifle.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       node.castShadow = true;
       node.receiveShadow = true;
     });
-    return rifle;
+    return joinStill(rifle, (node) => node === carbine);
   });
 }
 
