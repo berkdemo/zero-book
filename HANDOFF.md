@@ -6,6 +6,15 @@ Branch: `claude/focused-ptolemy-v6zn6b`, continued from `cursor/zero-book-mvp-62
 
 Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. Run `npm run assets` to download them (about 60 MB, pinned by sha256) before the range can load, and `publish-app` uploads that folder separately.
 
+## Latest state
+
+- The title screen is `src/titleScreen.ts`. It draws the live range behind the menu; the range stays loaded when the player starts to shoot.
+- `server/` holds the API (accounts, saves, boards, clubs, duels, counts, test payments). It is **not online**. See `server/README.md`.
+- `docs/ACCURACY.md` compares the solver with ten published loads. `docs/legal/`, `docs/PARTNERS.md` and `landing/` are drafts.
+- `PROGRESS.md` holds every list. The 1546-task backlog is marked for Phase 0 only.
+- The range campaign is not built. Its old "later" line is gone from the title; `src/data/campaigns.ts` is unused.
+- Next: finish marking Phase 0, then Phase 1 onward. Unreal and animation wait for the owner.
+
 ## Project goal and target user
 
 Zero Book is a rifle-zeroing trainer. The owner is a sport shooter. An instructor zeroed his Springfield Armory Saint at 50 m. At 100 m he did not understand the click math, chased left-right misses, and ruined the zero. The product teaches zeroing and distance changes with the real gear he owns, first for his own practice, later for a US market (iOS, Android, then Steam).

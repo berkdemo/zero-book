@@ -147,3 +147,25 @@ Open: F11 (live weather), left out for now.
 | 47, 49 | open | Need real instructors and testers. The feedback form is ready. |
 | 48 | part | landing/index.html. No trailer: it has to be filmed on a real Mac. |
 | 50 | part | Written and handed to the owner, not kept in this public repository. KPI figures do not exist before there are players. |
+
+## 1546-task backlog
+
+Read in full. Only Phase 0 has been marked number by number so far. The other phases hold much that already exists in the game, but nobody has checked them against their own wording yet, so they are not marked.
+
+### Phase 0
+
+| Tasks | State | Note |
+|---|---|---|
+| 8, 61, 64, 68, 69, 73, 76, 77, 81, 84–86, 88, 89 | already there, not rechecked against the wording | Covered by earlier work and its tests; the exact numbers in the tasks were not measured again. |
+| 23, 25, 26, 30–32, 34–38, 43, 51–56 | done | New title screen over the live range: own rifle on the bench, wordmark, menu, quick start, guest summary, language, mute, news. `e2e/title.cjs` checks five desktop sizes, two phone widths, the keyboard and the way back. First launch opens the bench itself instead of the Academy. |
+| 28, 29 | done, not measured | 26 second loop, one degree of mouse parallax, both off with reduced motion. |
+| 33 | part | Continue returns to the last lesson, stage or range with distance and turrets. An unfinished group is not kept. |
+| 39, 40 | done | Today's course with the best score. Together needs no server, and the menu says so. |
+| 41, 42 | open | No music. A track has to be chosen by ear. |
+| 44 | open | No menu sounds. |
+| 57 | part | Without WebGL the menu works on a plain ground, without a still picture. |
+| 60 | open | No side-by-side with Ballastic was made. |
+| 74, 75 | done | An unreadable save is set aside and told; a full disk is told with a way to save a file. The full-disk case has no browser test. |
+| 79, 92 | done | Unknown addresses open the title. A page that breaks offers reload and main menu; the last has no browser test. |
+| 90 | open | A lost graphics context is not handled by our own code or tested. |
+| 1–7, 9–22, 24, 27, 45–50, 58, 59, 62, 63, 65–67, 70–72, 78, 80, 82, 83, 87, 91, 93, 94 | not marked yet | To be checked one by one. |
