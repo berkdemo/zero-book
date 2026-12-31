@@ -2,20 +2,30 @@
 
 ## Sound
 
-Every range sound in this build is original procedural synthesis with the Web Audio API. No third-party recordings, sample packs, or commercial libraries are bundled.
+The recordings are CC0 (public domain) from freesound.org. `npm run assets` downloads them; the app cuts the pieces it needs at load. Author names are given as thanks, not because the licence asks for it.
 
-The layers are:
+| Used for | Recording | Author |
+| --- | --- | --- |
+| Own rifle, bare muzzle | [AR15 rifle shot](https://freesound.org/s/427596/) | michorvath |
+| .223 on other lanes | [AR15 rifle shot from 50 yards away](https://freesound.org/s/427597/) | michorvath |
+| Own rifle, suppressed thump | [Assault rifle suppressor gunshot](https://freesound.org/s/539141/) | SubwaySandwitch420 |
+| Supersonic crack | [Bullet Crack](https://freesound.org/s/386854/) | morganpurkis |
+| .308 | [308. calliber gun shots](https://freesound.org/s/764954/) | Christian.Combrinck |
+| .22 LR | [A ruger 10/22LR rifle being shot further away](https://freesound.org/s/723532/) | serøutōnin--deprivəd |
+| 9 mm | [9mm pistol shot](https://freesound.org/s/427592/) | michorvath |
+| 12 gauge | [Mossberg 500A - 1 shot and pump](https://freesound.org/s/159710/) | AnthonyChan0 |
+| Bolt carrier | [AR15 Various Sounds](https://freesound.org/s/263513/) | wadaltmon |
+| Magazine and charging handle | [An M16 Rifle being reloaded while empty](https://freesound.org/s/725397/) | serøutōnin--deprivəd |
+| Brass | [Brass bullet shell casing drop onto concrete](https://freesound.org/s/210102/) | GrayJoy |
+| Steel | [Metal Plate Hit 5](https://freesound.org/s/784156/), [Metal Ping 192kHz 3](https://freesound.org/s/219026/) | loganzsound, JarredGibb |
+| Paper on its backer | [Cardboard_Small Impact_03](https://freesound.org/s/488000/) | BenDrain |
+| Dirt | [Single Rock hit Dirt](https://freesound.org/s/319222/) | worthahep88 |
+| Steps | [Footsteps outdoors gravel](https://freesound.org/s/505831/) | jedg |
+| People talking (Ukrainian) | [Ukrainian people chatting](https://freesound.org/s/424975/) | dersinnsspace |
+| Wind | [Open_field_winds_summer_ambience](https://freesound.org/s/523374/) | nickmaysoundmusic |
+| Birds | [Meadow in summer 1](https://freesound.org/s/729234/) | fi2lcallpeace |
 
-- muzzle blast, quieter but still a crack when the AFTactical S44 is mounted
-- supersonic bullet crack
-- paper, steel, and dirt impacts delayed by time of flight plus the return trip of sound
-- bolt carrier cycle and brass on the bench
-- turret clicks and magnification-ring friction
-- magazine insert and release
-- wind, distant shots, and birds
-- covered-line and tunnel reverberation
-
-Ear protection muffles the range. Electronic ear protection keeps the coach voice clearer than the gunfire, because the voice uses the browser speech engine and the gunfire uses the muffled audio bus.
+The turret clicks, the zoom ring and the field and roof reflections are generated in the browser. There is no synthetic voice on the range: the voice coach is off until it is switched on in Settings.
 
 ## Range
 

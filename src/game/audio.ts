@@ -1,16 +1,26 @@
 /**
- * Range audio, synthesised in the browser. No downloaded samples.
- * Timing uses the shot's time of flight and the local speed of sound.
+ * Range audio from real recordings, mixed with the Web Audio API.
+ * The recordings are CC0 (see CREDITS.md) and arrive with `npm run assets`. Timing uses the shot's
+ * time of flight and the local speed of sound.
+ *
+ * Levels. Real peaks at the shooter's ear are far beyond any speaker, so only the differences are kept.
+ * - .223 from a 16 in barrel, no suppressor: about 155 to 165 dB SPL peak.
+ * - .223 with a typical rifle suppressor: about 130 to 140 dB SPL peak. The supersonic crack stays.
+ * AFTactical publishes no dB figure for the S44, so this is the generic range, not a measured S44 value.
  */
 
 export type EarPro = "off" | "passive" | "electronic";
 export type ImpactKind = "paper" | "steel" | "dirt" | "none";
+export type Calibre = ".223" | ".308" | "9mm" | "12ga" | ".22lr";
 
 export interface AudioScene {
+  /** Roof over the line: short, strong reflections. Off: open field with a late, soft return. */
   indoor: boolean;
   tunnel: boolean;
   earPro: EarPro;
   windMps: number;
+  /** Master volume, 0 to 1. */
+  volume: number;
 }
 
 export interface ShotSound {
@@ -22,314 +32,448 @@ export interface ShotSound {
   impact: ImpactKind;
 }
 
-let ctx: AudioContext | null = null;
-let master: GainNode | null = null;
-let earFilter: BiquadFilterNode | null = null;
-let wet: GainNode | null = null;
-let dry: GainNode | null = null;
-let convolver: ConvolverNode | null = null;
-let ambienceOn = false;
-let scene: AudioScene = { indoor: true, tunnel: false, earPro: "off", windMps: 1.5 };
-let birdTimer = 0;
-let distantTimer = 0;
+export interface NeighbourShot {
+  calibre: Calibre;
+  /** Metres to the right of the shooter. Negative is left. */
+  x: number;
+  distanceM: number;
+}
+
+const UNSUPPRESSED_DB = 160;
+const SUPPRESSED_DB = 135;
+/** Bullet shock wave near the line. A suppressor does not touch it. */
+const CRACK_DB = 144;
+/** Typical peaks at one metre for the other guns on the line. */
+const CALIBRE_DB: Record<Calibre, number> = { ".223": 160, ".308": 163, "9mm": 157, "12ga": 158, ".22lr": 141 };
+
+export function dbToGain(db: number): number {
+  return Math.pow(10, db / 20);
+}
+
+/** Playback gain of the muzzle blast, the owner's bare .223 being 1. */
+export function blastGain(suppressed: boolean): number {
+  return dbToGain((suppressed ? SUPPRESSED_DB : UNSUPPRESSED_DB) - UNSUPPRESSED_DB);
+}
+
+/**
+ * Gain of someone else's shot. Falls with distance more slowly than the inverse law (17 rather than 20 dB
+ * per tenfold), because speakers cannot carry the real range and a shot 60 m away must still be heard.
+ */
+export function neighbourGain(calibre: Calibre, distanceM: number): number {
+  return dbToGain(CALIBRE_DB[calibre] - UNSUPPRESSED_DB - 17 * Math.log10(Math.max(1, distanceM)));
+}
 
 export function impactDelayS(timeOfFlightS: number, distanceM: number, speedOfSoundMps: number): number {
   return Math.max(0, timeOfFlightS + distanceM / Math.max(speedOfSoundMps, 280));
 }
 
-function audio(): AudioContext | null {
-  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  if (!ctx) {
-    ctx = new Ctor();
-    buildGraph(ctx);
+/** Pieces cut from the recordings at load. `at` lists start and end seconds of each take. */
+const CLIPS = {
+  rifle: { file: "ar15_close.mp3", at: [[0, 2.6]] },
+  rifleFar: { file: "ar15_50yd.mp3", at: [[0.4, 3.8]] },
+  suppressed: { file: "rifle_suppressed.mp3", at: [[0, 0.33]] },
+  crack: { file: "bullet_crack.mp3", at: [[0, 0.39]] },
+  r308: { file: "rifle_308.mp3", at: [[1.4, 3.8], [6.2, 8.45]] },
+  r22: { file: "rifle_22.mp3", at: [[0.55, 2.05], [3.25, 4.7], [6.1, 7.8]] },
+  pistol9: { file: "pistol_9mm.mp3", at: [[0, 1.66]] },
+  shotgun: { file: "shotgun_12ga.mp3", at: [[0, 1.2]] },
+  bolt: { file: "ar15_action.mp3", at: [[3.4, 3.95]] },
+  magOut: { file: "rifle_reload.mp3", at: [[0.4, 1.0]] },
+  magIn: { file: "rifle_reload.mp3", at: [[2.2, 2.9]] },
+  charge: { file: "rifle_reload.mp3", at: [[4.05, 5.1]] },
+  brass: { file: "brass_drop.mp3", at: [[0, 1.4], [2.25, 3.6], [4.0, 5.3], [5.35, 6.8], [7.55, 9.2]] },
+  plate: { file: "steel_plate.mp3", at: [[0, 0.61]] },
+  ping: { file: "steel_ping.mp3", at: [[0, 2.8]] },
+  paper: { file: "cardboard_hit.mp3", at: [[0, 0.3]] },
+  dirt: { file: "dirt_hit.mp3", at: [[0.2, 0.8]] },
+  steps: { file: "steps_gravel.mp3", at: [[3.1, 10.8]] },
+  chatter: { file: "chatter.mp3", at: [[0, 121]] },
+  wind: { file: "wind_field.mp3", at: [[0, 27.8]] },
+  birds: { file: "meadow_birds.mp3", at: [[0, 62]] },
+} satisfies Record<string, { file: string; at: number[][] }>;
+type ClipName = keyof typeof CLIPS;
+/** Beds keep their own start. Everything else is trimmed to its attack so timing stays exact. */
+const BEDS: ClipName[] = ["chatter", "wind", "birds", "steps"];
+
+const CALIBRE_CLIP: Record<Calibre, ClipName> = { ".223": "rifleFar", ".308": "r308", "9mm": "pistol9", "12ga": "shotgun", ".22lr": "r22" };
+
+const files = new Map<string, Promise<ArrayBuffer | null>>();
+function fetchFile(file: string): Promise<ArrayBuffer | null> {
+  let got = files.get(file);
+  if (!got) {
+    got = fetch(`./__cursor/assets/range/snd/${file}`)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null);
+    files.set(file, got);
   }
-  if (ctx.state === "suspended") void ctx.resume();
-  return ctx;
+  return got;
 }
 
-function buildGraph(ac: AudioContext): void {
-  master = ac.createGain();
-  master.gain.value = 0.9;
-  earFilter = ac.createBiquadFilter();
-  earFilter.type = "lowpass";
-  earFilter.frequency.value = 18000;
-  dry = ac.createGain();
-  wet = ac.createGain();
-  convolver = ac.createConvolver();
-  dry.gain.value = 1;
-  wet.gain.value = 0.18;
-  earFilter.connect(dry);
-  earFilter.connect(convolver);
-  convolver.connect(wet);
-  dry.connect(master);
-  wet.connect(master);
-  master.connect(ac.destination);
-  applyScene(ac);
+interface PlayOptions {
+  when: number;
+  gain: number;
+  pan?: number;
+  rate?: number;
+  lowpassHz?: number;
+  highpassHz?: number;
+  loop?: boolean;
+  /** Send to the room or field reflections, 0 to 1. */
+  tail?: number;
 }
 
-function impulse(ac: AudioContext, seconds: number, decay: number): AudioBuffer {
-  const length = Math.floor(ac.sampleRate * seconds);
-  const buffer = ac.createBuffer(2, length, ac.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const data = buffer.getChannelData(c);
-    for (let i = 0; i < length; i++) {
-      const t = i / length;
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+/** The whole mix on one context, so a test can render it offline and measure it. */
+export class RangeMix {
+  private clips = new Map<ClipName, AudioBuffer[]>();
+  private guns: GainNode;
+  private gunComp: DynamicsCompressorNode;
+  private gunEar: BiquadFilterNode;
+  private room: GainNode;
+  private roomEar: BiquadFilterNode;
+  private tail: ConvolverNode;
+  private master: GainNode;
+  private tailKind = "";
+  private last = -1;
+
+  constructor(readonly ac: BaseAudioContext) {
+    this.guns = ac.createGain();
+    this.gunComp = ac.createDynamicsCompressor();
+    this.gunEar = ac.createBiquadFilter();
+    this.gunEar.type = "lowpass";
+    this.room = ac.createGain();
+    this.roomEar = ac.createBiquadFilter();
+    this.roomEar.type = "lowpass";
+    this.tail = ac.createConvolver();
+    this.master = ac.createGain();
+    const limiter = ac.createDynamicsCompressor();
+    limiter.threshold.value = -4;
+    limiter.knee.value = 3;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.12;
+    this.tail.connect(this.guns);
+    this.guns.connect(this.gunComp).connect(this.gunEar).connect(this.master);
+    this.room.connect(this.roomEar).connect(this.master);
+    this.master.connect(limiter).connect(ac.destination);
+  }
+
+  async load(): Promise<void> {
+    await Promise.all(
+      (Object.keys(CLIPS) as ClipName[]).map(async (name) => {
+        const raw = await fetchFile(CLIPS[name].file);
+        if (!raw) return;
+        const whole = await this.ac.decodeAudioData(raw.slice(0)).catch(() => null);
+        if (whole) this.clips.set(name, CLIPS[name].at.map(([from, to]) => this.cut(whole, from, to, !BEDS.includes(name))));
+      }),
+    );
+  }
+
+  /** Mono slice at full scale with a faded end. */
+  private cut(whole: AudioBuffer, fromS: number, toS: number, trim: boolean): AudioBuffer {
+    const sr = whole.sampleRate;
+    let from = Math.floor(fromS * sr);
+    const to = Math.min(whole.length, Math.floor(toS * sr));
+    const mono = new Float32Array(Math.max(1, to - from));
+    for (let c = 0; c < whole.numberOfChannels; c++) {
+      const data = whole.getChannelData(c);
+      for (let i = 0; i < mono.length; i++) mono[i] += data[from + i] / whole.numberOfChannels;
+    }
+    let peak = 1e-4;
+    for (const v of mono) peak = Math.max(peak, Math.abs(v));
+    let start = 0;
+    if (trim) {
+      while (start < mono.length && Math.abs(mono[start]) < peak * 0.2) start++;
+      start = Math.max(0, start - Math.floor(sr * 0.002));
+    }
+    from = start;
+    const length = mono.length - from;
+    const buffer = this.ac.createBuffer(1, length, sr);
+    const out = buffer.getChannelData(0);
+    const fade = Math.min(length / 3, sr * (trim ? 0.12 : 0.02));
+    for (let i = 0; i < length; i++) out[i] = (mono[from + i] / peak) * Math.min(1, (length - i) / fade);
+    return buffer;
+  }
+
+  setScene(scene: AudioScene): void {
+    const { ac } = this;
+    const at = ac.currentTime;
+    const set = (param: AudioParam, value: number) => param.setTargetAtTime(value, at, 0.02);
+    if (at === 0) {
+      for (const [p, v] of this.sceneValues(scene)) p.value = v;
+    } else for (const [p, v] of this.sceneValues(scene)) set(p, v);
+    const kind = scene.tunnel ? "tunnel" : scene.indoor ? "roof" : "open";
+    if (kind !== this.tailKind) {
+      this.tailKind = kind;
+      this.tail.buffer = this.reflections(kind);
     }
   }
-  return buffer;
+
+  private sceneValues(scene: AudioScene): [AudioParam, number][] {
+    // Passive muffs dull everything alike. Electronic ones clamp the shots and lift quiet speech.
+    const ear = {
+      off: { threshold: 0, ratio: 1, gunHz: 20000, guns: 1, roomHz: 20000, room: 1 },
+      passive: { threshold: 0, ratio: 1, gunHz: 750, guns: 0.3, roomHz: 650, room: 0.35 },
+      electronic: { threshold: -34, ratio: 5, gunHz: 5200, guns: 0.5, roomHz: 9000, room: 2.4 },
+    }[scene.earPro];
+    return [
+      [this.gunComp.threshold, ear.threshold],
+      [this.gunComp.ratio, ear.ratio],
+      [this.gunComp.attack, 0.002],
+      [this.gunComp.release, 0.2],
+      [this.gunEar.frequency, ear.gunHz],
+      [this.guns.gain, ear.guns],
+      [this.roomEar.frequency, ear.roomHz],
+      [this.room.gain, ear.room],
+      [this.master.gain, scene.volume],
+    ];
+  }
+
+  /** Reflection pattern of the place. The recordings carry their own near field, so this is only the return. */
+  private reflections(kind: "tunnel" | "roof" | "open"): AudioBuffer {
+    const { ac } = this;
+    const seconds = kind === "open" ? 2.4 : kind === "roof" ? 0.8 : 1.8;
+    const length = Math.floor(ac.sampleRate * seconds);
+    const buffer = ac.createBuffer(2, length, ac.sampleRate);
+    // Tree lines and berms answer late and soft. Roof, posts and back wall answer at once and hard.
+    const returns = kind === "open" ? [[0.34, 0.5], [0.61, 0.36], [0.95, 0.26], [1.4, 0.14]] : [[0.012, 0.9], [0.021, 0.7], [0.034, 0.55], [0.058, 0.4], [0.09, 0.3]];
+    for (let c = 0; c < 2; c++) {
+      const data = buffer.getChannelData(c);
+      let low = 0;
+      for (let i = 0; i < length; i++) {
+        const t = i / ac.sampleRate;
+        let level = kind === "open" ? 0.05 * Math.exp(-t * 2.2) : 0.35 * Math.exp(-t * (kind === "roof" ? 9 : 3));
+        for (const [when, size] of returns) if (t > when) level += size * Math.exp(-(t - when) * (kind === "open" ? 14 : 45)) * (kind === "open" ? 0.4 : 1);
+        const smooth = kind === "open" ? 0.12 : 0.5;
+        low += smooth * (Math.random() * 2 - 1 - low);
+        data[i] = low * level;
+      }
+    }
+    return buffer;
+  }
+
+  play(name: ClipName, bus: "guns" | "room", o: PlayOptions): AudioBufferSourceNode | null {
+    const takes = this.clips.get(name);
+    if (!takes?.length) return null;
+    const { ac } = this;
+    let pick = Math.floor(Math.random() * takes.length);
+    if (takes.length > 1 && pick === this.last) pick = (pick + 1) % takes.length;
+    this.last = pick;
+    const src = ac.createBufferSource();
+    src.buffer = takes[pick];
+    src.loop = Boolean(o.loop);
+    src.playbackRate.value = o.rate ?? 1;
+    const gain = ac.createGain();
+    gain.gain.value = o.gain;
+    let node: AudioNode = src;
+    for (const [type, hz] of [["lowpass", o.lowpassHz], ["highpass", o.highpassHz]] as const) {
+      if (!hz) continue;
+      const filter = ac.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = Math.min(hz, 20000);
+      node = node.connect(filter);
+    }
+    const pan = ac.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, o.pan ?? 0));
+    node.connect(gain).connect(pan).connect(bus === "guns" ? this.guns : this.room);
+    if (o.tail) {
+      const send = ac.createGain();
+      send.gain.value = o.tail;
+      pan.connect(send).connect(this.tail);
+    }
+    src.start(o.when);
+    return src;
+  }
+
+  shot(shot: ShotSound, t: number): void {
+    const jitter = 0.98 + Math.random() * 0.04;
+    const supersonic = shot.muzzleVelocityMps > shot.speedOfSoundMps;
+    const crack = dbToGain(CRACK_DB - UNSUPPRESSED_DB);
+    if (shot.suppressed) {
+      // A dull low thump from the can. What stings is the bullet's own crack, thin and high.
+      this.play("suppressed", "guns", { when: t, gain: blastGain(true) * 1.4, rate: jitter, lowpassHz: 1500, tail: 0.25 });
+      if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
+    } else {
+      this.play("rifle", "guns", { when: t, gain: 1, rate: jitter, tail: 0.5 });
+      if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
+    }
+    // The action works at the same level either way, so a can lets the shooter hear it.
+    this.play("bolt", "guns", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
+    this.play("brass", "guns", { when: t + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
+    if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
+  }
+
+  impact(when: number, kind: ImpactKind, distanceM: number): void {
+    const far = 1 / (1 + distanceM / 90);
+    const lowpassHz = 16000 / (1 + distanceM / 160);
+    if (kind === "steel") {
+      this.play("plate", "room", { when, gain: 0.32 * far, lowpassHz });
+      this.play("ping", "room", { when, gain: 0.3 * far, rate: 0.42, lowpassHz });
+    } else if (kind === "paper") this.play("paper", "room", { when, gain: 0.16 * far, highpassHz: 90 });
+    else if (kind === "dirt") this.play("dirt", "room", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400) });
+  }
+
+  neighbour(shot: NeighbourShot, t: number): void {
+    this.play(CALIBRE_CLIP[shot.calibre], "guns", {
+      when: t + shot.distanceM / 343,
+      gain: neighbourGain(shot.calibre, shot.distanceM),
+      pan: shot.x / Math.max(4, shot.distanceM * 0.8),
+      rate: 0.95 + Math.random() * 0.1,
+      lowpassHz: 15000 / (1 + shot.distanceM / 14),
+      tail: 0.5,
+    });
+  }
+
+  bed(scene: AudioScene): AudioBufferSourceNode[] {
+    const t = this.ac.currentTime;
+    const beds = [
+      this.play("wind", "room", { when: t, gain: 0.05 + Math.min(0.12, scene.windMps * 0.018), loop: true, lowpassHz: 2200 }),
+      scene.tunnel ? null : this.play("birds", "room", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
+      // People further down the line. The low-pass keeps it a murmur: no word can be made out.
+      this.play("chatter", "room", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
+    ];
+    return beds.filter((b) => b !== null);
+  }
 }
 
-function applyScene(ac: AudioContext): void {
-  if (!earFilter || !wet || !convolver || !master) return;
-  if (scene.earPro === "off") {
-    earFilter.frequency.value = 18000;
-    master.gain.value = 0.9;
-  } else if (scene.earPro === "passive") {
-    earFilter.frequency.value = 900;
-    master.gain.value = 0.38;
-  } else {
-    earFilter.frequency.value = 1400;
-    master.gain.value = 0.48;
+let live: { ac: AudioContext; mix: RangeMix } | null = null;
+let scene: AudioScene = { indoor: true, tunnel: false, earPro: "off", windMps: 1.5, volume: 0.8 };
+let beds: AudioBufferSourceNode[] | null = null;
+let lifeTimer = 0;
+let onNeighbour: ((shot: NeighbourShot) => void) | null = null;
+let line: Pick<NeighbourShot, "calibre" | "x">[] = [
+  { calibre: ".308", x: -6.4 },
+  { calibre: "9mm", x: -3.2 },
+  { calibre: ".22lr", x: 3.2 },
+  { calibre: "12ga", x: 6.4 },
+];
+
+function audio(): { ac: AudioContext; mix: RangeMix } | null {
+  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!live) {
+    const ac = new Ctor();
+    live = { ac, mix: new RangeMix(ac) };
+    live.mix.setScene(scene);
+    void live.mix.load().then(() => {
+      if (beds) startBeds();
+    });
   }
-  const tail = scene.tunnel ? 1.6 : scene.indoor ? 0.55 : 0.28;
-  convolver.buffer = impulse(ac, tail, scene.tunnel ? 1.4 : 2.6);
-  wet.gain.value = scene.tunnel ? 0.55 : scene.indoor ? 0.28 : 0.12;
+  if (live.ac.state === "suspended") void live.ac.resume();
+  return live;
+}
+
+/** Download early so the first shot already has its sound. Needs no user gesture. */
+export function preloadAudio(): void {
+  for (const { file } of Object.values(CLIPS)) void fetchFile(file);
 }
 
 export function setAudioScene(next: AudioScene): void {
   scene = next;
-  const ac = audio();
-  if (ac) applyScene(ac);
+  live?.mix.setScene(scene);
 }
 
 export function unlockAudio(): void {
-  const ac = audio();
-  if (!ac || ambienceOn) return;
-  ambienceOn = true;
-  startAmbience(ac);
+  if (!audio() || beds) return;
+  startBeds();
+  scheduleNeighbour(3500);
+  scheduleSteps();
 }
 
-function out(): AudioNode | null {
-  return earFilter;
+function startBeds(): void {
+  beds?.forEach((bed) => bed.stop());
+  beds = live?.mix.bed(scene) ?? [];
 }
 
-function noiseBuffer(ac: AudioContext, seconds: number, colour: "white" | "brown"): AudioBuffer {
-  const length = Math.floor(ac.sampleRate * seconds);
-  const buffer = ac.createBuffer(1, length, ac.sampleRate);
-  const data = buffer.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < length; i++) {
-    const white = Math.random() * 2 - 1;
-    if (colour === "brown") {
-      last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.5;
-    } else data[i] = white;
-  }
-  return buffer;
+/** The range falls silent when the player leaves it. */
+export function leaveRange(): void {
+  if (!beds) return;
+  beds.forEach((bed) => bed.stop());
+  beds = null;
+  window.clearTimeout(lifeTimer);
+  window.clearTimeout(stepTimer);
 }
 
-function playNoise(
-  ac: AudioContext,
-  when: number,
-  seconds: number,
-  peak: number,
-  filterType: BiquadFilterType,
-  freq: number,
-  pan: number,
-  q = 0.8,
-): void {
-  const src = ac.createBufferSource();
-  src.buffer = noiseBuffer(ac, seconds, "white");
-  const filter = ac.createBiquadFilter();
-  filter.type = filterType;
-  filter.frequency.value = freq;
-  filter.Q.value = q;
-  const gain = ac.createGain();
-  const panner = ac.createStereoPanner();
-  panner.pan.value = Math.max(-1, Math.min(1, pan));
-  gain.gain.setValueAtTime(0.0001, when);
-  gain.gain.exponentialRampToValueAtTime(peak, when + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, when + seconds);
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(panner);
-  const dest = out();
-  if (dest) panner.connect(dest);
-  src.start(when);
-  src.stop(when + seconds + 0.02);
+/** Who shoots on the lanes beside the player. The 3D line passes its own shooters here. */
+export function setFiringLine(shooters: Pick<NeighbourShot, "calibre" | "x">[], heard: (shot: NeighbourShot) => void): void {
+  line = shooters;
+  onNeighbour = heard;
 }
 
-function playTone(
-  ac: AudioContext,
-  when: number,
-  freq: number,
-  seconds: number,
-  peak: number,
-  pan: number,
-  type: OscillatorType = "sine",
-): void {
-  const osc = ac.createOscillator();
-  const gain = ac.createGain();
-  const panner = ac.createStereoPanner();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, when);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.62), when + seconds);
-  gain.gain.setValueAtTime(0.0001, when);
-  gain.gain.exponentialRampToValueAtTime(peak, when + 0.006);
-  gain.gain.exponentialRampToValueAtTime(0.0001, when + seconds);
-  panner.pan.value = pan;
-  osc.connect(gain);
-  gain.connect(panner);
-  const dest = out();
-  if (dest) panner.connect(dest);
-  osc.start(when);
-  osc.stop(when + seconds + 0.02);
+function scheduleNeighbour(inMs = 2500 + Math.random() * 9000): void {
+  lifeTimer = window.setTimeout(() => {
+    if (!beds) return;
+    if (live && !document.hidden) {
+      const far = Math.random() < 0.3 || !line.length;
+      const pick = line[Math.floor(Math.random() * line.length)];
+      const calibres: Calibre[] = [".223", ".308", "9mm", "12ga", ".22lr"];
+      const shot: NeighbourShot = far
+        ? { calibre: calibres[Math.floor(Math.random() * 5)], x: (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 60), distanceM: 45 + Math.random() * 90 }
+        : { ...pick, distanceM: Math.hypot(pick.x, 0.6) };
+      live.mix.neighbour(shot, live.ac.currentTime);
+      if (!far) onNeighbour?.(shot);
+    }
+    // Shooters work in strings: sometimes a quick follow-up, sometimes a long pause.
+    scheduleNeighbour(Math.random() < 0.35 ? 1100 + Math.random() * 1200 : undefined);
+  }, inMs);
 }
 
-function distanceGain(distanceM: number): number {
-  return Math.max(0.08, 1 / (1 + distanceM / 80));
+let stepTimer = 0;
+function scheduleSteps(): void {
+  stepTimer = window.setTimeout(() => {
+    if (!beds) return;
+    if (live && !document.hidden) {
+      const src = live.mix.play("steps", "room", { when: live.ac.currentTime, gain: 0.07, pan: Math.random() < 0.5 ? -0.6 : 0.6 });
+      src?.stop(live.ac.currentTime + 7.6);
+    }
+    scheduleSteps();
+  }, 14000 + Math.random() * 26000);
 }
 
 export function playShot(shot: ShotSound): void {
-  const ac = audio();
-  if (!ac) return;
+  const a = audio();
+  if (!a) return;
   unlockAudio();
-  const t = ac.currentTime;
-  const blast = shot.suppressed ? 0.22 : 0.55;
-  const crack = shot.muzzleVelocityMps > shot.speedOfSoundMps ? (shot.suppressed ? 0.34 : 0.28) : 0.04;
-  playNoise(ac, t, shot.suppressed ? 0.09 : 0.16, blast, "lowpass", shot.suppressed ? 900 : 1800, 0, 0.7);
-  playNoise(ac, t, 0.045, crack, "highpass", 2400, 0.05, 0.6);
-  playTone(ac, t, shot.suppressed ? 140 : 90, shot.suppressed ? 0.08 : 0.14, shot.suppressed ? 0.12 : 0.22, 0, "sine");
-  if (shot.muzzleVelocityMps > shot.speedOfSoundMps) {
-    const snapAt = t + Math.min(0.08, shot.distanceM / Math.max(shot.speedOfSoundMps, 280) * 0.15);
-    playNoise(ac, snapAt, 0.03, 0.16 * distanceGain(shot.distanceM), "bandpass", 3200, 0.2, 2.2);
-  }
-  playBolt(ac, t + 0.055);
-  playBrass(ac, t + 0.12);
-  if (shot.impact !== "none") {
-    const delay = impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps);
-    playImpact(ac, t + delay, shot.impact, shot.distanceM);
-  }
+  a.mix.shot(shot, a.ac.currentTime);
 }
 
-function playBolt(ac: AudioContext, when: number): void {
-  playNoise(ac, when, 0.035, 0.08, "bandpass", 1800, 0.15, 1.4);
-  playNoise(ac, when + 0.07, 0.04, 0.1, "bandpass", 900, 0.1, 1.1);
-  playTone(ac, when + 0.07, 220, 0.05, 0.04, 0.1, "triangle");
-}
-
-function playBrass(ac: AudioContext, when: number): void {
-  for (let i = 0; i < 3; i++) {
-    const at = when + i * 0.045 + Math.random() * 0.02;
-    playTone(ac, at, 2400 + Math.random() * 1800, 0.08, 0.035, 0.55, "sine");
-    playNoise(ac, at, 0.03, 0.02, "highpass", 4000, 0.5, 0.7);
-  }
-}
-
-function playImpact(ac: AudioContext, when: number, kind: ImpactKind, distanceM: number): void {
-  const g = distanceGain(distanceM);
-  if (kind === "steel") {
-    playTone(ac, when, 1680, 0.55, 0.2 * g, 0, "sine");
-    playTone(ac, when, 2460, 0.32, 0.08 * g, 0.05, "triangle");
-    return;
-  }
-  if (kind === "paper") {
-    playNoise(ac, when, 0.07, 0.14 * g, "bandpass", 1500, 0, 1.1);
-    return;
-  }
-  playNoise(ac, when, 0.12, 0.1 * g, "lowpass", 500, 0, 0.7);
+/** Turret detents and the zoom ring are tiny ticks, still synthesised. */
+function tick(freq: number, seconds: number, peak: number, pan: number): void {
+  const a = audio();
+  if (!a) return;
+  const { ac } = a;
+  const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-6 * i) / data.length);
+  const src = ac.createBufferSource();
+  src.buffer = buffer;
+  const filter = ac.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = 2.5;
+  const gain = ac.createGain();
+  gain.gain.value = peak * scene.volume;
+  const panner = ac.createStereoPanner();
+  panner.pan.value = pan;
+  src.connect(filter).connect(gain).connect(panner).connect(ac.destination);
+  src.start();
 }
 
 export function playClick(): void {
-  const ac = audio();
-  if (!ac) return;
-  unlockAudio();
-  const t = ac.currentTime;
-  playNoise(ac, t, 0.018, 0.07, "bandpass", 2100, 0.35, 3);
-  playTone(ac, t, 980, 0.025, 0.03, 0.35, "square");
+  tick(2100, 0.02, 0.35, 0.3);
   if (navigator.vibrate) navigator.vibrate(8);
 }
 
 export function playMagRing(): void {
-  const ac = audio();
-  if (!ac) return;
-  playNoise(ac, ac.currentTime, 0.05, 0.025, "bandpass", 700, -0.2, 0.8);
-}
-
-export function playMagInsert(): void {
-  const ac = audio();
-  if (!ac) return;
-  unlockAudio();
-  const t = ac.currentTime;
-  playNoise(ac, t, 0.06, 0.08, "bandpass", 600, -0.3, 1);
-  playTone(ac, t + 0.05, 180, 0.04, 0.05, -0.3, "triangle");
+  tick(700, 0.05, 0.12, -0.2);
 }
 
 export function playMagRelease(): void {
-  const ac = audio();
-  if (!ac) return;
-  playNoise(ac, ac.currentTime, 0.05, 0.06, "highpass", 1200, -0.35, 0.8);
+  const a = audio();
+  a?.mix.play("magOut", "room", { when: a.ac.currentTime, gain: 0.16, pan: -0.3 });
 }
 
-export function playPaperHit(): void {
-  const ac = audio();
-  if (!ac) return;
-  playImpact(ac, ac.currentTime, "paper", 25);
-}
-
-export function playSteelHit(distanceM: number, timeOfFlightS = 0, speedOfSoundMps = 343): void {
-  const ac = audio();
-  if (!ac) return;
-  playImpact(ac, ac.currentTime + impactDelayS(timeOfFlightS, distanceM, speedOfSoundMps), "steel", distanceM);
-}
-
-export function playMissDust(): void {
-  const ac = audio();
-  if (!ac) return;
-  playImpact(ac, ac.currentTime + 0.05, "dirt", 50);
-}
-
-function startAmbience(ac: AudioContext): void {
-  const wind = ac.createBufferSource();
-  wind.buffer = noiseBuffer(ac, 2.5, "brown");
-  wind.loop = true;
-  const filter = ac.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = scene.indoor ? 420 : 700;
-  const gain = ac.createGain();
-  gain.gain.value = scene.tunnel ? 0.015 : 0.03 + Math.min(0.04, scene.windMps * 0.008);
-  wind.connect(filter);
-  filter.connect(gain);
-  const dest = out();
-  if (dest) gain.connect(dest);
-  wind.start();
-  scheduleLife(ac);
-}
-
-function scheduleLife(ac: AudioContext): void {
-  window.clearTimeout(birdTimer);
-  window.clearTimeout(distantTimer);
-  birdTimer = window.setTimeout(() => {
-    bird(ac);
-    scheduleLife(ac);
-  }, 2800 + Math.random() * 4200);
-  distantTimer = window.setTimeout(() => {
-    distantShot(ac);
-  }, 7000 + Math.random() * 9000);
-}
-
-function bird(ac: AudioContext): void {
-  if (scene.tunnel) return;
-  const t = ac.currentTime;
-  const base = 1800 + Math.random() * 1400;
-  playTone(ac, t, base, 0.09, 0.02, -0.6 + Math.random() * 1.2, "sine");
-  playTone(ac, t + 0.12, base * 1.15, 0.07, 0.015, -0.4, "sine");
-}
-
-function distantShot(ac: AudioContext): void {
-  const t = ac.currentTime;
-  const pan = -0.7 + Math.random() * 1.4;
-  playNoise(ac, t, 0.18, scene.tunnel ? 0.04 : 0.05, "lowpass", scene.tunnel ? 400 : 700, pan, 0.6);
+export function playMagInsert(): void {
+  const a = audio();
+  if (!a) return;
+  a.mix.play("magIn", "room", { when: a.ac.currentTime, gain: 0.2, pan: -0.25 });
+  a.mix.play("charge", "room", { when: a.ac.currentTime + 0.75, gain: 0.2, pan: 0.1 });
 }

@@ -151,6 +151,8 @@ export interface SavedState {
   instrumentTier: "cheap" | "good";
   voiceCoach: boolean;
   earPro: "off" | "passive" | "electronic";
+  /** Master volume, 0 to 1. */
+  volume: number;
   colorblind: boolean;
   /** Teaching cross with MOA numbers. The owner's real Quadplex is the default. */
   learningReticle: boolean;

@@ -1,5 +1,5 @@
 {
-  "note": "CC0 range media. Sources: polyhaven.com, ambientcg.com, tevy.dev. See CREDITS.md.",
+  "note": "CC0 range media. Sources: polyhaven.com, ambientcg.com, tevy.dev, freesound.org. See CREDITS.md.",
   "files": [
     {
       "path": "tex/grass_ground_diff.jpg",
@@ -228,6 +228,101 @@
       "path": "models/limestone-boulder-small_2.glb",
       "url": "https://tevy.dev/models/limestone-boulder-small/v1/lod2.glb",
       "sha256": "1434fcb48f588b8310aeada4707904f71e2f37b45a119af6d3cd0d2bb213624c"
+    },
+    {
+      "path": "snd/ar15_close.mp3",
+      "url": "https://cdn.freesound.org/previews/427/427596_3094998-hq.mp3",
+      "sha256": "000843aa0f9909d0edadeb48d4107e6ecb00842689f339e27c38399b7290d211"
+    },
+    {
+      "path": "snd/ar15_50yd.mp3",
+      "url": "https://cdn.freesound.org/previews/427/427597_3094998-hq.mp3",
+      "sha256": "1fc5baed2c7edd882d7557fb4645bef043447bc2aae8ee0c11f91ba4ee0c35d1"
+    },
+    {
+      "path": "snd/rifle_suppressed.mp3",
+      "url": "https://cdn.freesound.org/previews/539/539141_10953720-hq.mp3",
+      "sha256": "61fab30211d0591f6fe7227172b487a59fb27f066a89e986a91961834595fd9a"
+    },
+    {
+      "path": "snd/bullet_crack.mp3",
+      "url": "https://cdn.freesound.org/previews/386/386854_5937039-hq.mp3",
+      "sha256": "c6178b9b2835f650978b96a238e1091ae46195ef36028c956ab0c15c8de194e6"
+    },
+    {
+      "path": "snd/rifle_308.mp3",
+      "url": "https://cdn.freesound.org/previews/764/764954_15688695-hq.mp3",
+      "sha256": "2b13d942ccb17b06d25a2f5e62d6ca1d58427c2db14a4541b812429773e7b7d4"
+    },
+    {
+      "path": "snd/rifle_22.mp3",
+      "url": "https://cdn.freesound.org/previews/723/723532_7157894-hq.mp3",
+      "sha256": "02ed39751eab7307bb4b5341b1ec60d693b67971260f0fc9d75435ece7c8bff6"
+    },
+    {
+      "path": "snd/pistol_9mm.mp3",
+      "url": "https://cdn.freesound.org/previews/427/427592_3094998-hq.mp3",
+      "sha256": "8b7f20ce7c150556c49ad11bfbd0e014a68666991b5b3c063e47020d211a92b8"
+    },
+    {
+      "path": "snd/shotgun_12ga.mp3",
+      "url": "https://cdn.freesound.org/previews/159/159710_2886479-hq.mp3",
+      "sha256": "4cc400ffc630ff90448622ab7a12d1a4ad351e5c7f6567639da165312a26c66d"
+    },
+    {
+      "path": "snd/ar15_action.mp3",
+      "url": "https://cdn.freesound.org/previews/263/263513_4675419-hq.mp3",
+      "sha256": "3368287cb94e349c9862ac7b64e616caa22ea23e7df13eef9c73c4aa3bfeb44c"
+    },
+    {
+      "path": "snd/rifle_reload.mp3",
+      "url": "https://cdn.freesound.org/previews/725/725397_7157894-hq.mp3",
+      "sha256": "97776125a899bc0cd4e6dd0a31991ce850b955ac0ae9481e6fbb2c11d138f4d7"
+    },
+    {
+      "path": "snd/brass_drop.mp3",
+      "url": "https://cdn.freesound.org/previews/210/210102_3278936-hq.mp3",
+      "sha256": "c4d13474edaea1767888320f3b2e63aff14b56919b66eb6b098b91e702fef135"
+    },
+    {
+      "path": "snd/steel_plate.mp3",
+      "url": "https://cdn.freesound.org/previews/784/784156_16682330-hq.mp3",
+      "sha256": "ea4e70c0dee3afa9755ddbbf8ce0682f5ae4c737c68710826d8094b1b6b77a72"
+    },
+    {
+      "path": "snd/steel_ping.mp3",
+      "url": "https://cdn.freesound.org/previews/219/219026_4056007-hq.mp3",
+      "sha256": "4eece55b23726f6d147c5721bd18063fdcc606f5a3c4ba4e91764d1a054c2a37"
+    },
+    {
+      "path": "snd/cardboard_hit.mp3",
+      "url": "https://cdn.freesound.org/previews/488/488000_4763661-hq.mp3",
+      "sha256": "d1dccf4a45b2b30200df17d53ff29627b2a293d44f0c1af0764d507907a09b0e"
+    },
+    {
+      "path": "snd/dirt_hit.mp3",
+      "url": "https://cdn.freesound.org/previews/319/319222_3443504-hq.mp3",
+      "sha256": "8ce7438e71431c70d4dbdd330f46c6d2c115c5af45b8b498efd354059d2cf6bc"
+    },
+    {
+      "path": "snd/steps_gravel.mp3",
+      "url": "https://cdn.freesound.org/previews/505/505831_4024739-hq.mp3",
+      "sha256": "259ba2c7d903fcabfc71c57c00f7ef94ca725318f48cea10220cef0ef66c94b9"
+    },
+    {
+      "path": "snd/chatter.mp3",
+      "url": "https://cdn.freesound.org/previews/424/424975_8224400-hq.mp3",
+      "sha256": "02483f3a55769455f933b5621fc10bfbd89623adbf8ef17e28a3e53ea097e876"
+    },
+    {
+      "path": "snd/wind_field.mp3",
+      "url": "https://cdn.freesound.org/previews/523/523374_1287465-hq.mp3",
+      "sha256": "21aa35a198bb4786d6d7591d065655b9f63e098010c4f38e565b142f20d7bb2c"
+    },
+    {
+      "path": "snd/meadow_birds.mp3",
+      "url": "https://cdn.freesound.org/previews/729/729234_4175983-hq.mp3",
+      "sha256": "037aad26c504b40f889f04fff95d3c54da181d68f713cf3108d60f5c9d83eabe"
     }
   ]
 }

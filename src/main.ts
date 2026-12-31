@@ -66,7 +66,7 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS } from "./data/maps";
-import { playClick, playMagInsert, playMagRing, playShot, setAudioScene, unlockAudio } from "./game/audio";
+import { leaveRange, playClick, playMagInsert, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -194,6 +194,8 @@ function applyDisplay(): void {
               ? "settings"
               : "home";
   document.body.dataset.area = area;
+  if (area === "range") preloadAudio();
+  else leaveRange();
 }
 
 function clickSound(): void {
@@ -207,6 +209,7 @@ function armRangeAudio(): void {
     tunnel: map.id === "tunnel",
     earPro: state.earPro,
     windMps: wind.speedMps,
+    volume: state.volume,
   });
   unlockAudio();
 }
@@ -1516,7 +1519,7 @@ function rangePage(): HTMLElement {
     labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
     labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
   );
-  more.append(learningToggle());
+  more.append(learningToggle(), earProSelect());
   if (rifle.profile.reticle === "Hellfire Quadplex") {
     const light = document.createElement("input");
     light.type = "range";
@@ -3081,12 +3084,16 @@ function settingsPage(): HTMLElement {
             : "Electronic ear protection",
       () => {
         state.earPro = state.earPro === "off" ? "passive" : state.earPro === "passive" ? "electronic" : "off";
-        armRangeAudio();
         persist();
         render();
       },
       "quiet",
     ),
+    btn(`${lang() === "tr" ? "Ses" : "Volume"}: ${Math.round(state.volume * 100)}%`, () => {
+      state.volume = state.volume >= 1 ? 0 : Number(Math.min(1, state.volume + 0.2).toFixed(1));
+      persist();
+      render();
+    }, "quiet"),
     btn(
       lang() === "tr"
         ? `Birim: ${state.units === "metric" ? t("unitsMetric") : t("unitsUs")}`
@@ -3230,6 +3237,29 @@ function settingsPage(): HTMLElement {
       : "This is a training bench. Real shooting follows the range rules.";
   page.append(unitsNote, about);
   return page;
+}
+
+function earProSelect(): HTMLElement {
+  const tr = lang() === "tr";
+  const select = document.createElement("select");
+  for (const [value, label] of [
+    ["electronic", tr ? "Elektronik" : "Electronic"],
+    ["passive", tr ? "Pasif" : "Passive"],
+    ["off", tr ? "Yok" : "None"],
+  ]) {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    opt.selected = value === state.earPro;
+    select.append(opt);
+  }
+  select.setAttribute("aria-label", tr ? "Kulaklık" : "Ear protection");
+  select.addEventListener("change", () => {
+    state.earPro = select.value as typeof state.earPro;
+    armRangeAudio();
+    persist();
+  });
+  return labeled(tr ? "Kulaklık" : "Ear protection", select);
 }
 
 function learningToggle(): HTMLButtonElement {
