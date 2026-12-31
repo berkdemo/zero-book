@@ -237,6 +237,8 @@ export interface SavedState {
   rumble: boolean;
   /** The first start has measured this machine and chosen a preset. */
   measured: boolean;
+  /** The pointers of the first visit were followed or skipped. */
+  tutorialDone: boolean;
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

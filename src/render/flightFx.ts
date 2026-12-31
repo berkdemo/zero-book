@@ -179,6 +179,26 @@ export class FlightFx {
     }
   }
 
+  /** Gas at the muzzle. A suppressor leaves a slow little cloud, a bare or braked muzzle a flash and a fast one. */
+  muzzle(at: THREE.Vector3, out: THREE.Vector3, air: THREE.Vector3, suppressed: boolean, now: number): void {
+    const l = this.light;
+    const rnd = (s: number) => (Math.random() - 0.5) * s;
+    const add = (p: Partial<Particle> & Pick<Particle, "color" | "life" | "size">) =>
+      this.particles.push({ at: at.clone(), move: new THREE.Vector3(), born: now, grow: 0, weight: 0, cover: 1, streak: 0, ...p });
+    if (!suppressed) add({ life: 0.05, size: 0.05, grow: 1.2, color: [14, 8, 3, 0.8], cover: 0.3 });
+    const count = suppressed ? 7 : 12;
+    for (let i = 0; i < count; i++) {
+      const push = suppressed ? 0.15 + Math.random() * 0.35 : 0.5 + Math.random() * 1.6;
+      add({
+        move: out.clone().multiplyScalar(push).add(air).add(new THREE.Vector3(rnd(0.12), 0.05 + Math.random() * 0.14, rnd(0.1))),
+        life: suppressed ? 0.9 + Math.random() * 0.8 : 0.5 + Math.random() * 0.5,
+        size: suppressed ? 0.012 : 0.02,
+        grow: suppressed ? 0.07 : 0.2,
+        color: [0.72 * l, 0.73 * l, 0.74 * l, suppressed ? 0.13 : 0.1],
+      });
+    }
+  }
+
   /** Red path up to the bullet and the straight line of sight, for the slow replay. */
   private replay: { path: THREE.Vector3[]; sight: [THREE.Vector3, THREE.Vector3]; upTo: number } | null = null;
   setReplay(replay: { path: THREE.Vector3[]; sight: [THREE.Vector3, THREE.Vector3]; upTo: number } | null): void {

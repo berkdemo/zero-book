@@ -2620,3 +2620,58 @@ body[data-area="range"] .stage-panel p {
     translate: none;
   }
 }
+.callout {
+  position: fixed;
+  z-index: 38;
+  top: 0;
+  left: 0;
+  max-width: 260px;
+  padding: 10px 12px 8px;
+  color: #1c1914;
+  background: #f2b33d;
+  border-radius: 6px;
+}
+.callout p {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.callout .row {
+  justify-content: space-between;
+}
+.callout .btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  color: inherit;
+  background: transparent;
+  border-color: rgba(28, 25, 20, 0.5);
+}
+.callout::after {
+  position: absolute;
+  top: -7px;
+  left: var(--tip, 50%);
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: inherit;
+  rotate: 45deg;
+  translate: -50% 0;
+}
+.callout.above::after {
+  top: auto;
+  bottom: -7px;
+}
+canvas.sketch {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  border-radius: 4px;
+}
+.callout.left {
+  max-width: 200px;
+}
+.callout.left::after {
+  top: 26px;
+  right: -7px;
+  left: auto;
+  translate: 0;
+}

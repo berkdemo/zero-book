@@ -55,6 +55,8 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
+import { Callouts } from "./callouts";
+import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
 import { weeklyEvent, type Zone } from "./net/relay";
 import { Together } from "./togetherDesk";
@@ -553,6 +555,26 @@ function startLesson(id: string): void {
   render();
 }
 
+/** What the first visit to the range points at. The marks are where each number stood when its step began. */
+let tutorial = { yaw: NaN, mag: NaN, shots: NaN, clicks: NaN };
+const moved = (key: keyof typeof tutorial, now: number, by: number): boolean => {
+  if (Number.isNaN(tutorial[key])) tutorial[key] = now;
+  return Math.abs(now - tutorial[key]) > by;
+};
+const callouts = new Callouts(
+  [
+    { at: ".compass", words: () => word("Fareyi oynat, tüfek döner. Hedefi camın ortasına getir.", "Move the mouse to swing the rifle. Bring the target to the middle."), done: () => moved("yaw", aim.yaw + aim.pitch, 0.004) },
+    { at: ".side-slider.zoom", words: () => word("Tekerlek yakınlaştırır.", "The wheel zooms."), done: () => moved("mag", rifle.mag, 0.4) },
+    { at: ".fire-btn", words: () => word("Basılı tut, tetik yavaşça gelir. Atış seni şaşırtsın.", "Hold it down and the trigger comes slowly. Let the shot surprise you."), done: () => moved("shots", state.roundsFired, 0.5) },
+    { at: ".turret-col .turret", left: true, words: () => word("Vuruş yana ya da yukarı kaçtıysa kuleyi buradan çevir.", "If the hit is off, turn the turret here."), done: () => moved("clicks", rifle.elevClicks * 1000 + rifle.windClicks, 0.5) },
+  ],
+  () => word("Geç (Enter)", "Skip (Enter)"),
+  () => {
+    state.tutorialDone = true;
+    persist();
+  },
+);
+
 /** The other player's range, painted here. The guest's own save is set aside and comes back untouched. */
 let guestDistanceM: number | null = null;
 const together = new Together({
@@ -885,7 +907,7 @@ function breakShot(quality: number): void {
   if (session.stage) fireShot(session.stage);
   together.shot(shot, aimM);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
-  world?.shotFired(shot, flight, state.tracer);
+  world?.shotFired(shot, flight, state.tracer, Boolean(rifle.profile.suppressorPoiMoa));
   shotUi.hide();
   if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
@@ -1796,6 +1818,8 @@ function rangePage(): HTMLElement {
   coach.insertAdjacentHTML("beforeend", `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`);
   if (session?.stage) return stageShell(shell, coach, session.stage);
   if (session?.lessonId) coach.append(lessonVideo(session.lessonId, lang()));
+  const sketch = session?.lessonId ? SKETCHES[session.lessonId] : undefined;
+  if (sketch) coach.append(Object.assign(document.createElement("canvas"), { className: "sketch" }));
   if (session?.kind === "sandbox") {
     const ammo = el("p", "muted");
     ammo.textContent = t("unlimited");
@@ -3476,6 +3500,11 @@ function paintCoach(): void {
   if (more && session?.shots.length) more.open = session.shots.length >= state.groupSize;
 }
 
+/** The instructor's notepad beside a lesson. */
+const SKETCHES: Record<string, SketchKind> = {
+  mount: "cant", bore: "drop", groups: "moa", measure: "moa", clicks: "clicks", "fifty-hundred": "clicks", confirm: "drop", wind: "clock", mirage: "drift", "powder-temp": "drop", "ammo-lot": "drop", travel: "drop", "focal-plane": "moa",
+};
+
 function lessonPicture(id: string | undefined, step: number): LessonPicture | null {
   if (id === "scope" && step <= 1) return "click";
   if (id === "scope" && step === 2) return "zoom";
@@ -3513,6 +3542,10 @@ function paintDiagram(): void {
   const pic = document.querySelector<HTMLCanvasElement>("#lesson-pic");
   const kind = lessonPicture(session?.lessonId, session?.step ?? 0);
   if (pic && kind) paintLessonVisual(pic, kind, lang());
+  const pad = document.querySelector<HTMLCanvasElement>("canvas.sketch");
+  const drawn = session?.lessonId ? SKETCHES[session.lessonId] : undefined;
+  // The handwriting has to be there before it can be drawn.
+  if (pad && drawn) void document.fonts.load("600 20px Caveat", "ğışŞ").finally(() => pad.isConnected && paintSketch(pad, drawn, lang()));
   const side = document.querySelector<HTMLCanvasElement>("#miss-side");
   const top = document.querySelector<HTMLCanvasElement>("#miss-top");
   if (side && shotUi.last) draw(side, shotUi.last.flight, "side");
@@ -4539,6 +4572,8 @@ function frame(now: number): void {
     if (replayT > 2.2) replaying = false;
   }
   together.tick(now);
+  if (session?.kind === "sandbox" && !state.tutorialDone && guestDistanceM === null && !world?.scouting && !sheet && !rangeLoading()) callouts.tick();
+  else callouts.hide();
   if (world && session) {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);

@@ -8,7 +8,7 @@ Order of work: Mac app (M) → additions (V, G, F, P) → 60 fixes → 50 MVP ta
 
 | Task | State | Note |
 |---|---|---|
-| M1 | part | arm64 done. The universal app is built and checked for both processors in CI. |
+| M1 | done | arm64 and universal. CI builds the universal .dmg, mounts it and starts the app. |
 | M2 | part, needs owner | .dmg done. Signing and notarizing need an Apple Developer account. |
 | M3 | open | Metal through ANGLE (WebGL2) today; the graphics card and backend are logged. WebGPU port: see DECISIONS.md. |
 | M4 | done | 30/60/120/unlimited and V-Sync. 120 Hz not seen on a real screen yet. |

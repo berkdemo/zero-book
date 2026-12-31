@@ -112,6 +112,7 @@ export function freshState(): SavedState {
     pointer: "mouse",
     rumble: true,
     measured: false,
+    tutorialDone: false,
     keys: {},
     air: {},
     zeroAir: null,

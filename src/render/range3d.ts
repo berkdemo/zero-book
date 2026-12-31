@@ -375,8 +375,10 @@ export class RangeWorld {
   }
 
   /** Recoil goes through the body, which rocks back and returns. The bullet leaves in the same instant. */
-  shotFired(shot: RangeShot, flight: Flight, tracer: boolean): void {
+  shotFired(shot: RangeShot, flight: Flight, tracer: boolean, suppressed = false): void {
     this.body.recoil = 1;
+    const out = new THREE.Vector3(Math.sin(this.aimYaw), Math.sin(this.aimPitch), -1).normalize();
+    this.fx.muzzle(new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2), out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
     this.airborne.add(shot);
     if (tracer) this.fx.fire(flight, this.placer(flight.rangeM), this.seconds());
     this.rebuildHoles();
