@@ -114,6 +114,8 @@ export function freshState(): SavedState {
     rumble: true,
     measured: false,
     tutorialDone: false,
+    locale: null,
+    captions: false,
     growth: { groups: [], daily: {}, windBest: null, skill: null, cleanKills: 0, roundsToZero: null },
     keys: {},
     air: {},

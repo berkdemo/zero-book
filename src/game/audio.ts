@@ -467,7 +467,15 @@ function scheduleSteps(): void {
   }, 14000 + Math.random() * 26000);
 }
 
+/** Told about sounds that carry a message, so they can be written as well. */
+export type SoundNote = "signal" | "steel" | "thud" | "empty";
+let told: (note: SoundNote) => void = () => {};
+export function onSoundNote(hear: (note: SoundNote) => void): void {
+  told = hear;
+}
+
 export function playShot(shot: ShotSound): void {
+  if (shot.impact === "steel") window.setTimeout(() => told("steel"), (shot.timeOfFlightS + shot.distanceM / shot.speedOfSoundMps) * 1000);
   const a = audio();
   if (!a) return;
   unlockAudio();
@@ -513,6 +521,7 @@ function tick(freq: number, seconds: number, peak: number, pan: number, after = 
 /** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
 /** A bullet into a body: the dull slap that comes back a moment later. */
 export function playThud(distanceM: number): void {
+  told("thud");
   audio()?.mix.thud(distanceM);
 }
 
@@ -523,6 +532,7 @@ export function playClick(clicks = 1): void {
 
 /** The shot timer. */
 export function playSignal(): void {
+  told("signal");
   const a = audio();
   if (!a) return;
   const { ac } = a;
@@ -541,6 +551,7 @@ export function playSignal(): void {
 
 /** Hammer on an empty chamber. */
 export function playDryFire(): void {
+  told("empty");
   tick(1250, 0.045, 0.5, 0.05);
 }
 

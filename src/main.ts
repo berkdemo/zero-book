@@ -60,6 +60,7 @@ import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from
 import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
 import { note, online, sendScore, watchErrors } from "./net/api";
+import { loc, LOCALES, setLocale } from "./i18n/locale";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
@@ -86,7 +87,7 @@ import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -175,6 +176,7 @@ interface Session {
 const app = document.querySelector<HTMLDivElement>("#app")!;
 let state: SavedState = loadState();
 setLanguage(state.language);
+setLocale(state.locale);
 let rifle: LiveRifle = freshRifle(state.profile, state.zeroDistanceM);
 let shooter: ShooterState = freshShooter(state.position);
 let barrel: BarrelState = freshBarrel();
@@ -2176,7 +2178,7 @@ function stageBar(): HTMLElement {
   };
   const seeing = scopedIn && !laneView;
   round(seeing ? ICONS.eye : ICONS.scope, seeing ? word("Geniş", "Wide") : word("Dürbün", "Scope"), "scope");
-  round(ICONS.range, word("Ölç", "Range"), "range", Boolean(ranged));
+  round(ICONS.range, word("Ölç", "Measure"), "range", Boolean(ranged));
   if (session?.kind !== "lesson" && session?.stage?.spec.scoring !== "repair") {
     round(ICONS.dope, word("Kart", "Card"), "dope", sheet === "dope");
     round(ICONS.computer, word("Hesap", "Computer"), "computer", sheet === "computer");
@@ -2442,6 +2444,18 @@ function mapSheet(): HTMLElement[] {
   return [map, note, stands, scout, hunts];
 }
 
+/** Winter is the same place 22 °C colder. The ground keeps its summer look. */
+function seasonRow(): HTMLElement {
+  const cold = (state.air.temperatureC ?? 99) <= 2;
+  return choiceRow(word("Mevsim", "Season"), [["summer", word("yaz", "summer")], ["winter", word("kış havası", "winter air")]], cold ? "winter" : "summer", (v) => {
+    const { temperatureC: _, ...rest } = state.air;
+    state.air = rest;
+    if (v === "winter") state.air = { ...rest, temperatureC: Math.min(2, Math.round(currentAir().temperatureC - 22)) };
+    persist();
+    render();
+  });
+}
+
 function airSheet(): HTMLElement[] {
   const air = currentAir();
   const map = mapById(state.mapId);
@@ -2485,7 +2499,7 @@ function airSheet(): HTMLElement[] {
     });
   return [
     ...(openTarget() ? [weatherRow()] : []),
-    ...(free ? [...blow, ...own] : []),
+    ...(free ? [seasonRow(), ...blow, ...own] : []),
     facts,
     toggle(word("Dönme kayması", "Spin drift"), "spinDrift"),
     note("Dönen mermi uçarken yavaşça sağa kayar. 300 m’de birkaç santim, 800 m’de kat kat fazla.", "A spinning bullet slowly walks right. A few centimetres at 300 m, many times that at 800 m."),
@@ -4123,7 +4137,7 @@ function settingsPage(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble" | "captions") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -4155,7 +4169,11 @@ function settingsPage(): HTMLElement {
   card.append(
     group(
       tr ? "Genel" : "General",
-      choiceRow(tr ? "Dil" : "Language", [["tr", "Türkçe"], ["en", "English"]], state.language, (v) => set(() => setLanguage((state.language = v as "tr" | "en")))()),
+      choiceRow(tr ? "Dil" : "Language", [["tr", "Türkçe"], ["en", "English"], ...Object.entries(LOCALES).map(([id, l]): [string, string] => [id, `${l.name} (${tr ? "bir kısmı" : "in part"})`])], state.locale ?? state.language, (v) => set(() => {
+        state.locale = v in LOCALES ? v : null;
+        setLocale(state.locale);
+        setLanguage((state.language = v === "tr" ? "tr" : "en"));
+      })()),
       choiceRow(tr ? "Birim" : "Units", [["metric", t("unitsMetric")], ["us", t("unitsUs")]], state.units, (v) => set(() => (state.units = v as "metric" | "us"))()),
       flip(tr ? "Büyük yazı" : "Large text", "largeText"),
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
@@ -4185,6 +4203,7 @@ function settingsPage(): HTMLElement {
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
       slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, (v) => `%${Math.round(v * 100)}`, (v) => (state.volume = v)),
       earProSelect(),
+      flip(tr ? "Sesleri yazıyla göster" : "Write out sounds", "captions"),
       flip(t("guided"), "guided"),
     ),
     group(tr ? "Tuşlar" : "Keys", ...keyRows()),
@@ -4297,7 +4316,7 @@ const RETICLES: Record<"tr" | "en", [string, string][]> = {
 };
 
 function word(tr: string, en: string): string {
-  return lang() === "tr" ? tr : en;
+  return lang() === "tr" ? tr : loc(en);
 }
 
 function switchRow(label: string, on: boolean, change: (on: boolean) => void): HTMLButtonElement {
@@ -4772,6 +4791,17 @@ document.addEventListener("pointerlockchange", () => {
   escapedAt = performance.now();
 });
 window.addEventListener("blur", dropTrigger);
+
+const caption = el("div", "caption");
+caption.setAttribute("role", "status");
+let captionOff = 0;
+onSoundNote((note) => {
+  if (!state.captions) return;
+  caption.textContent = { signal: word("[Başlama sinyali]", "[Start signal]"), steel: word("[Çelik çınladı]", "[Steel rings]"), thud: word("[Tok bir vuruş sesi]", "[A dull hit]"), empty: word("[Boş tetik]", "[Click, empty]") }[note];
+  document.body.append(caption);
+  window.clearTimeout(captionOff);
+  captionOff = window.setTimeout(() => caption.remove(), 1800);
+});
 
 // The very first start goes straight to the bench: the first shot needs no menu.
 if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") location.replace("#/sandbox");
