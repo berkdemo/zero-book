@@ -233,10 +233,6 @@ function applyDisplay(): void {
   else leaveRange();
 }
 
-function clickSound(): void {
-  playClick();
-}
-
 function armRangeAudio(): void {
   const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
   setAudioScene({
@@ -761,6 +757,13 @@ function aimByPixels(dx: number, dy: number): void {
   moveAim(aim, dx * k, -dy * k, currentLimits());
 }
 
+/** True while the game itself gives the mouse back. Otherwise the player pressed Esc, which the browser keeps to itself. */
+let freeing = false;
+function freeMouse(): void {
+  freeing = true;
+  document.exitPointerLock();
+}
+
 function aimLocked(): boolean {
   return document.pointerLockElement === app;
 }
@@ -958,7 +961,7 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
         : "Do not adjust after one shot. Use 3 shots to correct, and 5 shots to confirm.";
   }
   applyDial(rifle, dElev, dWind);
-  clickSound();
+  playClick(Math.abs(dElev) + Math.abs(dWind));
   if (session?.lessonId === "clicks" && session.step === 0) {
     session.step = 1;
     session.shots = [];
@@ -1720,7 +1723,7 @@ function sheetPanel(): HTMLElement | null {
 
 function openSheet(next: typeof sheet): void {
   sheet = sheet === next ? null : next;
-  if (aimLocked() && sheet) document.exitPointerLock();
+  if (aimLocked() && sheet) freeMouse();
   render();
 }
 
@@ -3985,7 +3988,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("hashchange", () => {
   rememberRange();
   shotUi.reset();
-  if (aimLocked()) document.exitPointerLock();
+  if (aimLocked()) freeMouse();
   scopedIn = true;
   laneView = false;
   sheet = null;
@@ -3994,11 +3997,14 @@ window.addEventListener("hashchange", () => {
   render();
   window.scrollTo(0, 0);
 });
+let escapedAt = -1e9;
 window.addEventListener("keydown", (e) => {
   if (!session) return;
   const field = e.target as HTMLElement | null;
   if (field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.key === "Escape") {
+    // The same press may already have opened the pause panel.
+    if (performance.now() - escapedAt < 250) return;
     const watching = shotUi.watching;
     shotUi.close();
     if (sheet) openSheet(null);
@@ -4049,7 +4055,13 @@ document.addEventListener("contextmenu", (e) => {
 });
 document.addEventListener("pointerlockchange", () => {
   document.body.classList.toggle("aiming", aimLocked());
-  if (!aimLocked()) dropTrigger();
+  if (aimLocked()) return;
+  dropTrigger();
+  const asked = freeing || shotUi.watching;
+  freeing = false;
+  if (asked || !session || sheet || !document.hasFocus()) return;
+  openSheet("pause");
+  escapedAt = performance.now();
 });
 window.addEventListener("blur", dropTrigger);
 

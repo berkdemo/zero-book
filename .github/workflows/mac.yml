@@ -62,5 +62,20 @@ jobs:
           name: zero-book-mac
           path: |
             desktop/out/*.dmg
-            smoke/*
+            smoke/*.json
+            smoke/*.png
+            smoke/*.log
+          retention-days: 30
+      # Intel Macs too. Built last, so the Apple Silicon .dmg is there even if this fails.
+      - name: Universal app
+        run: |
+          npm run build:mac -- --universal
+          rm -rf /tmp/zu && mkdir /tmp/zu
+          hdiutil attach desktop/out/*universal.dmg -mountpoint /tmp/zu -nobrowse
+          lipo -archs "/tmp/zu/Zero Book.app/Contents/MacOS/Zero Book" | tee /dev/stderr | grep -q x86_64
+          hdiutil detach /tmp/zu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zero-book-mac-universal
+          path: desktop/out/*universal.dmg
           retention-days: 30

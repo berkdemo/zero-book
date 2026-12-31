@@ -448,7 +448,7 @@ export function playShot(shot: ShotSound): void {
 }
 
 /** Turret detents and the zoom ring are tiny ticks, still synthesised. */
-function tick(freq: number, seconds: number, peak: number, pan: number): void {
+function tick(freq: number, seconds: number, peak: number, pan: number, after = 0): void {
   const a = audio();
   if (!a) return;
   const { ac } = a;
@@ -466,11 +466,12 @@ function tick(freq: number, seconds: number, peak: number, pan: number): void {
   const panner = ac.createStereoPanner();
   panner.pan.value = pan;
   src.connect(filter).connect(gain).connect(panner).connect(ac.destination);
-  src.start();
+  src.start(ac.currentTime + after);
 }
 
-export function playClick(): void {
-  tick(2100, 0.02, 0.35, 0.3);
+/** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
+export function playClick(clicks = 1): void {
+  for (let i = 0; i < Math.min(24, Math.max(1, Math.round(clicks))); i++) tick(2100, 0.02, 0.35, 0.3, i * 0.045);
   if (navigator.vibrate) navigator.vibrate(8);
 }
 

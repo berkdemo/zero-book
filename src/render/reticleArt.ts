@@ -236,7 +236,8 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   };
   ctx.font = `700 ${font}px "Source Sans 3", sans-serif`;
   const beside = Math.max(15, radius * 0.05) / 2 + 4;
-  const top = Math.max(NUMBERED_MOA, label);
+  // Zoomed out, the first number alone says little. Four of them in a row do.
+  const top = Math.max(NUMBERED_MOA, label * 4);
   // Along the flat arm numbers can touch. Then only every second or fourth one stays.
   const flat = [1, 2, 4].find((every) => every * label * r.pxPerMoa >= font * 1.7) ?? 8;
   for (let moa = label; moa <= top && moa * r.pxPerMoa < radius * 0.8; moa += label) {
