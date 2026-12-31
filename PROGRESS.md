@@ -294,6 +294,19 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1016, 1023, 1047, 1050, 1057, 1078 | already there, not rechecked against the wording | |
 | 1026–1028 | done | Fifteen words, each with a number. In text and tables the first mention opens by pointing, focus or click; Escape closes it (`src/terms.ts`). |
 | 1067, 1068 | done | One message at a time, four seconds, the last twenty in the settings (`src/notice.ts`). |
+| 1046 | done | Nothing on the range can be marked with the mouse; boxes for writing can. The right-click menu is off while aiming. |
+| 1048 | done | Metric and imperial presets; temperature, wind, pressure and bullet speed each on their own (`src/game/readouts.ts`). |
+| 1056 | done | "1 shot", "2 shots": one rule for every English line (`singular`). Turkish keeps the singular after a number. |
+| 1058, 1059 | done | Search folds İ, I, ı, i alike; the page language is `tr`, so CSS capitals keep the dots. Checked in pictures. |
+| 1061 | done | `?pseudo` in the address makes every line a third longer. It found settings running out of their cards; fixed, and `e2e/routes.cjs long` watches it. |
+| 1063 | done | `npm run words`: missing, doubled and unused lines, and how much of each language is there. Seventeen unused lines removed. Ukrainian, Polish, German and Spanish hold 34 of 707 lines. |
+| 1066 | done | Coach and wind card stay as they were left. |
+| 1069 | done | The longest page change is 180 ms. The range's own picture fades in over 400 ms and holds nothing up. |
+| 1071 | done | Each round button carries its key; a changed key shows at once. |
+| 1072 | done | N starts a new group at once, no question asked. |
+| 1076 | done | Last places on the title screen, three at most. |
+| 1077 | done | "Sayıyla yaz" in the distance list; arrows walk the list. |
+| 1086 | done | A missing page, lesson or stage says so and leads on. |
 | the rest | not marked yet | |
 
 ### Phase 14
@@ -316,6 +329,15 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1144 | done | `goals.test.ts`, `growth.test.ts`, `practice.test.ts`. There are no experience points, so none are tested. |
 | 1146 | done | Told after the group, beside the glass, for four seconds. |
 | 1147, 1148 | done | "Vitrin": three achievements, the first saved kit, the best group on paper. |
+| 1094, 1095, 1097, 1098 | done | Zeroing, changing distance, positions; each as a PDF with the name typed there and what was met (`src/game/mastery.ts`). |
+| 1096 | not done | Left out with the rest of the wind school. |
+| 1114 | done | Three hidden ones; only their number is shown. |
+| 1125 | done | Rounds in the magazine are counted, reloading is free, the panels hide with U. |
+| 1129 | done | A word after 1, 10, 50 and 100 hours on the line, and the totals on the progress page. |
+| 1131, 1132 | done | Five different things to do with each range and each calibre. |
+| 1158 | done | After more than fourteen days the title screen offers a warm-up. |
+| 1159 | done | Weeks turn at midnight UTC, tested around both clock changes. |
+| 1156, 1157 | does not apply | Daily and weekly courses are made from the date, so they work without a network. Nothing is ranked. |
 | the rest | not marked yet | |
 
 ### Phase 11

@@ -1,9 +1,9 @@
 /** The instruments around the glass: compass, wind card, magazine and breath. They outlive the redraws of the page. */
 
+import { pressureText, tempText, windNumber, windUnit } from "./game/readouts";
 import type { Atmosphere } from "./ballistics/atmosphere";
 import type { Magazine } from "./game/magazine";
 import { MAGAZINE } from "./game/magazine";
-import { num } from "./game/hitReport";
 import type { WindState } from "./game/wind";
 import { windSentence, type WindZones } from "./game/windField";
 
@@ -20,6 +20,8 @@ interface Host {
   trigger: () => number;
   reload: () => void;
   openAir: () => void;
+  folded: () => boolean;
+  fold: (on: boolean) => void;
 }
 
 const POINTS: Record<"tr" | "en", string[]> = {
@@ -67,11 +69,13 @@ export class RangeHud {
   private words = "";
 
   constructor(private host: Host) {
+    this.folded = host.folded();
     this.compass.setAttribute("role", "img");
     this.wind.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
       if (target.closest(".wind-fold")) {
-        this.folded = !this.folded;
+        host.fold(!this.folded);
+        this.folded = host.folded();
         this.words = "";
       } else if (target.closest(".wind-open")) host.openAir();
     });
@@ -102,9 +106,9 @@ export class RangeHud {
     const zones = this.host.zones();
     const air = this.host.air();
     const { rounds, readyAt } = this.host.magazine();
-    const ms = (z: WindState) => num(z.speedMps, 1, lang);
+    const ms = (z: WindState) => windNumber(z.speedMps, lang);
     // One string holds everything the cards show, so they are rebuilt only when something on them changes.
-    const words = [lang, this.folded, ...zones.map(ms), windSentence(zones, lang), air.temperatureC, air.altitudeM, rounds, Math.round(this.host.barrelC() / 2), readyAt !== null].join("|");
+    const words = [lang, windUnit(), tempText(0), pressureText(1000, lang), this.folded, ...zones.map(ms), windSentence(zones, lang), air.temperatureC, air.altitudeM, rounds, Math.round(this.host.barrelC() / 2), readyAt !== null].join("|");
     if (words === this.words) return;
     this.words = words;
     const [breath, trigger] = this.body.querySelectorAll("label > span");
@@ -114,14 +118,14 @@ export class RangeHud {
     this.wind.classList.toggle("folded", this.folded);
     this.wind.innerHTML = `
       <button type="button" class="wind-fold" aria-expanded="${!this.folded}" aria-label="${tr ? "Rüzgâr kartını aç, kapat" : "Open or close the wind card"}">
-        <span class="dial-slot"></span><strong>${num(mean, 1, lang)} <small>m/s</small></strong></button>
+        <span class="dial-slot"></span><strong>${windNumber(mean, lang)} <small>${windUnit()}</small></strong></button>
       <p class="wind-say">${windSentence(zones, lang)}</p>
       <dl>${[tr ? "yakın" : "near", tr ? "orta" : "middle", tr ? "uzak" : "far"].map((name, i) => `<div><dt>${name}</dt><dd>${ms(zones[i])}</dd></div>`).join("")}</dl>
-      <button type="button" class="wind-open">${Math.round(air.temperatureC)} °C · ${Math.round(air.pressureHpa)} hPa · ${Math.round(air.altitudeM)} m</button>`;
+      <button type="button" class="wind-open">${tempText(air.temperatureC)} · ${pressureText(air.pressureHpa, lang)} · ${Math.round(air.altitudeM)} m</button>`;
     this.wind.querySelector(".dial-slot")!.append(this.dial);
     this.wind.querySelector(".wind-open")!.setAttribute("title", tr ? "Hava ve rüzgâr ayarı" : "Air and wind setup");
     const shells = Array.from({ length: MAGAZINE }, (_, i) => `<i class="shell${i < rounds ? "" : " spent"}"></i>`).join("");
-    this.ammo.innerHTML = `<div class="shells" aria-hidden="true">${shells}</div><span>${readyAt !== null ? (tr ? "dolduruluyor" : "reloading") : `${rounds} / ${MAGAZINE} ${tr ? "mermi" : "rounds"}`}<small class="barrel-c">${tr ? "namlu" : "barrel"} ${Math.round(this.host.barrelC())} °C</small></span>
+    this.ammo.innerHTML = `<div class="shells" aria-hidden="true">${shells}</div><span>${readyAt !== null ? (tr ? "dolduruluyor" : "reloading") : `${rounds} / ${MAGAZINE} ${tr ? "mermi" : "rounds"}`}<small class="barrel-c">${tr ? "namlu" : "barrel"} ${tempText(this.host.barrelC())}</small></span>
       <button type="button" class="round-btn small" ${readyAt !== null || rounds === MAGAZINE ? "disabled" : ""} aria-label="${tr ? "Şarjör değiştir" : "Reload"}" title="${tr ? "Şarjör değiştir" : "Reload"}">${ICONS.reload}</button>`;
     this.ammo.classList.toggle("empty", rounds === 0 && readyAt === null);
   }

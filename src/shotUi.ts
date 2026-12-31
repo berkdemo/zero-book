@@ -1,5 +1,6 @@
 /** What the player sees after a shot: the hit card, and the slow replay with both drawings. */
 
+import { bulletText } from "./game/readouts";
 import { onFace, type TargetPaper } from "./data/targets";
 import type { UnitSystem } from "./ballistics/units";
 import { flightAt, type Flight } from "./game/flight";
@@ -122,7 +123,7 @@ export class ShotUi {
         ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, 2, lang)} s`)}
         ${row(tr ? "Nişan hattına göre" : "From line of sight", drop)}
         ${row(tr ? "Rüzgâr" : "Wind", document.body.classList.contains("blind") ? (tr ? "gözcün söyler" : "ask your spotter") : drift)}
-        ${row(tr ? "Çarpma hızı" : "Impact speed", `${Math.round(f.impactMps)} m/s`)}
+        ${row(tr ? "Çarpma hızı" : "Impact speed", `${bulletText(f.impactMps)}`)}
         ${row(tr ? "Enerji" : "Energy", `${Math.round(f.energyJ)} J`)}
       </dl></div>
       <p class="hit-why">${why.length ? why.join(" ") : tr ? "Nişan, kule ve rüzgâr yerinde." : "Hold, turret and wind were right."}</p>
@@ -215,7 +216,7 @@ export class ShotUi {
     this.panel.innerHTML = `
       <div class="flight-now"><strong class="flight-speed"></strong><span class="flight-rest"></span></div>
       <div class="flight-pair"><canvas data-view="side"></canvas><canvas data-view="top"></canvas></div>
-      <div class="flight-actions"><span class="note">${tr ? `Çıkış ${Math.round(f.muzzleMps)} m/s, hedefte ${Math.round(f.impactMps)} m/s. Mermi büyük çizildi.` : `${Math.round(f.muzzleMps)} m/s at the muzzle, ${Math.round(f.impactMps)} m/s at the target. The bullet is drawn large.`}</span></div>`;
+      <div class="flight-actions"><span class="note">${tr ? `Çıkış ${bulletText(f.muzzleMps)}, hedefte ${bulletText(f.impactMps)}. Mermi büyük çizildi.` : `${bulletText(f.muzzleMps)} at the muzzle, ${bulletText(f.impactMps)} at the target. The bullet is drawn large.`}</span></div>`;
     const actions = this.panel.querySelector(".flight-actions")!;
     const button = (label: string, quiet: boolean, onClick: () => void): HTMLButtonElement => {
       const b = document.createElement("button");
@@ -279,7 +280,7 @@ export class ShotUi {
     if (line && line !== document.activeElement?.closest(":active")) line.value = String(Math.round((now.done ? 1 : now.point.t / f.timeS) * 1000));
     const x = now.done ? f.rangeM : flightAt(f, now.point.t).x;
     const off = fromSight(f, pointAt(f, x), "side");
-    this.panel.querySelector(".flight-speed")!.textContent = `${Math.round(now.point.speed)} m/s`;
+    this.panel.querySelector(".flight-speed")!.textContent = `${bulletText(now.point.speed)}`;
     this.panel.querySelector(".flight-rest")!.textContent =
       `${Math.round(x)} m · ${num(now.point.t, 2, lang)} s · ${tr ? "nişan hattının" : ""} ${length(off, this.host.units(), lang)} ${off < 0 ? (tr ? "altında" : "under the line of sight") : tr ? "üstünde" : "over the line of sight"} · ${tr ? `${Math.round(now.slow)} kat yavaş` : `${Math.round(now.slow)}× slower`}`;
     for (const canvas of this.panel.querySelectorAll<HTMLCanvasElement>("canvas")) {

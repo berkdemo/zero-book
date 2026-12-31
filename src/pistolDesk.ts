@@ -1,4 +1,5 @@
 /** The pistol range: one canvas, irons or a dot, a trigger that has to be pressed, drills with a timer, and ten lessons. */
+import { bulletText } from "./game/readouts";
 import { btn, choiceRow, el, text } from "./dom";
 import type { SavedState } from "./data/schema";
 import { ammoFor, bullseye, DRILLS, PISTOL_AMMO, PISTOL_LESSONS, PISTOL_SIGHTS, pistolById, PISTOLS, type Drill, type Face, type PistolLesson } from "./data/pistols";
@@ -576,7 +577,7 @@ export function pistolPage(host: PistolHost): HTMLElement {
       [say("Tetik", "Trigger pull"), pistol.pullN === null ? none : `${num(pistol.pullN, pistol.pullN % 1 ? 1 : 0, lang)} N${mark("pullN")}`],
       [say("Nişan hattı", "Sight radius"), pistol.sightRadiusMm === null ? none : `${pistol.sightRadiusMm} mm${mark("sightRadiusMm")}`],
       [say("Şarjör", "Magazine"), `${pistol.capacity}${mark("capacity")}`],
-      [say("Mermi", "Load"), `${ammo.weightGr} gr · ${Math.round(ammo.mps)} m/s · G1 ${num(ammo.bc, 3, lang)}${ammo.unverified ? say(" (doğrulanmadı)", " (unverified)") : ""}`],
+      [say("Mermi", "Load"), `${ammo.weightGr} gr · ${bulletText(ammo.mps)} · G1 ${num(ammo.bc, 3, lang)}${ammo.unverified ? say(" (doğrulanmadı)", " (unverified)") : ""}`],
       ...(sight.dotMoa ? [[say("Nokta", "Dot"), `${num(sight.dotMoa, 2, lang)} MOA = ${num(((sight.dotMoa * Math.PI) / 10800) * 2500, 1, lang)} cm, 25 m`] as [string, string]] : []),
     ];
     const table = document.createElement("table");

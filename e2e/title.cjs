@@ -33,7 +33,7 @@ run(async () => {
   await page.waitForFunction(() => location.hash === "#/sandbox");
   const at50 = await page.waitForFunction(() => /50\s?m\s*distance/.test(document.body.innerText), null, { polling: 500, timeout: 25000 }).then(() => true, () => false);
   check("quick start is 50 m", at50, (await said()).slice(0, 200));
-  await page.evaluate(() => (location.hash = "#/nowhere"));
+  await page.evaluate(() => (location.hash = "#/"));
   await page.waitForSelector(".title-menu");
   check("Continue goes back to the range", (await page.evaluate(() => document.querySelector(".title-menu button").dataset.path)) === "/sandbox");
   // A save that cannot be read is set aside, not lost.

@@ -424,6 +424,7 @@ body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
 
 label.field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   font-size: var(--text-sm);
   color: var(--ink-soft);
@@ -1145,6 +1146,27 @@ body[data-area="range"] .turret-rest .note {
   border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 50%;
   background: var(--panel);
+}
+.round-btn > span {
+  position: relative;
+}
+.round-btn kbd {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  min-width: 17px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #f4f1ea;
+  color: #14160f;
+  font: 700 0.68rem/1.4 var(--font-body, inherit);
+  text-align: center;
+}
+@media (hover: none) {
+  .round-btn kbd {
+    display: none;
+  }
 }
 .round-btn em {
   font-size: 0.76rem;
@@ -3281,4 +3303,81 @@ input[type="range"] {
 .awards .btn {
   justify-self: start;
   margin-top: 6px;
+}
+
+.dist-type {
+  width: 78px;
+  min-height: 0;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0;
+  border-radius: 4px;
+}
+.dist-type[aria-invalid="true"] {
+  outline: 2px solid var(--accent);
+}
+.title-recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* While the rifle is in hand nothing on the page can be marked with the mouse. Boxes for writing still can. */
+body[data-area="range"] {
+  user-select: none;
+}
+body[data-area="range"] :is(input, textarea) {
+  user-select: text;
+}
+@media (max-height: 820px) {
+  .title-menu button {
+    min-height: 36px;
+    padding-block: 2px;
+  }
+  .title-menu strong {
+    font-size: 1.4rem;
+  }
+  .title-menu .first strong {
+    font-size: 1.7rem;
+  }
+  .title-maps,
+  .title-foot,
+  .title-recent {
+    margin-top: 8px;
+  }
+  .title-left .quiet {
+    min-height: 36px;
+    padding-block: 4px;
+  }
+}
+.mastery th {
+  text-align: left;
+  font-weight: 600;
+}
+.mastery td {
+  padding: 6px 12px;
+}
+
+/* A long word in one row never pushes the column out of its card. */
+.settings-group {
+  grid-template-columns: minmax(0, 1fr);
+}
+.grid > *,
+.setting-row > * {
+  min-width: 0;
+}
+.setting-row select {
+  max-width: 62%;
+  text-overflow: ellipsis;
+}
+
+.card select {
+  max-width: 100%;
+}
+.setting-row select {
+  max-width: 62%;
 }

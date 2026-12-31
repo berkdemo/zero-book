@@ -3,11 +3,12 @@ import { btn, el, labeled, text } from "./dom";
 import type { SavedState } from "./data/schema";
 import { STAGES } from "./data/stages";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
+import { certified, CERTIFICATES } from "./game/mastery";
 import { academyDone, NEEDED, readReport, reportOf, reportsCsv, type StudentReport } from "./game/report";
 
 type Lang = "tr" | "en";
 
-export function drawCertificate(canvas: HTMLCanvasElement, r: StudentReport, lang: Lang): void {
+export function drawCertificate(canvas: HTMLCanvasElement, r: StudentReport, lang: Lang, about?: { title: string; lines: string[] }): void {
   const [w, h] = [1684, 1190];
   Object.assign(canvas, { width: w, height: h });
   const ctx = canvas.getContext("2d")!;
@@ -27,12 +28,13 @@ export function drawCertificate(canvas: HTMLCanvasElement, r: StudentReport, lan
   };
   const ui = '"Source Sans 3", sans-serif';
   line(200, '600 46px "Barlow Condensed", sans-serif', "ZERO BOOK");
-  line(330, '600 92px "Barlow Condensed", sans-serif', tr ? "Akademi sertifikası" : "Academy certificate");
+  line(330, '600 92px "Barlow Condensed", sans-serif', about?.title ?? (tr ? "Akademi sertifikası" : "Academy certificate"));
   line(520, `600 76px ${ui}`, r.name);
   ctx.fillRect(w / 2 - 420, 548, 840, 2);
-  line(630, `400 34px ${ui}`, tr ? `Akademinin ${NEEDED.length} dersini tamamladı.` : `Completed all ${NEEDED.length} Academy lessons.`);
+  if (about) about.lines.forEach((words, i) => line(630 + i * 62, `400 32px ${ui}`, words));
+  else line(630, `400 34px ${ui}`, tr ? `Akademinin ${NEEDED.length} dersini tamamladı.` : `Completed all ${NEEDED.length} Academy lessons.`);
   const group = r.bestGroupMoa === null ? null : r.bestGroupMoa.toFixed(2);
-  line(700, `400 34px ${ui}`, [tr ? `${r.rounds} simülatör atışı` : `${r.rounds} simulator shots`, ...(group ? [tr ? `en iyi grup ${group.replace(".", ",")} MOA` : `best group ${group} MOA`] : [])].join(" · "));
+  if (!about) line(700, `400 34px ${ui}`, [tr ? `${r.rounds} simülatör atışı` : `${r.rounds} simulator shots`, ...(group ? [tr ? `en iyi grup ${group.replace(".", ",")} MOA` : `best group ${group} MOA`] : [])].join(" · "));
   line(960, `400 30px ${ui}`, r.date);
   line(1050, `400 26px ${ui}`, tr ? "Bir simülatörde verilmiştir. Silah ruhsatı ya da resmi eğitim belgesi yerine geçmez." : "Awarded in a simulator. It is not a firearms licence or an official training record.");
 }
@@ -61,6 +63,25 @@ export function certificateCard(state: SavedState, lang: Lang): HTMLElement {
       .then((pdf) => saveFile(pdf, tr ? "zero-book-sertifika.pdf" : "zero-book-certificate.pdf"));
   }));
   cert.disabled = !academyDone(state.lessonsDone);
+  const skills = el("ul", "checks");
+  for (const c of CERTIFICATES) {
+    const got = certified(c, state.growth.groups);
+    const item = el("li", got ? "met" : "");
+    item.append(text("strong", "", `${got ? "✓ " : ""}${c.name[lang]}`));
+    if (got) item.append(document.createTextNode(" "), btn(tr ? "İndir (PDF)" : "Download (PDF)", withName((r) => {
+      const canvas = document.createElement("canvas");
+      void document.fonts.ready
+        .then(() => drawCertificate(canvas, r, lang, { title: tr ? `Yeterlik: ${c.name.tr}` : `Certificate: ${c.name.en}`, lines: c.needs.map((n) => n.words[lang]) }))
+        .then(() => canvasPdf(canvas))
+        .then((pdf) => saveFile(pdf, `zero-book-${c.id}.pdf`));
+    }), "quiet"));
+    else {
+      const needs = el("ul", "");
+      for (const n of c.needs) needs.append(text("li", "", `${n.met(state.growth.groups) ? "✓ " : ""}${n.words[lang]}`));
+      item.append(needs);
+    }
+    skills.append(item);
+  }
   const row = el("div", "row");
   row.append(cert, btn(tr ? "Eğitmenim için rapor" : "Report for my instructor", withName((r) => saveFile(new Blob([JSON.stringify(r)], { type: "application/json" }), "zero-book-rapor.json")), "quiet"));
   box.append(
@@ -70,6 +91,8 @@ export function certificateCard(state: SavedState, lang: Lang): HTMLElement {
     text("p", "note", tr ? "Ad yalnız indirilen dosyaya yazılır, burada saklanmaz." : "The name goes only into the file. It is not kept here."),
     row,
     status,
+    text("h3", "", tr ? "Yeterlikler" : "Skills"),
+    skills,
   );
   return box;
 }

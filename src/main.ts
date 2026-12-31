@@ -12,6 +12,7 @@ import {
   grainsToKg,
   offsetToMoa,
   offsetToMrad,
+  metersToYards,
   yardsToMeters,
 } from "./ballistics/units";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
@@ -66,7 +67,7 @@ import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from
 import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
 import { note, online, sendScore, watchErrors } from "./net/api";
-import { loc, LOCALES, setLocale } from "./i18n/locale";
+import { loc, LOCALES, setLocale, setPseudo } from "./i18n/locale";
 import { stepTitleFocus, titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
@@ -115,6 +116,8 @@ import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind, type Action } fr
 import { firstTarget, headingDeg as headingOf, isOpen, laserReading, markerFade, meanAltitudeM, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, weatherAir, type Weather } from "./game/valley";
 import { standById, STANDS, targetsOf, type Stand, type ValleyTarget } from "./data/valley";
 import { paintMarkers, type MarkerStyle } from "./render/markers";
+import { certified, CERTIFICATES, HIDDEN, hourMark, milestone } from "./game/mastery";
+import { bulletText, PRESETS, pressureText, setReadouts, tempText, windText, type Readouts } from "./game/readouts";
 import { notices, pastNotices } from "./notice";
 import { markTerms } from "./terms";
 import { isRecord, keepWeek, visitOf, weekMet, weekStart, type Visit } from "./game/goals";
@@ -156,6 +159,7 @@ type Route =
   | { name: "account" }
   | { name: "pro" }
   | { name: "rifle" }
+  | { name: "missing" }
   | { name: "settings" };
 
 interface Shot {
@@ -191,6 +195,7 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 let state: SavedState = loadState();
 setLanguage(state.language);
 setLocale(state.locale);
+setPseudo(new URLSearchParams(location.search).has("pseudo"));
 let rifle: LiveRifle = freshRifle(state.profile, state.zeroDistanceM);
 let shooter: ShooterState = freshShooter(state.position);
 let barrel: BarrelState = freshBarrel();
@@ -246,6 +251,11 @@ const hud = new RangeHud({
   trigger: () => shooter.trigger,
   reload: () => reload(),
   openAir: () => openSheet("air"),
+  folded: () => state.windFolded,
+  fold: (on) => {
+    state.windFolded = on;
+    persist();
+  },
 });
 let troublePick: string | null = null;
 let dirAnswered = 0;
@@ -281,6 +291,7 @@ function parseHash(): Route {
   if (h === "rifle") return { name: "rifle" };
   if (h === "together" || h === "progress" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
+  if (h && h !== "home" && h !== "account" && h !== "pro") return { name: "missing" };
   return { name: "home" };
 }
 
@@ -294,6 +305,7 @@ function go(path: string): void {
 }
 
 function applyDisplay(): void {
+  setReadouts(state.readouts);
   document.documentElement.classList.toggle("dark", state.dark);
   document.documentElement.classList.toggle("large-text", state.largeText);
   document.documentElement.classList.toggle("colorblind", state.colorblind);
@@ -594,7 +606,7 @@ function startLesson(id: string): void {
   ranged = null;
   usedRangeM = null;
   sheet = null;
-  coachCollapsed = true;
+  coachCollapsed = !state.coachOpen || window.innerWidth < 960;
   windSeed = Math.random() * 1000;
   render();
 }
@@ -852,8 +864,8 @@ function windHolds(): string {
   const value = windValue(wind.clock);
   const head =
     lang() === "tr"
-      ? `${wind.speedMps} m/s, saat ${wind.clock}, ${value === "full" ? "tam" : value === "half" ? "yarım" : "yok"} değer.`
-      : `${wind.speedMps} m/s, ${wind.clock} o’clock, ${value} value.`;
+      ? `${windText(wind.speedMps, "tr")}, saat ${wind.clock}, ${value === "full" ? "tam" : value === "half" ? "yarım" : "yok"} değer.`
+      : `${windText(wind.speedMps, "en")}, ${wind.clock} o’clock, ${value} value.`;
   return `${head} ${parts.join(" · ")}`;
 }
 
@@ -1025,14 +1037,15 @@ function breakShot(quality: number): void {
     session.detail = note.detail;
   }
   if (barrel.riseC > 45) {
-    const [hot, walk] = [Math.round(currentAir().temperatureC + barrel.riseC), num(walkMoa(barrel), 1, lang())];
-    session.detail += ` ${word(`Namlu ${hot} °C. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot} °C. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
+    const [hot, walk] = [tempText(currentAir().temperatureC + barrel.riseC), num(walkMoa(barrel), 1, lang())];
+    session.detail += ` ${word(`Namlu ${hot}. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot}. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
   if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
   if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
-    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC) });
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position });
+    state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
     persist();
     afterGroup();
@@ -1072,9 +1085,12 @@ function breakShot(quality: number): void {
 }
 
 let visitGroups = 0;
+let visitS = 0;
+let visitAt = 0;
 let lastVisit: Visit | null = null;
 /** Achievements already told in this run of the game. Those from earlier days are not told again. */
-const told = new Set(ACHIEVEMENTS.filter((a) => a.got(state)).map((a) => a.id));
+const EARNED = [...ACHIEVEMENTS, ...HIDDEN, ...CERTIFICATES.map((c) => ({ id: `cert-${c.id}`, name: { tr: `${c.name.tr} belgesi`, en: `${c.name.en} certificate` }, got: () => certified(c, state.growth.groups) }))];
+const told = new Set(EARNED.filter((a) => a.got(state)).map((a) => a.id));
 
 /** What just became true: a record, a goal of the week, an achievement. Said after the group, never during it. */
 function afterGroup(): void {
@@ -1098,7 +1114,7 @@ function countWeek(): void {
 }
 
 function tellAchievements(): void {
-  for (const a of ACHIEVEMENTS) {
+  for (const a of EARNED) {
     if (told.has(a.id) || !a.got(state)) continue;
     told.add(a.id);
     notices.add({ words: word(`Başarım: ${a.name.tr}`, `Achievement: ${a.name.en}`), keep: true });
@@ -1107,6 +1123,17 @@ function tellAchievements(): void {
 
 /** The player left the range: what the visit brought, in one line, and the rest on the progress page. */
 function closeVisit(): void {
+  if (visitS > 0) {
+    const before = state.growth.playS ?? 0;
+    state.growth.playS = Math.round(before + visitS);
+    visitS = 0;
+    const hours = hourMark(before, state.growth.playS);
+    if (hours) {
+      const m = milestone(hours, state);
+      notices.add({ words: word(`Hatta ${hours} saat: ${m.rounds} mermi, ${m.groups} grup.`, `${hours} hour${hours === 1 ? "" : "s"} on the line: ${m.rounds} rounds, ${m.groups} groups.`), link: { words: word("Gör", "See"), go: () => go("/progress") }, keep: true });
+    }
+    persist();
+  }
   const visit = visitOf(state.growth.groups, state.growth.groups.length - visitGroups);
   visitGroups = 0;
   if (!visit) return;
@@ -1494,6 +1521,23 @@ function render(): void {
   }
 }
 
+/** A stage by its name in the address: this week's, today's, the skill check, a duel, or one from the lists. */
+function findStage(id: string) {
+  return [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK, duelSpec(id)].find((s) => s?.id === id) ?? stageById(state, id);
+}
+
+/** An old link or a deleted stage. Says what is missing and where to go instead. */
+function missingPage(what: "page" | "lesson" | "stage"): void {
+  const page = el("main", "page");
+  const [title, path, name] = {
+    page: [word("Böyle bir sayfa yok", "There is no such page"), "/", word("Ana menü", "Main menu")],
+    lesson: [word("Bu ders bulunamadı", "This lesson was not found"), "/academy", word("Derslere git", "Go to the lessons")],
+    stage: [word("Bu etap bulunamadı", "This stage was not found"), "/stages", word("Etaplara git", "Go to the stages")],
+  }[what];
+  page.append(text("h1", "", title), text("p", "", word("Bağlantı eski olabilir ya da silinmiş bir şeyi gösteriyordur. Kaydın duruyor.", "The link may be old, or point to something deleted. Your save is safe.")), btn(name, () => go(path)));
+  app.replaceChildren(topbar(), page);
+}
+
 function drawPage(): void {
   applyDisplay();
   const route = parseHash();
@@ -1503,6 +1547,8 @@ function drawPage(): void {
     countWeek();
     tellAchievements();
   }
+  if (route.name === "lesson" && !LESSONS.some((l) => l.id === route.id)) return missingPage("lesson");
+  if (route.name === "missing") return missingPage("page");
   if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
     startLesson(route.id);
     return;
@@ -1513,9 +1559,9 @@ function drawPage(): void {
   }
 
   if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
-    const spec = [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK, duelSpec(route.id)].find((s) => s?.id === route.id) ?? stageById(state, route.id);
+    const spec = findStage(route.id);
     if (spec) startStageSession(spec);
-    else go("/stages");
+    else missingPage("stage");
     return;
   }
 
@@ -1639,6 +1685,7 @@ function homePage(): HTMLElement {
     online: online(),
     version: BUILD.version,
     distance: rangeLabel,
+    stageName: (id) => findStage(id)?.name[lang()],
     setVolume: (v) => {
       state.volume = v;
       persist();
@@ -1754,15 +1801,15 @@ function flightLessons(): HTMLElement {
     card(
       tr ? "Mermi nasıl uçar" : "How a bullet flies",
       tr
-        ? `Namlu dürbünün altındadır ve hafif yukarı bakar. Mermi nişan hattını alttan keser, üstüne çıkar, sonra düşer. STS 55 gr, 100 m sıfırla 300 m'de ${at("drop")} aşağı vurur. Hızı ${Math.round(f.muzzleMps)} m/s'den ${Math.round(f.impactMps)} m/s'ye iner.`
-        : `The barrel sits under the scope and points slightly up. The bullet crosses the line of sight, rises above it, then falls. With a 100 m zero the STS 55 gr hits ${at("drop")} low at 300 m. It slows from ${Math.round(f.muzzleMps)} to ${Math.round(f.impactMps)} m/s.`,
+        ? `Namlu dürbünün altındadır ve hafif yukarı bakar. Mermi nişan hattını alttan keser, üstüne çıkar, sonra düşer. STS 55 gr, 100 m sıfırla 300 m'de ${at("drop")} aşağı vurur. Hızı ${bulletText(f.muzzleMps)}, hedefte ${bulletText(f.impactMps)}.`
+        : `The barrel sits under the scope and points slightly up. The bullet crosses the line of sight, rises above it, then falls. With a 100 m zero the STS 55 gr hits ${at("drop")} low at 300 m. It slows from ${bulletText(f.muzzleMps)} to ${bulletText(f.impactMps)}.`,
       "side",
     ),
     card(
       tr ? "Rüzgâr nasıl iter" : "How wind pushes",
       tr
-        ? `Sağdan ${LESSON_WIND_MPS} m/s rüzgâr mermiyi sola iter. Kayma mesafeyle birlikte değil, ondan hızlı büyür: 300 m'de ${at("drift")}. Kuleyi rüzgârın geldiği yöne çevir.`
-        : `A ${LESSON_WIND_MPS} m/s wind from the right pushes the bullet left. Drift grows faster than distance: ${at("drift")} at 300 m. Turn the turret toward the wind.`,
+        ? `Sağdan ${windText(LESSON_WIND_MPS, "tr")} rüzgâr mermiyi sola iter. Kayma mesafeyle birlikte değil, ondan hızlı büyür: 300 m'de ${at("drift")}. Kuleyi rüzgârın geldiği yöne çevir.`
+        : `A ${windText(LESSON_WIND_MPS, "en")} wind from the right pushes the bullet left. Drift grows faster than distance: ${at("drift")} at 300 m. Turn the turret toward the wind.`,
       "top",
     ),
   );
@@ -2307,6 +2354,35 @@ function assembleRange(shell: HTMLElement, coach: HTMLElement): HTMLElement {
   return shell;
 }
 
+/** Any distance the lane can hold, in the player's own unit. Enter sets it, Escape leaves it. */
+function typeDistance(pick: HTMLElement, read: HTMLElement, distances: number[]): void {
+  const us = state.units === "us";
+  const most = Math.max(...distances);
+  const input = document.createElement("input");
+  Object.assign(input, { type: "text", inputMode: "numeric", className: "dist-type", autocomplete: "off" });
+  input.setAttribute("aria-label", word(`Mesafe, ${us ? "yarda" : "metre"}`, `Distance in ${us ? "yards" : "metres"}`));
+  input.placeholder = `10–${Math.round(us ? metersToYards(most) : most)}`;
+  let over = false;
+  const leave = () => {
+    if (over) return;
+    over = true;
+    render();
+  };
+  input.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") leave();
+    if (e.key !== "Enter") return;
+    const asked = Number(input.value.replace(",", "."));
+    if (!Number.isFinite(asked) || asked <= 0) return input.setAttribute("aria-invalid", "true");
+    over = true;
+    setDistance(Math.round(Math.min(most, Math.max(10, us ? yardsToMeters(asked) : asked)) * 10) / 10);
+  });
+  input.addEventListener("blur", leave);
+  read.replaceWith(input);
+  pick.querySelector("select")?.remove();
+  input.focus();
+}
+
 /** Distance, and one round button for everything else. */
 function stageBar(): HTMLElement {
   const tr = lang() === "tr";
@@ -2333,7 +2409,12 @@ function stageBar(): HTMLElement {
   } else if (session?.stage) select.add(new Option(rangeLabel(session.distanceM), "", true, true));
   else for (const m of distances) select.add(new Option(rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
   select.disabled = Boolean(session?.stage);
-  select.addEventListener("change", () => (open ? pickTarget(valleyTarget(select.value)) : setDistance(Number(select.value))));
+  select.addEventListener("change", () => (open ? pickTarget(valleyTarget(select.value)) : select.value === "type" ? typeDistance(pick, read, distances) : setDistance(Number(select.value))));
+  if (!open && session?.kind === "sandbox") {
+    const own = session.distanceM;
+    if (!distances.some((m) => Math.abs(own - m) < 0.6)) select.add(new Option(rangeLabel(own), String(own), true, true));
+    select.add(new Option(word("Sayıyla yaz…", "Type a number…"), "type"));
+  }
   pick.append(read, measured, select);
   bar.append(pick);
   const round = (icon: string, label: string, action: Action, on = false) => {
@@ -2342,7 +2423,7 @@ function stageBar(): HTMLElement {
     b.className = `round-btn${on ? " on" : ""}`;
     b.dataset.act = action;
     b.title = `${label} (${keyName(keyFor(action, state.keys), lang())})`;
-    b.innerHTML = `<span>${icon}</span><em>${label}</em>`;
+    b.innerHTML = `<span>${icon}<kbd>${keyName(keyFor(action, state.keys), lang())}</kbd></span><em>${label}</em>`;
     b.addEventListener("click", () => run(action));
     bar.append(b);
   };
@@ -2506,7 +2587,7 @@ function setupSheet(): HTMLElement[] {
     supportToggles(),
     settingRow(word("Günün saati", "Time of day"), timeSelect()),
     ...(state.timeOfDay === "night" ? nightRows() : []),
-    slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, (v) => `${v} °C`, (v) => {
+    slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, tempText, (v) => {
       state.powderTempC = v;
       persist();
     }),
@@ -2634,8 +2715,8 @@ function airSheet(): HTMLElement[] {
   const say = () => {
     const now = currentAir();
     facts.textContent = word(
-      `Hava yoğunluğu ${num(airDensity(now), 3, "tr")} kg/m³, basınç ${Math.round(now.pressureHpa)} hPa. İnce ve sıcak havada mermi daha az düşer.`,
-      `Air density ${num(airDensity(now), 3, "en")} kg/m³, pressure ${Math.round(now.pressureHpa)} hPa. In thin, warm air the bullet drops less.`,
+      `Hava yoğunluğu ${num(airDensity(now), 3, "tr")} kg/m³, basınç ${pressureText(now.pressureHpa, "tr")}. İnce ve sıcak havada mermi daha az düşer.`,
+      `Air density ${num(airDensity(now), 3, "en")} kg/m³, pressure ${pressureText(now.pressureHpa, "en")}. In thin, warm air the bullet drops less.`,
     );
   };
   say();
@@ -2647,11 +2728,11 @@ function airSheet(): HTMLElement[] {
   };
   const clockSay = (v: number) => word(`saat ${v === 0 ? 12 : v}`, `${v === 0 ? 12 : v} o’clock`);
   const blow = [
-    slider(t("wind"), 0, 10, 0.5, wind.speedMps, (v) => `${num(v, 1, lang())} m/s`, (v) => (wind.speedMps = v)),
+    slider(t("wind"), 0, 10, 0.5, wind.speedMps, (v) => windText(v, lang()), (v) => (wind.speedMps = v)),
     slider(word("Geldiği yön", "Comes from"), 0, 11, 1, Math.round(wind.clock) % 12, clockSay, (v) => (wind.clock = v || 12)),
   ];
   const own = [
-    slider(word("Sıcaklık", "Temperature"), -20, 45, 1, Math.round(air.temperatureC), (v) => `${v} °C`, (temperatureC) => setAir({ temperatureC })),
+    slider(word("Sıcaklık", "Temperature"), -20, 45, 1, Math.round(air.temperatureC), tempText, (temperatureC) => setAir({ temperatureC })),
     slider(word("Rakım", "Altitude"), 0, 3000, 50, Math.round(air.altitudeM), (v) => `${v} m`, (altitudeM) => setAir({ altitudeM })),
     btn(word("Bu poligonun havasına dön", "Back to this range’s air"), () => {
       state.air = {};
@@ -2766,7 +2847,7 @@ function computerSheet(): HTMLElement[] {
       ${cell(word("Düşüş", "Drop"), length(s.dropM, state.units, lang()))}
       ${cell(word("Yana kayma", "Drift"), length(s.driftM, state.units, lang()))}
       ${cell(word("Uçuş", "Flight"), `${num(s.timeS, 2, lang())} s`)}
-      ${cell(word("Hız", "Speed"), `${Math.round(s.speedMps)} m/s`)}
+      ${cell(word("Hız", "Speed"), `${bulletText(s.speedMps)}`)}
       ${cell(word("Enerji", "Energy"), `${Math.round(energy)} J`)}</dl>`;
     if (s.speedMps < speedOfSound(currentAir()) * 1.2) result.append(reachNote());
   };
@@ -2967,7 +3048,11 @@ function run(action: Action): void {
     case "newGroup": return newGroup();
     case "lastShot": return shotUi.reopen();
     case "watch": return shotUi.watching ? shotUi.close() : shotUi.watch();
-    case "coach": coachCollapsed = !coachCollapsed; return render();
+    case "coach":
+      coachCollapsed = !coachCollapsed;
+      if (session?.kind === "sandbox") state.coachOpen = !coachCollapsed;
+      persist();
+      return render();
     case "photo": return takePhoto();
     case "hide": hudHidden = !hudHidden; return render();
     default: return;
@@ -3653,7 +3738,7 @@ function turretPanel(): HTMLElement {
   );
   box.append(moreTurret);
   if (session?.lessonId === "wind") {
-    box.append(slider(t("wind"), 0, 8, 0.5, wind.speedMps, (v) => `${num(v, 1, lang())} m/s`, (v) => {
+    box.append(slider(t("wind"), 0, 8, 0.5, wind.speedMps, (v) => windText(v, lang()), (v) => {
       wind.speedMps = v;
       syncRange();
     }));
@@ -4024,7 +4109,7 @@ async function downloadDope(): Promise<void> {
   const reach = [25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800];
   const rows = buildDopeCard(rifle.profile, zero, reach, 4, { atmosphere, zeroAtmosphere });
   await document.fonts.load('400 28px "Source Sans 3"', "ğışŞ");
-  const sheet = paintDopeSheet(rifle.profile, zero, `${Math.round(air.temperatureC)} °C · ${Math.round(air.pressureHpa)} hPa`, rows, 4, lang());
+  const sheet = paintDopeSheet(rifle.profile, zero, `${tempText(air.temperatureC)} · ${pressureText(air.pressureHpa, lang())}`, rows, 4, lang());
   saveFile(await canvasPdf(sheet), "zero-book-dope.pdf");
 }
 
@@ -4498,7 +4583,7 @@ function ballisticCard(): HTMLElement {
   const grid = el("div", "ballistic-grid");
   for (const row of rows) {
     const cell = el("div", "ballistic-cell");
-    cell.innerHTML = `<strong>${rangeLabel(row.rangeM)}</strong><span>${formatLengthM(row.dropM, state.units)}</span><span>${row.elevClicks} ${word("tık", "clicks")}</span><span>${row.wind10Clicks} / 4.5 m/s</span>`;
+    cell.innerHTML = `<strong>${rangeLabel(row.rangeM)}</strong><span>${formatLengthM(row.dropM, state.units)}</span><span>${row.elevClicks} ${word("tık", "clicks")}</span><span>${row.wind10Clicks} / ${windText(4.4704, lang())}</span>`;
     grid.append(cell);
   }
   card.append(grid);
@@ -4556,6 +4641,8 @@ function settingsCard(): HTMLElement {
     persist();
     render();
   };
+  const readout = <K extends keyof Readouts>(label: string, key: K, options: [Readouts[K], string][]) =>
+    choiceRow(label, options, state.readouts[key], (v) => set(() => (state.readouts = { ...state.readouts, [key]: v }))());
   const group = (title: string, ...rows: HTMLElement[]) => {
     const box = el("section", "card settings-group");
     const h = document.createElement("h2");
@@ -4601,12 +4688,19 @@ function settingsCard(): HTMLElement {
         setLocale(state.locale);
         setLanguage((state.language = v === "tr" ? "tr" : "en"));
       })()),
-      choiceRow(tr ? "Birim" : "Units", [["metric", t("unitsMetric")], ["us", t("unitsUs")]], state.units, (v) => set(() => (state.units = v as "metric" | "us"))()),
+      choiceRow(tr ? "Birim" : "Units", [["metric", t("unitsMetric")], ["us", t("unitsUs")]], state.units, (v) => set(() => {
+        state.units = v as "metric" | "us";
+        state.readouts = { ...PRESETS[state.units] };
+      })()),
+      readout(word("Sıcaklık", "Temperature"), "temp", [["C", "°C"], ["F", "°F"]]),
+      readout(word("Rüzgâr", "Wind"), "wind", [["mps", "m/s"], ["kmh", "km/h"], ["mph", "mph"]]),
+      readout(word("Basınç", "Pressure"), "pressure", [["hPa", "hPa"], ["mmHg", "mmHg"], ["inHg", "inHg"]]),
+      readout(word("Mermi hızı", "Bullet speed"), "bullet", [["mps", "m/s"], ["fps", "fps"]]),
       flip(tr ? "Büyük yazı" : "Large text", "largeText"),
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
       flip(tr ? "Renk körü paleti" : "Colour-safe palette", "colorblind"),
       priceRow,
-      defaults("units", "largeText", "dark", "colorblind"),
+      defaults("units", "readouts", "largeText", "dark", "colorblind"),
     ),
     group(
       tr ? "Atış" : "Shooting",
@@ -5176,16 +5270,29 @@ function frame(now: number): void {
   if (session) {
     tickMagazine(magazine, performance.now());
     hud.tick(now);
+    // A minute in the background is not a minute on the line.
+    visitS += Math.min(0.5, Math.max(0, (now - visitAt) / 1000));
+    visitAt = now;
   }
   paintHud();
 }
 
-window.addEventListener("pagehide", rememberRange);
+window.addEventListener("pagehide", () => {
+  state.growth.playS = Math.round((state.growth.playS ?? 0) + visitS);
+  visitS = 0;
+  persist();
+  rememberRange();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberRange();
 });
 window.addEventListener("hashchange", () => {
-  if (session && !session.stage?.spec.id.startsWith("duel-")) state.lastPlace = session.stage ? `/stage/${session.stage.spec.id}` : session.kind === "sandbox" ? "/sandbox" : `/lesson/${session.lessonId}`;
+  if (session && !session.stage?.spec.id.startsWith("duel-")) {
+    const path = session.stage ? `/stage/${session.stage.spec.id}` : session.kind === "sandbox" ? "/sandbox" : `/lesson/${session.lessonId}`;
+    state.lastPlace = path;
+    const now = path === "/sandbox" ? { path, mapId: state.mapId, distanceM: session.distanceM } : { path };
+    state.recent = [now, ...state.recent.filter((r) => r.path !== path || r.mapId !== now.mapId)].slice(0, 4);
+  }
   rememberRange();
   persist();
   shotUi.reset();

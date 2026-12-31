@@ -1,4 +1,5 @@
 /** Kits by name on the gear page: save, compare, send, and parts the player describes. */
+import { bulletText } from "./game/readouts";
 import { AMMO_CATALOG } from "./data/defaults";
 import type { GearLoadout } from "./data/gear";
 import type { SavedState } from "./data/schema";
@@ -53,7 +54,7 @@ function figuresTable(cols: { name: string; load: GearLoadout }[], state: SavedS
     [say("Ağırlık", "Weight"), f.map((x) => `${num(x.weightKg, 2, lang)} kg`)],
     [say("Boy", "Length"), f.map((x) => (x.lengthCm === null ? say("bilinmiyor", "unknown") : `${num(x.lengthCm, 0, lang)} cm`))],
     [say("Büyütme", "Power"), f.map((x) => x.mag)],
-    [say("Çıkış hızı", "Muzzle velocity"), f.map((x) => `${num(x.velocityMps, 0, lang)} m/s`)],
+    [say("Çıkış hızı", "Muzzle velocity"), f.map((x) => bulletText(x.velocityMps))],
     ...([100, 300, 600] as const).map((m): [string, string[]] => [say(`${m} m'de düşüş`, `Drop at ${m} m`), f.map((x) => length(Math.abs(x.dropCm[m]) < 0.05 ? 0 : x.dropCm[m] / 100, state.units, lang))]),
   ];
   const table = document.createElement("table");

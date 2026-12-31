@@ -21,6 +21,17 @@ export function setLocale(id: string | null): void {
   words = id && id in LOCALES ? LOCALES[id as Locale].words : null;
 }
 
+/** Text a third longer than the real one, to see which boxes burst. Opened with `?pseudo` in the address. */
+let pseudo = false;
+export function setPseudo(on: boolean): void {
+  pseudo = on;
+}
+const longer = (s: string) => (/\p{L}{2}/u.test(s) ? s + "~".repeat(Math.ceil(s.length * 0.35)).replace(/.{8}/g, "~~~~~~~ ") : s);
+
+/** "1 shots" is written nowhere: whatever number a line was given, one is one. Turkish keeps the singular after every number. */
+export const singular = (s: string): string => s.replace(/(?<![\d.,:/−-])1 (shot|round|click|group|day|player|hit|lesson|point|hour|minute|distance)s\b/g, "1 $1");
+
 export function loc(english: string): string {
-  return words?.[english] ?? english;
+  const said = words?.[english] ?? singular(english);
+  return pseudo ? longer(said) : said;
 }

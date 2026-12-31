@@ -1,3 +1,4 @@
+import { PRESETS, readoutsFrom } from "./readouts";
 import { readOwn, shelve } from "./kits";
 import { FULL_LEVELS } from "./audio";
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
@@ -48,6 +49,7 @@ export function loadState(): SavedState {
       markers: { ...freshState().markers, ...parsed.markers },
       levels: { ...FULL_LEVELS, ...parsed.levels },
       growth: { ...freshState().growth, ...parsed.growth },
+      readouts: readoutsFrom(parsed.readouts, parsed.units === "us" ? "us" : "metric"),
       groupSize: parsed.groupSize === 2 || parsed.groupSize === 3 ? parsed.groupSize : 5,
       loadout: migrateLoadout(parsed.loadout),
       timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" || parsed.timeOfDay === "night" ? parsed.timeOfDay : "midday",
@@ -106,6 +108,7 @@ export function freshState(): SavedState {
     version: 2,
     language: "tr",
     units: "metric",
+    readouts: { ...PRESETS.metric },
     leftHanded: false,
     guided: true,
     dark: false,
@@ -159,6 +162,9 @@ export function freshState(): SavedState {
     measured: false,
     tutorialDone: false,
     lastPlace: null,
+    coachOpen: false,
+    windFolded: false,
+    recent: [],
     newsSeen: 0,
     locale: null,
     captions: false,

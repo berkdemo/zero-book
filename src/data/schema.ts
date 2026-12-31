@@ -1,3 +1,4 @@
+import type { Readouts } from "../game/readouts";
 import type { Weather } from "../game/valley";
 import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
@@ -155,6 +156,8 @@ export interface SavedState {
   version: 2;
   language: Language;
   units: "us" | "metric";
+  /** Air and speed, each in its own unit. */
+  readouts: Readouts;
   leftHanded: boolean;
   guided: boolean;
   dark: boolean;
@@ -266,6 +269,11 @@ export interface SavedState {
   tutorialDone: boolean;
   /** Where the player last had the rifle in hand, for Continue. */
   lastPlace: string | null;
+  /** Panels as they were left. */
+  coachOpen: boolean;
+  windFolded: boolean;
+  /** The last places played, newest first. */
+  recent: { path: string; mapId?: string; distanceM?: number }[];
   newsSeen: number;
   /** A partly translated language shown over the English one. */
   locale: string | null;
@@ -277,7 +285,7 @@ export interface SavedState {
   ownParts: OwnPart[];
   gearMarks: Record<string, GearMark>;
   gearLog: GearChange[];
-  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; showcase?: string[] };
+  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; seen?: number; playS?: number; showcase?: string[] };
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

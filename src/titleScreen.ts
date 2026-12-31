@@ -5,7 +5,8 @@
 import type { SavedState } from "./data/schema";
 import { account } from "./net/api";
 import { btn, el, text } from "./dom";
-import { CAREER, careerAt, dailyChallenge } from "./game/growth";
+import { CAREER, careerAt, dailyChallenge, dayNumber } from "./game/growth";
+import { longAway } from "./game/mastery";
 import { RANGE_MAPS } from "./data/maps";
 import { GEAR } from "./data/gear";
 import { LESSONS } from "./data/lessons";
@@ -21,6 +22,7 @@ export interface TitleHost {
   online: boolean;
   version: string;
   distance: (m: number) => string;
+  stageName: (id: string) => string | undefined;
   setVolume: (v: number) => void;
 }
 
@@ -79,6 +81,23 @@ export function titleScreen(host: TitleHost): HTMLElement {
     stepTitleFocus(e.key === "ArrowDown" ? 1 : -1);
   });
 
+  const older = state.recent.filter((r) => r.path !== last || (r.path === "/sandbox" && r.mapId !== state.mapId)).slice(0, 3);
+  const recent = el("div", "title-recent");
+  if (older.length) {
+    recent.append(text("span", "", w("Son oynananlar", "Recently played")));
+    for (const r of older) {
+      const map = RANGE_MAPS.find((m) => m.id === r.mapId);
+      const name = r.path === "/sandbox"
+        ? `${map?.name[host.lang()] ?? ""} · ${host.distance(r.distanceM ?? 100)}`
+        : r.path.startsWith("/lesson/") ? LESSONS.find((l) => `/lesson/${l.id}` === r.path)?.title[host.lang()] : host.stageName(r.path.slice(7));
+      if (!name) continue;
+      recent.append(btn(name, () => {
+        if (map) state.mapId = map.id as SavedState["mapId"];
+        go(r.path);
+      }, "quiet"));
+    }
+  }
+
   const maps = el("div", "title-maps");
   maps.setAttribute("role", "group");
   maps.setAttribute("aria-label", w("Poligon", "Range"));
@@ -106,6 +125,10 @@ export function titleScreen(host: TitleHost): HTMLElement {
     line(w("Mermi", "Load"), `${state.profile.caliber}, ${state.profile.bulletWeightGr} gr`),
     line(w("Sıfır", "Zero"), state.zeroDistanceM ? host.distance(state.zeroDistanceM) : w("henüz yok", "not yet")),
     line(w("Basamak", "Step"), step ? step.name[host.lang()] : w("hepsi bitti", "all done")),
+  );
+  if (longAway(state.growth.seen, dayNumber(new Date()))) side.append(
+    text("p", "", w("İki haftadan uzun oldu. İstersen 50 metrede birkaç atışla ısın.", "It has been more than two weeks. Warm up with a few shots at 50 metres if you like.")),
+    btn(w("Isın", "Warm up"), () => go("/quick"), "quiet"),
   );
   const daily = dailyChallenge(new Date());
   const best = state.growth.daily[daily.id];
@@ -144,7 +167,7 @@ export function titleScreen(host: TitleHost): HTMLElement {
     text("span", "", `${w("Sürüm", "Version")} ${host.version}`),
   );
   const left = el("div", "title-left");
-  left.append(mark, menu, maps, foot);
+  left.append(mark, menu, ...(recent.childElementCount > 1 ? [recent] : []), maps, foot);
   page.append(left, side);
   // Coming back from a page lands on the item that opened it.
   requestAnimationFrame(() => {

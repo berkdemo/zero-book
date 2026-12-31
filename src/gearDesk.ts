@@ -1,4 +1,5 @@
 /** The working half of the gear page: filters, fit checks, the facts of each part and the side-by-side table. */
+import { bulletText } from "./game/readouts";
 import { AMMO_CATALOG } from "./data/defaults";
 import { fits } from "./data/compat";
 import { GEAR, GEAR_SOURCES, laserOffsetMoa, mountedSuppressor, profileFromLoadout, reachM, type GearLoadout, type GearRifle, type GearScope, type GearSuppressor } from "./data/gear";
@@ -168,7 +169,7 @@ export function ammoRows(a: AmmoSpec, lang: Lang): Row[] {
   return [
     [tr ? "Kalibre" : "Calibre", a.caliber],
     [tr ? "Mermi" : "Bullet", `${n(a.bulletWeightGr * 0.0648, 2, lang)} g (${a.bulletWeightGr} gr)`],
-    [tr ? "Çıkış hızı" : "Muzzle velocity", `${n(a.muzzleVelocityMps, 0, lang)} m/s`],
+    [tr ? "Çıkış hızı" : "Muzzle velocity", bulletText(a.muzzleVelocityMps)],
     ["BC", `${n(a.bc, 3, lang)} ${a.dragModel}`],
     [tr ? "Enerji" : "Energy", `${Math.round(joules)} J`],
     [tr ? "Ses hızının üstünde" : "Supersonic to", subsonicM !== null && subsonicM <= 10 ? (tr ? "hayır" : "no") : m(subsonicM)],
@@ -295,8 +296,8 @@ export function kitFacts(load: GearLoadout, lang: Lang): HTMLElement {
     p(
       profile.chronoVelocityMps
         ? tr
-          ? `Kutu hızı ${n(profile.boxVelocityMps ?? 0, 0, lang)} m/s, kronograf ${n(profile.chronoVelocityMps, 0, lang)} m/s.`
-          : `Box velocity ${n(profile.boxVelocityMps ?? 0, 0, lang)} m/s, chronograph ${n(profile.chronoVelocityMps, 0, lang)} m/s.`
+          ? `Kutu hızı ${bulletText(profile.boxVelocityMps ?? 0)}, kronograf ${bulletText(profile.chronoVelocityMps)}.`
+          : `Box velocity ${bulletText(profile.boxVelocityMps ?? 0)}, chronograph ${bulletText(profile.chronoVelocityMps)}.`
         : tr
           ? "Kronograf ölçümü yok, hesap kutudaki hızı kullanır."
           : "No chronograph reading, the solver uses the box velocity.",

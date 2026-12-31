@@ -10,6 +10,8 @@ import type { ZeroedShot } from "./ballistics/solver";
 import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, spreadTrend, streak, windTrend, type Skill, type Trend } from "./game/growth";
 import { picture } from "./groupBook";
 import { DIVISIONS, division, GOAL_SKILLS, weekGoals, weekMet, weekStart, type Visit } from "./game/goals";
+import { HIDDEN, mapMastery, milestone, rifleMastery } from "./game/mastery";
+import { RANGE_MAPS } from "./data/maps";
 import { num } from "./game/hitReport";
 import { STAGES } from "./data/stages";
 
@@ -186,12 +188,23 @@ export function growthPage(host: GrowthHost): HTMLElement {
     list.append(item);
   }
   awards.append(list);
+  const found = HIDDEN.filter((h) => h.got(state));
+  awards.append(text("p", "muted", say(`Gizli başarımlar: ${found.length}/${HIDDEN.length}`, `Hidden achievements: ${found.length}/${HIDDEN.length}`)));
+  if (found.length) {
+    const secret = el("ul", "awards");
+    for (const h of found) {
+      const item = el("li", "met");
+      item.append(text("strong", "", `✓ ${h.name[lang]}`), text("span", "muted", h.how[lang]));
+      secret.append(item);
+    }
+    awards.append(secret);
+  }
   const practice = el("div", "grid cards");
   practice.append(...practiceCards(host));
   if (host.visit) page.append(visitCard(host, host.visit));
   page.append(topRow, weekCard(host), practice, showcaseCard(host), charts);
   if (zero !== null) page.append(text("p", "muted", say(`Tüfeği ilk kez ${zero} mermide sıfırladın.`, `You first zeroed the rifle after ${zero} rounds.`)));
-  page.append(career, awards);
+  page.append(career, masteryCard(host), awards);
   return page;
 }
 
@@ -240,6 +253,31 @@ function weekCard(host: GrowthHost): HTMLElement {
     for (const [id, n] of courses) old.append(text("li", "", say(`${day(Number(id.slice(4)))}, günün görevi: ${n}/50`, `${day(Number(id.slice(4)))}, daily course: ${n}/50`)));
     more.append(old);
     card.append(more);
+  }
+  return card;
+}
+
+/** How well each range and each calibre is known: five different things to do with it. */
+function masteryCard(host: GrowthHost): HTMLElement {
+  const lang = host.lang();
+  const say = (tr: string, en: string) => (lang === "tr" ? tr : en);
+  const log = host.state.growth.groups;
+  const card = el("section", "card mastery");
+  card.append(text("h2", "", say("Ustalık", "Mastery")));
+  const table = document.createElement("table");
+  for (const [name, m] of [
+    ...mapMastery(log).map((m) => [RANGE_MAPS.find((r) => r.id === m.id)?.name[lang] ?? m.id, m] as const),
+    ...rifleMastery(log).map((m) => [m.id, m] as const),
+  ]) {
+    const row = document.createElement("tr");
+    row.append(text("th", "", name), text("td", "", `${m.level}/${m.of}`), text("td", "muted", m.left.length ? `${say("Kalan", "Left")}: ${m.left.map((w) => w[lang]).join(", ")}` : say("Hepsi tamam", "All done")));
+    table.append(row);
+  }
+  card.append(table.rows.length ? table : text("p", "muted", say("Poligonda bir grup bitince burada görünür.", "Shows after your first finished group on the range.")));
+  const hours = (host.state.growth.playS ?? 0) / 3600;
+  if (hours >= 1) {
+    const m = milestone(Math.floor(hours), host.state);
+    card.append(text("p", "", say(`Hatta ${m.hours} saat: ${m.rounds} mermi, ${m.groups} grup, ${m.ranges} ayrı mesafe.`, `${m.hours} hours on the line: ${m.rounds} rounds, ${m.groups} groups, ${m.ranges} distances.`)));
   }
   return card;
 }
