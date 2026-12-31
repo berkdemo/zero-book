@@ -3,11 +3,12 @@ const { open, run } = require("./lib.cjs");
 run(async () => {
   const { page, check, still, done } = await open("sandbox", { save: { timeOfDay: "night", night: { device: "", palette: "white", light: false, moon: "full" } } });
   await still();
-  await page.keyboard.press("KeyZ").catch(() => {});
   /** Mean brightness and the brightest patch inside the glass. */
-  const look = (night) => page.evaluate((n) => {
+  const look = (night) => page.evaluate(async (n) => {
     const w = window.__zb;
     w.setView({ ...w.view, scoped: true, timeOfDay: "night", night: n });
+    // The range paints nothing while a part of it is still loading.
+    while (!w.progress().ready) await new Promise((r) => setTimeout(r, 100));
     w.sensorAt = 0;
     w.draw();
     const c = document.createElement("canvas");

@@ -92,7 +92,7 @@ export function startHunt(world: RangeWorld, host: HuntHost): void {
   // Blood and hoof prints lie on the ground.
   const drops = new THREE.InstancedMesh(
     new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ alphaMap: splatter(), alphaTest: 0.5, roughness: 0.8, envMapIntensity: 0.25, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
+    new THREE.MeshLambertMaterial({ alphaMap: splatter(), alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
     MAX_DROPS,
   );
   drops.frustumCulled = false;
@@ -474,7 +474,7 @@ export function startHunt(world: RangeWorld, host: HuntHost): void {
     world.leaveLive(live);
     animal.dispose();
     drops.geometry.dispose();
-    (drops.material as THREE.MeshStandardMaterial).alphaMap?.dispose();
+    (drops.material as THREE.MeshLambertMaterial).alphaMap?.dispose();
     (drops.material as THREE.Material).dispose();
     drops.dispose();
     spray.geometry.dispose();
