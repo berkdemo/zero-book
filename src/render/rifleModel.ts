@@ -32,6 +32,12 @@ export function loadRifleModel(loader: GLTFLoader): Promise<THREE.Group> {
   });
 }
 
+const furniture = { value: new THREE.Vector4(0, 0, 0, 0) };
+/** Colour of grip, stock and handguard. Null is the black it came with. */
+export function setFinish(rgb: readonly [number, number, number] | null): void {
+  furniture.value.set(...(rgb ?? [0, 0, 0]), rgb ? 1 : 0);
+}
+
 /** Turn the model downrange and put its bore on the origin by measuring the barrel. */
 function seatCarbine(model: THREE.Group): THREE.Group {
   const holder = new THREE.Group();
@@ -66,15 +72,18 @@ function seatCarbine(model: THREE.Group): THREE.Group {
     const material = node.material as THREE.MeshStandardMaterial;
     material.envMapIntensity = 1.1;
     material.onBeforeCompile = (shader) => {
+      shader.uniforms.furniture = furniture;
       // The model wears tan furniture. The Saint is black, so take the colour out and keep the wear.
-      shader.fragmentShader = shader.fragmentShader.replace(
+      shader.fragmentShader = `uniform vec4 furniture;\n${shader.fragmentShader}`.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
         {
           float hi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
           float lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
           float tan_ = smoothstep(0.02, 0.09, hi - lo);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3((hi + lo) * 0.075 + 0.006), tan_);
+          vec3 black_ = vec3((hi + lo) * 0.075 + 0.006);
+          // A colour keeps the light and dark of the worn plastic.
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(black_, furniture.rgb * (0.55 + (hi + lo) * 0.75), furniture.a), tan_);
         }`,
       );
     };

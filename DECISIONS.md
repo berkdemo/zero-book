@@ -79,3 +79,16 @@
 - **The week is judged from the log**, not from a counter, so nothing can be claimed twice and an old group never counts.
 - **No points and no levels for time spent.** The division is a plain reading of the last twenty groups.
 - **Messages wait their turn** and never come while a group is being shot.
+
+## Against others
+
+- **A challenge is a code, not a server entry.** It holds the five holes; points are counted again on reading, so nobody can type in a score. Whoever edits the holes by hand can still cheat: it is meant for friends.
+- **The first attempt counts**, later ones are practice.
+- **The month's course hands out one rifle**, so the shooter is compared and not the kit.
+- **Colours of the rifle are earned by achievements** and change nothing in the shot.
+
+## Units and mastery
+
+- **Each reading has its own unit** (temperature, wind, pressure, bullet speed) on top of metric or US; rules always work in SI.
+- **Mastery counts different things done**, not hours. Certificates name what was met.
+- **A link to something gone says so** and offers the way on, instead of falling back to the title.

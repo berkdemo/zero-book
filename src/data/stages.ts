@@ -39,6 +39,8 @@ export interface StageSpec {
   parts: StagePart[];
   /** Calibres the course was written for. Empty: any. */
   calibers?: string[];
+  /** Everybody shoots the same lent rifle. */
+  oneRifle?: boolean;
 }
 
 const YD = 0.9144;

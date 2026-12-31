@@ -4,6 +4,7 @@ import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
 import type { GearChange, GearMark, Kit, OwnPart } from "../game/kits";
 import type { PracticeSkill, RealSession } from "../game/practice";
+import type { Attempt, Rival } from "../game/challenge";
 import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
 import type { Atmosphere } from "../ballistics/atmosphere";
@@ -285,7 +286,7 @@ export interface SavedState {
   ownParts: OwnPart[];
   gearMarks: Record<string, GearMark>;
   gearLog: GearChange[];
-  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; seen?: number; playS?: number; showcase?: string[] };
+  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; seen?: number; playS?: number; showcase?: string[]; first?: Attempt[]; rivals?: Rival[]; finish?: string; patient?: boolean };
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

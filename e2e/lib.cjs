@@ -54,12 +54,20 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
     await page.keyboard.up("Space");
     await page.waitForTimeout(settle);
   };
+  /** Asks again until the answer is yes, for up to five seconds. A busy runner is late, not wrong. */
+  const until = async (ask) => {
+    for (let i = 0; i < 25 * SLOW; i++) {
+      if (await ask()) return true;
+      await page.waitForTimeout(200);
+    }
+    return false;
+  };
   const done = async () => {
     if (failed) await picture();
     await browser.close();
     process.exit(failed ? 1 : 0);
   };
-  return { page, check, still, shoot, done, close: () => browser.close() };
+  return { page, check, still, shoot, until, done, close: () => browser.close() };
 }
 
 let last = null;

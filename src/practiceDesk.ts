@@ -11,6 +11,7 @@ const EXERCISE: Record<PracticeSkill, { name: Words; does: Words; path: string }
   trigger: { name: { tr: "Tetik", en: "Trigger" }, does: { tr: "100 m'de iki beşli grup. Her atışta yalnız tetiği düşün. 4 dakika.", en: "Two five-shot groups at 100 m. Think only of the trigger. 4 minutes." }, path: "/sandbox" },
   distance: { name: { tr: "Mesafe geçişi", en: "Changing distance" }, does: { tr: "200, 300, sonra yine 200 m. Her birinde kuleyi kur ve bir atış yap. 3 dakika.", en: "200, 300, then 200 m again. Dial and fire one shot at each. 3 minutes." }, path: "/sandbox" },
   wind: { name: { tr: "Rüzgâr", en: "Wind" }, does: { tr: "200 m'de beş atış. Kuleye dokunma, rüzgârı artıyla karşıla. 3 dakika.", en: "Five shots at 200 m. Leave the turret, hold for the wind. 3 minutes." }, path: "/sandbox" },
+  position: { name: { tr: "Duruş", en: "Position" }, does: { tr: "Tezgâhtan kalk. 100 m'de yatarak beş, diz çökerek beş atış. 4 dakika.", en: "Leave the bench. Five shots prone and five kneeling at 100 m. 4 minutes." }, path: "/sandbox" },
 };
 
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

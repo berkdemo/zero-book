@@ -62,6 +62,9 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
+import { monthlyCourse, rivalSpec } from "./game/challenge";
+import { finishOf } from "./data/finishes";
+import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
@@ -306,6 +309,7 @@ function go(path: string): void {
 
 function applyDisplay(): void {
   setReadouts(state.readouts);
+  setFinish(finishOf(state.growth.finish, state.growth.finish ? ACHIEVEMENTS.filter((a) => a.got(state)).length : 0).rgb);
   document.documentElement.classList.toggle("dark", state.dark);
   document.documentElement.classList.toggle("large-text", state.largeText);
   document.documentElement.classList.toggle("colorblind", state.colorblind);
@@ -1044,7 +1048,7 @@ function breakShot(quality: number): void {
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
   if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
-    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position });
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}) });
     state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
     persist();
@@ -1398,6 +1402,7 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
     return;
   }
   if (session && !session.stage && session.shots.length > 0 && session.shots.length < 3) {
+    hasty = true;
     session.message =
       lang() === "tr"
         ? "Tek atıştan sonra kuleyi çevirme. Düzeltmek için 3 atış, doğrulamak için 5 atış."
@@ -1474,8 +1479,12 @@ function setDistance(m: number): void {
   render();
 }
 
+/** The turret was turned after one or two shots since the last saved zero. */
+let hasty = false;
 function saveZero(): void {
   if (!session) return;
+  if (!hasty && session.shots.length >= 3) state.growth.patient = true;
+  hasty = false;
   saveMechanicalZero(rifle, session.distanceM);
   state.zeroAir = lessonBoxAir() ? null : currentAir();
   const entry: DopeEntry = {
@@ -1523,7 +1532,8 @@ function render(): void {
 
 /** A stage by its name in the address: this week's, today's, the skill check, a duel, or one from the lists. */
 function findStage(id: string) {
-  return [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK, duelSpec(id)].find((s) => s?.id === id) ?? stageById(state, id);
+  const rival = state.growth.rivals?.find((r) => `vs-${r.id}` === id);
+  return [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), monthlyCourse(new Date()), SKILL_CHECK, duelSpec(id), rival && rivalSpec(rival)].find((s) => s?.id === id) ?? stageById(state, id);
 }
 
 /** An old link or a deleted stage. Says what is missing and where to go instead. */
@@ -1910,7 +1920,7 @@ function stagePanelView(run: StageRun) {
   const { profile } = rifle;
   return {
     rifleName: `${profile.name} · ${profile.caliber} · ${profile.scopeName}`,
-    lent: run.spec.scoring === "repair" ? null : lentRifle,
+    lent: run.spec.scoring === "repair" || run.spec.oneRifle ? null : lentRifle,
     setLent: (lent: boolean) => startStageSession(run.spec, lent),
     start: beginStage,
     solution: (distanceM: number) => {
@@ -1936,7 +1946,7 @@ let lost = { counted: 0, verdict: "none" as RepairView["verdict"], solved: false
 
 function startStageSession(spec: StageSpec, lent?: boolean): void {
   const own = !spec.calibers?.length || spec.calibers.includes(state.profile.caliber);
-  lentRifle = lent ?? !own;
+  lentRifle = spec.oneRifle || (lent ?? !own);
   const kit = spec.calibers?.includes(".22 LR") ? LENT.rimfire : LENT.centre;
   const profile = lentRifle ? profileFromLoadout({ ...defaultLoadout(), ...kit, suppressorId: null, ammoId: "", reticle: "" }) : state.profile;
   const zeroM = spec.scoring === "repair" || profile.caliber === ".22 LR" ? 50 : (lentRifle ? null : state.zeroDistanceM) ?? 100;
@@ -2063,6 +2073,18 @@ function stageLanded(run: StageRun, shot: Shot, firedAt: number): void {
   else if (moved && spec.moveS) resetAim();
 }
 
+/** The first try at a day's course is the one that goes into a challenge. A later one is practice. */
+function bookAttempt(run: StageRun): void {
+  const rival = state.growth.rivals?.find((r) => `vs-${r.id}` === run.spec.id);
+  const day = rival?.day ?? (run.spec.id.startsWith("day-") ? Number(run.spec.id.slice(4)) : null);
+  if (day === null || run.shots.length < 5) return;
+  const cm = (v: number) => Math.round(v * 10000) / 100;
+  const first = state.growth.first ?? [];
+  const own = first.find((a) => a.day === day) ?? { day, name: first[0]?.name ?? "", kit: rifle.profile.name, holeIn: rifle.profile.diameterIn, holes: run.shots.slice(0, 5).map((s): [number, number] => [cm(s.xM), cm(s.yM)]) };
+  state.growth.first = [own, ...first.filter((a) => a !== own)].sort((a, b) => b.day - a.day).slice(0, 20);
+  for (const r of state.growth.rivals ?? []) if (r.day === day) r.mine ??= own;
+}
+
 /** Books the result once the last bullet is down. */
 function stageOver(run: StageRun): void {
   if (run.inAir) return;
@@ -2071,6 +2093,7 @@ function stageOver(run: StageRun): void {
   if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn).then(() => note("daily_done"), () => {});
   note("stage_done", run.spec.id);
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
+  bookAttempt(run);
   if (run.spec.id === SKILL_CHECK.id && run.shots.length) state.growth.skill = skillOf(run.shots, 100);
   persist();
   if (run.spec.scoring !== "repair" && session) session.message = "";

@@ -321,7 +321,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 
 | Tasks | State | Note |
 |---|---|---|
-| 1092 | part | Mean error for zero, trigger, distance and wind over the last twenty groups that show it, with their number. No rating for shooting positions. |
+| 1091, 1092 | done | Mean error for zero, trigger, distance, wind and position over the last twenty groups that show it, with their number. |
 | 1115 | part | Best group at each distance and rounds to the first zero. |
 | 1117–1119 | done | Three exercises for ten minutes, each can be waved away for the day. One day off a week does not break the run. |
 | 1121–1124 | done | Calendar, and a log for days on a real range with rounds and cost. A photo is measured on the paper page but not stored with the day. |
@@ -346,6 +346,17 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1158 | done | After more than fourteen days the title screen offers a warm-up. |
 | 1159 | done | Weeks turn at midnight UTC, tested around both clock changes. |
 | 1156, 1157 | does not apply | Daily and weekly courses are made from the date, so they work without a network. Nothing is ranked. |
+| 1093, 1133, 1134, 1136, 1137 | already there | Results keep the best, so repeating earns nothing; old saves tested; one row per player and board on the server; career steps show what they need; "Bunu biliyorum" skips a lesson. |
+| 1101 | done | Rifle, range, distance, wind and time left on the course card. |
+| 1102, 1106, 1107 | done | The first attempt at a day's course is kept and goes into a code (`ZBC1.`). A friend answers within seven days, papers open side by side, points are counted again from the holes. No server. `src/game/challenge.ts`, `e2e/challenge.cjs`. |
+| 1109, 1110, 1112 | done | "Sabırlı", "Tur bulundu", "Yardımsız 300" (readings hidden). |
+| 1126, 1153 | done | Five colours for the furniture of the rifle, opened by achievements; the next one and what it takes are shown. Looks only. |
+| 1143 | already there | Rematch in "İki kişi". |
+| 1149 | done | "Ayın isabeti": four groups with one lent rifle, the same for everybody, earlier months kept. |
+| 1156, 1157 | already there | Courses come from the date and need no network. |
+| 1105, 1138–1140, 1151, 1152 | needs the server | The league is worked out from the scores of each week. Club goals and month templates wait for hosting. |
+| 1127, 1135 | not done on purpose | No seasons to miss, and no points to queue. |
+| 1111, 1113, 1150 | not done | Wind lessons and campaign are left out. |
 | the rest | not marked yet | |
 
 ### Phase 11

@@ -1,12 +1,12 @@
 // The range buttons and keys do what their labels say.
 const { open, run } = require("./lib.cjs");
 run(async () => {
-  const { page, check, still, shoot, done } = await open("sandbox");
+  const { page, check, still, shoot, until, done } = await open("sandbox");
   await still();
   const text = (sel) => page.locator(sel).first().innerText();
   check("magazine starts full", (await text(".ammo-card")).includes("5 / 5"), await text(".ammo-card"));
   await shoot();
-  check("a shot takes a round", (await text(".ammo-card")).includes("4 / 5"), await text(".ammo-card"));
+  check("a shot takes a round", await until(async () => (await text(".ammo-card")).includes("4 / 5")), await text(".ammo-card"));
   await page.keyboard.press("KeyR");
   await page.waitForFunction(() => document.querySelector(".ammo-card").innerText.includes("5 / 5"));
   check("R fills the magazine", true);

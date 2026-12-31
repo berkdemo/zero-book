@@ -17,7 +17,7 @@ const bright = (page, x, y, w, h) => page.evaluate(([x, y, w, h]) => {
 }, [x, y, w, h]);
 
 run(async () => {
-  const { page, check, still, shoot, done } = await open("sandbox", { save: { mapId: "club", weather: "snow", quality: "medium" } });
+  const { page, check, still, shoot, until, done } = await open("sandbox", { save: { mapId: "club", weather: "snow", quality: "medium" } });
   await still();
   const air = await page.textContent(".wind-open");
   check("snow brings frost, with its minus sign", /^-\d+ °C/.test(air.trim()), air);
@@ -53,8 +53,8 @@ run(async () => {
   await page.click(".wind-open");
   await page.selectOption(".sheet-body label:has-text('Hava') select >> nth=0", "overcast");
   await page.keyboard.press("Escape");
-  const warm = await page.textContent(".wind-open");
-  check("overcast is warmer again", /^\d+ °C/.test(warm.trim()), warm);
+  const airNow = () => page.textContent(".wind-open");
+  check("overcast is warmer again", await until(async () => /^\d+ °C/.test((await airNow()).trim())), await airNow());
   const green = await bright(page, 560, 420, 120, 60);
   check("the snow is gone", green < white - 30, [white, green]);
   await done();

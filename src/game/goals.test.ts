@@ -57,8 +57,8 @@ describe("division, record and visit", () => {
   });
 
   it("has thirty achievements, each with its own name in both languages", () => {
-    expect(ACHIEVEMENTS.length).toBe(30);
-    for (const key of ["tr", "en"] as const) expect(new Set(ACHIEVEMENTS.map((a) => a.name[key])).size).toBe(30);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(30);
+    expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(30);
+    for (const key of ["tr", "en"] as const) expect(new Set(ACHIEVEMENTS.map((a) => a.name[key])).size).toBe(ACHIEVEMENTS.length);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(ACHIEVEMENTS.length);
   });
 });

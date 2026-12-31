@@ -1,5 +1,6 @@
 /** "Gelişim": the day's course, the trends, career and achievements; and the wind school. */
 import { btn, el, text } from "./dom";
+import { challengeCard, courseFacts, finishRow, monthCard } from "./challengeDesk";
 import { practiceCards } from "./practiceDesk";
 import { formatRangeM } from "./ballistics/units";
 import { GLOSSARY } from "./data/glossary";
@@ -130,6 +131,7 @@ export function growthPage(host: GrowthHost): HTMLElement {
   daily.append(
     text("h2", "", today.name[lang]),
     text("p", "", today.brief[lang]),
+    courseFacts(host, today),
     text("p", "muted", [scored === undefined ? say("Bugün daha atmadın.", "Not shot yet today.") : say(`Bugünkü puanın ${scored}/50.`, `Your score today: ${scored}/50.`), run > 1 ? say(`${run} gündür ara vermedin.`, `${run} days in a row.`) : ""].join(" ")),
     btn(scored === undefined ? say("Günün görevine git", "Shoot today's course") : say("Bir daha at", "Shoot it again"), () => host.go(`/stage/${today.id}`)),
   );
@@ -144,7 +146,8 @@ export function growthPage(host: GrowthHost): HTMLElement {
   row.append(btn(skill ? say("Yeniden ölç", "Measure again") : say("Seviyemi ölç", "Check my level"), () => host.go("/stage/skill-check"), skill ? "quiet" : ""));
   level.append(row);
   const topRow = el("div", "grid cards");
-  topRow.append(daily, level);
+  const redraw = () => page.replaceWith(growthPage(host));
+  topRow.append(daily, challengeCard(host, today, redraw), monthCard(host), level);
 
   const charts = el("div", "grid cards");
   charts.append(
@@ -187,7 +190,7 @@ export function growthPage(host: GrowthHost): HTMLElement {
     }
     list.append(item);
   }
-  awards.append(list);
+  awards.append(list, finishRow(host, redraw));
   const found = HIDDEN.filter((h) => h.got(state));
   awards.append(text("p", "muted", say(`Gizli başarımlar: ${found.length}/${HIDDEN.length}`, `Hidden achievements: ${found.length}/${HIDDEN.length}`)));
   if (found.length) {

@@ -37,7 +37,7 @@ run(async () => {
   const { dope } = await save();
   check("the zero is in the book, with rifle, load and distance", dope.length === 1 && dope[0].zeroDistanceM === 100 && dope[0].confirmed && /55 gr/.test(dope[0].ammo), dope);
   const again = await group();
-  check("the caps read nothing and the rifle shoots where it was set", /^0 tık/.test(await page.evaluate(() => [...document.body.innerText.matchAll(/(-?\d+) tık · /g)].map((m) => m[0]).join())), "dial");
+  check("the caps read nothing and the rifle shoots where it was set", (await page.evaluate(() => [...document.body.innerText.matchAll(/(-?\d+) tık · /g)].map((m) => m[0]).join())).startsWith("0 tık"), "dial");
   check("the new zero holds", Math.abs(again.yM) < 0.03, again);
   await done();
 });

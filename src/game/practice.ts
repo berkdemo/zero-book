@@ -1,7 +1,7 @@
 /** What to practise next, how the week went, and shooting done on a real range. Pure rules. */
 import { dayNumber, moaAt, type GroupLog } from "./growth";
 
-export type PracticeSkill = "zero" | "trigger" | "distance" | "wind";
+export type PracticeSkill = "zero" | "trigger" | "distance" | "wind" | "position";
 
 /** One visit to a real range, typed in by the player. */
 export interface RealSession {
@@ -34,6 +34,7 @@ const SOURCES: Record<PracticeSkill, { fits: (g: GroupLog) => boolean; error: (g
   trigger: { fits: (g) => g.shots >= 3, error: (g) => g.spreadMoa, goodMoa: 1.8 },
   distance: { fits: (g) => g.rangeM >= 200, error: (g) => Math.abs(g.offYMoa), goodMoa: 0.6 },
   wind: { fits: (g) => g.rangeM >= 100 && Math.abs(g.crossMps) >= 1, error: (g) => Math.abs(g.offXMoa), goodMoa: 0.6 },
+  position: { fits: (g) => g.shots >= 3 && Boolean(g.pos) && g.pos !== "bench", error: (g) => g.spreadMoa, goodMoa: 3 },
 };
 const SKILLS = Object.keys(SOURCES) as PracticeSkill[];
 
