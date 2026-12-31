@@ -2493,3 +2493,14 @@ body[data-area="range"] .stage-panel p {
   color: var(--hud-soft);
   font-size: 0.78rem;
 }
+.paper-photo {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 12px;
+  touch-action: none;
+}
+.paper-turn {
+  font-size: 1.4rem;
+  font-weight: 700;
+}

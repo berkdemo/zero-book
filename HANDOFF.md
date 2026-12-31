@@ -144,7 +144,7 @@ Shot path: hold the left mouse button, Space, the fire button or the gamepad tri
 | `src/i18n/tr.ts`, `en.ts`, `coach.ts`, `index.ts` | Turkish and English UI and coach lines. Default language is Turkish. |
 | `src/dope/card.ts` | Printable DOPE card. |
 | `src/weather/provider.ts` | Manual atmosphere. Live weather is not wired. |
-| `src/import/targetPhoto.ts` | Placeholder for later photo import. The bench does not read a photo yet. |
+| `src/import/paperScan.ts`, `src/paperDesk.ts` | Reads a photo of a real target: marks, holes, clicks, log. |
 | `public/__cursor/assets/range/` | Gitignored media. |
 | `public/range/draco/`, `public/range/basis/` | Decoder scripts kept in git. |
 | `docs/reference/mishen-4-v.jpg` | Owner's real Мішень №4 V photo, reserved for later import. |
@@ -237,7 +237,7 @@ Legend: **DONE** means the behaviour is in the build and was checked by a test o
 
 | # | Feature | Status |
 | --- | --- | --- |
-| 1 | Photo of a real target, hole detect, click call | NOT STARTED. `src/import/targetPhoto.ts` is a stub. |
+| 1 | Photo of a real target, hole detect, click call | Done: `src/import/paperScan.ts`, page `#/paper`. |
 | 2 | Live weather | NOT STARTED. Manual atmosphere only. |
 | 3 | Group-shape error analysis | PARTIAL. `src/game/analysis.ts` and tests exist. |
 | 4 | Trigger and breathing drills without a live cartridge | NOT STARTED as a separate drill mode. |

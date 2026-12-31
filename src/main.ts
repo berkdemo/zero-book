@@ -51,6 +51,7 @@ import {
   type AimState,
 } from "./game/aim";
 import { cleanSheet } from "./cleanDesk";
+import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
@@ -117,6 +118,7 @@ type Route =
   | { name: "stage"; id: string }
   | { name: "stage-edit"; id: string }
   | { name: "dope" }
+  | { name: "paper" }
   | { name: "rifle" }
   | { name: "settings" };
 
@@ -227,6 +229,7 @@ function parseHash(): Route {
   }
   if (h === "sandbox") return { name: "sandbox" };
   if (h === "dope") return { name: "dope" };
+  if (h === "paper") return { name: "paper" };
   if (h === "rifle") return { name: "rifle" };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
@@ -254,7 +257,7 @@ function applyDisplay(): void {
         ? "range"
         : route.name === "rifle"
           ? "gear"
-          : route.name === "dope"
+          : route.name === "dope" || route.name === "paper"
             ? "logbook"
             : route.name === "settings"
               ? "settings"
@@ -1247,6 +1250,7 @@ function render(): void {
   if (route.name === "home") app.append(homePage());
   else if (route.name === "academy") app.append(academyPage());
   else if (route.name === "dope") app.append(dopePage());
+  else if (route.name === "paper") app.append(paperPage({ state, lang, persist }));
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
@@ -1291,7 +1295,7 @@ function topbar(): HTMLElement {
     tab(t("range"), "/sandbox", route.name === "sandbox"),
     tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
-    tab(t("logbook"), "/dope", route.name === "dope"),
+    tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     tab(t("settings"), "/settings", route.name === "settings"),
   );
   const menu = document.createElement("button");
@@ -3418,6 +3422,7 @@ function dopePage(): HTMLElement {
   actions.append(
     btn(t("print"), () => window.print()),
     btn(t("dopeCard"), downloadDope, "quiet"),
+    btn(word("Gerçek kâğıdını ölç", "Measure your real paper"), () => go("/paper"), "quiet"),
   );
   book.append(actions);
   book.append(turretNotebookCard());

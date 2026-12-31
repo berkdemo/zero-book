@@ -37,7 +37,7 @@ Built now because they sit on the same bench loop:
 
 | # | Feature | Slot |
 | --- | --- | --- |
-| 1 | Photo of a real target, hole detect, click call | `src/import/targetPhoto.ts` — output is the same group centre the bench already measures |
+| 1 | Photo of a real target, hole detect, click call | Done in `src/import/paperScan.ts`; same group centre the bench measures |
 | 12 | Daily 10-minute plan, chart, streak | session log beside the DOPE book |
 | 18 | Certificates: Zeroing Basics, Wind Reader | `lessonsDone` already records completions |
 | 11 | Spotter mode, later two players | replay trace is the spotter’s view of one shot |

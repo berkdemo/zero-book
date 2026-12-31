@@ -169,6 +169,8 @@ export interface SavedState {
   weather: "clear" | "fog" | "rain";
   /** Rounds through the player's barrel since it was cleaned. */
   sinceClean: number;
+  /** Real papers read from photos. Offsets in metres, + is right and up. */
+  realGroups: { date: string; rangeM: number; shots: number; spreadM: number; xM: number; yM: number; targetId: string }[];
   /** Best attempt at each stage. */
   stageBest: Record<string, StageResult>;
   ranges: OwnRange[];

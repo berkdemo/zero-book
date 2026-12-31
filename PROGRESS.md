@@ -79,5 +79,6 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | F6 | done | Barrel heat moves the hits and shimmers in the glass, fouling opens groups, each round has its own speed (SD, ES on the group card), cold bore, cleaning exercise with the rod. All barrel figures are approximate: no maker publishes them. |
 | F8 | done, not listened to | Same shot through bare ears, passive and electronic muffs; roof and open-field echo; echo from the target bank; impacts arrive late with distance; other shooters. |
 | F12 | done | PDF certificate after every lesson, report file for the instructor, club table with CSV. No server: files change hands. |
+| F1 | done | Photo of a paper target: four marks on a ring or the corners undo the angle, holes found, taps add or remove, clicks for the player's scope, log beside the simulator. On the owner's own photo 15 of about 21 holes are found with no false one; the rest are tapped in. |
 
-Open: F1, F3, F4, F9, F10, F11, P1–P8.
+Open: F3, F4, F9, F10, F11, P1–P8.

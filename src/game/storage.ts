@@ -89,6 +89,7 @@ export function freshState(): SavedState {
     valley: null,
     weather: "clear",
     sinceClean: 60,
+    realGroups: [],
     stageBest: {},
     ranges: [],
     markers: { style: null, light: 0.7 },

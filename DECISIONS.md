@@ -17,3 +17,5 @@
 - **Barrel figures are approximate and say so.** The scale follows open tests (RECOIL's AR-15 barrel test: about half an inch to an inch after 35 quick rounds). Velocity spread is 8 m/s for plain FMJ and 4 for match loads.
 - **Certificates are pictures inside a PDF**, because the built-in PDF fonts lack ğ, ş, ı and Cyrillic. The name is never stored.
 - **Club reports are files.** Until there is a server the student saves one and the instructor opens it.
+- **Paper photos stay on the device** and are not saved; only the group numbers are. The marks sit on a ring near the group because a sheet curls at its corners.
+- **The hole finder prefers to miss.** A missed hole takes one tap; a false one would bend the click advice.
