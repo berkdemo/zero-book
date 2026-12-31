@@ -1305,3 +1305,283 @@ body.aiming .aim-hint,
   font: 600 12px/1.4 ui-monospace, monospace;
   pointer-events: none;
 }
+
+/* After a shot: the hit card stands where the lesson card was. */
+.hit-card {
+  position: fixed;
+  z-index: 7;
+  left: 16px;
+  bottom: calc(var(--stage-bar-h, 130px) + 26px);
+  max-height: calc(100dvh - var(--stage-bar-h, 130px) - 100px);
+  overflow: auto;
+  width: 262px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: rgba(14, 16, 18, 0.88);
+  color: var(--hud-ink);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.4s;
+}
+.hit-card[hidden],
+.flight-panel[hidden] {
+  display: none;
+}
+.hit-card.leaving {
+  opacity: 0;
+}
+body.hit-open .coach,
+body.watching .coach,
+body.watching .turret-col,
+body.watching .stage-bar,
+body.watching .aim-hint,
+body.watching .edge,
+body.watching .replay {
+  visibility: hidden;
+}
+.hit-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hit-card header strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.03em;
+}
+.hit-card header .on {
+  color: #8fd694;
+}
+.hit-card header .off {
+  color: #ff9d8a;
+}
+.hit-close {
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.4rem;
+}
+.hit-card p {
+  margin: 0;
+}
+.hit-place {
+  font-size: 1rem;
+}
+.hit-body {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+}
+.hit-body canvas {
+  flex: none;
+  border-radius: 4px;
+}
+.hit-body dl {
+  display: grid;
+  align-content: space-between;
+  flex: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+.hit-body dt {
+  color: var(--hud-soft);
+}
+.hit-body dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.hit-card .hit-group {
+  margin-top: 8px;
+}
+.hit-group,
+.hit-why {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.hit-card .hit-fix {
+  margin: 10px 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-edge);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.hit-fix span {
+  display: block;
+  margin-top: 3px;
+  color: var(--hud-soft);
+  font-size: 0.82rem;
+}
+.hit-card .btn {
+  width: 100%;
+}
+.flight-panel {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(1180px, calc(100% - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: rgba(14, 16, 18, 0.88);
+  color: var(--hud-ink);
+  backdrop-filter: blur(16px);
+}
+.flight-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.flight-speed {
+  min-width: 6.4ch;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.flight-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.flight-pair canvas {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+}
+.flight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.flight-actions .note {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.flight-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.flight-lesson h2 {
+  margin: 0 0 6px;
+}
+.flight-lesson p {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+.flight-wide {
+  display: block;
+  width: 100%;
+  height: 230px;
+  border-radius: 8px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.flight-lesson table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.flight-lesson th,
+.flight-lesson td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--glass-edge);
+  text-align: right;
+  white-space: nowrap;
+}
+.flight-lesson thead th {
+  color: var(--hud-soft);
+  font-weight: 600;
+  white-space: normal;
+}
+.flight-lesson th:first-child {
+  text-align: left;
+}
+.spotter {
+  position: fixed;
+  z-index: 5;
+  right: 16px;
+  bottom: calc(var(--stage-bar-h, 130px) + 26px);
+  width: 216px;
+  height: 216px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.spotter[hidden] {
+  display: none;
+}
+.spotter span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 2px 8px;
+  border-radius: 0 8px 0 6px;
+  background: rgba(14, 16, 18, 0.8);
+  color: var(--hud-ink);
+  font-size: 0.8rem;
+}
+/* On a phone only the answer fits above the glass. The replay holds the rest. */
+@media (max-width: 959px) {
+  .hit-card {
+    top: 64px;
+    bottom: auto;
+    left: 12px;
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    max-height: none;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    padding: 8px 12px 10px;
+  }
+  .hit-card header,
+  .hit-card .hit-place {
+    grid-column: 2;
+  }
+  .hit-card .hit-body {
+    grid-area: 1 / 1 / span 4;
+    margin: 0;
+  }
+  .hit-body dl,
+  .hit-why,
+  .hit-group,
+  .hit-fix span {
+    display: none;
+  }
+  .hit-card .hit-fix {
+    grid-column: 2;
+    margin: 2px 0 6px;
+    padding: 0;
+    border: 0;
+  }
+  .hit-card .btn {
+    grid-column: 2;
+    min-height: 40px;
+  }
+  .spotter {
+    display: none;
+  }
+  .flight-pair {
+    grid-template-columns: 1fr;
+  }
+  .flight-pair canvas {
+    height: 128px;
+  }
+}

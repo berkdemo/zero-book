@@ -26,12 +26,14 @@ export interface EnvHandles {
   fill: THREE.PointLight;
   socks: THREE.Object3D[];
   flags: THREE.Object3D[];
-  dust: THREE.Points;
   haze: THREE.Mesh | null;
   setPaper: (kind: PaperKind, w: number, h: number) => void;
   setDistance: (distanceM: number, steel: boolean) => void;
   tick: (time: number, windMps: number, windClock: number, gust: number) => void;
-  hit: (steel: boolean, xM: number, yM: number) => void;
+  /** Set a hit plate swinging. */
+  swing: (xM: number, yM: number) => void;
+  /** Where a bullet that passed the target plane meets the ground. */
+  groundBehind: (from: THREE.Vector3, velocity: THREE.Vector3) => THREE.Vector3;
   dispose: () => void;
 }
 
@@ -555,15 +557,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   fill.position.set(0.4, 1.8, -98);
   root.add(fill);
 
-  const dustGeo = new THREE.BufferGeometry();
-  const dustPos = new Float32Array(36 * 3);
-  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(
-    dustGeo,
-    new THREE.PointsMaterial({ color: "#cbb892", size: 0.045, transparent: true, opacity: 0 }),
-  );
-  root.add(dust);
-
   // Distance haze comes from scene fog. A standing haze card read as a white cone on the horizon.
   const haze: THREE.Mesh | null = null;
 
@@ -571,7 +564,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   let clock = 0;
   let swingSize = 0;
   let twist = 0;
-  let dustLife = 0;
 
   const handles: EnvHandles = {
     root,
@@ -584,7 +576,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     fill,
     socks,
     flags,
-    dust,
     haze,
     setPaper(kind, w, h) {
       if (isSteel(kind)) {
@@ -647,44 +638,24 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
         plate.rotation.y = t < 7 ? twist * Math.exp(-t * 0.5) * Math.sin(t * 7) : 0;
         if (t >= 7) swungAt = -1;
       }
-      if (dustLife > 0) {
-        dustLife -= 0.04;
-        (dust.material as THREE.PointsMaterial).opacity = Math.max(0, dustLife);
-        dust.position.y += 0.004;
-      }
     },
-    hit(steelHit, xM, yM) {
-      const dist = -active.position.z;
-      const groundY = active.position.y;
-      let at = new THREE.Vector3(xM, groundY + AIM_Y + yM, -dist + 0.2);
-      const past = !steelHit && Math.hypot(xM, yM) > 0.5;
-      if (past) {
-        // A wide miss flies on until it meets dirt. Follow the straight line; the extra drop is small here.
-        const eye = new THREE.Vector3(0, 1.34, 0);
-        const dir = at.clone().sub(eye).divideScalar(dist);
-        for (let along = Math.min(20, dist); along < dist + 900; along += 0.5) {
-          at = eye.clone().addScaledVector(dir, along);
-          const bank = bermHeight(at.x - berm.position.x, at.z - berm.position.z);
-          if (at.y <= Math.max(groundHeight(at.x, at.z), berm.position.y + bank)) break;
-        }
+    swing(xM, yM) {
+      swungAt = clock;
+      // Hits low on the plate have more leverage about the bar.
+      swingSize = 0.16 + Math.max(0, hangY - AIM_Y - yM) * 0.22;
+      twist = xM * 2.4;
+    },
+    groundBehind(from, velocity) {
+      const at = from.clone();
+      const fall = velocity.clone();
+      const dt = 0.25 / velocity.length();
+      for (let i = 0; i < 4000; i++) {
+        at.addScaledVector(fall, dt);
+        fall.y -= 9.81 * dt;
+        const bank = berm.position.y + bermHeight(at.x - berm.position.x, at.z - berm.position.z);
+        if (at.y <= Math.max(groundHeight(at.x, at.z), bank)) break;
       }
-      dust.position.copy(at);
-      // The puff has to be visible at the far end of the glass.
-      const puff = past ? Math.max(1.4, dist / 60) : 0.25;
-      (dust.material as THREE.PointsMaterial).size = puff * 0.18;
-      const arr = dust.geometry.getAttribute("position") as THREE.BufferAttribute;
-      for (let i = 0; i < 36; i++) {
-        arr.setXYZ(i, (Math.random() - 0.5) * puff, Math.random() * puff * 0.8, (Math.random() - 0.5) * puff * 0.4);
-      }
-      arr.needsUpdate = true;
-      dustLife = 1;
-      (dust.material as THREE.PointsMaterial).opacity = 0.85;
-      if (steelHit) {
-        swungAt = clock;
-        // Hits low on the plate have more leverage about the bar.
-        swingSize = 0.16 + Math.max(0, hangY - AIM_Y - yM) * 0.22;
-        twist = xM * 2.4;
-      }
+      return at;
     },
     dispose() {
       foliage.dispose();

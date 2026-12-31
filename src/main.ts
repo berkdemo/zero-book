@@ -73,7 +73,11 @@ import { paintReticle } from "./render/reticleArt";
 import { atmosphereFor, mirageMoa, rangeReading, windReading } from "./game/instruments";
 import { speedOfSound } from "./ballistics/atmosphere";
 import { explainSession } from "./game/explain";
-import { drawMissReplay, drawTrajectory } from "./render/diagram";
+import { drawTrajectory } from "./render/diagram";
+import { drawFlight, probeFlight } from "./render/flightDiagram";
+import { buildFlight, flightTable, type Flight } from "./game/flight";
+import { advice, length, num } from "./game/hitReport";
+import { ShotUi } from "./shotUi";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard, reticleId } from "./render/reticleArt";
@@ -96,6 +100,9 @@ type Route =
 interface Shot {
   xM: number;
   yM: number;
+  aimM?: { xM: number; yM: number };
+  /** Turret setting at the break. */
+  dial?: string;
 }
 
 interface Session {
@@ -127,6 +134,7 @@ let rifleCategory = "all";
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
+const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
 let replayT = 0;
@@ -501,7 +509,7 @@ function explainShot(shooterMoa: number, triggerQuality: number, aimM: { xM: num
     clickValue: rifle.profile.clickValue,
     target: paper,
     holeRadiusM: (rifle.profile.diameterIn * 0.0254) / 2,
-    shots: session?.shots ?? [],
+    shots: shotsOnThisDial(),
     groupSize: state.groupSize,
     zeroDistanceM: zero,
     predictedYM,
@@ -512,9 +520,16 @@ function explainShot(shooterMoa: number, triggerQuality: number, aimM: { xM: num
   });
 }
 
+/** Holes from before the last turret click say nothing about the setting now on the rifle. */
+function shotsOnThisDial(): Shot[] {
+  const shots = session?.shots ?? [];
+  const dial = shots.at(-1)?.dial;
+  return shots.filter((s) => s.dial === dial);
+}
+
 function currentGroupLine(): string {
   if (!session || session.shots.length < 2) return "";
-  const c = turretError(session.shots, session.distanceM);
+  const c = turretError(shotsOnThisDial(), session.distanceM);
   const { line } = correctionForGroup(
     { xM: c.xM, yM: c.yM, rangeM: session.distanceM },
     { unit: rifle.profile.unit, clickValue: rifle.profile.clickValue },
@@ -531,7 +546,7 @@ function breakShot(quality: number): void {
   if (session.lessonId === "safety") return;
   const support = currentSupport();
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
-  const shot = fireRound(
+  const { solved, ...fired } = fireRound(
     rifle,
     session.distanceM,
     {
@@ -555,9 +570,11 @@ function breakShot(quality: number): void {
   const nowMs = performance.now();
   splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
   lastBreakAt = nowMs;
-  shot.aimM = aimM;
+  const shot = { ...fired, aimM, dial: `${rifle.elevClicks}/${rifle.windClicks}` };
   session.shots.push(shot);
-  world?.shotFired();
+  const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
+  world?.shotFired(shot, flight, state.tracer);
+  shotUi.hide();
   if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
   replaying = true;
@@ -585,7 +602,15 @@ function breakShot(quality: number): void {
   } else {
     session.lastHit = t("offPaper");
   }
-  window.setTimeout(() => world?.noteHit(shot.xM, shot.yM, onSteel), shot.timeS * 1000);
+  const sameDial = shotsOnThisDial();
+  const record = {
+    flight,
+    target: paper,
+    holeRadiusM: (rifle.profile.diameterIn * 0.0254) / 2,
+    before: session.shots.slice(0, -1),
+    zeroM: rifle.zeroDistanceM,
+    advice: advice(turretError(sameDial, session.distanceM), sameDial.length, rifle.profile, session.distanceM, lang()),
+  };
   if (session.kind === "lesson") afterLessonShot();
   const note = explainShot(shot.shooterMoa, quality, aimM);
   session.message = note.short;
@@ -594,7 +619,6 @@ function breakShot(quality: number): void {
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
-  speakCoach(session.message);
   kickAim(
     aim,
     {
@@ -607,11 +631,19 @@ function breakShot(quality: number): void {
     currentLimits(),
   );
   syncRange();
-  render();
-  paintHitCard();
   window.setTimeout(() => {
     if (session) session.flash = 0;
   }, 140);
+  // Nobody knows the result before the bullet gets there.
+  const played = session;
+  window.setTimeout(() => {
+    if (session !== played) return;
+    world?.landed(shot, flight, onSteel ? "steel" : onPaper ? "paper" : "miss");
+    speakCoach(played.message);
+    shotUi.show(record);
+    render();
+    paintHitCard();
+  }, shot.timeS * 1000);
 }
 
 function supportGear(): SupportGear {
@@ -662,7 +694,7 @@ async function lockAim(): Promise<void> {
 }
 
 function pressTrigger(): void {
-  if (!session || session.lessonId === "safety" || shooter.pressing) return;
+  if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching) return;
   replay = emptyReplay();
   beginPress(shooter);
 }
@@ -885,6 +917,7 @@ function refreshTurretReadouts(): void {
 function setDistance(m: number): void {
   if (!session) return;
   session.distanceM = m;
+  shotUi.reset();
   if (session.shots.length) session.prevShots = session.shots.slice();
   session.shots = [];
   session.marker = null;
@@ -1074,8 +1107,65 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(list, troubleWizard(), realCases());
+  page.append(flightLessons(), list, troubleWizard(), realCases());
   return page;
+}
+
+/** The owner's own load in the air of the maker's box: 100 m zero, centre hold, 2 m/s from the right. */
+const LESSON_WIND_MPS = 2;
+
+function stsShot() {
+  const p = profileFromLoadout({ ...state.loadout, rifleId: "saint-223", ammoId: "sts-223-55", suppressorId: null, mountId: "mount-ar", chronoVelocityMps: null });
+  return { load: loadFromProfile(p), sightHeightM: p.sightHeightIn * 0.0254, zeroRangeM: 100, atmosphere: STS_BOX_ATM, profile: p };
+}
+
+function lessonFlight(): Flight {
+  const { profile, ...shot } = stsShot();
+  const blown = { ...shot, windMps: { x: 0, y: 0, z: -LESSON_WIND_MPS } };
+  const end = impactFromZero(blown, 300);
+  return buildFlight(blown, 300, profile.bulletWeightGr, { xM: 0, yM: 0 }, { xM: end.zM, yM: end.yM });
+}
+
+function flightLessons(): HTMLElement {
+  const tr = lang() === "tr";
+  const box = el("section", "flight-lessons");
+  const { profile, ...shot } = stsShot();
+  const rows = flightTable(shot, -LESSON_WIND_MPS, [50, 100, 200, 300, 400], profile.unit, profile.clickValue);
+  const f = lessonFlight();
+  const cm = (m: number, plus: string, minus: string) => (Math.abs(m) < 0.0005 ? "0" : `${length(m, state.units, lang())} ${m > 0 ? plus : minus}`);
+  const card = (title: string, lead: string, view: "side" | "top") => {
+    const item = el("article", "card flight-lesson");
+    const down = view === "side";
+    const body = rows
+      .map((r) => {
+        const moa = down ? r.dropMoa : r.driftMoa;
+        const clicks = down ? r.upClicks : r.windClicks;
+        const turn = !clicks ? "0" : `${Math.abs(clicks)} ${down ? (clicks > 0 ? (tr ? "YUKARI" : "UP") : tr ? "AŞAĞI" : "DOWN") : clicks > 0 ? (tr ? "SAĞ" : "RIGHT") : tr ? "SOL" : "LEFT"}`;
+        return `<tr><th scope="row">${r.rangeM} m</th><td>${cm(r.dropM, tr ? "üst" : "high", tr ? "alt" : "low")}</td><td>${cm(r.driftM, tr ? "sağ" : "right", tr ? "sol" : "left")}</td><td>${num(moa, 1, lang())}</td><td>${turn}</td></tr>`;
+      })
+      .join("");
+    item.innerHTML = `<h2>${title}</h2><p>${lead}</p><canvas class="flight-wide" data-flight="${view}" role="img" aria-label="${title}"></canvas>
+      <div class="table-wrap"><table><thead><tr><th>${tr ? "Mesafe" : "Distance"}</th><th>${tr ? "Düşüş" : "Drop"}</th><th>${tr ? "Kayma" : "Drift"}</th><th>${down ? (tr ? "Düşüş MOA" : "Drop MOA") : tr ? "Kayma MOA" : "Drift MOA"}</th><th>${tr ? "Çevrilecek tık" : "Clicks to turn"}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    return item;
+  };
+  const at = (view: "drop" | "drift") => length(view === "drop" ? f.dropM : f.driftM, state.units, lang());
+  box.append(
+    card(
+      tr ? "Mermi nasıl uçar" : "How a bullet flies",
+      tr
+        ? `Namlu dürbünün altındadır ve hafif yukarı bakar. Mermi nişan hattını alttan keser, üstüne çıkar, sonra düşer. STS 55 gr, 100 m sıfırla 300 m'de ${at("drop")} aşağı vurur. Hızı ${Math.round(f.muzzleMps)} m/s'den ${Math.round(f.impactMps)} m/s'ye iner.`
+        : `The barrel sits under the scope and points slightly up. The bullet crosses the line of sight, rises above it, then falls. With a 100 m zero the STS 55 gr hits ${at("drop")} low at 300 m. It slows from ${Math.round(f.muzzleMps)} to ${Math.round(f.impactMps)} m/s.`,
+      "side",
+    ),
+    card(
+      tr ? "Rüzgâr nasıl iter" : "How wind pushes",
+      tr
+        ? `Sağdan ${LESSON_WIND_MPS} m/s rüzgâr mermiyi sola iter. Kayma mesafeyle birlikte değil, ondan hızlı büyür: 300 m'de ${at("drift")}. Kuleyi rüzgârın geldiği yöne çevir.`
+        : `A ${LESSON_WIND_MPS} m/s wind from the right pushes the bullet left. Drift grows faster than distance: ${at("drift")} at 300 m. Turn the turret toward the wind.`,
+      "top",
+    ),
+  );
+  return box;
 }
 
 function troubleWizard(): HTMLElement {
@@ -1189,7 +1279,13 @@ function rangePage(): HTMLElement {
   if (session?.lessonId === "fifty-hundred" && session.step === 0) {
     const canvas = document.createElement("canvas");
     canvas.className = "diagram";
-    canvas.id = "traj";
+    canvas.dataset.flight = "side";
+    coach.append(canvas);
+  }
+  if (session?.lessonId === "wind") {
+    const canvas = document.createElement("canvas");
+    canvas.className = "diagram";
+    canvas.dataset.flight = "top";
     coach.append(canvas);
   }
   const picture = lessonPicture(session?.lessonId, session?.step ?? 0);
@@ -1206,7 +1302,7 @@ function rangePage(): HTMLElement {
     (paperNow.kind === "steel"
       ? Math.hypot(lastShot.xM, lastShot.yM) > paperNow.widthM / 2
       : Math.abs(lastShot.xM) > paperNow.widthM / 2 || Math.abs(lastShot.yM) > paperNow.heightM / 2);
-  if (missedNow && lastShot && session) {
+  if (missedNow && lastShot && session && shotUi.last) {
     const side = document.createElement("canvas");
     side.className = "diagram";
     side.id = "miss-side";
@@ -1523,6 +1619,7 @@ function rangePage(): HTMLElement {
     diopter = Number(diop.value);
   });
   bar.append(fireBtn, labeled(magLabel(), mag));
+  if (shotUi.last) bar.append(btn(lang() === "tr" ? "Son atış (L)" : "Last shot (L)", () => shotUi.reopen(), "quiet"));
   const more = document.createElement("details");
   more.className = "hud-more";
   const moreTitle = document.createElement("summary");
@@ -1585,7 +1682,7 @@ function rangePage(): HTMLElement {
   turret.append(turretPanel());
   shell.append(coach, stage, turret);
   // The bar wraps to a different height at each width. The panels above it follow the real height.
-  new ResizeObserver(() => shell.style.setProperty("--stage-bar-h", `${bar.offsetHeight}px`)).observe(bar);
+  new ResizeObserver(() => document.body.style.setProperty("--stage-bar-h", `${bar.offsetHeight}px`)).observe(bar);
   if (gl.dataset.bound !== "1") {
     bindScope(gl);
     gl.dataset.bound = "1";
@@ -2523,33 +2620,24 @@ function paintDiagram(): void {
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-zero]")) {
     drawTrajectory(canvas, loadFromProfile(rifle.profile), rifle.profile.sightHeightIn, Number(canvas.dataset.zero), 220);
   }
-  const canvas = document.querySelector<HTMLCanvasElement>("#traj");
-  if (canvas) {
-    drawTrajectory(
-      canvas,
-      loadFromProfile(rifle.profile),
-      rifle.profile.sightHeightIn,
-      rifle.zeroDistanceM ?? 100,
-      320,
-      lessonBoxAir() ? STS_BOX_ATM : undefined,
-    );
+  const draw = (canvas: HTMLCanvasElement, flight: Flight, view: "side" | "top") => {
+    const size = paperSize();
+    const paint = (probe: number | null) => drawFlight(canvas, flight, { view, lang: lang(), units: state.units, paper: size, probe });
+    paint(null);
+    if (canvas.dataset.probe) return;
+    canvas.dataset.probe = "1";
+    probeFlight(canvas, flight, paint);
+  };
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-flight]")) {
+    draw(canvas, lessonFlight(), canvas.dataset.flight as "side" | "top");
   }
   const pic = document.querySelector<HTMLCanvasElement>("#lesson-pic");
   const kind = lessonPicture(session?.lessonId, session?.step ?? 0);
   if (pic && kind) paintLessonVisual(pic, kind, lang());
-  const last = session?.shots.at(-1);
-  if (!last || !session) return;
-  const shot = {
-    load: loadFromProfile(rifle.profile),
-    sightHeightM: rifle.profile.sightHeightIn * 0.0254,
-    zeroRangeM: rifle.zeroDistanceM ?? 50,
-    windMps: { x: 0, y: 0, z: wind.speedMps },
-    atmosphere: lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay),
-  };
   const side = document.querySelector<HTMLCanvasElement>("#miss-side");
   const top = document.querySelector<HTMLCanvasElement>("#miss-top");
-  if (side) drawMissReplay(side, shot, last, session.distanceM, "side");
-  if (top) drawMissReplay(top, shot, last, session.distanceM, "top");
+  if (side && shotUi.last) draw(side, shotUi.last.flight, "side");
+  if (top && shotUi.last) draw(top, shotUi.last.flight, "top");
   const trace = document.querySelector<HTMLCanvasElement>("#trace");
   if (trace) drawTrace(trace);
 }
@@ -3550,6 +3638,7 @@ function frame(now: number): void {
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
     world.render();
+    shotUi.tick();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
     if (overlay && session) {
       drawReticle(
@@ -3561,7 +3650,7 @@ function frame(now: number): void {
         session.marker,
         paperSize().h,
         aimPointM(aim, world.eyeToTargetM()),
-        laneView ? "lane" : scopedIn ? "scope" : "eye",
+        laneView || shotUi.watching ? "lane" : scopedIn ? "scope" : "eye",
         rifle.profile.reticle,
         rifle.profile.magTrue,
         {
@@ -3587,6 +3676,7 @@ function frame(now: number): void {
 }
 
 window.addEventListener("hashchange", () => {
+  shotUi.reset();
   if (aimLocked()) document.exitPointerLock();
   scopedIn = true;
   session = null;
@@ -3612,6 +3702,12 @@ window.addEventListener("keydown", (e) => {
     hudHidden = !hudHidden;
     render();
   }
+  if (e.code === "KeyM" && !e.repeat) {
+    if (shotUi.watching) shotUi.close();
+    else shotUi.watch();
+  }
+  if (e.code === "KeyL" && !e.repeat) shotUi.reopen();
+  if (e.key === "Escape") shotUi.close();
   if (e.key === "v" || e.key === "V") {
     cycleView();
     render();

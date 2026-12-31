@@ -1,5 +1,5 @@
 import { ICAO_SEA_LEVEL, type Atmosphere } from "../ballistics/atmosphere";
-import { impactFromZero, dialRadians, type LoadSpec } from "../ballistics/solver";
+import { impactFromZero, dialRadians, type LoadSpec, type ZeroedShot } from "../ballistics/solver";
 import { inchesToMeters } from "../ballistics/units";
 import type { RifleProfile } from "../data/schema";
 import { barrelEffect, type BarrelState } from "./barrel";
@@ -121,7 +121,7 @@ export function fireRound(
   distanceM: number,
   ctx: FireContext = {},
   rng: () => number = Math.random,
-): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number; aimM?: { xM: number; yM: number } } {
+): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number; aimM?: { xM: number; yM: number }; solved: ZeroedShot } {
   const zeroM = rifle.zeroDistanceM ?? 25;
   const track = 1 - (rifle.profile.trackingError ?? 0);
   const clickEl = dialRadians(rifle.profile.unit, rifle.profile.clickValue, rifle.elevClicks * track);
@@ -133,18 +133,16 @@ export function fireRound(
   const wind = ctx.wind ? windComponents(ctx.wind) : { headMps: 0, crossMps: 0 };
 
   const load = loadFromProfile(rifle.profile);
-  const hit = impactFromZero(
-    {
-      load: { ...load, muzzleVelocityMps: load.muzzleVelocityMps + (ctx.velocityDeltaMps ?? 0) },
-      sightHeightM: inchesToMeters(rifle.profile.sightHeightIn),
-      zeroRangeM: zeroM,
-      dialElevationRad: clickEl + rifle.boreElevRad + poi + baseRad + dialRadians("MOA", 1, rifle.elevBacklashMoa),
-      dialWindageRad: clickWi + rifle.boreWindRad + dialRadians("MOA", 1, rifle.windBacklashMoa),
-      windMps: { x: -wind.headMps, y: 0, z: wind.crossMps },
-      atmosphere: ctx.atmosphere ?? ICAO_SEA_LEVEL,
-    },
-    distanceM,
-  );
+  const solved: ZeroedShot = {
+    load: { ...load, muzzleVelocityMps: load.muzzleVelocityMps + (ctx.velocityDeltaMps ?? 0) },
+    sightHeightM: inchesToMeters(rifle.profile.sightHeightIn),
+    zeroRangeM: zeroM,
+    dialElevationRad: clickEl + rifle.boreElevRad + poi + baseRad + dialRadians("MOA", 1, rifle.elevBacklashMoa),
+    dialWindageRad: clickWi + rifle.boreWindRad + dialRadians("MOA", 1, rifle.windBacklashMoa),
+    windMps: { x: -wind.headMps, y: 0, z: wind.crossMps },
+    atmosphere: ctx.atmosphere ?? ICAO_SEA_LEVEL,
+  };
+  const hit = impactFromZero(solved, distanceM);
 
   const barrel = ctx.barrel ? barrelEffect(ctx.barrel, distanceM, ctx.now ?? Date.now()) : null;
   const rifleDisp = sampleDispersionM(
@@ -187,6 +185,7 @@ export function fireRound(
     shooterMoa: Math.hypot(shooter.explainMoa, ctx.swayMoa ?? 0),
     cold: barrel?.cold ?? false,
     timeS: hit.timeS,
+    solved,
   };
 }
 
