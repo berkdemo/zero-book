@@ -3194,16 +3194,19 @@ function settingsPage(): HTMLElement {
       },
       "quiet",
     ),
-    btn(
-      lang() === "tr"
-        ? `Görüntü: ${state.quality === "high" ? "yüksek" : state.quality === "medium" ? "orta" : "düşük"}`
-        : `Picture: ${state.quality}`,
-      () => {
-        state.quality = state.quality === "high" ? "medium" : state.quality === "medium" ? "low" : "high";
+    btn(`${lang() === "tr" ? "Görüntü" : "Picture"}: ${PICTURE[state.quality][lang() === "tr" ? 0 : 1]}`, () => {
+      const order = ["low", "medium", "high", "ultra"] as const;
+      state.quality = order[(order.indexOf(state.quality) + 1) % order.length];
+      persist();
+      render();
+    }, "quiet"),
+    pressed(
+      btn(lang() === "tr" ? "Kare hızı (FPS)" : "Frame rate (FPS)", () => {
+        state.showFps = !state.showFps;
         persist();
         render();
-      },
-      "quiet",
+      }, "quiet"),
+      Boolean(state.showFps),
     ),
     learningToggle(),
     btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
@@ -3485,7 +3488,24 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+const PICTURE = { low: ["düşük", "low"], medium: ["orta", "medium"], high: ["yüksek", "high"], ultra: ["çok yüksek", "ultra"] } as const;
+const fpsBadge = document.createElement("div");
+fpsBadge.className = "fps-badge";
+fpsBadge.setAttribute("aria-hidden", "true");
+document.body.append(fpsBadge);
+
+/** Speed in the corner, off unless the player asks for it. */
+function showPace(): void {
+  const on = Boolean(state.showFps && world && location.hash.includes("sandbox"));
+  fpsBadge.hidden = !on;
+  if (!on) return;
+  const { fps, resolution } = world!.pace();
+  const text = fps ? `${Math.round(fps)} FPS${resolution < 0.99 ? ` · %${Math.round(resolution * 100)}` : ""}` : "… FPS";
+  if (fpsBadge.textContent !== text) fpsBadge.textContent = text;
+}
+
 function frame(now: number): void {
+  showPace();
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   tickShooter(shooter, dt, now);

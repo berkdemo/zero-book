@@ -1292,3 +1292,16 @@ body.aiming .aim-hint,
     display: none;
   }
 }
+
+.fps-badge {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 40;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(12 14 13 / 72%);
+  color: #e8e4d6;
+  font: 600 12px/1.4 ui-monospace, monospace;
+  pointer-events: none;
+}

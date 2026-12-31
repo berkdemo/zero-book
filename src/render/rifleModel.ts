@@ -86,7 +86,41 @@ function seatCarbine(model: THREE.Group): THREE.Group {
 }
 
 function metal(color: string, roughness: number, metalness = 0.75): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const material = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vPart;\nvarying vec3 vPartN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPart = position;\nvPartN = normal;");
+    // A gun that gets used: handling polish in patches, fine scratches, bare metal rubbed through on the edges.
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vPart;
+        varying vec3 vPartN;
+        float wHash(vec3 p) { p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+        float wNoise(vec3 p) {
+          vec3 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(wHash(i), wHash(i + vec3(1, 0, 0)), f.x), mix(wHash(i + vec3(0, 1, 0)), wHash(i + vec3(1, 1, 0)), f.x), f.y),
+            mix(mix(wHash(i + vec3(0, 0, 1)), wHash(i + vec3(1, 0, 1)), f.x), mix(wHash(i + vec3(0, 1, 1)), wHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+        }`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        float hand = wNoise(vPart * 90.0) * 0.6 + wNoise(vPart * 310.0) * 0.4;
+        float grain = wNoise(vPart * vec3(2600.0, 2600.0, 700.0));
+        float fineness = 1.0 - smoothstep(0.0002, 0.0012, length(fwidth(vPart)));
+        roughnessFactor = clamp(roughnessFactor + (hand - 0.5) * 0.3 + (grain - 0.5) * 0.12 * fineness, 0.12, 1.0);
+        float edge = smoothstep(0.35, 1.1, length(fwidth(vPartN)) / max(length(fwidth(vPart)) * 260.0, 0.0001));
+        float bare = edge * smoothstep(0.52, 0.72, hand) * fineness;
+        diffuseColor.rgb = mix(diffuseColor.rgb * (0.88 + 0.24 * hand), vec3(0.34, 0.34, 0.35), bare * 0.55);`,
+      );
+  };
+  material.customProgramCacheKey = () => "zb-worn";
+  return material;
 }
 
 /** Solid of revolution along Z from [z, radius] pairs. */

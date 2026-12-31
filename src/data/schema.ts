@@ -156,7 +156,9 @@ export interface SavedState {
   colorblind: boolean;
   /** Teaching cross with MOA numbers. The owner's real Quadplex is the default. */
   learningReticle: boolean;
-  quality: "low" | "medium" | "high";
+  quality: "low" | "medium" | "high" | "ultra";
+  /** Frames per second in the corner. */
+  showFps?: boolean;
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

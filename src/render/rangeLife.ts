@@ -244,6 +244,14 @@ export class RangeLife {
         const lift = new THREE.Box3().setFromObject(scene).min.y;
         scene.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
+          for (const m of [node.material].flat()) {
+            if (!(m instanceof THREE.MeshPhysicalMaterial) || !m.transmission) continue;
+            // Real refraction makes three.js draw the whole range a second time. Tinted glass reads the same from here.
+            m.transmission = 0;
+            m.color.set("#0f1416");
+            m.roughness = 0.06;
+            m.metalness = 0.4;
+          }
           // One draw per mesh, however many copies stand around.
           const many = new THREE.InstancedMesh(node.geometry, node.material, spots.length);
           spots.forEach(([x, z, turn, y], i) => {

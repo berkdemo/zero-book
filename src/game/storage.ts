@@ -26,7 +26,7 @@ export function loadState(): SavedState {
       volume: Number.isFinite(parsed.volume) ? parsed.volume : 0.8,
       colorblind: Boolean(parsed.colorblind),
       learningReticle: Boolean(parsed.learningReticle),
-      quality: parsed.quality === "low" || parsed.quality === "medium" ? parsed.quality : "high",
+      quality: ["low", "medium", "ultra"].includes(parsed.quality as string) ? parsed.quality! : "high",
       powderTempC: Number.isFinite(parsed.powderTempC) ? parsed.powderTempC : 20,
       lotDeltaMps: Number.isFinite(parsed.lotDeltaMps) ? parsed.lotDeltaMps : 0,
       pricePerRound: Number.isFinite(parsed.pricePerRound) ? parsed.pricePerRound : 0,

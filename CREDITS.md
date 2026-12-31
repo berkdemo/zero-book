@@ -29,7 +29,7 @@ The turret clicks, the zoom ring and the field and roof reflections are generate
 
 ## Range
 
-Ground, dirt, gravel, plank and hessian textures, the club sky (Kloofendal partly cloudy) and the Texas noon sky (Kloofendal partly cloudy, pure sky) are CC0 assets from Poly Haven. The Texas ranch floor uses the ambientCG Grass004 lawn maps, also CC0. Grass, shrubs, boulders and trees are CC0 models from tevy.dev, as is the bench carbine (assault rifle, full-detail LOD0). Scope, suppressor, and bipod shapes on that carbine are original geometry for this trainer.
+Ground, dirt, gravel, plank and hessian textures, the worn grass (Forrest Ground 01), and the noon, morning and evening skies (Kloofendal partly cloudy, Qwantani late afternoon, Qwantani sunset, all pure sky) are CC0 assets from Poly Haven. The meadow floor also uses the ambientCG Grass004 lawn photo, CC0. Grass, shrubs, boulders and trees are CC0 models from tevy.dev, as is the bench carbine (assault rifle, full-detail LOD0). Scope, suppressor, and bipod shapes on that carbine are original geometry for this trainer.
 
 `scripts/range-assets.json` lists the source address and hash of every file.
 

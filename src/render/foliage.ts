@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
-export type FoliageQuality = "low" | "medium" | "high";
+export type FoliageQuality = "low" | "medium" | "high" | "ultra";
 
 export interface FoliageOptions {
   dry: boolean;
@@ -327,8 +327,8 @@ export class Foliage {
     const { dry, groundHeight } = this.opt;
     const straw = patchiness(x, z, 13) * 0.7 + rnd() * 0.3;
     const tint = dry
-      ? new THREE.Color(0.66 + straw * 0.34, 0.74 + straw * 0.16, 0.6 - straw * 0.08)
-      : new THREE.Color(0.62 + straw * 0.18, 0.76 + straw * 0.12, 0.6);
+      ? new THREE.Color(0.58 + straw * 0.3, 0.62 + straw * 0.14, 0.56 - straw * 0.06)
+      : new THREE.Color(0.54 + straw * 0.17, 0.6 + straw * 0.1, 0.56);
     return { x, y: groundHeight(x, z) - 0.04, z, turn: rnd() * Math.PI * 2, scale, tall: 1, tint };
   }
 
@@ -379,6 +379,8 @@ export class Foliage {
               mesh.setColorAt(i, s.tint);
             });
             mesh.receiveShadow = true;
+            // Grass shades itself in its own colours. Only the best preset spends shadow maps on it.
+            mesh.castShadow = !/grass|tuss/.test(model) || (this.opt.quality === "ultra" && model.endsWith("_1"));
             mesh.computeBoundingSphere();
             parent.add(mesh);
           }

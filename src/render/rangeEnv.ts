@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { RangeMap } from "../data/maps";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { meadowMaterial } from "./ground";
 import { Foliage, type FoliageQuality } from "./foliage";
 import { IPSC_OUTLINE } from "../data/targets";
 import {
@@ -248,19 +249,16 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const groundW = 1800;
   const groundD = 4600;
   const groundGeo = groundGeometry(groundW, groundD, -1600);
-  // Square tiles. The plane is deeper than it is wide, so the repeats must follow that ratio.
-  // Tiles large enough that the lawn photo survives grazing mips. A 1 m tile crushed to flat green.
-  const tileM = dry ? 6.4 : 3.2;
-  // ambientCG Grass004 keeps blade variation at eye height. The Poly Haven ranch maps crushed to khaki.
-  const groundMat = pbr(dry ? "grass_lawn" : "grass_ground", groundW / tileM, dry ? "#f2edcb" : "#e6e9d2", groundD / tileM);
-  groundMat.roughness = 0.94;
-  groundMat.metalness = 0;
-  // Grazing sky reflection bleaches the lawn. Keep the photo, not the HDRI, on the ground.
-  groundMat.envMapIntensity = 0.04;
-  groundMat.vertexColors = true;
-  // Fine ground normals streak at eye height and have crashed the software GL path.
-  groundMat.normalMap = null;
-  groundMat.roughnessMap = null;
+  const groundMat = meadowMaterial(
+    {
+      lawn: photo("grass_lawn_diff.jpg", 1, true),
+      worn: photo("worn_grass_diff.jpg", 1, true),
+      wornNormal: photo("worn_grass_nor_gl.jpg", 1, false),
+      earth: photo("dry_ground_rocks_diff.jpg", 1, true),
+    },
+    dry,
+  );
+  if (quality === "high" || quality === "ultra") groundMat.defines = { ...groundMat.defines, GROUND_NORMALS: 1 };
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.name = "ground";
   ground.receiveShadow = true;
@@ -470,17 +468,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   });
 
   // Earth bank behind the paper. Wings rise beside the lane; the centre stays open so the pasture continues.
-  const dirtFace = pbr(dry ? "grass_lawn" : "grass_ground", 1, dry ? "#f2edcb" : "#e6e9d2", 1);
-  dirtFace.roughness = 0.94;
-  dirtFace.envMapIntensity = 0.04;
-  dirtFace.metalness = 0;
-  dirtFace.normalMap = null;
-  dirtFace.roughnessMap = null;
-  dirtFace.vertexColors = true;
-  const berm = new THREE.Mesh(bermGeometry(), dirtFace);
+  const berm = new THREE.Mesh(bermGeometry(), groundMat);
   berm.position.set(0, 0, -140);
   berm.receiveShadow = true;
-  berm.castShadow = false;
+  berm.castShadow = true;
   root.add(berm);
 
   const foliage = new Foliage(root, plantLoader, {

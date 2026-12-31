@@ -4,7 +4,7 @@ Written 31 December 2026 so the next developer or agent can continue with no pri
 
 Branch: `claude/focused-ptolemy-v6zn6b`, continued from `cursor/zero-book-mvp-6280`. Base branch: `main`.
 
-Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. Run `npm run assets` to download them (about 52 MB, pinned by sha256) before the range can load, and `publish-app` uploads that folder separately.
+Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. Run `npm run assets` to download them (about 60 MB, pinned by sha256) before the range can load, and `publish-app` uploads that folder separately.
 
 ## Project goal and target user
 
@@ -94,6 +94,8 @@ Shot path: hold the left mouse button, Space, the fire button or the gamepad tri
 | `src/game/aim.ts` | Free aim: limits, sensitivity, sway, recoil. |
 | `scripts/fetch-range-assets.mjs`, `range-assets.json` | Media download with pinned hashes. |
 | `src/render/fov.ts` | Scope field of view and pixels per metre. |
+| `src/render/people.ts`, `rangeLife.ts` | The posed shooter; neighbours, officer, cars and props. |
+| `src/render/ground.ts`, `hills.ts`, `shadows.ts`, `post.ts` | Meadow floor, far hills, sun shadows, everything between scene and screen. |
 | `src/render/reticleArt.ts`, `scopeOptics.ts`, `scope.ts` | Reticle drawing, eye box, mirage, glass overlay. |
 | `src/render/textures.ts`, `diagram.ts`, `lessonVisual.ts`, `turretCutaway.ts`, `gearPreview.ts` | Paper faces, lesson diagrams, turret cutaway, gear-page rifle preview. |
 | `src/data/gear.json`, `gear.ts` | Equipment database and loadout-to-profile conversion. |
@@ -122,7 +124,13 @@ A separate test band checks a .308 Win 175 gr G7 load against published 100 yd z
 
 Texas is the outdoor map used for the visual comparison. Club is the covered default range. Other maps in `src/data/maps.ts` are planned rows and do not open.
 
-Terrain height is `groundHeight` in `src/render/rangeEnv.ts`. The firing corridor stays low so the magnified glass does not see a trench. Side hills start far enough out that the 100 m glass stays open. The backstop is a grassy berm just behind the paper. Grass, shrubs, and trees are instanced tevy.dev models, loaded asynchronously. The first seconds after load can show bare ground and a flat sky until HDRI and plants arrive.
+Terrain height is `groundHeight` in `src/render/rangeEnv.ts`. The firing point and the car park are graded flat. The firing corridor stays low so the magnified glass does not see a trench. The floor material is `src/render/ground.ts`: two grass photos and bare earth, blended by height, each sampled twice at unrelated sizes. Three rings of hills come from `src/render/hills.ts`. Grass, shrubs, and trees are instanced tevy.dev models in wind.
+
+Each time of day has its own sky photo. `readSky` finds the sun in it, and `lightSun` aims the lamp, the shadows, the sky and the hills from that one point. If you add a sky, use a clear one with a visible sun.
+
+`src/render/shadows.ts` wraps three's CSM and chains it onto our own shader edits. `adopt()` must run every frame, because a lit material that has not joined would take the light of every slice. `src/render/post.ts` does contact shade, focus, glow, tone and grade for the wide view. The scope picture shares only the grade. Never put a material with `transmission` in the scene: three.js then draws the whole range twice.
+
+`src/render/people.ts` poses the shooter each frame from points on the rifle (`RIFLE`), so hands never leave it. A sweep over ±26° pan, −6° to +9° tilt, ±17° lean, with and without recoil, gave 0 mm slip at the grip and constant arm length. `src/render/rangeLife.ts` holds the neighbours, talkers, range officer, cars, bags and brass. Neighbours recoil on the callback of `setFiringLine` in `src/game/audio.ts`, so the gun that is heard is the gun that moves. Prone hides the bench and lays the man on a mat. Sitting, kneeling, standing and barricade still show the bench pose.
 
 The rifle is built in `src/render/rifleModel.ts` from the CC0 carbine plus original scope, suppressor and bipod meshes at their published sizes. The bore line is measured from the barrel, so the parts sit on it. The lane view shows all of them.
 
@@ -146,7 +154,7 @@ Gear page reads `src/data/gear.json`: rifles, scopes, suppressors, mounts, suppo
 
 UI strings are `src/i18n/tr.ts` and `src/i18n/en.ts`. Coach and lesson prose is `src/i18n/coach.ts` plus the bilingual fields on lesson and case data. Default language is Turkish. Keep Turkish plain. Do not add English-only HUD labels.
 
-Audio is procedural in `src/game/audio.ts`. `CREDITS.md` lists the layers. The only automated audio test checks impact delay: time of flight plus the sound's return trip. Nobody has signed off the sounds by ear in this handoff.
+Audio in `src/game/audio.ts` mixes real recordings (sources in `CREDITS.md`). `RangeMix` also runs on an offline context, which is how levels were measured: bare muzzle about 18 dB over the S44, the next lane's .308 delayed by its distance. Nobody has signed the mix off by ear. There is no spoken "cease fire": no freely licensed recording was found. The voice coach is off by default.
 
 ## Data sources and validation
 
@@ -270,25 +278,53 @@ The owner said the scope was static. It now aims freely.
 
 Driven with Playwright on 31 December 2026: pointer lock, mouse, wheel, right button, breath, lean, pan limit, firing while locked, no shot when the pointer is lost, dragging the group marker, a simulated gamepad and simulated touch. Holes landed at the reticle plus normal dispersion. A real gamepad, a real phone and the feel of the sway were not tried.
 
-## Visual gaps versus Ballastic
+## Round 2 brief: status
 
-Reference frames `081.webp` (scope) and `079.webp` (bench) are not in this repo, so the side-by-side was not made. Do not tell the owner the range beats Ballastic until it is.
+All five items are built, one commit each: reticle, targets, audio, shooter and populated range, picture.
 
-Texas 100 m at 7× now shows sky, trees, grass, target, a worn backstop and the path together. The lane view shows rifle, Whiskey3, S44 and bipod. Captures were also taken at 300, 1000 and 2000 m and on the club range.
+- The default reticle is the thin Quadplex. The numbered MOA version is behind **Öğretici artı**.
+- Мішень №4 V hangs on every lane, with its 10-ring at 100 mm as measured on the maker's 1 cm grid. The older code used 50 mm.
+- `V` steps through scope, bench from the front, bench from the side.
 
-Still weak:
+### Picture presets
 
-1. The leaf clumps on the wide-view ground repeat, and the ground texture is dark between them.
-2. The far hill in the glass is plain and hazy.
-3. The club lawn has bare brown patches.
-4. At 1000 m and beyond, a near grass clump sits in the lower glass. It does not cover the paper.
-5. The wind flag is a flat triangle seen from the side.
+| Preset | Pixels | Shadows | Contact shade | Edges | Draws / triangles, Texas 100 m scope view |
+| --- | --- | --- | --- | --- | --- |
+| Düşük | 1× | none | no | canvas AA | 1,100 / 2.3 M |
+| Orta | up to 1.25× | 2 slices, 1024 | no | MSAA 2× | 2,400 / 4.1 M |
+| Yüksek | up to 1.5× | 3 slices, 2048 | 12 samples | MSAA 4× | 2,800 / 5.3 M |
+| Çok yüksek | up to 2× | 4 slices, 3072, near grass casts too | 20 samples | MSAA 8× | 3,800 / 8.9 M (300 m) |
+
+**Frame rate on a real graphics card is not measured.** The machine that built this has none. The FPS badge is in Settings. When the rate falls under 50, the game lowers resolution down to 60 % before it drops frames; the badge shows the share in use.
+
+### What a browser build does not do
+
+- It stays on WebGL2. WebGPU alone would not improve the picture, and every plant, ground, mirage and shadow shader here is a WebGL shader edit that would need rewriting. That was not started.
+- No ray-traced light, no bounce light from the ground, no virtual geometry. Trees are game-grade models with visible leaf cards in the 7× glass. People are good mid-detail scans, not film doubles.
+- The word "Call of Duty" stays a direction, not a claim. No side-by-side with Ballastic exists either: reference frames `081.webp` and `079.webp` are not in this repo.
+
+### If the browser is not enough: Unreal Engine 5 or Unity
+
+| | This browser build | Unreal Engine 5 | Unity (HDRP) |
+| --- | --- | --- | --- |
+| Picture ceiling | Good mid-range game | Highest: Lumen, Nanite, MetaHuman | High, more hand work |
+| Reach | Link, any computer, phone | Large PC download; phones need a second, simpler look | PC and console; phones need URP, a second look |
+| Rough effort for one experienced developer | done | 4 to 7 months | 3 to 6 months |
+| Carries over | – | Data, texts, sounds, models, rules | The same |
+
+The effort figures are estimates, not quotes. Reusable as they are: `src/data/*.json`, targets, lesson texts, sounds, models. Reusable after translation to C++ or C#, with the existing tests as the check: solver, aim, dispersion, coach. Not reusable: everything in `src/render` and the HUD. Start a port only if the owner asks.
+
+Still weak in the picture:
+
+1. Tree leaves look like cards in the 7× glass.
+2. The club roof underside is nearly black from the player's seat.
+3. The shooter's left hand is a fist beside the rear bag, not pressed into it.
 
 ## Known bugs and traps
 
 - Software WebGL crashed under readback in an earlier environment. A white canvas is a dead GPU process, not a game state.
 - Range media is gitignored. Without `npm run assets` a clone has a range with missing models and textures. The old URLs under `/range/models` now fall through to `index.html`.
-- HDRI, grass, and trees load after the first frames. A screenshot taken too early shows bare ground and missing trees.
+- Sky, plants, people and props load after the first frames. A screenshot taken too early misses them.
 - The lane button's accessible click was unreliable under automation. The `V` key toggles the same view.
 - `scopeFovDeg` is not always the raw Whiskey3 FOV. Paper size can widen or cap the glass.
 - First publish is waiting on the owner. Until they confirm, there is no live link.
@@ -299,22 +335,22 @@ Still weak:
 
 ## Next steps, in order
 
-Do not add other features until free aiming and the range visuals clear Ballastic. The owner said that directly. Free aiming and the visual gaps come together, before any other new feature.
+The owner limited round 2 to its five items. Do not add features beyond them without asking.
 
-1. **Owner tries it on a real computer.** Judge the feel of sway, sensitivity and recoil, and the frame rate. Constants are at the top of `src/game/aim.ts`. If it is slow, lower the plant counts in `src/render/foliage.ts` first.
-2. **Side-by-side against Ballastic.** Needs `081.webp` and `079.webp` from the owner. Stop only if Zero Book is clearly the stronger range picture. If not, keep working on terrain, foliage and framing only.
-3. **Commit and push after each improvement.** Republish only after the app is live and the owner wants the update.
-4. Only after that: replay the academy with free aim, Hocamın sıfırı, audio by ear, and the layout on a real phone. Then the untouched roadmap items.
+1. **Owner tries it on a real computer.** Read the FPS badge on each preset, judge recoil and sway, and listen to the mix. If Yüksek is slow, lower plant counts in `src/render/foliage.ts` first, then shadow slices in `QUALITY`.
+2. **Side-by-side against Ballastic**, once the owner sends the two frames.
+3. Only after that: replay the academy with free aim, check the layout on a real phone, then the untouched roadmap items.
 
 ## Asset sources and licences
 
 See `CREDITS.md`.
 
-- Poly Haven CC0: ground, dirt, gravel, plank, hessian, sky HDRIs.
-- tevy.dev CC0: grass, shrubs, rocks and trees.
+- Poly Haven CC0: worn grass, dirt, gravel, plank, hessian, three sky HDRIs.
+- tevy.dev CC0: grass, shrubs, rocks, trees, cars, tripod, bags, bins and other props.
+- Microsoft Rocketbox, MIT: every person and the idle, talk and walk clips. The licence file must ship with them.
 - ambientCG CC0 Grass004: Texas lawn maps (`grass_lawn_*`).
 - tevy.dev CC0 assault rifle, full-detail LOD0: bench carbine. Scope, suppressor, and bipod meshes are original to this trainer.
-- Audio: original procedural Web Audio. No third-party recordings.
+- Audio: recordings listed one by one in `CREDITS.md`.
 - Fonts actually imported: Barlow Condensed, Source Sans 3, Caveat, via Fontsource. `@fontsource/fraunces` is in `package.json` and is not imported.
 - Three.js for the range.
 

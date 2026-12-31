@@ -6,6 +6,9 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { mapById, type MapId } from "../data/maps";
 import { AIM_Y, buildRange, groundHeight, isSteel, type EnvHandles } from "./rangeEnv";
 import type { Position } from "../data/schema";
+import { Hills } from "./hills";
+import { GRADE_GLSL, Post } from "./post";
+import { SunShadows } from "./shadows";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
@@ -21,7 +24,53 @@ export interface RangeShot {
   yM: number;
 }
 
-export type QualityPreset = "low" | "medium" | "high";
+export type QualityPreset = "low" | "medium" | "high" | "ultra";
+
+/** msaa 0 means the plain path: no glow, contact shade, focus or grade. */
+const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number }> = {
+  low: { pixels: 1, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
+  medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 0, msaa: 2 },
+  high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4 },
+  ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8 },
+};
+
+type TimeOfDay = "morning" | "midday" | "evening";
+const SKIES: Record<TimeOfDay, string> = { morning: "morning_1k", midday: "texas_2k", evening: "evening_1k" };
+const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: number; exposure: number }> = {
+  morning: { sun: "#ffdcb0", power: 1.7, fill: 0.5, sky: 1, exposure: 0.95 },
+  midday: { sun: "#fff1d6", power: 1.95, fill: 0.52, sky: 1.02, exposure: 0.95 },
+  evening: { sun: "#ffb070", power: 1.45, fill: 0.34, sky: 0.55, exposure: 0.95 },
+};
+
+interface SkyInfo {
+  /** Where the sun stands in the photo, radians: around, and above the horizon. */
+  azimuth: number;
+  elevation: number;
+  /** Mean colour just above the horizon: the colour distance fades into. */
+  horizon: THREE.Color;
+}
+
+function readSky(hdr: THREE.DataTexture): SkyInfo {
+  const { width, height, data } = hdr.image as unknown as { width: number; height: number; data: Uint16Array };
+  const at = (i: number) => THREE.DataUtils.fromHalfFloat(data[i]);
+  let best = -1;
+  let spot = 0;
+  for (let i = 0; i < (width * height) / 2; i++) {
+    const light = data[i * 4 + 1];
+    if (light > best) {
+      best = light;
+      spot = i;
+    }
+  }
+  const row = Math.floor((86 / 180) * height) * width;
+  const sum = [0, 0, 0];
+  for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) sum[c] += Math.min(2, at((row + x) * 4 + c)) / width;
+  return {
+    azimuth: ((spot % width) / width - 0.5) * Math.PI * 2,
+    elevation: (0.5 - Math.floor(spot / width) / height) * Math.PI,
+    horizon: new THREE.Color(...(sum as [number, number, number])),
+  };
+}
 
 export interface RangeView {
   mapId: MapId;
@@ -71,7 +120,17 @@ export class RangeWorld {
   private reloadAt = -9;
   private lastTick = 0;
   private marks: Record<"hole" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> | null = null;
-  private hdriFor: MapId | null = null;
+  private skyFor = "";
+  private sky: SkyInfo | null = null;
+  private air = new THREE.Color("#a8bccd");
+  private plainSun: THREE.DirectionalLight | null = null;
+  private hills: Hills | null = null;
+  private shadows: SunShadows | null = null;
+  private post: Post | null = null;
+  private resolution = 1;
+  private frames: number[] = [];
+  private lastFrame = 0;
+  private fps = 0;
   private scopeTarget: THREE.WebGLRenderTarget | null = null;
   private scopeBlit = new THREE.Scene();
   private scopeBlitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
@@ -129,8 +188,12 @@ export class RangeWorld {
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
     this.view = view;
     if (qualityChanged) this.applyQuality(view.quality ?? "high");
-    if (view.mapId !== this.mapId) this.loadMap(view.mapId);
-    else if (timeChanged) this.applyTimeOfDay();
+    // Planting density belongs to the preset, so a new preset replants the map.
+    if (view.mapId !== this.mapId || qualityChanged) this.loadMap(view.mapId);
+    else if (timeChanged) {
+      this.lightSun();
+      this.loadSky();
+    }
     if (!this.env) return;
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
     if (distChanged || paperChanged) this.env.setDistance(view.distanceM, isSteel(view.paperKind));
@@ -210,6 +273,7 @@ export class RangeWorld {
     if (!this.renderer || !this.env) return;
     const map = mapById(this.view.mapId);
     const t = (performance.now() - this.started) / 1000;
+    this.keepPace(performance.now());
     this.env.tick(t, this.view.windMps, this.view.windClock, map.gust);
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
@@ -235,21 +299,6 @@ export class RangeWorld {
     this.wide.fov = this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
-    const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
-    if (sun) {
-      // Keep the shadow map on the bench or the paper. A 240 m frustum made every shadow a smear.
-      const focusZ = this.view.laneView ? 1 : -this.view.distanceM;
-      const span = this.view.laneView ? 16 : 22;
-      sun.target.position.set(0, 0.5, focusZ);
-      sun.target.updateMatrixWorld();
-      sun.shadow.camera.left = -span;
-      sun.shadow.camera.right = span;
-      sun.shadow.camera.top = span;
-      sun.shadow.camera.bottom = -span;
-      sun.shadow.camera.near = 1;
-      sun.shadow.camera.far = this.view.laneView ? 90 : this.view.distanceM + 160;
-      sun.shadow.camera.updateProjectionMatrix();
-    }
     if (this.view.laneView) {
       if (this.view.sideView) {
         // Level with the shooter. Recoil, breath and trigger finger read best from here.
@@ -274,7 +323,12 @@ export class RangeWorld {
 
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, w, h);
-    this.renderer.render(this.scene, this.wide);
+    this.shadows?.adopt();
+    this.shadows?.fit(this.wide, null);
+    if (this.post) {
+      const pr = this.renderer.getPixelRatio();
+      this.post.render(this.scene, this.wide, w * pr, h * pr, { scoped, focusM: this.view.laneView ? 2.7 : 40 });
+    } else this.renderer.render(this.scene, this.wide);
 
     if (this.view.laneView || this.view.scoped === false) return;
 
@@ -284,7 +338,7 @@ export class RangeWorld {
     const y = (h - size) / 2;
     this.scope.fov = this.fovDeg();
     this.scope.aspect = 1;
-    this.scope.near = 0.08;
+    this.scope.near = 0.6;
     this.scope.far = 6000;
     this.scope.updateProjectionMatrix();
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
@@ -319,6 +373,8 @@ export class RangeWorld {
   }
 
   dispose(): void {
+    this.post?.dispose();
+    this.shadows?.dispose();
     this.life?.dispose();
     this.env?.dispose();
     this.scopeTarget?.dispose();
@@ -354,6 +410,8 @@ export class RangeWorld {
       fog.near = this.view.distanceM + 260;
       fog.far = this.view.distanceM + 7000;
     }
+    this.scope.updateMatrixWorld();
+    this.shadows?.fit(this.scope, this.view.distanceM);
     this.renderer.setRenderTarget(this.scopeTarget);
     this.renderer.setScissorTest(false);
     this.renderer.render(this.scene, this.scope);
@@ -389,7 +447,9 @@ export class RangeWorld {
               0.7 * sin(air.x + sin(air.y * 0.7 - rise))
             );
             diffuseColor *= texture2D(map, vMapUv + bend * uShimmer);`,
-          );
+          )
+          .replace("void main() {", `${GRADE_GLSL}\nvoid main() {`)
+          .replace("#include <tonemapping_fragment>", "#include <tonemapping_fragment>\ngl_FragColor.rgb = zbGrade(gl_FragColor.rgb);");
       };
       this.scopeDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 80), material);
       this.scopeBlit.add(this.scopeDisc);
@@ -420,44 +480,69 @@ export class RangeWorld {
 
   private applyQuality(quality: QualityPreset): void {
     if (!this.renderer) return;
-    const cap = 1;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
-    this.renderer.shadowMap.enabled = quality !== "low";
-    const size = 1024;
-    const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
-    if (sun) sun.shadow.mapSize.set(size, size);
+    const q = QUALITY[quality];
+    this.resolution = 1;
+    this.setResolution();
+    this.renderer.shadowMap.enabled = q.cascades > 0;
+    this.post?.dispose();
+    this.post = q.msaa ? new Post(this.renderer, { ao: q.ao, msaa: q.msaa }) : null;
+    this.scopeTarget?.dispose();
+    this.scopeTarget = null;
+    this.buildShadows();
+  }
+
+  private setResolution(): void {
+    const cap = QUALITY[this.view.quality ?? "high"].pixels;
+    this.renderer?.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap) * this.resolution);
+  }
+
+  /** Drop pixels before frames. A slow machine gets a softer picture, not a stuttering one. */
+  private keepPace(now: number): void {
+    const dt = now - this.lastFrame;
+    this.lastFrame = now;
+    if (dt > 250) return;
+    this.frames.push(dt);
+    if (this.frames.length < 90) return;
+    const mean = this.frames.reduce((a, b) => a + b, 0) / this.frames.length;
+    this.frames.length = 0;
+    this.fps = 1000 / mean;
+    const next = this.fps < 50 ? this.resolution * 0.88 : this.fps > 58.5 ? this.resolution * 1.06 : this.resolution;
+    const clamped = Math.min(1, Math.max(0.6, next));
+    if (Math.abs(clamped - this.resolution) < 0.02) return;
+    this.resolution = clamped;
+    this.setResolution();
+  }
+
+  /** Frames per second over the last 90 frames, and the share of the preset's resolution in use. */
+  pace(): { fps: number; resolution: number } {
+    return { fps: this.fps, resolution: this.resolution };
+  }
+
+  private buildShadows(): void {
+    this.shadows?.dispose();
+    const q = QUALITY[this.view.quality ?? "high"];
+    this.shadows = q.cascades ? new SunShadows(this.scene, this.wide, q.cascades, q.shadowMap) : null;
+    this.lightSun();
   }
 
   private loadMap(id: MapId): void {
     if (!this.models) return;
     const map = mapById(id);
     this.mapId = map.id;
-    this.hdriFor = null;
+    this.skyFor = "";
     const keepRifle = this.rifle;
     while (this.scene.children.length) this.scene.remove(this.scene.children[0]);
     this.scene.background = new THREE.Color(map.sky);
     this.scene.fog = new THREE.Fog(map.fog, map.fogNear, map.fogFar);
     const hemi = new THREE.HemisphereLight(map.hemiSky, map.hemiGround, 0.5);
-    const benchFill = new THREE.PointLight("#fff4dc", map.coveredLine ? 1.6 : 2.4, 16, 1.05);
+    const benchFill = new THREE.PointLight("#fff4dc", map.coveredLine ? 1.6 : 0.7, 16, 1.05);
     benchFill.position.set(0.35, 2.15, 1.35);
-    const rifleKey = new THREE.DirectionalLight("#fff6e8", map.coveredLine ? 0.8 : 1.35);
+    const rifleKey = new THREE.DirectionalLight("#fff6e8", map.coveredLine ? 0.5 : 0.3);
     rifleKey.position.set(1.4, 2.6, 2.2);
-    const sun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
-    sun.position.set(...map.sunPosition);
-    sun.name = "sun";
-    sun.castShadow = true;
-    const shadow = 1024;
-    sun.shadow.mapSize.set(shadow, shadow);
-    sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 280;
-    sun.shadow.camera.left = -48;
-    sun.shadow.camera.right = 48;
-    sun.shadow.camera.top = 48;
-    sun.shadow.camera.bottom = -48;
-    sun.shadow.bias = -0.00035;
-    sun.shadow.normalBias = 0.03;
-    sun.target.position.set(0, 0.4, -20);
-    this.scene.add(hemi, sun, sun.target, benchFill, rifleKey);
+    this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
+    this.hills = new Hills(map.ground === "dry-grass");
+    this.scene.add(hemi, benchFill, rifleKey, this.plainSun, this.plainSun.target, this.hills.group);
+    this.buildShadows();
     this.env?.dispose();
     this.env = buildRange(map, this.models, this.view.quality ?? "high");
     this.scene.add(this.env.root);
@@ -470,35 +555,63 @@ export class RangeWorld {
       this.rifle = keepRifle;
       this.scene.add(keepRifle);
     }
-    this.applyTimeOfDay();
-    // HDRI loads after the first frames so the bench is usable immediately.
-    window.setTimeout(() => this.loadHdri(map.id), 50);
+    this.lightSun();
+    this.loadSky();
   }
 
-  private loadHdri(id: MapId): void {
-    if (!this.renderer || this.hdriFor === id) return;
-    this.hdriFor = id;
-    const url = id === "texas" ? "./__cursor/assets/range/hdri/texas_2k.hdr" : "./__cursor/assets/range/hdri/club_1k.hdr";
-    new HDRLoader().load(url, (hdr) => {
-      if (this.mapId !== id || !this.renderer) return;
+  /** Each time of day has its own sky photo. The light is then aimed from the sun found in that photo. */
+  private loadSky(): void {
+    const file = SKIES[this.view.timeOfDay ?? "midday"];
+    if (!this.renderer || (this.skyFor === file && this.scene.environment)) return;
+    this.skyFor = file;
+    new HDRLoader().load(`./__cursor/assets/range/hdri/${file}.hdr`, (hdr) => {
+      if (this.skyFor !== file || !this.renderer) return;
       hdr.mapping = THREE.EquirectangularReflectionMapping;
       const pmrem = new THREE.PMREMGenerator(this.renderer);
-      const env = pmrem.fromEquirectangular(hdr).texture;
-      this.scene.environment = env;
-      this.scene.environmentIntensity = 0.42;
+      this.scene.environment?.dispose();
+      this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
+      pmrem.dispose();
+      if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose();
       this.scene.background = hdr;
-      this.scene.backgroundBlurriness = 0;
-      this.scene.backgroundIntensity = 1.02;
-      // Turn the noon sun off the sight line so the glass is sky, not a horizon glare.
-      const yaw = id === "texas" ? 1.15 : 0.4;
-      // Tip the noon sky down so the glass sees blue, not only the pale horizon band.
-      const pitch = id === "texas" ? -0.22 : -0.08;
-      this.scene.backgroundRotation = new THREE.Euler(pitch, yaw, 0);
-      this.scene.environmentRotation = new THREE.Euler(pitch, yaw, 0);
+      const sky = readSky(hdr);
+      this.sky = sky;
+      this.lightSun();
       const fallback = this.scene.getObjectByName("fallback-sky");
       if (fallback) fallback.visible = false;
-      pmrem.dispose();
     });
+  }
+
+  /** One sun for the photo, the lamp, the shadows and the hills. */
+  private lightSun(): void {
+    if (!this.renderer) return;
+    const map = mapById(this.view.mapId);
+    const tod = this.view.timeOfDay ?? "midday";
+    const day = DAY[tod];
+    this.renderer.toneMappingExposure = map.exposure * day.exposure;
+    // The map says from which side the sun comes. The photo says how high it stands.
+    const side = tod === "morning" ? Math.atan2(18, -70) : tod === "evening" ? Math.atan2(10, 64) : Math.atan2(map.sunPosition[2], map.sunPosition[0]);
+    const height = this.sky?.elevation ?? 0.8;
+    const from = new THREE.Vector3(Math.cos(side) * Math.cos(height), Math.sin(height), Math.sin(side) * Math.cos(height));
+    const color = new THREE.Color(day.sun);
+    const power = map.sunIntensity * day.power;
+    this.shadows?.setSun(from, color, power);
+    if (this.plainSun) {
+      this.plainSun.visible = !this.shadows;
+      this.plainSun.color.copy(color);
+      this.plainSun.intensity = power;
+      this.plainSun.position.copy(from).multiplyScalar(60);
+    }
+    if (this.sky) {
+      const turn = this.sky.azimuth - side;
+      this.scene.backgroundRotation.set(0, turn, 0);
+      this.scene.environmentRotation.set(0, turn, 0);
+      this.scene.environmentIntensity = day.fill;
+      this.scene.backgroundIntensity = day.sky;
+      // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
+      this.air.copy(this.sky.horizon).multiplyScalar(day.sky).multiply(new THREE.Color(0.92, 1.02, 1.16));
+      if (this.scene.fog) this.scene.fog.color.copy(this.air);
+    }
+    this.hills?.setLight(from, color, power, this.air);
   }
 
   private loadRifle(): void {
@@ -523,29 +636,6 @@ export class RangeWorld {
     // The glass magnifies the pasture behind the paper. Haze starts past that band.
     fog.near = distanceM + 280;
     fog.far = distanceM + 1400;
-  }
-
-  private applyTimeOfDay(): void {
-    if (!this.renderer) return;
-    const map = mapById(this.view.mapId);
-    const tod = this.view.timeOfDay ?? "midday";
-    const exposure = tod === "morning" ? map.exposure * 0.92 : tod === "evening" ? map.exposure * 0.78 : map.exposure;
-    this.renderer.toneMappingExposure = exposure;
-    const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
-    if (!sun) return;
-    if (tod === "morning") {
-      sun.color.set("#ffe2c4");
-      sun.intensity = map.sunIntensity * 0.85;
-      sun.position.set(-70, 28, 18);
-    } else if (tod === "evening") {
-      sun.color.set("#ffb27a");
-      sun.intensity = map.sunIntensity * 0.62;
-      sun.position.set(64, 16, 10);
-    } else {
-      sun.color.set(map.sun);
-      sun.intensity = map.sunIntensity;
-      sun.position.set(...map.sunPosition);
-    }
   }
 
   private rebuildHoles(): void {
