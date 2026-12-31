@@ -73,3 +73,9 @@
 - **Snow and water are laid on by the shader** over the summer scene, from the direction a surface faces. No second set of models, and any new prop takes part by itself.
 - **Snow means frost**: at least three degrees below zero, whatever the hour. A temperature the player set by hand stands.
 - **No live weather** from the player's place, see F11.
+
+## Goals
+
+- **The week is judged from the log**, not from a counter, so nothing can be claimed twice and an old group never counts.
+- **No points and no levels for time spent.** The division is a plain reading of the last twenty groups.
+- **Messages wait their turn** and never come while a group is being shot.

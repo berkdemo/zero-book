@@ -21,7 +21,7 @@ jobs:
       matrix:
         checks:
           - aim hud title settings
-          - bugs phase0 groups lock
+          - bugs phase0 groups lock goals
           - gear kits growth practice regress pair
           - pistol stages instruments sound weather
           - routes layout monkey

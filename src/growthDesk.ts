@@ -1,12 +1,15 @@
 /** "Gelişim": the day's course, the trends, career and achievements; and the wind school. */
 import { btn, el, text } from "./dom";
 import { practiceCards } from "./practiceDesk";
+import { formatRangeM } from "./ballistics/units";
 import { GLOSSARY } from "./data/glossary";
 import type { SavedState } from "./data/schema";
 import type { StageSpec } from "./data/stages";
 import { WIND_LESSONS, windTest } from "./data/windSchool";
 import type { ZeroedShot } from "./ballistics/solver";
 import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, spreadTrend, streak, windTrend, type Skill, type Trend } from "./game/growth";
+import { picture } from "./groupBook";
+import { DIVISIONS, division, GOAL_SKILLS, weekGoals, weekMet, weekStart, type Visit } from "./game/goals";
 import { num } from "./game/hitReport";
 import { STAGES } from "./data/stages";
 
@@ -18,6 +21,8 @@ export interface GrowthHost {
   go: (path: string) => void;
   persist: () => void;
   shot: () => Omit<ZeroedShot, "windMps">;
+  /** The visit to the range that has just ended. */
+  visit: Visit | null;
 }
 
 const SKILL: Record<Skill, { name: Record<Lang, string>; next: Record<Lang, string>; path: string }> = {
@@ -161,21 +166,103 @@ export function growthPage(host: GrowthHost): HTMLElement {
   });
 
   const got = ACHIEVEMENTS.filter((a) => a.got(state)).length;
+  const shown = state.growth.showcase ?? [];
   const awards = el("section", "card");
   awards.append(text("h2", "", `${say("Başarımlar", "Achievements")} ${got}/${ACHIEVEMENTS.length}`));
   const list = el("ul", "awards");
   for (const a of ACHIEVEMENTS) {
     const item = el("li", a.got(state) ? "met" : "");
     item.append(text("strong", "", `${a.got(state) ? "✓ " : ""}${a.name[lang]}`), text("span", "muted", a.how[lang]));
+    if (a.got(state)) {
+      const on = shown.includes(a.id);
+      const pick = btn(on ? say("Vitrinden al", "Take off display") : say("Vitrine koy", "Display"), () => {
+        state.growth.showcase = on ? shown.filter((id) => id !== a.id) : [...shown, a.id];
+        host.persist();
+        page.replaceWith(growthPage(host));
+      }, "quiet");
+      pick.disabled = !on && shown.length >= 3;
+      item.append(pick);
+    }
     list.append(item);
   }
   awards.append(list);
   const practice = el("div", "grid cards");
   practice.append(...practiceCards(host));
-  page.append(topRow, practice, charts);
+  if (host.visit) page.append(visitCard(host, host.visit));
+  page.append(topRow, weekCard(host), practice, showcaseCard(host), charts);
   if (zero !== null) page.append(text("p", "muted", say(`Tüfeği ilk kez ${zero} mermide sıfırladın.`, `You first zeroed the rifle after ${zero} rounds.`)));
   page.append(career, awards);
   return page;
+}
+
+/** What the visit brought, how it compares, and one thing to do next. */
+function visitCard(host: GrowthHost, v: Visit): HTMLElement {
+  const lang = host.lang();
+  const say = (tr: string, en: string) => (lang === "tr" ? tr : en);
+  const { units } = host.state;
+  const card = el("section", "card visit");
+  const moa = (n: number) => `${num(n, 2, lang)} MOA`;
+  const change = v.before === null ? null : v.meanMoa - v.before;
+  card.append(
+    text("h2", "", say("Son oturum", "Last visit")),
+    text("p", "trend-now", moa(v.meanMoa)),
+    text("p", "", say(`${v.groups} grup, ${v.rounds} mermi. En iyisi ${formatRangeM(v.bestRangeM, units)}, ${moa(v.bestMoa)}.`, `${v.groups} group${v.groups === 1 ? "" : "s"}, ${v.rounds} rounds. Best at ${formatRangeM(v.bestRangeM, units)}: ${moa(v.bestMoa)}.`)),
+  );
+  if (change !== null) card.append(text("p", "muted", Math.abs(change) < 0.05 ? say("Önceki gruplarınla aynı.", "Same as your groups before it.") : change < 0 ? say(`Önceki gruplarından ${moa(change)} daha küçük.`, `${moa(change)} smaller than your groups before it.`) : say(`Önceki gruplarından ${moa(change)} daha büyük.`, `${moa(change)} larger than your groups before it.`)));
+  card.append(btn(say("Sıradaki çalışma", "Next exercise"), () => document.querySelector(".practice-plan")?.scrollIntoView({ behavior: "smooth" }), "quiet"));
+  return card;
+}
+
+/** Five goals from Monday to Sunday, the player's division, and the weeks behind. */
+function weekCard(host: GrowthHost): HTMLElement {
+  const { state } = host;
+  const lang = host.lang();
+  const say = (tr: string, en: string) => (lang === "tr" ? tr : en);
+  const today = dayNumber(new Date());
+  const monday = weekStart(today);
+  const met = weekMet(monday, state.growth.groups, state.growth.daily);
+  const left = monday + 7 - today;
+  const card = el("section", "card week-goals");
+  card.append(text("h2", "", `${say("Haftanın hedefleri", "Goals of the week")} ${met.filter(Boolean).length}/5`));
+  const list = el("ul", "checks");
+  weekGoals(monday).forEach((g, i) => list.append(text("li", met[i] ? "met" : "", `${met[i] ? "✓ " : ""}${GOAL_SKILLS[g.skill][lang]}: ${g.words[lang]}`)));
+  card.append(list, text("p", "muted", left === 1 ? say("Bugün son gün.", "Last day today.") : say(`${left} gün kaldı.`, `${left} days left.`)));
+  const rank = division(state.growth.groups);
+  card.append(text("p", "", rank ? say(`Lig: ${DIVISIONS[rank.id].tr}. Son gruplarında tipik hata ${num(rank.moa, 2, lang)} MOA.`, `Division: ${DIVISIONS[rank.id].en}. Typical error of your last groups: ${num(rank.moa, 2, lang)} MOA.`) : say("Ligin, 100 m ve ötesinde beş gruptan sonra belli olur.", "Your division shows after five groups at 100 m or further.")));
+  const past = Object.entries(state.growth.weeks ?? {}).filter(([id]) => Number(id) < monday).sort((a, b) => Number(b[0]) - Number(a[0])).slice(0, 12);
+  const courses = Object.entries(state.growth.daily).sort((a, b) => Number(b[0].slice(4)) - Number(a[0].slice(4))).slice(0, 14);
+  if (past.length || courses.length) {
+    const day = (n: number) => new Date(n * 86400000).toLocaleDateString(lang, { day: "numeric", month: "long", timeZone: "UTC" });
+    const more = document.createElement("details");
+    more.append(text("summary", "", say("Geçmiş", "History")));
+    const old = el("ul", "");
+    for (const [id, n] of past) old.append(text("li", "", say(`${day(Number(id))} haftası: ${n}/5 hedef`, `Week of ${day(Number(id))}: ${n}/5 goals`)));
+    for (const [id, n] of courses) old.append(text("li", "", say(`${day(Number(id.slice(4)))}, günün görevi: ${n}/50`, `${day(Number(id.slice(4)))}, daily course: ${n}/50`)));
+    more.append(old);
+    card.append(more);
+  }
+  return card;
+}
+
+/** Up to three achievements, the favourite kit and the best group on paper. */
+function showcaseCard(host: GrowthHost): HTMLElement {
+  const { state } = host;
+  const lang = host.lang();
+  const say = (tr: string, en: string) => (lang === "tr" ? tr : en);
+  const card = el("section", "card showcase");
+  card.append(text("h2", "", say("Vitrin", "Display")));
+  const chosen = ACHIEVEMENTS.filter((a) => state.growth.showcase?.includes(a.id) && a.got(state));
+  card.append(chosen.length ? text("p", "", chosen.map((a) => a.name[lang]).join(" · ")) : text("p", "muted", say("Aşağıdaki başarımlardan üçünü buraya koyabilirsin.", "You can put three of the achievements below here.")));
+  const kit = state.kits?.[0];
+  card.append(text("p", "", kit ? say(`Tüfeğin: ${kit.name}`, `Your rifle: ${kit.name}`) : say(`Tüfeğin: ${state.profile.name}`, `Your rifle: ${state.profile.name}`)));
+  const best = state.growth.groups.filter((g) => g.holes?.length && g.shots >= 3 && g.rangeM >= 100).reduce<(typeof state.growth.groups)[number] | null>((a, g) => (!a || g.spreadMoa < a.spreadMoa ? g : a), null);
+  if (best) {
+    const label = `${formatRangeM(best.rangeM, state.units)}, ${best.shots} ${say("atış", "shots")}, ${num(best.spreadMoa, 2, lang)} MOA`;
+    const shape = picture(best, label);
+    if (shape) card.append(shape);
+    card.append(text("p", "muted", `${say("En iyi kâğıdın", "Your best paper")}: ${label}`));
+  }
+  return card;
 }
 
 /** Lessons first, then ten questions about the player's own load. */

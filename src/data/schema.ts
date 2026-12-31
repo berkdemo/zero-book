@@ -277,7 +277,7 @@ export interface SavedState {
   ownParts: OwnPart[];
   gearMarks: Record<string, GearMark>;
   gearLog: GearChange[];
-  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] } };
+  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; showcase?: string[] };
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

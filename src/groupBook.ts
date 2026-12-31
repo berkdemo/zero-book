@@ -37,7 +37,7 @@ export function inView(log: GroupLog[], v: BookView, today: Date): GroupLog[] {
 }
 
 /** The holes as they sat around the aim. The ring is 1 MOA across, or 5 where the group is wide. */
-function picture(g: GroupLog, label: string): SVGElement | null {
+export function picture(g: GroupLog, label: string): SVGElement | null {
   if (!g.holes?.length) return null;
   const moaCm = Math.tan(Math.PI / 10800) * g.rangeM * 100;
   const reach = Math.max(moaCm, ...g.holes.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))) * 1.25;

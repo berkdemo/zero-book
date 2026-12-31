@@ -117,6 +117,12 @@ export interface Achievement {
 
 const group = (s: SavedState, rangeM: number, moa: number, shots = 5) => s.growth.groups.some((g) => g.rangeM >= rangeM && g.shots >= shots && g.spreadMoa <= moa);
 
+const runOf = (s: SavedState, n: number, ok: (run: GroupLog[]) => boolean) => s.growth.groups.some((_, i, all) => i + n <= all.length && ok(all.slice(i, i + n)));
+const best = (s: SavedState, id: string, share: number) => {
+  const r = s.stageBest[id];
+  return Boolean(r && r.max > 0 && r.score / r.max >= share);
+};
+
 /** Only for something shot or understood. None for time spent or rounds burned. */
 export const ACHIEVEMENTS: Achievement[] = [
   { id: "zeroed", name: { tr: "Sıfırlandı", en: "Zeroed" }, how: { tr: "Tüfeğini sıfırla ve kaydet.", en: "Zero your rifle and save it." }, got: (s) => s.zeroDistanceM !== null },
@@ -131,6 +137,24 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "barricade", name: { tr: "Barikat temiz", en: "Clean barricade" }, how: { tr: "PRS barikatta sekizde sekiz.", en: "Eight for eight on the PRS barricade." }, got: (s) => s.stageBest["prs-barricade"]?.hits === 8 },
   { id: "daily-45", name: { tr: "Günün iyisi", en: "Good day" }, how: { tr: "Günün görevinde 50 üzerinden en az 45.", en: "45 of 50 or better in a daily course." }, got: (s) => Object.values(s.growth.daily).some((v) => v >= 45) },
   { id: "pistol-lessons", name: { tr: "İki elle", en: "Two hands" }, how: { tr: "On tabanca dersinin hepsini geç.", en: "Pass all ten pistol lessons." }, got: (s) => s.pistol.lessons.length >= 10 },
+  { id: "first-group", name: { tr: "İlk grup", en: "First group" }, how: { tr: "Poligonda bir grubu tamamla.", en: "Finish one group on the range." }, got: (s) => s.growth.groups.length > 0 },
+  { id: "half-moa", name: { tr: "Yarım MOA", en: "Half MOA" }, how: { tr: "100 m ve ötesinde beş atış, 0,5 MOA içinde.", en: "Five shots inside 0.5 MOA at 100 m or further." }, got: (s) => group(s, 100, 0.5) },
+  { id: "two-hundred", name: { tr: "200 m, 1 MOA", en: "1 MOA at 200 m" }, how: { tr: "200 m ve ötesinde beş atış, 1 MOA içinde.", en: "Five shots inside 1 MOA at 200 m or further." }, got: (s) => group(s, 200, 1) },
+  { id: "five-hundred", name: { tr: "500 m'de grup", en: "A group at 500 m" }, how: { tr: "500 m ve ötesinde beş atış, 2 MOA içinde.", en: "Five shots inside 2 MOA at 500 m or further." }, got: (s) => group(s, 500, 2) },
+  { id: "three-in-row", name: { tr: "Üçü de", en: "All three" }, how: { tr: "100 m ve ötesinde art arda üç grup, her biri 1,5 MOA içinde.", en: "Three groups in a row inside 1.5 MOA at 100 m or further." }, got: (s) => runOf(s, 3, (r) => r.every((g) => g.rangeM >= 100 && g.shots >= 3 && g.spreadMoa <= 1.5)) },
+  { id: "steady-five", name: { tr: "Aynı el", en: "Same hand" }, how: { tr: "Art arda beş grup, en büyüğü en küçüğünün bir buçuk katını geçmesin.", en: "Five groups in a row, the largest no more than one and a half times the smallest." }, got: (s) => runOf(s, 5, (r) => Math.max(...r.map((g) => g.spreadMoa)) <= 1.5 * Math.min(...r.map((g) => g.spreadMoa))) },
+  { id: "zero-holds", name: { tr: "Sıfır duruyor", en: "The zero holds" }, how: { tr: "Üç ayrı günde, 100 m ve ötesinde grubun ortası 0,5 MOA içinde.", en: "On three days, a group at 100 m or further centred within 0.5 MOA." }, got: (s) => new Set(s.growth.groups.filter((g) => g.rangeM >= 100 && g.shots >= 3 && Math.hypot(g.offXMoa, g.offYMoa) <= 0.5).map((g) => g.date)).size >= 3 },
+  { id: "quick-zero", name: { tr: "Az mermiyle", en: "Few rounds" }, how: { tr: "İlk sıfırını en çok altı mermiyle yap.", en: "Get your first zero in six rounds or fewer." }, got: (s) => s.growth.roundsToZero !== null && s.growth.roundsToZero <= 6 },
+  { id: "four-ranges", name: { tr: "Dört mesafe", en: "Four distances" }, how: { tr: "Dört ayrı mesafede 2 MOA içinde grup at.", en: "Shoot a group inside 2 MOA at four distances." }, got: (s) => new Set(s.growth.groups.filter((g) => g.shots >= 3 && g.spreadMoa <= 2).map((g) => g.rangeM)).size >= 4 },
+  { id: "own-card", name: { tr: "Kendi kartın", en: "Your own card" }, how: { tr: "DOPE defterine bir kart kaydet.", en: "Save a card in the DOPE book." }, got: (s) => s.dope.length > 0 },
+  { id: "cold-frost", name: { tr: "Ayazda", en: "In the frost" }, how: { tr: "Sıfırın altında, 100 m ve ötesinde beş atış, 1,5 MOA içinde.", en: "Below freezing, five shots inside 1.5 MOA at 100 m or further." }, got: (s) => s.growth.groups.some((g) => (g.tempC ?? 9) < 0 && g.rangeM >= 100 && g.shots >= 5 && g.spreadMoa <= 1.5) },
+  { id: "clean-kill", name: { tr: "Tek atış", en: "One shot" }, how: { tr: "Bir hayvanı tek ve temiz atışla al.", en: "Take one animal with a single clean shot." }, got: (s) => s.growth.cleanKills > 0 },
+  { id: "clean-five", name: { tr: "Beş temiz", en: "Five clean" }, how: { tr: "Beş hayvanı tek ve temiz atışla al.", en: "Take five animals, each with a single clean shot." }, got: (s) => s.growth.cleanKills >= 5 },
+  { id: "bench-club", name: { tr: "Tezgâh ustası", en: "Bench hand" }, how: { tr: "Benchrest etabında ortalama 1 MOA'nın altı.", en: "Average under 1 MOA on the benchrest stage." }, got: (s) => (s.stageBest["benchrest-100"]?.meanMoa ?? 99) < 1 },
+  { id: "f-class", name: { tr: "600 yarda", en: "600 yards" }, how: { tr: "F-Class 600 yarda etabında en az %90.", en: "90% or better in F-Class at 600 yards." }, got: (s) => best(s, "f-class-600", 0.9) },
+  { id: "week-five", name: { tr: "Tam hafta", en: "Full week" }, how: { tr: "Bir haftanın beş hedefini de tamamla.", en: "Meet all five goals of one week." }, got: (s) => Object.values(s.growth.weeks ?? {}).some((n) => n >= 5) },
+  { id: "week-four", name: { tr: "Dört hafta", en: "Four weeks" }, how: { tr: "Dört ayrı haftada en az üç hedef.", en: "At least three goals in each of four weeks." }, got: (s) => Object.values(s.growth.weeks ?? {}).filter((n) => n >= 3).length >= 4 },
+  { id: "real-day", name: { tr: "Gerçek poligon", en: "A real range" }, how: { tr: "Gerçek poligondaki bir gününü, ölçtüğün grupla deftere yaz.", en: "Log a day on a real range with the group you measured." }, got: (s) => (s.growth.real ?? []).some((r) => r.spreadCm !== null) },
 ];
 
 /** Career steps. Each opens with the one before; what counts is the result, not the time. */
@@ -141,11 +165,6 @@ export interface CareerStep {
   /** Where to go for it. */
   path: string;
 }
-
-const best = (s: SavedState, id: string, share: number) => {
-  const r = s.stageBest[id];
-  return Boolean(r && r.max > 0 && r.score / r.max >= share);
-};
 
 export const CAREER: CareerStep[] = [
   {

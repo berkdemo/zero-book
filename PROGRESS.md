@@ -292,6 +292,8 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1034–1036, 1040 | done | The logbook shows the holes of each group; filter by kit, range, distance and time, sort by newest, smallest or farthest. |
 | 1079–1081 | done | Forms name the field and its limits and keep what was typed; the share code copies itself. |
 | 1016, 1023, 1047, 1050, 1057, 1078 | already there, not rechecked against the wording | |
+| 1026–1028 | done | Fifteen words, each with a number. In text and tables the first mention opens by pointing, focus or click; Escape closes it (`src/terms.ts`). |
+| 1067, 1068 | done | One message at a time, four seconds, the last twenty in the settings (`src/notice.ts`). |
 | the rest | not marked yet | |
 
 ### Phase 14
@@ -307,6 +309,13 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1141, 1142 | done | Two on one computer: turns, scores, rematch. Their groups stay out of the owner's progress. |
 | 1090, 1120, 1154 | not done on purpose | No points for time or rounds, no reminders, nothing sold. |
 | 1094, 1098–1100, 1106, 1108, 1111 | partly there, not rechecked against the wording | |
+| 1103, 1155 | done | Five goals from Monday to Sunday, one each for trigger, zero, distance, consistency and the daily course. Earlier weeks and daily courses stay under "Geçmiş". |
+| 1104 | part | Division from the typical error of the last twenty groups. No table against other players without the server. |
+| 1108 | done | Thirty achievements, each for something shot or understood. |
+| 1130 | done | On leaving the range: groups, mean, best, change against the groups before, and the next exercise. |
+| 1144 | done | `goals.test.ts`, `growth.test.ts`, `practice.test.ts`. There are no experience points, so none are tested. |
+| 1146 | done | Told after the group, beside the glass, for four seconds. |
+| 1147, 1148 | done | "Vitrin": three achievements, the first saved kit, the best group on paper. |
 | the rest | not marked yet | |
 
 ### Phase 11

@@ -3213,3 +3213,72 @@ input[type="range"] {
 .group-entry .btn + .btn {
   margin-left: 8px;
 }
+
+/* One short message at a time, under the menu button and clear of the glass. */
+.notice {
+  position: fixed;
+  z-index: 45;
+  top: 84px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 10px 14px;
+  color: #f4f1ea;
+  background: #15181b;
+  border-radius: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms;
+  pointer-events: none;
+}
+.notice.on {
+  opacity: 1;
+  visibility: visible;
+}
+.notice .btn {
+  pointer-events: auto;
+}
+.scouting .notice {
+  display: none;
+}
+
+.term {
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: help;
+}
+.term-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 10px 12px;
+  color: #f4f1ea;
+  background: #15181b;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.showcase .group-picture {
+  float: none;
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0;
+  background: #f3ecda;
+  border-radius: 4px;
+}
+.awards li {
+  align-content: start;
+}
+.awards .btn {
+  justify-self: start;
+  margin-top: 6px;
+}

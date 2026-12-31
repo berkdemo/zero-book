@@ -61,7 +61,7 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
-import { dailyChallenge, logGroup, skillOf } from "./game/growth";
+import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
@@ -115,6 +115,9 @@ import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind, type Action } fr
 import { firstTarget, headingDeg as headingOf, isOpen, laserReading, markerFade, meanAltitudeM, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, weatherAir, type Weather } from "./game/valley";
 import { standById, STANDS, targetsOf, type Stand, type ValleyTarget } from "./data/valley";
 import { paintMarkers, type MarkerStyle } from "./render/markers";
+import { notices, pastNotices } from "./notice";
+import { markTerms } from "./terms";
+import { isRecord, keepWeek, visitOf, weekMet, weekStart, type Visit } from "./game/goals";
 import { bindScout, valleyMap } from "./valleyMap";
 import { canFire, freshMagazine, startReload, tickMagazine, type Magazine } from "./game/magazine";
 import { meanCross, windAlong, windZones, type WindZones } from "./game/windField";
@@ -1030,7 +1033,9 @@ function breakShot(quality: number): void {
   // Two players' groups are nobody's own progress.
   if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
     state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC) });
+    visitGroups += 1;
     persist();
+    afterGroup();
   }
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
@@ -1064,6 +1069,53 @@ function breakShot(quality: number): void {
     render();
     paintHitCard();
   }, shot.timeS * 1000);
+}
+
+let visitGroups = 0;
+let lastVisit: Visit | null = null;
+/** Achievements already told in this run of the game. Those from earlier days are not told again. */
+const told = new Set(ACHIEVEMENTS.filter((a) => a.got(state)).map((a) => a.id));
+
+/** What just became true: a record, a goal of the week, an achievement. Said after the group, never during it. */
+function afterGroup(): void {
+  const log = state.growth.groups;
+  if (isRecord(log)) {
+    const g = log[log.length - 1];
+    notices.add({ words: word(`En iyi grubun, ${formatRangeM(g.rangeM, state.units)}: ${num(g.spreadMoa, 2, "tr")} MOA.`, `Your best group at ${formatRangeM(g.rangeM, state.units)}: ${num(g.spreadMoa, 2, "en")} MOA.`), keep: true });
+  }
+  countWeek();
+  tellAchievements();
+}
+
+function countWeek(): void {
+  const monday = weekStart(dayNumber(new Date()));
+  const met = weekMet(monday, state.growth.groups, state.growth.daily).filter(Boolean).length;
+  const weeks = keepWeek(state.growth.weeks ?? {}, monday, met);
+  if (weeks === state.growth.weeks || !met) return;
+  state.growth.weeks = weeks;
+  persist();
+  notices.add({ words: word(`Haftanın hedefleri: ${met}/5.`, `Goals of the week: ${met}/5.`), link: { words: word("Gör", "See"), go: () => go("/progress") }, keep: true });
+}
+
+function tellAchievements(): void {
+  for (const a of ACHIEVEMENTS) {
+    if (told.has(a.id) || !a.got(state)) continue;
+    told.add(a.id);
+    notices.add({ words: word(`Başarım: ${a.name.tr}`, `Achievement: ${a.name.en}`), keep: true });
+  }
+}
+
+/** The player left the range: what the visit brought, in one line, and the rest on the progress page. */
+function closeVisit(): void {
+  const visit = visitOf(state.growth.groups, state.growth.groups.length - visitGroups);
+  visitGroups = 0;
+  if (!visit) return;
+  lastVisit = visit;
+  notices.add({
+    words: word(`${visit.groups} grup attın, ortalama ${num(visit.meanMoa, 2, "tr")} MOA.`, `You shot ${visit.groups} group${visit.groups === 1 ? "" : "s"}, averaging ${num(visit.meanMoa, 2, "en")} MOA.`),
+    link: { words: word("Özet", "Summary"), go: () => go("/progress") },
+    keep: true,
+  });
 }
 
 function supportGear(): SupportGear {
@@ -1445,6 +1497,12 @@ function render(): void {
 function drawPage(): void {
   applyDisplay();
   const route = parseHash();
+  // The settings are a pause, not the end of the visit.
+  if (visitGroups && route.name !== "sandbox" && route.name !== "settings") closeVisit();
+  if (route.name !== "sandbox") {
+    countWeek();
+    tellAchievements();
+  }
   if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
     startLesson(route.id);
     return;
@@ -1501,6 +1559,8 @@ function drawPage(): void {
     const bar = route.name === "sandbox" && together.role === "off" ? pairBar(pairHost) : null;
     if (bar) app.append(bar);
   }
+  const main = app.querySelector<HTMLElement>("main.page");
+  if (main) markTerms(main, lang());
   titleOn = route.name === "home";
   if (!titleOn && world?.scouting?.title) world.stopScout();
   if (!onLine(route) && !titleOn) {
@@ -1623,7 +1683,7 @@ function accountHost(): AccountHost {
 }
 
 function growthHost(): GrowthHost {
-  return { state, lang, go, persist, shot: solverShot };
+  return { state, lang, go, persist, shot: solverShot, visit: lastVisit };
 }
 
 function windSchoolCard(): HTMLElement {
@@ -1985,6 +2045,7 @@ function rangePage(): HTMLElement {
   coach.insertAdjacentHTML("beforeend", `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`);
   if (session?.stage) return stageShell(shell, coach, session.stage);
   if (session?.lessonId) coach.append(lessonVideo(session.lessonId, lang()));
+  markTerms(coach, lang());
   const sketch = session?.lessonId ? SKETCHES[session.lessonId] : undefined;
   if (sketch) coach.append(Object.assign(document.createElement("canvas"), { className: "sketch" }));
   if (session?.kind === "sandbox") {
@@ -4474,7 +4535,7 @@ function settingsPage(): HTMLElement {
     "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
     "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
   );
-  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), text("p", "muted build-line", buildLine()));
+  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), text("p", "muted build-line", buildLine()));
   return page;
 }
 
