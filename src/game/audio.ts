@@ -13,7 +13,15 @@ export type EarPro = "off" | "passive" | "electronic";
 export type ImpactKind = "paper" | "steel" | "dirt" | "none";
 export type Calibre = ".223" | ".308" | "9mm" | "12ga" | ".22lr";
 
+/** What the player can set apart: own rifle, the line beside, hits, the place itself, hands on the gear. */
+export type AudioPart = "own" | "others" | "impacts" | "ambience" | "tools";
+export type AudioLevels = Record<AudioPart, number>;
+export const FULL_LEVELS: AudioLevels = { own: 1, others: 1, impacts: 1, ambience: 1, tools: 1 };
+
 export interface AudioScene {
+  levels?: AudioLevels;
+  /** Quiet listening: loud things come down, soft ones up. */
+  night?: boolean;
   /** Roof over the line: short, strong reflections. Off: open field with a late, soft return. */
   indoor: boolean;
   tunnel: boolean;
@@ -147,6 +155,23 @@ interface PlayOptions {
   tail?: number;
 }
 
+/** The limiter lets the first millisecond through. This bends anything over 0.8 so that it never reaches full scale. */
+function softCeiling(ac: BaseAudioContext, from: AudioNode): AudioNode {
+  const RANGE = 4;
+  const curve = new Float32Array(8193);
+  for (let i = 0; i < curve.length; i++) {
+    const x = ((i / (curve.length - 1)) * 2 - 1) * RANGE;
+    const over = Math.abs(x) - 0.8;
+    curve[i] = over <= 0 ? x : Math.sign(x) * (0.8 + 0.18 * Math.tanh(over / 0.18));
+  }
+  const down = ac.createGain();
+  down.gain.value = 1 / RANGE;
+  const shaper = ac.createWaveShaper();
+  shaper.curve = curve;
+  from.connect(down).connect(shaper);
+  return shaper;
+}
+
 /** The whole mix on one context, so a test can render it offline and measure it. */
 export class RangeMix {
   private clips = new Map<ClipName, AudioBuffer[]>();
@@ -157,6 +182,8 @@ export class RangeMix {
   private roomEar: BiquadFilterNode;
   private tail: ConvolverNode;
   private master: GainNode;
+  private parts: Record<AudioPart, GainNode>;
+  private squeeze: DynamicsCompressorNode;
   private tailKind = "";
   private last = -1;
 
@@ -176,10 +203,21 @@ export class RangeMix {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.001;
     limiter.release.value = 0.12;
+    this.squeeze = ac.createDynamicsCompressor();
+    this.squeeze.knee.value = 6;
+    this.squeeze.attack.value = 0.003;
+    this.squeeze.release.value = 0.25;
+    const part = (to: AudioNode) => {
+      const node = ac.createGain();
+      node.connect(to);
+      return node;
+    };
+    this.parts = { own: part(this.guns), others: part(this.guns), impacts: part(this.room), ambience: part(this.room), tools: part(this.room) };
     this.tail.connect(this.guns);
     this.guns.connect(this.gunComp).connect(this.gunEar).connect(this.master);
     this.room.connect(this.roomEar).connect(this.master);
-    this.master.connect(limiter).connect(ac.destination);
+    this.master.connect(this.squeeze).connect(limiter);
+    softCeiling(ac, limiter).connect(ac.destination);
   }
 
   async load(): Promise<void> {
@@ -249,7 +287,10 @@ export class RangeMix {
       [this.guns.gain, ear.guns],
       [this.roomEar.frequency, ear.roomHz],
       [this.room.gain, ear.room],
-      [this.master.gain, scene.volume],
+      [this.master.gain, scene.volume * (scene.night ? 0.65 : 1)],
+      [this.squeeze.threshold, scene.night ? -30 : 0],
+      [this.squeeze.ratio, scene.night ? 2.5 : 1],
+      ...(Object.keys(this.parts) as AudioPart[]).map((k): [AudioParam, number] => [this.parts[k].gain, scene.levels?.[k] ?? 1]),
     ];
   }
 
@@ -276,7 +317,7 @@ export class RangeMix {
     return buffer;
   }
 
-  play(name: ClipName, bus: "guns" | "room", o: PlayOptions): AudioBufferSourceNode | null {
+  play(name: ClipName, part: AudioPart, o: PlayOptions): AudioBufferSourceNode | null {
     const takes = this.clips.get(name);
     if (!takes?.length) return null;
     const { ac } = this;
@@ -298,10 +339,10 @@ export class RangeMix {
       node = node.connect(filter);
     }
     const pan = placed(ac, o.pan ?? 0);
-    node.connect(gain).connect(pan).connect(bus === "guns" ? this.guns : this.room);
+    node.connect(gain).connect(pan).connect(this.parts[part]);
     if (o.tail) {
       const send = ac.createGain();
-      send.gain.value = o.tail;
+      send.gain.value = o.tail * this.parts[part].gain.value;
       pan.connect(send).connect(this.tail);
     }
     src.start(o.when);
@@ -319,39 +360,39 @@ export class RangeMix {
     const heavy = shot.caliber === ".50 BMG" ? 0.78 : shot.caliber === ".338 Lapua" || shot.caliber === ".300 Win Mag" ? 0.9 : 1;
     if (shot.suppressed) {
       // A dull low thump from the can. What stings is the bullet's own crack, thin and high.
-      this.play("suppressed", "guns", { when: t, gain: blast * 1.4, rate: jitter * heavy, lowpassHz: 1500, tail: 0.25 });
-      if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
+      this.play("suppressed", "own", { when: t, gain: blast * 1.4, rate: jitter * heavy, lowpassHz: 1500, tail: 0.25 });
+      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
     } else {
       const wide = shot.caliber === ".45 ACP" ? 0.86 : shot.caliber === ".40 S&W" || shot.caliber === "10mm Auto" ? 0.93 : 1;
-      this.play(rim ? "r22" : shot.pistol ? "pistol9" : big ? "r308" : "rifle", "guns", { when: t, gain: rim ? 0.2 : blast * (shot.pistol ? 0.75 : 1), rate: jitter * (shot.pistol ? wide : heavy), tail: 0.5 });
-      if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
+      this.play(rim ? "r22" : shot.pistol ? "pistol9" : big ? "r308" : "rifle", "own", { when: t, gain: rim ? 0.2 : blast * (shot.pistol ? 0.75 : 1), rate: jitter * (shot.pistol ? wide : heavy), tail: 0.5 });
+      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
     }
     // The action works at the same level either way, so a can lets the shooter hear it.
     const eject = shot.manualAction ? 1.15 : 0;
-    if (shot.manualAction) this.play("charge", "guns", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
-    else this.play("bolt", "guns", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
-    this.play("brass", "guns", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
+    if (shot.manualAction) this.play("charge", "own", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
+    else this.play("bolt", "own", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
+    this.play("brass", "own", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
     const slap = scene.indoor || scene.tunnel ? null : bermEcho(shot.distanceM, shot.speedOfSoundMps);
-    if (slap) this.play("rifleFar", "guns", { when: t + slap.delayS, gain: blast * slap.gain, lowpassHz: 900 });
+    if (slap) this.play("rifleFar", "own", { when: t + slap.delayS, gain: blast * slap.gain, lowpassHz: 900 });
     if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
   }
 
   thud(distanceM: number): void {
-    this.play("dirt", "room", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520 });
+    this.play("dirt", "impacts", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520 });
   }
 
   impact(when: number, kind: ImpactKind, distanceM: number): void {
     const far = 1 / (1 + distanceM / 90);
     const lowpassHz = 16000 / (1 + distanceM / 160);
     if (kind === "steel") {
-      this.play("plate", "room", { when, gain: 0.32 * far, lowpassHz });
-      this.play("ping", "room", { when, gain: 0.3 * far, rate: 0.42, lowpassHz });
-    } else if (kind === "paper") this.play("paper", "room", { when, gain: 0.16 * far, highpassHz: 90 });
-    else if (kind === "dirt") this.play("dirt", "room", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400) });
+      this.play("plate", "impacts", { when, gain: 0.32 * far, lowpassHz });
+      this.play("ping", "impacts", { when, gain: 0.3 * far, rate: 0.42, lowpassHz });
+    } else if (kind === "paper") this.play("paper", "impacts", { when, gain: 0.16 * far, highpassHz: 90 });
+    else if (kind === "dirt") this.play("dirt", "impacts", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400) });
   }
 
   neighbour(shot: NeighbourShot, t: number): void {
-    this.play(CALIBRE_CLIP[shot.calibre], "guns", {
+    this.play(CALIBRE_CLIP[shot.calibre], "others", {
       when: t + shot.distanceM / 343,
       gain: neighbourGain(shot.calibre, shot.distanceM),
       pan: shot.x / Math.max(4, shot.distanceM * 0.8),
@@ -364,16 +405,16 @@ export class RangeMix {
   bed(scene: AudioScene): AudioBufferSourceNode[] {
     const t = this.ac.currentTime;
     const beds = [
-      this.play("wind", "room", { when: t, gain: 0.05 + Math.min(0.12, scene.windMps * 0.018), loop: true, lowpassHz: 2200 }),
-      scene.tunnel ? null : this.play("birds", "room", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
+      this.play("wind", "ambience", { when: t, gain: 0.05 + Math.min(0.12, scene.windMps * 0.018), loop: true, lowpassHz: 2200 }),
+      scene.tunnel ? null : this.play("birds", "ambience", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
       // People further down the line. The low-pass keeps it a murmur: no word can be made out.
-      this.play("chatter", "room", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
+      this.play("chatter", "ambience", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
     ];
     return beds.filter((b) => b !== null);
   }
 }
 
-let live: { ac: AudioContext; mix: RangeMix } | null = null;
+let live: { ac: AudioContext; mix: RangeMix; ready: Promise<void> } | null = null;
 let scene: AudioScene = { indoor: true, tunnel: false, earPro: "off", windMps: 1.5, volume: 0.8 };
 let beds: AudioBufferSourceNode[] | null = null;
 let lifeTimer = 0;
@@ -385,14 +426,15 @@ let line: Pick<NeighbourShot, "calibre" | "x">[] = [
   { calibre: "12ga", x: 6.4 },
 ];
 
-function audio(): { ac: AudioContext; mix: RangeMix } | null {
+function audio(): typeof live {
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
   if (!live) {
     const ac = new Ctor();
-    live = { ac, mix: new RangeMix(ac) };
-    live.mix.setScene(scene);
-    void live.mix.load().then(() => {
+    const mix = new RangeMix(ac);
+    live = { ac, mix, ready: mix.load() };
+    mix.setScene(scene);
+    void live.ready.then(() => {
       if (beds) startBeds();
     });
   }
@@ -460,7 +502,7 @@ function scheduleSteps(): void {
   stepTimer = window.setTimeout(() => {
     if (!beds) return;
     if (live && !document.hidden) {
-      const src = live.mix.play("steps", "room", { when: live.ac.currentTime, gain: 0.07, pan: Math.random() < 0.5 ? -0.6 : 0.6 });
+      const src = live.mix.play("steps", "ambience", { when: live.ac.currentTime, gain: 0.07, pan: Math.random() < 0.5 ? -0.6 : 0.6 });
       src?.stop(live.ac.currentTime + 7.6);
     }
     scheduleSteps();
@@ -487,13 +529,13 @@ export function compareEars(): void {
   const a = audio();
   if (!a) return;
   const own = scene;
-  (["off", "passive", "electronic"] as const).forEach((earPro, i) => {
+  void a.ready.then(() => (["off", "passive", "electronic"] as const).forEach((earPro, i) => {
     window.setTimeout(() => {
       a.mix.setScene({ ...own, earPro });
       a.mix.shot({ suppressed: false, distanceM: 100, timeOfFlightS: 0.12, speedOfSoundMps: 343, muzzleVelocityMps: 940, impact: "none" }, a.ac.currentTime + 0.15);
     }, i * 2600);
-  });
-  window.setTimeout(() => a.mix.setScene(scene), 3 * 2600);
+  }));
+  void a.ready.then(() => window.setTimeout(() => a.mix.setScene(scene), 3 * 2600));
 }
 
 /** Turret detents and the zoom ring are tiny ticks, still synthesised. */
@@ -511,7 +553,7 @@ function tick(freq: number, seconds: number, peak: number, pan: number, after = 
   filter.frequency.value = freq;
   filter.Q.value = 2.5;
   const gain = ac.createGain();
-  gain.gain.value = peak * scene.volume;
+  gain.gain.value = peak * scene.volume * (scene.levels?.tools ?? 1);
   const panner = ac.createStereoPanner();
   panner.pan.value = pan;
   src.connect(filter).connect(gain).connect(panner).connect(ac.destination);
@@ -561,12 +603,27 @@ export function playMagRing(): void {
 
 export function playMagRelease(): void {
   const a = audio();
-  a?.mix.play("magOut", "room", { when: a.ac.currentTime, gain: 0.16, pan: -0.3 });
+  a?.mix.play("magOut", "tools", { when: a.ac.currentTime, gain: 0.16, pan: -0.3 });
 }
 
 export function playMagInsert(): void {
   const a = audio();
   if (!a) return;
-  a.mix.play("magIn", "room", { when: a.ac.currentTime, gain: 0.2, pan: -0.25 });
-  a.mix.play("charge", "room", { when: a.ac.currentTime + 0.75, gain: 0.2, pan: 0.1 });
+  a.mix.play("magIn", "tools", { when: a.ac.currentTime, gain: 0.2, pan: -0.25 });
+  a.mix.play("charge", "tools", { when: a.ac.currentTime + 0.75, gain: 0.2, pan: 0.1 });
+}
+
+/** One tick on the left, on the right or in the middle, to check headphones. */
+export function playSide(pan: -1 | 0 | 1): void {
+  for (let i = 0; i < 3; i++) tick(1500, 0.05, 0.6, pan, i * 0.22);
+}
+
+/** One bare shot, then one through the can, as the mix is set now. */
+export function playSample(): void {
+  const a = audio();
+  if (!a) return;
+  void a.ready.then(() => {
+    for (const suppressed of [false, true])
+      a.mix.shot({ suppressed, distanceM: 100, timeOfFlightS: 0.12, speedOfSoundMps: 343, muzzleVelocityMps: 940, impact: "paper" }, a.ac.currentTime + (suppressed ? 2.6 : 0.2));
+  });
 }

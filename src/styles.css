@@ -2857,7 +2857,6 @@ body[data-area="home"] { overflow: hidden auto; }
 }
 
 .flight-scrub {
-  accent-color: var(--brass, #d9a441);
   flex: 1 1 100%;
 }
 
@@ -2936,4 +2935,8 @@ body[data-area="home"] { overflow: hidden auto; }
 
 .sheet-table.wide {
   font-size: 0.86em;
+}
+
+input[type="range"] {
+  accent-color: #d9a441;
 }

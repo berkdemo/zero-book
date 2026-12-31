@@ -92,7 +92,7 @@ import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playSample, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -310,6 +310,11 @@ function applyDisplay(): void {
 }
 
 function armRangeAudio(): void {
+  tuneAudio();
+  unlockAudio();
+}
+
+function tuneAudio(): void {
   const map = rangeMap();
   setAudioScene({
     indoor: map.coveredLine,
@@ -317,8 +322,9 @@ function armRangeAudio(): void {
     earPro: state.earPro,
     windMps: wind.speedMps,
     volume: state.volume,
+    levels: state.levels,
+    night: state.nightListening,
   });
-  unlockAudio();
 }
 
 /** The target in use on the open valley. Null on every other range. */
@@ -2778,6 +2784,18 @@ function blankNote(): HTMLElement {
   return note;
 }
 
+/** What the player sees now, scope and all, without any panel. */
+function takePhoto(): void {
+  const scene = document.querySelector<HTMLCanvasElement>("#world");
+  const glass = document.querySelector<HTMLCanvasElement>("#reticle");
+  if (!scene) return;
+  const photo = document.createElement("canvas");
+  [photo.width, photo.height] = [Math.max(scene.width, glass?.width ?? 0), Math.max(scene.height, glass?.height ?? 0)];
+  const ctx = photo.getContext("2d")!;
+  for (const layer of [scene, glass]) if (layer?.width) ctx.drawImage(layer, 0, 0, photo.width, photo.height);
+  photo.toBlob((png) => png && saveFile(png, `zero-book-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`), "image/png");
+}
+
 function pauseSheet(): HTMLElement[] {
   const leave = (path: string) => () => {
     sheet = null;
@@ -2788,6 +2806,7 @@ function pauseSheet(): HTMLElement[] {
       openSheet(null);
       void lockAim();
     }),
+    btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
@@ -2860,6 +2879,7 @@ function run(action: Action): void {
     case "lastShot": return shotUi.reopen();
     case "watch": return shotUi.watching ? shotUi.close() : shotUi.watch();
     case "coach": coachCollapsed = !coachCollapsed; return render();
+    case "photo": return takePhoto();
     case "hide": hudHidden = !hudHidden; return render();
     default: return;
   }
@@ -3730,6 +3750,7 @@ function syncRange(): void {
     eyeOffsetM,
     laneView,
     sideView,
+    exposureEv: state.exposureEv,
     position: shooter.position,
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),
@@ -4377,7 +4398,7 @@ function settingsPage(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble" | "captions" | "invertX" | "invertY") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -4393,6 +4414,7 @@ function settingsPage(): HTMLElement {
     lab.append(document.createTextNode(label), input, read);
     return lab;
   };
+  const percent = (v: number) => (tr ? `%${Math.round(v * 100)}` : `${Math.round(v * 100)}%`);
   const price = document.createElement("input");
   Object.assign(price, { type: "number", min: "0", step: "0.1", value: String(state.pricePerRound || "") });
   const saved = document.createElement("output");
@@ -4434,6 +4456,8 @@ function settingsPage(): HTMLElement {
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
       flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
       choiceRow(tr ? "Numaralı artının rengi" : "Colour of the numbered cross", [["white", tr ? "Beyaz" : "White"], ["black", tr ? "Siyah" : "Black"], ["yellow", tr ? "Sarı" : "Yellow"]], state.reticleInk, (v) => set(() => (state.reticleInk = v as typeof state.reticleInk))()),
+      slide(tr ? "Numaralı artının koyuluğu" : "Strength of the numbered cross", 0.3, 1, 0.05, state.reticleOpacity, percent, (v) => (state.reticleOpacity = v)),
+      flip(tr ? "Numaralı artıya kenar çizgisi" : "Outline on the numbered cross", "reticleOutline"),
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
@@ -4443,8 +4467,13 @@ function settingsPage(): HTMLElement {
       choiceRow(tr ? "Görüntü" : "Picture", (["low", "medium", "high", "ultra"] as const).map((q) => [q, PICTURE[q][tr ? 0 : 1]]), state.quality, (v) => set(() => (state.quality = v as typeof state.quality))()),
       slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : `%${v}`), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
       choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
+      slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
-      slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, (v) => `%${Math.round(v * 100)}`, (v) => (state.volume = v)),
+      slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, percent, (v) => { state.volume = v; tuneAudio(); }),
+      ...([["own", "Kendi tüfeğin", "Your rifle"], ["others", "Yandaki atıcılar", "Other shooters"], ["impacts", "Vuruşlar", "Hits"], ["ambience", "Çevre", "Surroundings"], ["tools", "Kule ve şarjör", "Turrets and magazine"]] as const).map(([id, a, b]) =>
+        slide(`– ${tr ? a : b}`, 0, 1, 0.05, state.levels[id], percent, (v) => { state.levels[id] = v; tuneAudio(); })),
+      switchRow(tr ? "Gece dinleme: gürültü kısılır, hafif sesler açılır" : "Night listening: loud comes down, soft comes up", state.nightListening, (on) => { state.nightListening = on; persist(); tuneAudio(); }),
+      hearRow(),
       earProSelect(),
       flip(tr ? "Sesleri yazıyla göster" : "Write out sounds", "captions"),
       flip(t("guided"), "guided"),
@@ -4467,6 +4496,14 @@ function settingsPage(): HTMLElement {
       : "This is a training bench. Real shooting follows the range rules.";
   page.append(unitsNote, about);
   return page;
+}
+
+/** Try the mix without going to the range. */
+function hearRow(): HTMLElement {
+  const row = el("div", "row");
+  const hear = (label: string, play: () => void) => btn(label, () => { tuneAudio(); play(); }, "quiet");
+  row.append(hear(word("Susturucusuz, susturuculu", "Bare, then suppressed"), playSample), hear(word("Sol", "Left"), () => playSide(-1)), hear(word("Orta", "Middle"), () => playSide(0)), hear(word("Sağ", "Right"), () => playSide(1)));
+  return row;
 }
 
 /** One row for each action. A click on the key waits for the next key pressed. */
@@ -4956,6 +4993,8 @@ function frame(now: number): void {
           scale: state.reticleStyle === "scale",
           grid: state.reticleGrid,
           ink: state.reticleInk,
+          opacity: state.reticleOpacity,
+          outline: state.reticleOutline,
           lang: lang(),
         },
       );

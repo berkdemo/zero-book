@@ -1,0 +1,53 @@
+// The mix, rendered offline from the real recordings and measured: levels, night listening, no clipping. Then the settings.
+const { open, run } = require("./lib.cjs");
+run(async () => {
+  const { page, check, still, done } = await open("sandbox");
+  await still();
+  const got = await page.evaluate(async () => {
+    const { RangeMix, FULL_LEVELS } = await import("/src/game/audio.ts");
+    const shot = { distanceM: 100, timeOfFlightS: 0.12, speedOfSoundMps: 343, muzzleVelocityMps: 940, impact: "none" };
+    const base = { indoor: true, tunnel: false, earPro: "off", windMps: 1, volume: 1 };
+    const render = async (scene, play) => {
+      const ac = new OfflineAudioContext(2, 44100 * 2, 44100);
+      const mix = new RangeMix(ac);
+      await mix.load();
+      mix.setScene({ ...base, ...scene });
+      play(mix);
+      const out = await ac.startRendering();
+      const [l, r] = [out.getChannelData(0), out.getChannelData(1)];
+      let peak = 0, sum = 0;
+      for (let i = 0; i < l.length; i++) { peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i])); sum += l[i] ** 2 + r[i] ** 2; }
+      return { peak, db: 10 * Math.log10(sum / l.length / 2 + 1e-12) };
+    };
+    const bare = (m) => m.shot({ ...shot, suppressed: false }, 0.05);
+    const can = (m) => m.shot({ ...shot, suppressed: true }, 0.05);
+    const beside = (m) => m.neighbour({ calibre: ".308", x: 4, distanceM: 6 }, 0.05);
+    const jobs = {
+      bare: render({}, bare), can: render({}, can),
+      bareNight: render({ night: true }, bare), canNight: render({ night: true }, can),
+      ten: render({}, (m) => { for (let i = 0; i < 10; i++) m.shot({ ...shot, suppressed: false }, 0.05 + i * 0.03); }),
+      ownOff: render({ levels: { ...FULL_LEVELS, own: 0 } }, bare),
+      others: render({}, beside), othersOff: render({ levels: { ...FULL_LEVELS, others: 0 } }, beside),
+      othersOwnOff: render({ levels: { ...FULL_LEVELS, own: 0 } }, beside),
+    };
+    return Object.fromEntries(await Promise.all(Object.entries(jobs).map(async ([k, v]) => [k, await v])));
+  });
+  console.log(JSON.stringify(got));
+  check("the recordings are there", got.bare.db > -60, got.bare);
+  check("ten shots on top of each other do not clip", got.ten.peak < 1, got.ten);
+  check("a suppressed shot is clearly quieter", got.bare.db - got.can.db > 8, [got.bare.db, got.can.db]);
+  check("and still is in night listening", got.bareNight.db - got.canNight.db > 4, [got.bareNight.db, got.canNight.db]);
+  check("night listening brings the loud shot down", got.bare.db - got.bareNight.db > 3, [got.bare.db, got.bareNight.db]);
+  check("own rifle off is silent", got.ownOff.db < -80, got.ownOff);
+  check("the line can be off alone", got.othersOff.db < -80 && Math.abs(got.others.db - got.othersOwnOff.db) < 1.5, [got.othersOff, got.others, got.othersOwnOff]);
+
+  await page.evaluate(() => (location.hash = "#/settings"));
+  const row = page.locator("label", { hasText: "Yandaki atıcılar" }).locator("input");
+  await row.evaluate((n) => { n.value = "0.2"; n.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("label", { hasText: "Parlaklık" }).locator("input").evaluate((n) => { n.value = "1"; n.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.getByRole("button", { name: "Susturucusuz, susturuculu" }).click();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sound.png`, fullPage: true });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")));
+  check("levels and brightness are kept", saved.levels.others === 0.2 && saved.levels.own === 1 && saved.exposureEv === 1, saved.levels);
+  await done();
+});

@@ -223,7 +223,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 292 | done | The turret stops, thuds and says so. |
 | 303 | done | Z turns both turrets back to zero. |
 | 309 | done | Every rifle, scope, mount, load and suppressor keeps its own zero. Swapping a part used to wipe it. |
-| 318 | part | White, black or yellow for the numbered cross. No switch for the outline. |
+| 318, 320 | done | Colour, outline and strength of the numbered cross in the settings. |
 | 325 | done | Each scope keeps its last power. |
 | the rest | not marked yet | |
 
@@ -253,4 +253,25 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | Tasks | State | Note |
 |---|---|---|
 | 493–547, the wind school | on hold | Work on it was stopped by the assistant's safety check on 2026-12-31 and is not being retried. The ten written lessons and the ten-question test stay as they were. |
+| the rest | not marked yet | |
+
+### Phase 7
+
+| Tasks | State | Note |
+|---|---|---|
+| 587, 599 | done | Volume for everything, own rifle, other shooters, hits, surroundings, hands on the gear. No music and no interface sounds yet, so no sliders for them. |
+| 588 | done, was a bug | Ten shots on top of each other peaked at 1.20 and clipped. Now 0.98, measured from the real mix (`e2e/sound.cjs`). |
+| 613 | done | Left, middle, right and a bare and suppressed shot in the settings. |
+| 614, 615 | done, measured | Night listening. The suppressed shot stays 12 dB below the bare one (19 dB normally). |
+| 580, 591, 595, 600 | already there, not rechecked against the wording | |
+| the rest | not marked yet | |
+
+### Phase 8
+
+| Tasks | State | Note |
+|---|---|---|
+| 620 | done | Brightness, one stop either way. |
+| 672, 688 | done | P saves the view without panels, with the live tone mapping. |
+| 671 | part | The photo keeps the present view. No free camera. |
+| 618 | not done on purpose | WebGPU, see `DECISIONS.md`. |
 | the rest | not marked yet | |

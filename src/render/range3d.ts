@@ -159,6 +159,8 @@ export interface RangeView {
   position?: Position;
   /** Second bench camera: level with the shooter, from his left. */
   sideView?: boolean;
+  /** The player's own brightness, stops. */
+  exposureEv?: number;
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
   /** Heat shimmer in the glass, MOA. */
@@ -1205,7 +1207,7 @@ export class RangeWorld {
     const map = mapById(this.view.mapId);
     const tod = this.view.timeOfDay ?? "midday";
     const day = DAY[tod];
-    this.renderer.toneMappingExposure = map.exposure * day.exposure;
+    this.renderer.toneMappingExposure = map.exposure * day.exposure * 2 ** (this.view.exposureEv ?? 0);
     // The map says from which side the sun comes. The photo says how high it stands.
     const side = tod === "morning" ? Math.atan2(18, -70) : tod === "evening" ? Math.atan2(10, 64) : Math.atan2(map.sunPosition[2], map.sunPosition[0]);
     const height = this.sky?.elevation ?? 0.8;
@@ -1432,6 +1434,8 @@ export function drawReticle(
     scale: boolean;
     grid: boolean;
     ink: ReticleInk;
+    opacity: number;
+    outline: boolean;
     lang: "tr" | "en";
   },
 ): void {
@@ -1552,7 +1556,7 @@ export function drawReticle(
     const note: string[] = [];
     if (tick > 1) note.push(tr ? `çizgi arası ${num(mrad ? tick * MIL_STEP : tick)}` : `${num(mrad ? tick * MIL_STEP : tick)} per mark`);
     if (off > 1.02) note.push(tr ? `Ölçüler ${num(cutFor)}x'te doğru` : `Marks are true at ${num(cutFor)}x`, tr ? `şimdi 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}` : `now 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}`);
-    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, mrad, ink: optics.ink, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
+    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, mrad, ink: optics.ink, opacity: optics.opacity, outline: optics.outline, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
   }
   else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {

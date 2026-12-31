@@ -1,3 +1,4 @@
+import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
 import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
@@ -215,6 +216,12 @@ export interface SavedState {
   earPro: "off" | "passive" | "electronic";
   /** Master volume, 0 to 1. */
   volume: number;
+  levels: AudioLevels;
+  nightListening: boolean;
+  /** Brighter or darker picture, stops. */
+  exposureEv: number;
+  reticleOpacity: number;
+  reticleOutline: boolean;
   /** Dot grid and 1 m bars on the numbered cross. Off unless asked for. */
   reticleGrid: boolean;
   reticleInk: "white" | "black" | "yellow";

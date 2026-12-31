@@ -67,5 +67,10 @@ run(async () => {
   await page.locator(".flight-actions select").selectOption("10");
   check("the speed can be chosen", (await page.evaluate(() => window.__zb.watched().slow)) === 10);
   await pic("replay");
+  await page.keyboard.press("KeyM");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("KeyP")]);
+  const png = require("fs").readFileSync(await file.path());
+  check("P saves the view without panels", png.readUInt32BE(16) >= 960 && png.length > 100000, [png.readUInt32BE(16), png.length]);
+  if (process.env.SHOT) require("fs").writeFileSync(`${process.env.SHOT}/photo.png`, png);
   await done();
 });

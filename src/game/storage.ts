@@ -1,3 +1,4 @@
+import { FULL_LEVELS } from "./audio";
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
 import { desktop } from "../desktop";
 import type { SavedState } from "../data/schema";
@@ -30,6 +31,7 @@ export function loadState(): SavedState {
       ...parsed,
       mapId: parsed.mapId === "texas" || parsed.mapId === "valley" ? parsed.mapId : "club",
       markers: { ...freshState().markers, ...parsed.markers },
+      levels: { ...FULL_LEVELS, ...parsed.levels },
       growth: { ...freshState().growth, ...parsed.growth },
       groupSize: parsed.groupSize === 2 || parsed.groupSize === 3 ? parsed.groupSize : 5,
       loadout: migrateLoadout(parsed.loadout),
@@ -126,6 +128,11 @@ export function freshState(): SavedState {
     reticleStyle: "scale",
     reticleGrid: false,
     reticleInk: "white",
+    levels: { ...FULL_LEVELS },
+    nightListening: false,
+    exposureEv: 0,
+    reticleOpacity: 1,
+    reticleOutline: true,
     zeros: {},
     mags: {},
     renderScale: 0,

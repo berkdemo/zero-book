@@ -131,6 +131,10 @@ export interface ScaleReticle {
   /** MRAD glass: `pxPerMoa` is then the size of 0.2 mil, so the marks and numbers fall on whole mils. */
   mrad?: boolean;
   ink?: ReticleInk;
+  /** 0 to 1. */
+  opacity?: number;
+  /** The dark edge that keeps a pale cross visible. */
+  outline?: boolean;
 }
 
 export type ReticleInk = "white" | "black" | "yellow";
@@ -218,7 +222,8 @@ function ringRadius(pxPerMoa: number): number {
 /** The default cross: a thin line over the whole glass, a mark every MOA and a number every five. */
 export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, r: ScaleReticle): void {
   const { label } = scaleSteps(r.pxPerMoa);
-  const [pale, edge] = INKS[r.ink ?? "white"];
+  const [pale, dark] = INKS[r.ink ?? "white"];
+  const edge = r.outline === false ? "transparent" : dark;
   const font = Math.max(15, radius * 0.056);
   const path = new Path2D();
   for (const bar of scaleBars(radius, r)) path.rect(...bar);
@@ -228,6 +233,7 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((r.cantDeg * Math.PI) / 180);
+  ctx.globalAlpha = r.opacity ?? 1;
   ctx.lineJoin = "miter";
   ctx.strokeStyle = edge;
   ctx.lineWidth = 2;
