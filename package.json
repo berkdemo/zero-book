@@ -9,7 +9,9 @@
     "build:mac": "node scripts/build-mac.mjs",
     "export:unreal": "node scripts/export-unreal.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && tsc -p server && vite build",
+    "build:server": "vite build --ssr server/main.ts --outDir server/dist --emptyOutDir",
+    "server": "npm run build:server && node server/dist/main.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -25,6 +27,7 @@
     "vitest": "^5.1.2"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/three": "^0.188.0"
   }
 }
