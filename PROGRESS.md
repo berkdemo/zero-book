@@ -80,5 +80,13 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | F8 | done, not listened to | Same shot through bare ears, passive and electronic muffs; roof and open-field echo; echo from the target bank; impacts arrive late with distance; other shooters. |
 | F12 | done | PDF certificate after every lesson, report file for the instructor, club table with CSV. No server: files change hands. |
 | F1 | done | Photo of a paper target: four marks on a ring or the corners undo the angle, holes found, taps add or remove, clicks for the player's scope, log beside the simulator. On the owner's own photo 15 of about 21 holes are found with no false one; the rest are tapped in. |
+| P1 | done | 25 pistols with barrel, weight, pull, sight radius and capacity, each with a source. Figures without a maker page are marked; figures not found anywhere stay empty and are shown as missing. |
+| P2 | done | Federal American Eagle 9×19 115/124/147, .45 230, .40 180, 10 mm 180; S&B 9×18; CCI .22. No .40 pistol is in the list, so that load is kept for one. |
+| P3 | done | Irons, RMR, SRO, 507C, 509T, ACRO with real dot sizes, small edge parallax, co-witness. |
+| P4 | done | Grip, alignment, trigger with slack and wall, anticipation, recoil by load and weight, diagnosis mirrored for the left hand. |
+| P5 | done | Draw plays after the signal; the trigger does not work until the sights are up. |
+| P6 | done | 3 to 50 m, bullseye, two Steel Challenge courses, a stage with movement, Bill Drill, El Presidente. |
+| P7 | done | Dry fire, dummy rounds, random start signal, par times, splits. |
+| P8 | done | Ten lessons, each with a goal checked on the range; every shot and group explained. |
 
-Open: F3, F4, F9, F10, F11, P1–P8.
+Open: F3, F4, F9, F10, F11.

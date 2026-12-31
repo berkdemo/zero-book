@@ -19,3 +19,6 @@
 - **Club reports are files.** Until there is a server the student saves one and the instructor opens it.
 - **Paper photos stay on the device** and are not saved; only the group numbers are. The marks sit on a ring near the group because a sheet curls at its corners.
 - **The hole finder prefers to miss.** A missed hole takes one tap; a false one would bend the click advice.
+- **Pistols have their own 2D range.** Sights, trigger and group matter there, not a landscape, and it runs on anything.
+- **A held button is the trigger.** Filled bar: clean break. Early release: a slapped trigger that throws the shot the way the correction chart says.
+- **Empty pistol figures stay empty.** The simulation then uses the barrel length plus 45 mm as sight radius and 24 N as pull, and the page still says the figure was not found.

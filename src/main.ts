@@ -51,6 +51,7 @@ import {
   type AimState,
 } from "./game/aim";
 import { cleanSheet } from "./cleanDesk";
+import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
@@ -119,6 +120,7 @@ type Route =
   | { name: "stage-edit"; id: string }
   | { name: "dope" }
   | { name: "paper" }
+  | { name: "pistol" }
   | { name: "rifle" }
   | { name: "settings" };
 
@@ -230,6 +232,7 @@ function parseHash(): Route {
   if (h === "sandbox") return { name: "sandbox" };
   if (h === "dope") return { name: "dope" };
   if (h === "paper") return { name: "paper" };
+  if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
@@ -251,7 +254,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -1250,6 +1253,7 @@ function render(): void {
   if (route.name === "home") app.append(homePage());
   else if (route.name === "academy") app.append(academyPage());
   else if (route.name === "dope") app.append(dopePage());
+  else if (route.name === "pistol") app.append(pistolPage({ state, lang, persist, render }));
   else if (route.name === "paper") app.append(paperPage({ state, lang, persist }));
   else if (route.name === "rifle") {
     app.append(riflePage());
@@ -1294,6 +1298,7 @@ function topbar(): HTMLElement {
     tab(t("train"), "/academy", route.name === "academy" || route.name === "lesson"),
     tab(t("range"), "/sandbox", route.name === "sandbox"),
     tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
+    tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     tab(t("settings"), "/settings", route.name === "settings"),

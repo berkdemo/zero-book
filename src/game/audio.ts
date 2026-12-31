@@ -28,6 +28,8 @@ export interface ShotSound {
   /** Peak level, dB, from the calibre and the can. */
   blastDb?: number;
   caliber?: string;
+  /** A handgun: the short bark of the 9 mm recording, deeper for the big bores. */
+  pistol?: boolean;
   /** Bolt gun: the brass comes out when the hand works the bolt. */
   manualAction?: boolean;
   distanceM: number;
@@ -320,7 +322,8 @@ export class RangeMix {
       this.play("suppressed", "guns", { when: t, gain: blast * 1.4, rate: jitter * heavy, lowpassHz: 1500, tail: 0.25 });
       if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
     } else {
-      this.play(rim ? "r22" : big ? "r308" : "rifle", "guns", { when: t, gain: blast, rate: jitter * heavy, tail: 0.5 });
+      const wide = shot.caliber === ".45 ACP" ? 0.86 : shot.caliber === ".40 S&W" || shot.caliber === "10mm Auto" ? 0.93 : 1;
+      this.play(rim ? "r22" : shot.pistol ? "pistol9" : big ? "r308" : "rifle", "guns", { when: t, gain: rim ? 0.2 : blast * (shot.pistol ? 0.75 : 1), rate: jitter * (shot.pistol ? wide : heavy), tail: 0.5 });
       if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
     }
     // The action works at the same level either way, so a can lets the shooter hear it.

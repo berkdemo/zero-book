@@ -826,5 +826,217 @@
     "url": "https://www.cci-ammunition.com/rimfire/cci/standard-velocity/6-35.html",
     "kind": "maker",
     "checked": "2026-12-31"
+  },
+  "glock-17": {
+    "url": "https://us.glock.com/en/Pistols/G17-Gen5-FS-US",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "glock-19": {
+    "url": "https://eu.glock.com/en/products/pistols/g19-gen5",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "glock-34": {
+    "url": "https://us.glock.com/en/pistols/g34-gen5-mos-fs",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Sight radius from Glock's EU page of the MOS version."
+  },
+  "glock-45": {
+    "url": "https://us.glock.com/en/pistols/g45",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "sig-p320-x5": {
+    "url": "https://shootingillustrated.com/content/new-for-2019-sig-sauer-p320-x-five-legion",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "sig-p320-xten": {
+    "url": "https://www.handgunhero.com/compare/sig-sauer-p320-xten",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "sig-p226": {
+    "url": "https://www.sigsauer.com/p226x-legion.html",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Weight is for the 10-round model."
+  },
+  "sig-p365": {
+    "url": "https://www.outdoorlife.com/guns/sig-sauer-p365-review/",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "cz-75-sp01": {
+    "url": "https://gunsamerica.com/cz-75-sp-01",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "cz-shadow-2": {
+    "url": "https://www.handgunsmag.com/editorial/review-cz-usa-shadow-2/330551",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "cz-p10c": {
+    "url": "https://www.guns.com/news/reviews/why-is-the-cz-p-10-c-a-great-carry-gun",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "hk-vp9": {
+    "url": "https://www.manualsdir.com/manuals/678583/hecklerkoch-vp9.html?page=5",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Sight radius and pull from the user manual, weight from an encyclopedia."
+  },
+  "hk-usp9": {
+    "url": "https://www.scribd.com/document/525542566/225938738-HK-Sport-Catalog-1",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "HK catalogue table. Pull is single action; double action is 50 N."
+  },
+  "beretta-92fs": {
+    "url": "https://issuu.com/berettausa/docs/beretta_2015_product_guide/7",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "sw-mp9-m2": {
+    "url": "https://assets.contentstack.io/v3/assets/bltb61dcb3c40854cd9/blt6888ffeb2c01107b/63b1e30a770fe14a534753c2/11521.pdf",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Weight from a dealer listing."
+  },
+  "walther-pdp": {
+    "url": "https://waltherarms.com/?p=32581",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Weight from a comparison site."
+  },
+  "walther-q5-sf": {
+    "url": "https://www.handgunhero.com/compare/walther-pdp-full-size-4-5-vs-walther-q5-match-sf",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "springfield-1911": {
+    "url": "https://www.springfield-armory.com/1911-series-handguns/1911-mil-spec-handguns/1911-mil-spec-45-acp-handgun-stainless",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Weight and capacity from dealer listings."
+  },
+  "colt-competition": {
+    "url": "https://www.shootingsportsretailer.com/stories/review-colt-competition-government-model-series-70-trigger",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "canik-tp9sf": {
+    "url": "https://www.canik.com/global/products/tp9sf",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "canik-mete-sft": {
+    "url": "https://www.canik.com/global/products/mete-sft",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Trigger pull measured by Athlon Outdoors."
+  },
+  "sarsilmaz-sar9": {
+    "url": "https://www.sarsilmaz.com/en/campaigns/sar9-black/9",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "fort-17": {
+    "url": "https://modernfirearms.net/en/handguns/handguns-en/ukraine-semi-automatic-pistols/fort-17-eng/",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "fort-14": {
+    "url": "https://modernfirearms.net/en/handguns/handguns-en/ukraine-semi-automatic-pistols/fort-14-eng/",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "ruger-mark4": {
+    "url": "https://www.primaryarms.com/ruger-mark-iv-target-22-lr-single-action-semi-auto-pistol-5-5-bull-barrel-blue",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No official page was reached for the fields marked unverified."
+  },
+  "ae9-115": {
+    "url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=1000",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "ae9-124": {
+    "url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=95",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "One of Federal's American Eagle 9 mm pages; velocity also on dealer pages."
+  },
+  "ae9-147": {
+    "url": "https://www.ammunitiontogo.com/50rds-9mm-federal-american-eagle-147gr-fmj-ammo",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "BC from a dealer's table."
+  },
+  "ae45-230": {
+    "url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=88",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "ae40-180": {
+    "url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=84",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "ae10-180": {
+    "url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=67",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "sb-mak-95": {
+    "url": "https://www.sellierbellot.us/products/pistol-and-revolver-ammunition/pistol-and-revolver-cartridges/pdf/277/",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "cci-22-40": {
+    "url": "https://www.cci-ammunition.com/rimfire/cci/standard-velocity/6-35.html",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Rifle-barrel velocity; a pistol barrel is slower."
+  },
+  "rmr": {
+    "url": "https://cdn.shopify.com/s/files/1/0904/0556/8801/files/trijicon-rmr-specification-sheet.pdf",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "sro": {
+    "url": "https://www.opticsplanet.com/howto/best-trijicon-red-dot-sights-for-pistols.html",
+    "kind": "press",
+    "checked": "2026-12-31"
+  },
+  "507c": {
+    "url": "https://www.pewpewtactical.com/best-pistol-red-dot-sight",
+    "kind": "press",
+    "checked": "2026-12-31"
+  },
+  "509t": {
+    "url": "https://holosun.com/index/product/detail/id/117",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "acro": {
+    "url": "https://gunmagwarehouse.com/blog/aimpoint-acro-vs-holosun-509t/",
+    "kind": "press",
+    "checked": "2026-12-31"
   }
 }

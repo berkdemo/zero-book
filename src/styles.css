@@ -2504,3 +2504,35 @@ body[data-area="range"] .stage-panel p {
   font-size: 1.4rem;
   font-weight: 700;
 }
+.pistol-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.pistol-view {
+  display: block;
+  width: 100%;
+  height: min(62vh, 620px);
+  border-radius: var(--radius);
+  cursor: none;
+  touch-action: none;
+}
+.pistol-view:focus-visible {
+  outline: 3px solid var(--accent, #b5561f);
+}
+.pistol-bar {
+  align-items: center;
+  margin-top: var(--space-3);
+}
+.pistol-say {
+  min-height: 2.6em;
+}
+@media (max-width: 900px) {
+  .pistol-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pistol-view {
+    height: 56vh;
+  }
+}

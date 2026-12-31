@@ -89,6 +89,7 @@ export function freshState(): SavedState {
     valley: null,
     weather: "clear",
     sinceClean: 60,
+    pistol: { pistolId: "glock-17", ammoId: "ae9-115", sightId: "irons", coWitness: true, hand: "right", grip: 0.65, distanceM: 10, lessons: [], best: {} },
     realGroups: [],
     stageBest: {},
     ranges: [],

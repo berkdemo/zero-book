@@ -1,3 +1,4 @@
+import type { DrillResult } from "../game/pistol";
 import type { Atmosphere } from "../ballistics/atmosphere";
 import type { BatterySaver } from "../game/pace";
 import type { KeyMap } from "../game/controls";
@@ -169,6 +170,7 @@ export interface SavedState {
   weather: "clear" | "fog" | "rain";
   /** Rounds through the player's barrel since it was cleaned. */
   sinceClean: number;
+  pistol: { pistolId: string; ammoId: string; sightId: string; coWitness: boolean; hand: "right" | "left"; grip: number; distanceM: number; lessons: string[]; best: Record<string, DrillResult> };
   /** Real papers read from photos. Offsets in metres, + is right and up. */
   realGroups: { date: string; rangeM: number; shots: number; spreadM: number; xM: number; yM: number; targetId: string }[];
   /** Best attempt at each stage. */
