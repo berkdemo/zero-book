@@ -13,7 +13,12 @@
       "ammoId": "sts-223-55",
       "verified": true,
       "source": "springfield-armory.com Saint 5.56 spec sheet: 16 in CMV, 1:8. Weight 6 lb 11 oz on the BCM furniture sheet. Sight height 7.0 cm matches the STS box table line of sight, inside the owner's 6.5-7 cm setup. The reference photo was not measured.",
-      "category": "carbine"
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.5,
+      "thread": "1/2x28",
+      "unverified": []
     },
     {
       "id": "ddm4-v7",
@@ -27,7 +32,13 @@
       "ammoId": "federal-ae223",
       "verified": true,
       "source": "danieldefense.com DDM4 V7: 16 in barrel, 1:7 twist, 6.2 lb. Sight height approximate.",
-      "category": "carbine"
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ruger-american-308",
@@ -41,7 +52,13 @@
       "ammoId": "match-308-175",
       "verified": true,
       "source": "ruger.com American Rifle Gen II model 46902: .308 Win, 20 in barrel, 1:10 twist, 6.4 lb. Sight height approximate.",
-      "category": "hunting"
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "tikka-t3x-308",
@@ -55,7 +72,12 @@
       "ammoId": "match-308-175",
       "verified": true,
       "source": "tikka.fi T3x Lite JRTXE316: .308 Win, 22.4 in barrel, 1:10 twist, 6.4 lb. Sight height approximate.",
-      "category": "hunting"
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "bergara-b14-hmr",
@@ -69,7 +91,13 @@
       "ammoId": "match-308-175",
       "verified": true,
       "source": "bergara.online US B-14 HMR B14S351C: .308 Win, 20 in barrel, 1:10 twist, 9.5 lb. Sight height approximate.",
-      "category": "precision"
+      "category": "precision",
+      "action": "bolt",
+      "stock": "synthetic",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "remington-700-sps",
@@ -83,7 +111,15 @@
       "ammoId": "match-308-175",
       "verified": false,
       "source": "Approximate for this build. A Remington catalog lists 700 SPS .308 order 27359 as a 24 in barrel, 1:10 twist, about 7.25 lb. Confirm on a current Remington rifle page before treating the row as current.",
-      "category": "hunting"
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "barrelIn",
+        "twistIn",
+        "weightLb",
+        "sightHeightIn"
+      ]
     },
     {
       "id": "aero-m4e1",
@@ -97,7 +133,13 @@
       "verified": true,
       "category": "carbine",
       "source": "aeroprecisionusa.com M4E1 complete rifle: 16 in 5.56, 1:7 twist, 6.51 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "colt-le6920",
@@ -106,12 +148,20 @@
       "caliber": ".223 Rem / 5.56",
       "barrelIn": 16.1,
       "twistIn": 7,
-      "weightLb": 6.5,
+      "weightLb": 6.95,
       "ammoId": "federal-ae223",
       "verified": false,
       "category": "carbine",
-      "source": "colt.com 2026 catalog: LE6920 / M4 Carbine, 16.1 in, 1:7. Commercial LE6920 weight was not on that catalog page; 6.5 lb is approximate.",
-      "sightHeightIn": 1.7
+      "source": "16.1 in, 1:7. Colt does not list the LE6920 weight; retailers give 6.9 to 6.95 lb.",
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.5,
+      "thread": "1/2x28",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ]
     },
     {
       "id": "sig-m400-tread",
@@ -125,7 +175,13 @@
       "verified": true,
       "category": "carbine",
       "source": "SIG M400 TREAD operator manual: 16 in, 1:8, 7 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ruger-ar556",
@@ -136,10 +192,16 @@
       "twistIn": 8,
       "weightLb": 6.5,
       "ammoId": "federal-ae223",
-      "verified": false,
+      "verified": true,
       "category": "carbine",
-      "source": "Approximate. The Ruger AR-556 spec sheet did not load for this build, so barrel, twist and weight are not treated as verified.",
-      "sightHeightIn": 1.7
+      "source": "ruger.com AR-556 model 8500: 16.10 in, 1:8, 6.5 lb.",
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ddm4-v7-pro",
@@ -153,7 +215,13 @@
       "verified": true,
       "category": "spr",
       "source": "danieldefense.com DDM4 V7 Pro: 18 in S2W barrel, 1:7 twist, 7.40 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "saint-victor-308",
@@ -167,7 +235,14 @@
       "verified": true,
       "category": "battle",
       "source": "springfield-armory.com Saint Victor .308 STV916308B-V2-B5: 16 in, 1:10, 7 lb 11 oz. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "priceUsd": 1649
     },
     {
       "id": "aero-m5",
@@ -181,7 +256,14 @@
       "verified": false,
       "category": "battle",
       "source": "Aero Precision pages confirm 20 in .308 barrels and 1:10 twist. Complete-rifle weight near 10.8 lb is from retailer pages, so weight is approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "5/8x24",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ruger-sfar",
@@ -195,7 +277,14 @@
       "verified": false,
       "category": "battle",
       "source": "ruger.com news 2022-09-06: SFAR model 5610, 16 in .308, 6.8 lb. Twist 1:10 was not on that news page, so twist is approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "5/8x24",
+      "unverified": [
+        "twistIn",
+        "sightHeightIn"
+      ]
     },
     {
       "id": "savage-110-hunter",
@@ -209,7 +298,13 @@
       "verified": true,
       "category": "hunting",
       "source": "savagearms.com 110 Hunter: .308, 22 in, 1:10, 7.25 lb. Some SKU pages note the model out of production. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "priceUsd": 879
     },
     {
       "id": "bergara-b14-hunter",
@@ -223,7 +318,12 @@
       "verified": true,
       "category": "hunting",
       "source": "bergara.online US B-14 Hunter B14S101C: .308, 22 in, 1:10, 7.1 lb. An international page lists 1:12; this row uses the US page.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ruger-precision-65",
@@ -237,7 +337,13 @@
       "verified": true,
       "category": "precision",
       "source": "ruger.com Precision Rifle 18095: 6.5 Creedmoor, 24 in, 1:8, 12.5 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "bolt",
+      "stock": "folding chassis",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "savage-110-elite-300",
@@ -251,7 +357,13 @@
       "verified": true,
       "category": "magnum",
       "source": "savagearms.com 110 Elite Precision .300 WM SKU 57705: 30 in, 1:10, 14.95 lb. An international SKU lists 1:9.25; this row uses the North American 1:10.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "priceUsd": 2639
     },
     {
       "id": "ai-axsr-338",
@@ -265,7 +377,13 @@
       "verified": true,
       "category": "extreme",
       "source": "accuracyinternational.com AXSR: .338 LM, 27 in, 1:9.35, 7.39 kg with brake and empty magazine. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.8,
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "barrett-m107a1",
@@ -279,7 +397,13 @@
       "verified": true,
       "category": "extreme",
       "source": "barrett.net M107A1: 29 in barrel, 1:15 twist, 28.7 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 57,
+      "unverified": [
+        "sightHeightIn"
+      ]
     },
     {
       "id": "ruger-1022",
@@ -293,7 +417,806 @@
       "verified": true,
       "category": "rimfire",
       "source": "ruger.com 10/22 Carbine model 1103: .22 LR, 18.50 in, 1:16, 4.9 lb. Sight height approximate.",
-      "sightHeightIn": 1.7
+      "sightHeightIn": 1.7,
+      "action": "semi",
+      "stock": "fixed",
+      "unverified": [
+        "sightHeightIn"
+      ]
+    },
+    {
+      "id": "lmt-mars-l",
+      "brand": "LMT",
+      "name": "MARS-L 5.56 Piston",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 7,
+      "weightLb": 7.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "lmtdefense.com: 16 in, 1:7, 7.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "bcm-recce16",
+      "brand": "BCM",
+      "name": "RECCE-16 MCMR",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 7,
+      "weightLb": 6.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Weight 6.1 lb is from a retailer page, not from BCM.",
+      "verified": false
+    },
+    {
+      "id": "sw-mp15-sport3",
+      "brand": "Smith & Wesson",
+      "name": "M&P15 Sport III",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 8,
+      "weightLb": 6.52,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "assets.contentstack.io: 16 in, 1:8, 6.52 lb.",
+      "verified": true
+    },
+    {
+      "id": "hk-mr556-a4",
+      "brand": "Heckler & Koch",
+      "name": "MR556 A4",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16.5,
+      "twistIn": 7,
+      "weightLb": 7.69,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 36.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "The HK page does not open for this build. Figures come from the press announcement.",
+      "verified": true
+    },
+    {
+      "id": "iwi-x95",
+      "brand": "IWI",
+      "name": "Tavor X95",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16.5,
+      "twistIn": 7,
+      "weightLb": 7.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "bullpup",
+      "oalIn": 26.1,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "iwi.us: 16.5 in, 1:7, 7.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "steyr-aug-a3",
+      "brand": "Steyr",
+      "name": "AUG A3 M1",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 9,
+      "weightLb": 7.7,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "bullpup",
+      "oalIn": 28.15,
+      "unverified": [
+        "twistIn",
+        "weightLb",
+        "barrelIn",
+        "sightHeightIn"
+      ],
+      "source": "No Steyr page opened. All figures come from retailers.",
+      "verified": false
+    },
+    {
+      "id": "dd5-v4",
+      "brand": "Daniel Defense",
+      "name": "DD5 V4",
+      "caliber": ".308 Win",
+      "barrelIn": 18,
+      "twistIn": 11,
+      "weightLb": 8.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "5/8x24",
+      "unverified": [
+        "twistIn",
+        "sightHeightIn"
+      ],
+      "source": "Retailers disagree on the twist: 1:11 and 1:10.",
+      "verified": false
+    },
+    {
+      "id": "lmt-mws",
+      "brand": "LMT",
+      "name": "MARS-H MWS",
+      "caliber": ".308 Win",
+      "barrelIn": 16,
+      "twistIn": 10,
+      "weightLb": 9.47,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 38,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "lmtdefense.com: 16 in, 1:10, 9.47 lb.",
+      "verified": true
+    },
+    {
+      "id": "sig-716i",
+      "brand": "SIG Sauer",
+      "name": "716i TREAD",
+      "caliber": ".308 Win",
+      "barrelIn": 16,
+      "twistIn": 10,
+      "weightLb": 8.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "8.5 lb includes the magazine.",
+      "verified": true
+    },
+    {
+      "id": "kac-sr25",
+      "brand": "Knight's Armament",
+      "name": "SR-25 E2 ACC",
+      "caliber": ".308 Win",
+      "barrelIn": 16,
+      "twistIn": 10,
+      "weightLb": 8.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "2020 catalogue.",
+      "verified": true
+    },
+    {
+      "id": "tikka-t3x-hunter",
+      "brand": "Tikka",
+      "name": "T3x Hunter",
+      "caliber": ".308 Win",
+      "barrelIn": 22.4,
+      "twistIn": 10,
+      "weightLb": 6.61,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 42.6,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "sako.global: 22.4 in, 1:10, 6.61 lb.",
+      "verified": true
+    },
+    {
+      "id": "sako-s20",
+      "brand": "Sako",
+      "name": "S20 Precision",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 9.26,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 44.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "Sako also lists 3.9 kg for one version.",
+      "verified": true
+    },
+    {
+      "id": "sako-90-hunter",
+      "brand": "Sako",
+      "name": "90 Hunter",
+      "caliber": ".308 Win",
+      "barrelIn": 22.4,
+      "twistIn": 10,
+      "weightLb": 7.05,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 42.2,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "The 90 replaced the 85 on the Sako site. Sako lists 3.2 to 3.3 kg.",
+      "verified": true
+    },
+    {
+      "id": "win-m70-fw",
+      "brand": "Winchester",
+      "name": "Model 70 Featherweight",
+      "caliber": ".308 Win",
+      "barrelIn": 22,
+      "twistIn": 12,
+      "weightLb": 6.75,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 42.25,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "winchesterguns.com: 22 in, 1:12, 6.75 lb.",
+      "verified": true,
+      "priceUsd": 1369.99
+    },
+    {
+      "id": "browning-xbolt2",
+      "brand": "Browning",
+      "name": "X-Bolt 2 Hunter",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 22,
+      "twistIn": 8,
+      "weightLb": 6.88,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 42,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "browning.com: 22 in, 1:8, 6.88 lb.",
+      "verified": true,
+      "priceUsd": 1249.99
+    },
+    {
+      "id": "mauser-m18",
+      "brand": "Mauser",
+      "name": "M18 Standard",
+      "caliber": ".308 Win",
+      "barrelIn": 22,
+      "twistIn": 11,
+      "weightLb": 6.39,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "twistIn",
+        "sightHeightIn"
+      ],
+      "source": "Twist 1:11 is from a retailer and other pages disagree.",
+      "verified": false
+    },
+    {
+      "id": "blaser-r8",
+      "brand": "Blaser",
+      "name": "R8 Professional 2.0",
+      "caliber": ".308 Win",
+      "barrelIn": 20.5,
+      "twistIn": 11,
+      "weightLb": 6.89,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "straight-pull",
+      "stock": "synthetic",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Barrel and twist from the Blaser calibre table. Weight from a retailer.",
+      "verified": false
+    },
+    {
+      "id": "cz-600-range",
+      "brand": "CZ",
+      "name": "600 Range",
+      "caliber": ".308 Win",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 10.25,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "laminate",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Figures come from a review, not from CZ.",
+      "verified": false
+    },
+    {
+      "id": "tikka-tac-a1",
+      "brand": "Tikka",
+      "name": "T3x TAC A1",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 10.36,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 44.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "sako.global: 24 in, 1:8, 10.36 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-premier-elite",
+      "brand": "Bergara",
+      "name": "Premier Elite",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 14.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "chassis",
+      "oalIn": 45.3,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 26 in, 1:8, 14.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "sako-trg22",
+      "brand": "Sako",
+      "name": "TRG 22 A1",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 12.79,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 45.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "sako.global: 26 in, 1:8, 12.79 lb.",
+      "verified": true
+    },
+    {
+      "id": "sako-trg42",
+      "brand": "Sako",
+      "name": "TRG 42 A1",
+      "caliber": ".338 Lapua",
+      "barrelIn": 27.2,
+      "twistIn": 10,
+      "weightLb": 13.01,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 47.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "sako.global: 27.2 in, 1:10, 13.01 lb.",
+      "verified": true
+    },
+    {
+      "id": "ai-atx",
+      "brand": "Accuracy International",
+      "name": "AT-X MIL",
+      "caliber": ".308 Win",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 14.42,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 48.3,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "Weight with brake and empty magazine.",
+      "verified": true
+    },
+    {
+      "id": "ai-axmc",
+      "brand": "Accuracy International",
+      "name": "AXMC",
+      "caliber": ".338 Lapua",
+      "barrelIn": 27,
+      "twistIn": 9.35,
+      "weightLb": 16.31,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "cdn.shopify.com: 27 in, 1:9.35, 16.31 lb.",
+      "verified": true
+    },
+    {
+      "id": "dt-srs-a2",
+      "brand": "Desert Tech",
+      "name": "SRS A2",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 9.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "bullpup",
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "Dealer page with the Desert Tech table.",
+      "verified": true
+    },
+    {
+      "id": "dt-hti",
+      "brand": "Desert Tech",
+      "name": "HTI",
+      "caliber": ".50 BMG",
+      "barrelIn": 29,
+      "twistIn": 15,
+      "weightLb": 20.05,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "bullpup",
+      "oalIn": 45.4,
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Dealers list 19.9 to 20.05 lb.",
+      "verified": false
+    },
+    {
+      "id": "mpa-pmr",
+      "brand": "MasterPiece Arms",
+      "name": "BA PMR Pro II",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 12.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "twistIn",
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "The twist was not found on any page. 1:8 is the usual twist for the calibre, not an MPA figure.",
+      "verified": false
+    },
+    {
+      "id": "christensen-mpr",
+      "brand": "Christensen Arms",
+      "name": "MPR",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 6.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "thread": "5/8x24",
+      "unverified": [
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Weight from retailers.",
+      "verified": false
+    },
+    {
+      "id": "savage-110-tac",
+      "brand": "Savage",
+      "name": "110 Carbon Tactical",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 22,
+      "twistIn": 8,
+      "weightLb": 7.65,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 42,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "Listed as out of production.",
+      "verified": true,
+      "priceUsd": 1779
+    },
+    {
+      "id": "rem-700-varmint",
+      "brand": "Remington",
+      "name": "Model 700 SPS Varmint",
+      "caliber": ".308 Win",
+      "barrelIn": 26,
+      "twistIn": 12,
+      "weightLb": 8.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 46.5,
+      "unverified": [
+        "twistIn",
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "source": "Remington pages disagree: twist 1:12 or 1:10, weight 7.6 to 8.5 lb.",
+      "verified": false
+    },
+    {
+      "id": "barrett-mrad",
+      "brand": "Barrett",
+      "name": "MRAD",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9.4,
+      "weightLb": 14.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 26 in, 1:9.4, 14.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m82a1",
+      "brand": "Barrett",
+      "name": "M82A1",
+      "caliber": ".50 BMG",
+      "barrelIn": 29,
+      "twistIn": 15,
+      "weightLb": 32.7,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "extreme",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 57,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 29 in, 1:15, 32.7 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m99",
+      "brand": "Barrett",
+      "name": "M99",
+      "caliber": ".50 BMG",
+      "barrelIn": 29,
+      "twistIn": 15,
+      "weightLb": 23,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "bullpup",
+      "oalIn": 47,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 29 in, 1:15, 23 lb.",
+      "verified": true
+    },
+    {
+      "id": "mcmillan-tac50",
+      "brand": "McMillan",
+      "name": "TAC-50C",
+      "caliber": ".50 BMG",
+      "barrelIn": 29,
+      "twistIn": 15,
+      "weightLb": 29,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "mcmillanfirearms.com: 29 in, 1:15, 29 lb.",
+      "verified": true
+    },
+    {
+      "id": "mcmillan-tac338",
+      "brand": "McMillan",
+      "name": "TAC-338",
+      "caliber": ".338 Lapua",
+      "barrelIn": 27,
+      "twistIn": 9.35,
+      "weightLb": 13,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "extreme",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "mcmillanfirearms.com: 27 in, 1:9.35, 13 lb.",
+      "verified": true
+    },
+    {
+      "id": "cz-457-mtr",
+      "brand": "CZ",
+      "name": "457 Varmint MTR",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 7.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "wood",
+      "unverified": [
+        "barrelIn",
+        "sightHeightIn"
+      ],
+      "source": "Barrel length measured by Gun Tests, not a CZ figure.",
+      "verified": false
+    },
+    {
+      "id": "tikka-t1x",
+      "brand": "Tikka",
+      "name": "T1x MTR",
+      "caliber": ".22 LR",
+      "barrelIn": 22,
+      "twistIn": 16.5,
+      "weightLb": 7.28,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 37.8,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "sako.global: 22 in, 1:16.5, 7.28 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-b14r",
+      "brand": "Bergara",
+      "name": "B-14R Steel",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 9.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 37.8,
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 18 in, 1:16, 9.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "zbroyar-z10",
+      "brand": "Zbroyar",
+      "name": "Z-10",
+      "caliber": ".308 Win",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 12.13,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 44.9,
+      "unverified": [
+        "barrelIn",
+        "twistIn",
+        "weightLb",
+        "sightHeightIn"
+      ],
+      "madeInUkraine": true,
+      "source": "The Zbroyar site does not open for this build. Barrel, length and weight are from an encyclopedia page. Twist was not found; 1:10 is the usual twist for the calibre, not a Zbroyar figure.",
+      "verified": false
     }
   ],
   "scopes": [
@@ -323,7 +1246,12 @@
       "zeroStop": false,
       "trackingError": 0.03,
       "verified": true,
-      "source": "Click value is 1/2 MOA. SIG SKU titles SOW32201 and SOW32202 say 0.5 MOA Adj. Optics-Trade lists 14 mm per 100 m, which is 1/2 MOA, and 12 MOA per rotation, which is 24 clicks at 1/2 MOA. Turrets are capped, multi-turn, with no zero stop. Travel 90 MOA. 2-7x, 32 mm, 1 in tube, second focal plane. Parallax fixed at 100 yd, no side focus. Eye relief about 3.6 in. FOV 47.1 ft at 2x and 13.8 ft at 7x per 100 yd. The 0.25 MOA choice is only a spare setting if a different turret is later confirmed."
+      "source": "Click value is 1/2 MOA. SIG SKU titles SOW32201 and SOW32202 say 0.5 MOA Adj. Optics-Trade lists 14 mm per 100 m, which is 1/2 MOA, and 12 MOA per rotation, which is 24 clicks at 1/2 MOA. Turrets are capped, multi-turn, with no zero stop. Travel 90 MOA. 2-7x, 32 mm, 1 in tube, second focal plane. Parallax fixed at 100 yd, no side focus. Eye relief about 3.6 in. FOV 47.1 ft at 2x and 13.8 ft at 7x per 100 yd. The 0.25 MOA choice is only a spare setting if a different turret is later confirmed.",
+      "tubeMm": 25.4,
+      "weightOz": 14.8,
+      "unverified": [
+        "trackingError"
+      ]
     },
     {
       "id": "club-quarter",
@@ -337,7 +1265,19 @@
       "parallaxYd": 50,
       "trackingError": 0.02,
       "verified": false,
-      "source": "Spare club optic. Not the owner default. Not a factory model."
+      "source": "Spare club optic. Not the owner default. Not a factory model.",
+      "tubeMm": 30,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "clickValue",
+        "magMin",
+        "magMax",
+        "parallaxYd",
+        "tubeMm",
+        "trackingError"
+      ]
     },
     {
       "id": "vortex-strike-eagle",
@@ -351,7 +1291,17 @@
       "parallaxYd": 100,
       "trackingError": 0.04,
       "verified": true,
-      "source": "vortexoptics.com Strike Eagle 1-6x24: 1-6x, SFP, 1/2 MOA clicks, parallax fixed at 100 yd. Tracking error 4% is approximate, not a Vortex published figure."
+      "source": "vortexoptics.com Strike Eagle 1-6x24: 1-6x, SFP, 1/2 MOA clicks, parallax fixed at 100 yd. Tracking error 4% is approximate, not a Vortex published figure.",
+      "tubeMm": 30,
+      "weightOz": 18.5,
+      "travelMoa": 140,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "priceUsd": 499.99
     },
     {
       "id": "trijicon-credo",
@@ -364,8 +1314,18 @@
       "focalPlane": "SFP",
       "parallaxYd": 100,
       "trackingError": 0.02,
-      "verified": true,
-      "source": "trijicon.com CR624-C-2900015: 1-6x24, SFP, 1/4 MOA per click. Parallax is not adjustable; 100 yd is approximate. Tracking error approximate."
+      "verified": false,
+      "source": "trijicon.com CR624-C-2900015: 1-6x24, SFP, 1/4 MOA per click. Parallax is not adjustable; 100 yd is approximate. Tracking error approximate.",
+      "tubeMm": 30,
+      "weightOz": 18.9,
+      "travelMoa": 100,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ]
     },
     {
       "id": "primary-slx",
@@ -378,8 +1338,17 @@
       "focalPlane": "SFP",
       "parallaxYd": 100,
       "trackingError": 0.05,
-      "verified": true,
-      "source": "primaryarms.com SLx 1-6x24 Gen IV manual: 1-6x, SFP, 0.1 MIL clicks. Fixed parallax distance approximate. Tracking error approximate."
+      "verified": false,
+      "source": "primaryarms.com SLx 1-6x24 Gen IV manual: 1-6x, SFP, 0.1 MIL clicks. Fixed parallax distance approximate. Tracking error approximate.",
+      "tubeMm": 30,
+      "weightOz": 17.9,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ]
     },
     {
       "id": "leupold-mark5",
@@ -393,7 +1362,16 @@
       "parallaxYd": 50,
       "trackingError": 0.01,
       "verified": true,
-      "source": "leupold.com Mark 5HD 5-25x56: 5-25x, FFP, 1/4 MOA clicks, minimum parallax 50 yd. Tracking error approximate."
+      "source": "leupold.com Mark 5HD 5-25x56: 5-25x, FFP, 1/4 MOA clicks, minimum parallax 50 yd. Tracking error approximate.",
+      "tubeMm": 35,
+      "weightOz": 30,
+      "travelMoa": 120,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "trackingError"
+      ]
     },
     {
       "id": "nightforce-atacr",
@@ -407,7 +1385,17 @@
       "parallaxYd": 45,
       "trackingError": 0.005,
       "verified": true,
-      "source": "nightforceoptics.com ATACR 5-25x56 F1: 5-25x, first focal plane, 0.1 MRAD clicks, parallax 45 yd to infinity. Tracking error approximate."
+      "source": "nightforceoptics.com ATACR 5-25x56 F1: 5-25x, first focal plane, 0.1 MRAD clicks, parallax 45 yd to infinity. Tracking error approximate.",
+      "tubeMm": 34,
+      "weightOz": 37.6,
+      "travelMoa": 35,
+      "reticles": [
+        "MIL-XT",
+        "MIL-C"
+      ],
+      "unverified": [
+        "trackingError"
+      ]
     },
     {
       "id": "zeiss-conquest",
@@ -421,7 +1409,748 @@
       "parallaxYd": 10,
       "trackingError": 0.015,
       "verified": true,
-      "source": "zeiss.com Conquest V4 4-16x44: 4-16x, second focal plane, 1/4 MOA clicks, parallax 9.1 m to infinity. Tracking error approximate."
+      "source": "zeiss.com Conquest V4 4-16x44: 4-16x, second focal plane, 1/4 MOA clicks, parallax 9.1 m to infinity. Tracking error approximate.",
+      "tubeMm": 30,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "trackingError"
+      ]
+    },
+    {
+      "id": "vortex-crossfire2-3-9",
+      "brand": "Vortex",
+      "name": "Crossfire II 3-9x40",
+      "magMin": 3,
+      "magMax": 9,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 25.4,
+      "weightOz": 14.8,
+      "parallaxFixed": true,
+      "travelMoa": 60,
+      "moaPerRev": 15,
+      "windageMoa": 60,
+      "reticles": [
+        "V-Plex MOA",
+        "Dead-Hold BDC MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 3-9x, SFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 189.99
+    },
+    {
+      "id": "vortex-dbt-4-16",
+      "brand": "Vortex",
+      "name": "Diamondback Tactical 4-16x44 FFP",
+      "magMin": 4,
+      "magMax": 16,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 20,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 23.1,
+      "travelMoa": 85,
+      "moaPerRev": 15,
+      "reticles": [
+        "EBR-2C MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 4-16x, FFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 579.99
+    },
+    {
+      "id": "vortex-dbt-4-16-mrad",
+      "brand": "Vortex",
+      "name": "Diamondback Tactical 4-16x44 FFP MRAD",
+      "magMin": 4,
+      "magMax": 16,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 20,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 23.1,
+      "travelMoa": 25,
+      "moaPerRev": 6,
+      "reticles": [
+        "EBR-2C MRAD"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 4-16x, FFP, 0.1 MRAD per click.",
+      "verified": true,
+      "priceUsd": 579.99
+    },
+    {
+      "id": "vortex-se-1-8",
+      "brand": "Vortex",
+      "name": "Strike Eagle 1-8x24 SFP",
+      "magMin": 1,
+      "magMax": 8,
+      "unit": "MOA",
+      "clickValue": 0.5,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 16.5,
+      "parallaxFixed": true,
+      "travelMoa": 100,
+      "moaPerRev": 44,
+      "windageMoa": 100,
+      "reticles": [
+        "AR-BDC2 MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 1-8x, SFP, 0.5 MOA per click.",
+      "verified": true,
+      "priceUsd": 499.99
+    },
+    {
+      "id": "vortex-se-1-8-ffp",
+      "brand": "Vortex",
+      "name": "Strike Eagle 1-8x24 FFP",
+      "magMin": 1,
+      "magMax": 8,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 125,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 23.9,
+      "parallaxFixed": true,
+      "travelMoa": 145,
+      "moaPerRev": 25,
+      "reticles": [
+        "EBR-8 MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 1-8x, FFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 699.99
+    },
+    {
+      "id": "vortex-pst2-5-25-ffp",
+      "brand": "Vortex",
+      "name": "Viper PST Gen II 5-25x50 FFP",
+      "magMin": 5,
+      "magMax": 25,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 25,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 31.2,
+      "travelMoa": 70,
+      "moaPerRev": 25,
+      "windageMoa": 35,
+      "reticles": [
+        "EBR-7C MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 1499.99
+    },
+    {
+      "id": "vortex-pst2-5-25-ffp-mrad",
+      "brand": "Vortex",
+      "name": "Viper PST Gen II 5-25x50 FFP MRAD",
+      "magMin": 5,
+      "magMax": 25,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 25,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 31.2,
+      "travelMoa": 20,
+      "moaPerRev": 10,
+      "windageMoa": 10,
+      "reticles": [
+        "EBR-7C MRAD"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 5-25x, FFP, 0.1 MRAD per click.",
+      "verified": true,
+      "priceUsd": 1499.99
+    },
+    {
+      "id": "vortex-pst2-5-25-sfp",
+      "brand": "Vortex",
+      "name": "Viper PST Gen II 5-25x50 SFP",
+      "magMin": 5,
+      "magMax": 25,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 25,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 31.2,
+      "travelMoa": 70,
+      "moaPerRev": 25,
+      "windageMoa": 35,
+      "reticles": [
+        "EBR-4 MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 5-25x, SFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 1349.99
+    },
+    {
+      "id": "vortex-venom-5-25",
+      "brand": "Vortex",
+      "name": "Venom 5-25x56 FFP",
+      "magMin": 5,
+      "magMax": 25,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 15,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 35,
+      "travelMoa": 85,
+      "moaPerRev": 25,
+      "reticles": [
+        "EBR-7C MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 699.99
+    },
+    {
+      "id": "vortex-razor3-6-36",
+      "brand": "Vortex",
+      "name": "Razor HD Gen III 6-36x56 FFP",
+      "magMin": 6,
+      "magMax": 36,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 45.1,
+      "travelMoa": 36.1,
+      "moaPerRev": 10,
+      "windageMoa": 15.5,
+      "reticles": [
+        "EBR-7D MRAD"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 6-36x, FFP, 0.1 MRAD per click.",
+      "verified": true,
+      "priceUsd": 4799.99
+    },
+    {
+      "id": "vortex-razor3-6-36-moa",
+      "brand": "Vortex",
+      "name": "Razor HD Gen III 6-36x56 FFP MOA",
+      "magMin": 6,
+      "magMax": 36,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 45.1,
+      "travelMoa": 120,
+      "moaPerRev": 25,
+      "windageMoa": 52.5,
+      "reticles": [
+        "EBR-7D MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 6-36x, FFP, 0.25 MOA per click.",
+      "verified": true,
+      "priceUsd": 4799.99
+    },
+    {
+      "id": "vortex-razor2-1-6",
+      "brand": "Vortex",
+      "name": "Razor HD Gen II 1-6x24 SFP",
+      "magMin": 1,
+      "magMax": 6,
+      "unit": "MOA",
+      "clickValue": 0.5,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 21.5,
+      "parallaxFixed": true,
+      "travelMoa": 150,
+      "moaPerRev": 50,
+      "reticles": [
+        "VMR-2 MOA"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "vortexoptics.com: 1-6x, SFP, 0.5 MOA per click.",
+      "verified": true,
+      "priceUsd": 1999.99
+    },
+    {
+      "id": "vortex-razor3-1-10",
+      "brand": "Vortex",
+      "name": "Razor HD Gen III 1-10x24 FFP",
+      "magMin": 1,
+      "magMax": 10,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 150,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 21.5,
+      "parallaxFixed": true,
+      "travelMoa": 30,
+      "moaPerRev": 10,
+      "reticles": [
+        "EBR-9 MRAD"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "Vortex sells the 1-10x as Gen III; there is no Gen II 1-10x.",
+      "verified": true,
+      "priceUsd": 3999.99
+    },
+    {
+      "id": "nf-shv-4-14",
+      "brand": "Nightforce",
+      "name": "SHV 4-14x56 SFP",
+      "magMin": 4,
+      "magMax": 14,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 25,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 26.9,
+      "travelMoa": 90,
+      "windageMoa": 70,
+      "reticles": [
+        "MOAR"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "nightforceoptics.com: 4-14x, SFP, 0.25 MOA per click.",
+      "verified": true
+    },
+    {
+      "id": "nf-nx8-1-8",
+      "brand": "Nightforce",
+      "name": "NX8 1-8x24 F1",
+      "magMin": 1,
+      "magMax": 8,
+      "unit": "MRAD",
+      "clickValue": 0.2,
+      "focalPlane": "FFP",
+      "parallaxYd": 137,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 17.6,
+      "parallaxFixed": true,
+      "travelMoa": 29,
+      "reticles": [
+        "FC-DMx"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "nightforceoptics.com: 1-8x, FFP, 0.2 MRAD per click.",
+      "verified": true
+    },
+    {
+      "id": "nf-nx8-4-32",
+      "brand": "Nightforce",
+      "name": "NX8 4-32x50 F1",
+      "magMin": 4,
+      "magMax": 32,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 11,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 28.6,
+      "travelMoa": 26,
+      "windageMoa": 20,
+      "reticles": [
+        "MIL-XT",
+        "MIL-C"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "nightforceoptics.com: 4-32x, FFP, 0.1 MRAD per click.",
+      "verified": true
+    },
+    {
+      "id": "nf-nxs-5-22",
+      "brand": "Nightforce",
+      "name": "NXS 5.5-22x56 SFP",
+      "magMin": 5.5,
+      "magMax": 22,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 50,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 32,
+      "travelMoa": 100,
+      "windageMoa": 60,
+      "reticles": [
+        "MOAR"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "The MOAR marks are true at 22x, from the Nightforce reticle sheet.",
+      "verified": true
+    },
+    {
+      "id": "nf-atacr-7-35",
+      "brand": "Nightforce",
+      "name": "ATACR 7-35x56 F1",
+      "magMin": 7,
+      "magMax": 35,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 11,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 39.3,
+      "travelMoa": 29,
+      "windageMoa": 17,
+      "reticles": [
+        "MIL-XT",
+        "MIL-C"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "nightforceoptics.com: 7-35x, FFP, 0.1 MRAD per click.",
+      "verified": true
+    },
+    {
+      "id": "nf-atacr-1-8",
+      "brand": "Nightforce",
+      "name": "ATACR 1-8x24 F1",
+      "magMin": 1,
+      "magMax": 8,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 125,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 21,
+      "parallaxFixed": true,
+      "travelMoa": 30,
+      "windageMoa": 30,
+      "reticles": [
+        "FC-DMx"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "nightforceoptics.com: 1-8x, FFP, 0.1 MRAD per click.",
+      "verified": true
+    },
+    {
+      "id": "sig-whiskey5-3-15",
+      "brand": "SIG Sauer",
+      "name": "Whiskey5 3-15x44 SFP",
+      "magMin": 3,
+      "magMax": 15,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 21.7,
+      "travelMoa": 72,
+      "moaPerRev": 25,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "travelMoa",
+        "moaPerRev",
+        "trackingError"
+      ],
+      "source": "Travel and turn are from the 3-15x52. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "sig-tango4-6-24",
+      "brand": "SIG Sauer",
+      "name": "Tango4 6-24x50 FFP",
+      "magMin": 6,
+      "magMax": 24,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "FFP",
+      "parallaxYd": 50,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 26.9,
+      "travelMoa": 60,
+      "moaPerRev": 25,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "travelMoa",
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "Pages list 52 to 60 MOA of travel. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "sig-tango6t-1-6",
+      "brand": "SIG Sauer",
+      "name": "Tango6T 1-6x24 FFP",
+      "magMin": 1,
+      "magMax": 6,
+      "unit": "MRAD",
+      "clickValue": 0.2,
+      "focalPlane": "FFP",
+      "parallaxYd": 164,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 22.1,
+      "parallaxFixed": true,
+      "travelMoa": 31,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "The 0.2 MRAD click is from retailers of the SOT61234. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+      "verified": true
+    },
+    {
+      "id": "sig-msr-1-6",
+      "brand": "SIG Sauer",
+      "name": "Tango-MSR 1-6x24 SFP",
+      "magMin": 1,
+      "magMax": 6,
+      "unit": "MOA",
+      "clickValue": 0.5,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 18.5,
+      "parallaxFixed": true,
+      "travelMoa": 100,
+      "moaPerRev": 44,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "sig-msr-1-10",
+      "brand": "SIG Sauer",
+      "name": "Tango-MSR 1-10x28 SFP",
+      "magMin": 1,
+      "magMax": 10,
+      "unit": "MOA",
+      "clickValue": 0.5,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 20.4,
+      "parallaxFixed": true,
+      "travelMoa": 100,
+      "moaPerRev": 44,
+      "windageMoa": 100,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "vector-forester-1-5",
+      "brand": "Vector Optics",
+      "name": "Forester 1-5x24 SFP Gen II",
+      "magMin": 1,
+      "magMax": 5,
+      "unit": "MOA",
+      "clickValue": 0.5,
+      "focalPlane": "SFP",
+      "parallaxYd": 100,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 15.0,
+      "parallaxFixed": true,
+      "travelMoa": 60,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "vector-orion-3-18",
+      "brand": "Vector Optics",
+      "name": "Orion Pro Max 3-18x50 SFP",
+      "magMin": 3,
+      "magMax": 18,
+      "unit": "MOA",
+      "clickValue": 0.25,
+      "focalPlane": "SFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "travelMoa": 100,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "trackingError"
+      ],
+      "source": "There is no 4-20x Orion Pro Max on the Vector site. This is the closest model. No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+      "verified": true
+    },
+    {
+      "id": "vector-veyron-6-24",
+      "brand": "Vector Optics",
+      "name": "Veyron 6-24x44 FFP Gen II",
+      "magMin": 6,
+      "magMax": 24,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 23.1,
+      "travelMoa": 25,
+      "reticles": [
+        "Scale cross"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+      "verified": false
+    },
+    {
+      "id": "vector-continental-5-30",
+      "brand": "Vector Optics",
+      "name": "Continental 5-30x56 FFP",
+      "magMin": 5,
+      "magMax": 30,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 34,
+      "weightOz": 28.6,
+      "travelMoa": 30,
+      "zeroStop": true,
+      "reticles": [
+        "VCT-34FFP"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "vectoroptics.com: 5-30x, FFP, 0.1 MRAD per click.",
+      "verified": false
+    },
+    {
+      "id": "vector-tauron-5-30",
+      "brand": "Vector Optics",
+      "name": "Tauron 5-30x56 FFP Gen II",
+      "magMin": 5,
+      "magMax": 30,
+      "unit": "MRAD",
+      "clickValue": 0.1,
+      "focalPlane": "FFP",
+      "parallaxYd": 10,
+      "trackingError": 0,
+      "tubeMm": 30,
+      "weightOz": 32.6,
+      "travelMoa": 17.5,
+      "reticles": [
+        "MPX1"
+      ],
+      "unverified": [
+        "parallaxYd",
+        "trackingError"
+      ],
+      "source": "The maker spells the Taurus line Tauron.",
+      "verified": false
     }
   ],
   "suppressors": [
@@ -445,7 +2174,14 @@
       "poiShiftMoa": 0.45,
       "verified": true,
       "source": "aftactic.com AFTactical S44 .223 page: Angry Fish Tactical, Kyiv. Direct thread 1/2x28 UNEF, replaces the flash hider, no quick-detach and no 2-in-1 muzzle device. 21.5 cm long, 4.5 cm diameter, 6 separators, 360 g. Fully disassemblable. Standard config is 7 chambers: thread chamber, reinforced first baffle, and 5 interchangeable baffles. Baffle count is user-adjustable and changes length and suppression. Aluminium-magnesium body with ceramic coating. Rated for semi-auto single shots and short strings, not full-auto bursts. Price 4900 UAH. The maker does not publish dB reduction, POI shift, or velocity change. Those three are approximate: a small POI shift and a slight velocity gain typical of a direct-thread .223 can. Re-check zero after mounting or removing it. Length and weight lost per removed baffle are also approximate.",
-      "madeInUkraine": true
+      "madeInUkraine": true,
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ]
     },
     {
       "id": "silencerco-omega300",
@@ -456,7 +2192,17 @@
       "velocityDeltaMps": 8,
       "poiShiftMoa": 0.6,
       "verified": true,
-      "source": "silencerco.com Omega 300 DT: 12.6 oz, 6.98 in. Velocity change and POI shift are approximate; SilencerCo does not publish one shift for every host."
+      "source": "silencerco.com Omega 300 DT: 12.6 oz, 6.98 in. Velocity change and POI shift are approximate; SilencerCo does not publish one shift for every host.",
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ]
     },
     {
       "id": "surefire-rc2",
@@ -467,7 +2213,18 @@
       "velocityDeltaMps": 6,
       "poiShiftMoa": 0.5,
       "verified": true,
-      "source": "surefire.com SOCOM556-RC2: 17.0 oz, 6.4 in. Velocity and POI shift approximate."
+      "source": "surefire.com SOCOM556-RC2: 17.0 oz, 6.4 in. Velocity and POI shift approximate.",
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "db": {
+        ".223 Rem / 5.56": 134.7
+      },
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "priceUsd": 1329
     },
     {
       "id": "deadair-sandman-s",
@@ -478,7 +2235,18 @@
       "velocityDeltaMps": 7,
       "poiShiftMoa": 0.7,
       "verified": true,
-      "source": "deadairsilencers.com Sandman-S: 17.7 oz, 6.8 in. Velocity and POI shift approximate."
+      "source": "deadairsilencers.com Sandman-S: 17.7 oz, 6.8 in. Velocity and POI shift approximate.",
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "priceUsd": 999
     },
     {
       "id": "huxwrx-flow556",
@@ -489,7 +2257,14 @@
       "velocityDeltaMps": 4,
       "poiShiftMoa": 0.35,
       "verified": true,
-      "source": "huxwrx.com Flow 556 Ti: 11.4 oz, 6.8 in. Velocity and POI shift approximate."
+      "source": "huxwrx.com Flow 556 Ti: 11.4 oz, 6.8 in. Velocity and POI shift approximate.",
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ]
     },
     {
       "id": "tbac-ultra7",
@@ -500,7 +2275,220 @@
       "velocityDeltaMps": 5,
       "poiShiftMoa": 0.4,
       "verified": true,
-      "source": "thunderbeastarms.com ULTRA 7 Gen2: 7 in, 8.0 oz with CB mount. Velocity and POI shift approximate."
+      "source": "thunderbeastarms.com ULTRA 7 Gen2: 7 in, 8.0 oz with CB mount. Velocity and POI shift approximate.",
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "db": {
+        ".308 Win": 139,
+        "6.5 Creedmoor": 137
+      },
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ]
+    },
+    {
+      "id": "silencerco-omega36m",
+      "brand": "SilencerCo",
+      "name": "Omega 36M, long",
+      "weightOz": 12.5,
+      "lengthIn": 6.85,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag",
+        ".338 Lapua"
+      ],
+      "diameterCm": 4.0,
+      "db": {
+        ".223 Rem / 5.56": 130.6,
+        ".308 Win": 136.9,
+        ".300 Win Mag": 139.5,
+        ".338 Lapua": 141.4
+      },
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "silencerco.com: 6.85 in, 12.5 oz.",
+      "verified": true
+    },
+    {
+      "id": "silencerco-hybrid46m",
+      "brand": "SilencerCo",
+      "name": "Hybrid 46M, long",
+      "weightOz": 14.9,
+      "lengthIn": 7.72,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag",
+        ".338 Lapua"
+      ],
+      "db": {
+        ".223 Rem / 5.56": 128.9,
+        ".308 Win": 134,
+        ".300 Win Mag": 137.2,
+        ".338 Lapua": 140.1
+      },
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "silencerco.com: 7.72 in, 14.9 oz.",
+      "verified": true
+    },
+    {
+      "id": "surefire-762rc2",
+      "brand": "SureFire",
+      "name": "SOCOM762-RC2",
+      "weightOz": 19.5,
+      "lengthIn": 8.4,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "unverified": [
+        "weightOz",
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "Pages list 19.5 and 21 oz.",
+      "verified": false,
+      "priceUsd": 1599
+    },
+    {
+      "id": "tbac-ultra9",
+      "brand": "Thunder Beast",
+      "name": "ULTRA 9 Gen2",
+      "weightOz": 10,
+      "lengthIn": 9,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "db": {
+        ".308 Win": 135
+      },
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "135 dB at the muzzle and 123 dB at the ear, .30 calibre.",
+      "verified": true
+    },
+    {
+      "id": "deadair-nomad30",
+      "brand": "Dead Air",
+      "name": "Nomad-30",
+      "weightOz": 14.5,
+      "lengthIn": 6.5,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "diameterCm": 4.4,
+      "unverified": [
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "deadairsilencers.com: 6.5 in, 14.5 oz.",
+      "verified": true,
+      "priceUsd": 949
+    },
+    {
+      "id": "hausken-jd224",
+      "brand": "Hausken",
+      "name": "JD224 XTRM",
+      "weightOz": 12.7,
+      "lengthIn": 8.8,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "diameterCm": 5.0,
+      "reductionDb": 34,
+      "unverified": [
+        "calibers",
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "The maker gives a 34 dB reduction.",
+      "verified": false
+    },
+    {
+      "id": "ase-sl7i",
+      "brand": "Ase Utra",
+      "name": "SL7i",
+      "weightOz": 16,
+      "lengthIn": 5.7,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "diameterCm": 4.5,
+      "reductionDb": 31.5,
+      "unverified": [
+        "weightOz",
+        "calibers",
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "The maker gives 30 to 33 dB. The length is what it adds to the barrel. Weight is from users.",
+      "verified": false
+    },
+    {
+      "id": "sig-slx762",
+      "brand": "SIG Sauer",
+      "name": "SLX762-QD",
+      "weightOz": 19.4,
+      "lengthIn": 7.4,
+      "velocityDeltaMps": 6,
+      "poiShiftMoa": 0.5,
+      "calibers": [
+        ".223 Rem / 5.56",
+        "6.5 Creedmoor",
+        ".308 Win",
+        ".300 Win Mag"
+      ],
+      "diameterCm": 4.2,
+      "unverified": [
+        "calibers",
+        "velocityDeltaMps",
+        "poiShiftMoa"
+      ],
+      "source": "No published dB.",
+      "verified": false
     }
   ],
   "lasers": [
@@ -511,8 +2499,12 @@
       "clickMoa": 0.5,
       "weightOz": 8.5,
       "heightIn": 1.4,
-      "verified": true,
-      "source": "holosun.com LE321-RD: 0.5 MOA clicks, 8.5 oz. Height above bore depends on the mount and is approximate."
+      "verified": false,
+      "source": "holosun.com LE321-RD: 0.5 MOA clicks, 8.5 oz. Height above bore depends on the mount and is approximate.",
+      "unverified": [
+        "weightOz",
+        "heightIn"
+      ]
     },
     {
       "id": "steiner-dbal",
@@ -522,7 +2514,10 @@
       "weightOz": 7.7,
       "heightIn": 1.5,
       "verified": true,
-      "source": "steiner-optics.com DBAL-A3: 7.7 ± 0.4 oz with battery, cover, mount and remote. Manual: each click moves the point 0.75 cm at 25 m, about 1.03 MOA. Height above bore is approximate."
+      "source": "steiner-optics.com DBAL-A3: 7.7 ± 0.4 oz with battery, cover, mount and remote. Manual: each click moves the point 0.75 cm at 25 m, about 1.03 MOA. Height above bore is approximate.",
+      "unverified": [
+        "heightIn"
+      ]
     },
     {
       "id": "crimson-trace",
@@ -532,7 +2527,12 @@
       "weightOz": 4.1,
       "heightIn": 1.2,
       "verified": false,
-      "source": "crimsontrace.com CMR-205: 5 mW Class 3R, windage and elevation adjustable, factory sighted at 50 ft. Weight and click size are not on that page, so those two fields are approximate."
+      "source": "crimsontrace.com CMR-205: 5 mW Class 3R, windage and elevation adjustable, factory sighted at 50 ft. Weight and click size are not on that page, so those two fields are approximate.",
+      "unverified": [
+        "weightOz",
+        "clickMoa",
+        "heightIn"
+      ]
     },
     {
       "id": "wilcox-raid",
@@ -541,8 +2541,12 @@
       "clickMoa": 0.5,
       "weightOz": 6.88,
       "heightIn": 1.6,
-      "verified": true,
-      "source": "wilcoxind.com RAID Xe catalog: weight with battery under 6.88 oz, boresight retention under 0.5 mrad. Click size and height above bore are approximate."
+      "verified": false,
+      "source": "wilcoxind.com RAID Xe catalog: weight with battery under 6.88 oz, boresight retention under 0.5 mrad. Click size and height above bore are approximate.",
+      "unverified": [
+        "clickMoa",
+        "heightIn"
+      ]
     }
   ],
   "mounts": [
@@ -552,7 +2556,16 @@
       "name": "Low rings, 1.5 in",
       "sightHeightIn": 1.5,
       "verified": false,
-      "source": "Approximate optical centre height. Replace with a named mount when the owner picks one."
+      "source": "Approximate optical centre height. Replace with a named mount when the owner picks one.",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "tubeMm": [
+        25.4,
+        30,
+        34,
+        35
+      ]
     },
     {
       "id": "mount-ar",
@@ -560,7 +2573,16 @@
       "name": "High rings, 7.0 cm",
       "sightHeightIn": 2.756,
       "verified": false,
-      "source": "Approximate. The STS box table uses a 7.0 cm line-of-sight sight height. That sits inside the owner's 6.5-7 cm request. 2.756 in is 7.0 cm. The reference photo was not in this workspace, so this was not measured from the image."
+      "source": "Approximate. The STS box table uses a 7.0 cm line-of-sight sight height. That sits inside the owner's 6.5-7 cm request. 2.756 in is 7.0 cm. The reference photo was not in this workspace, so this was not measured from the image.",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "tubeMm": [
+        25.4,
+        30,
+        34,
+        35
+      ]
     },
     {
       "id": "mount-20moa",
@@ -569,7 +2591,17 @@
       "sightHeightIn": 2.756,
       "cantMoa": 20,
       "verified": false,
-      "source": "Approximate teaching base. A 20 MOA cant tips the scope so more upward turret travel remains for long range. Not a named commercial mount."
+      "source": "Approximate teaching base. A 20 MOA cant tips the scope so more upward turret travel remains for long range. Not a named commercial mount.",
+      "unverified": [
+        "sightHeightIn",
+        "cantMoa"
+      ],
+      "tubeMm": [
+        25.4,
+        30,
+        34,
+        35
+      ]
     }
   ],
   "supports": [
@@ -587,7 +2619,8 @@
       "panDeg": 40,
       "feet": "rubber",
       "verified": true,
-      "source": "magpul.com MAG933: direct M-LOK, no rail adapter. Legs 6.8 to 10.3 in, seven 1/2 in detents. 50° total tilt, 40° total pan, one knurled knob. Pan can lock at 0° while tilt stays free. Spring legs fold forward, one-handed deploy. Just over 11 oz. Folded just under 2.3 in deep and 3.3 in wide. 6061-T6 hard anodized aluminum, stainless, reinforced polymer. Removable soft rubber feet; accepts most Atlas-pattern feet except 5-H. The 312 g figure is a retailer conversion, not Magpul’s own gram weight."
+      "source": "magpul.com MAG933: direct M-LOK, no rail adapter. Legs 6.8 to 10.3 in, seven 1/2 in detents. 50° total tilt, 40° total pan, one knurled knob. Pan can lock at 0° while tilt stays free. Spring legs fold forward, one-handed deploy. Just over 11 oz. Folded just under 2.3 in deep and 3.3 in wide. 6061-T6 hard anodized aluminum, stainless, reinforced polymer. Removable soft rubber feet; accepts most Atlas-pattern feet except 5-H. The 312 g figure is a retailer conversion, not Magpul’s own gram weight.",
+      "unverified": []
     },
     {
       "id": "harris-s-brm",
@@ -603,7 +2636,8 @@
       "panDeg": 0,
       "feet": "rubber",
       "verified": true,
-      "source": "harrisbipods.com S-BRM: 6 to 9 in, swivel tilt, notched legs in 1 in steps, spring legs, sling swivel stud, 14 oz, hard rubber caps. Tilt angle in degrees is not published. Picatinny needs the PRA adapter, 2 oz. KeyMod needs the KMBA adapter, 1.2 oz."
+      "source": "harrisbipods.com S-BRM: 6 to 9 in, swivel tilt, notched legs in 1 in steps, spring legs, sling swivel stud, 14 oz, hard rubber caps. Tilt angle in degrees is not published. Picatinny needs the PRA adapter, 2 oz. KeyMod needs the KMBA adapter, 1.2 oz.",
+      "unverified": []
     },
     {
       "id": "harris-s-brm-mlok",
@@ -619,7 +2653,8 @@
       "panDeg": 0,
       "feet": "rubber",
       "verified": true,
-      "source": "harrisbipods.com S-BRM-MLOK: 6 to 9 in, direct M-LOK, 11.6 oz."
+      "source": "harrisbipods.com S-BRM-MLOK: 6 to 9 in, direct M-LOK, 11.6 oz.",
+      "unverified": []
     },
     {
       "id": "harris-s-brm-pqd",
@@ -635,7 +2670,8 @@
       "panDeg": 0,
       "feet": "rubber",
       "verified": true,
-      "source": "harrisbipods.com S-BRM-PQD: 6 to 9 in, direct Picatinny, quick detach, 13.1 oz."
+      "source": "harrisbipods.com S-BRM-PQD: 6 to 9 in, direct Picatinny, quick detach, 13.1 oz.",
+      "unverified": []
     },
     {
       "id": "atlas-bt10",
@@ -651,7 +2687,8 @@
       "panDeg": 30,
       "feet": "rubber",
       "verified": true,
-      "source": "accu-shot.com Atlas BT10 V8 with two-screw Picatinny clamp: 4.8 to 9.1 in, 11.0 oz, 30° total preloaded pan and cant, leg positions 0/45/90/135/180, quick-change rubber feet."
+      "source": "accu-shot.com Atlas BT10 V8 with two-screw Picatinny clamp: 4.8 to 9.1 in, 11.0 oz, 30° total preloaded pan and cant, leg positions 0/45/90/135/180, quick-change rubber feet.",
+      "unverified": []
     },
     {
       "id": "accu-tac-br4",
@@ -667,7 +2704,8 @@
       "panDeg": 0,
       "feet": "rubber",
       "verified": true,
-      "source": "accu-tac.com BR-4 G2 Picatinny: min height 5.5 in at 45°, max 8.25 in at 90°, 20 oz. Cant locks with a lever. Cant degrees are not published."
+      "source": "accu-tac.com BR-4 G2 Picatinny: min height 5.5 in at 45°, max 8.25 in at 90°, 20 oz. Cant locks with a lever. Cant degrees are not published.",
+      "unverified": []
     },
     {
       "id": "mdt-ckye-double",
@@ -683,7 +2721,8 @@
       "panDeg": 0,
       "feet": "spike",
       "verified": true,
-      "source": "mdttac.com CKYE-POD Gen3 Double Pull: 1.6 lb / 25 oz, 6 to 18 in, ARCA/Picatinny, spiked feet, toolless cant up to 360°. Tall enough for sitting and kneeling."
+      "source": "mdttac.com CKYE-POD Gen3 Double Pull: 1.6 lb / 25 oz, 6 to 18 in, ARCA/Picatinny, spiked feet, toolless cant up to 360°. Tall enough for sitting and kneeling.",
+      "unverified": []
     },
     {
       "id": "spartan-javelin-lite",
@@ -699,7 +2738,8 @@
       "panDeg": 60,
       "feet": "rubber",
       "verified": true,
-      "source": "javelinbipod.com Javelin Lite: 5.3 oz / 150 g, fixed 8.7 in, cant 15° left and right, traverse 30° left and right, MagnaSwitch magnetic mount. Rifle adapter sold separately."
+      "source": "javelinbipod.com Javelin Lite: 5.3 oz / 150 g, fixed 8.7 in, cant 15° left and right, traverse 30° left and right, MagnaSwitch magnetic mount. Rifle adapter sold separately.",
+      "unverified": []
     },
     {
       "id": "twovets-recon-v2",
@@ -715,7 +2755,8 @@
       "panDeg": 0,
       "feet": "spike",
       "verified": true,
-      "source": "twovetstripods.com Recon V2: 4 lb 12 oz, collapsed 28 in, deployed 65.5 in, integrated spikes in the rubber feet."
+      "source": "twovetstripods.com Recon V2: 4 lb 12 oz, collapsed 28 in, deployed 65.5 in, integrated spikes in the rubber feet.",
+      "unverified": []
     },
     {
       "id": "leofoto-ls284c",
@@ -731,7 +2772,10 @@
       "panDeg": 0,
       "feet": "rubber",
       "verified": false,
-      "source": "leofoto.com LS-284C+LH-30 page lists folded height 130 mm, weight 820 g, max load 20 kg, 3/8 in base. Deployed height was not on that page, so max height is approximate."
+      "source": "leofoto.com LS-284C+LH-30 page lists folded height 130 mm, weight 820 g, max load 20 kg, 3/8 in base. Deployed height was not on that page, so max height is approximate.",
+      "unverified": [
+        "maxHeightIn"
+      ]
     },
     {
       "id": "armageddon-game-changer",
@@ -747,7 +2791,8 @@
       "panDeg": 0,
       "feet": "bag",
       "verified": true,
-      "source": "armageddongear.com Game Changer: about 7 lb with standard beads, 1.5 lb with SpexLite, about 6 x 9 x 7 in."
+      "source": "armageddongear.com Game Changer: about 7 lb with standard beads, 1.5 lb with SpexLite, about 6 x 9 x 7 in.",
+      "unverified": []
     },
     {
       "id": "wiebad-mini-fortune",
@@ -763,7 +2808,8 @@
       "panDeg": 0,
       "feet": "bag",
       "verified": true,
-      "source": "wiebadgear.com Mini DRC Fortune Cookie: 3.15 lb, 7.5 x 4.5 x 6 in, 1000D Cordura, standard poly fill."
+      "source": "wiebadgear.com Mini DRC Fortune Cookie: 3.15 lb, 7.5 x 4.5 x 6 in, 1000D Cordura, standard poly fill.",
+      "unverified": []
     },
     {
       "id": "shooting-sticks",
@@ -779,7 +2825,12 @@
       "panDeg": 0,
       "feet": "spike",
       "verified": false,
-      "source": "Approximate. No manufacturer page was confirmed for a named stick set in this build."
+      "source": "Approximate. No manufacturer page was confirmed for a named stick set in this build.",
+      "unverified": [
+        "minHeightIn",
+        "maxHeightIn",
+        "weightOz"
+      ]
     }
   ],
   "adapters": [
@@ -790,7 +2841,8 @@
       "attach": "Picatinny",
       "weightOz": 2,
       "verified": true,
-      "source": "harrisbipods.com PRA: Picatinny clamp, 2 oz."
+      "source": "harrisbipods.com PRA: Picatinny clamp, 2 oz.",
+      "unverified": []
     },
     {
       "id": "harris-kmba",
@@ -799,7 +2851,8 @@
       "attach": "KeyMod",
       "weightOz": 1.2,
       "verified": true,
-      "source": "harrisbipods.com KMBA: KeyMod, 1.2 oz."
+      "source": "harrisbipods.com KMBA: KeyMod, 1.2 oz.",
+      "unverified": []
     },
     {
       "id": "harris-mlba",
@@ -808,7 +2861,10 @@
       "attach": "M-LOK",
       "weightOz": 0,
       "verified": false,
-      "source": "harrisbipods.com lists the MLBA M-LOK adapter. Weight was not on the adapter index page, so weight is approximate."
+      "source": "harrisbipods.com lists the MLBA M-LOK adapter. Weight was not on the adapter index page, so weight is approximate.",
+      "unverified": [
+        "weightOz"
+      ]
     }
   ]
 }

@@ -2269,3 +2269,86 @@ body.loading .compass {
   background: rgba(24, 22, 17, 0.82);
   border-radius: 8px;
 }
+
+/* Gear page: filters, facts, comparison. */
+.gear-filters {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+}
+.gear-filters legend {
+  padding: 0 6px;
+}
+.gear-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+.gear-total {
+  grid-column: 1 / -1;
+}
+.gear-facts h3 {
+  margin: 0 0 6px;
+}
+.gear-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.gear-table th,
+.gear-table td {
+  padding: 5px 8px 5px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--glass-edge);
+}
+.gear-table tbody th {
+  font-weight: 400;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.gear-table .none {
+  opacity: 0.6;
+}
+.gear-table .differs {
+  font-weight: 700;
+}
+.gear-source {
+  margin: 6px 0 0;
+  font-size: 0.86em;
+}
+.gear-source a {
+  color: inherit;
+}
+.gear-scroll {
+  overflow-x: auto;
+}
+.gear-compare-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.gear-fit ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gear-fit li {
+  padding: 5px 0;
+}
+.gear-fit li strong {
+  display: inline-block;
+  min-width: 4.6em;
+}
+.gear-fit li.no strong {
+  color: #ff9b8a;
+}
+.gear-fit li.ok strong {
+  color: #a9d18e;
+}

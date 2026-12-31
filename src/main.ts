@@ -16,7 +16,7 @@ import {
 } from "./ballistics/units";
 import { CAMPAIGNS } from "./data/campaigns";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
-import { GEAR, LEVELS, defaultLoadout, laserOffsetMoa, mountedSuppressor, profileFromLoadout, supersonicRangeM, type GearLoadout } from "./data/gear";
+import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, type GearLoadout } from "./data/gear";
 import { LESSONS, lessonById } from "./data/lessons";
 import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
@@ -93,10 +93,12 @@ import { windAlong, windZones, type WindZones } from "./game/windField";
 import { spinDriftM } from "./ballistics/spin";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
-import { paintReticleCard, reticleId } from "./render/reticleArt";
+import { paintReticleCard } from "./render/reticleArt";
 import { TurretCutaway } from "./render/turretCutaway";
 import { residualCantDeg, supportFactor, type SupportGear } from "./game/support";
 import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
+import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
+import { SCALE_CROSS, publishedReticle } from "./data/reticles";
 import { mountGearPreview } from "./render/gearPreview";
 
 import { paperCanvas, type PaperKind } from "./render/textures";
@@ -143,7 +145,7 @@ let shooter: ShooterState = freshShooter(state.position);
 let barrel: BarrelState = freshBarrel();
 let wind: WindState = { speedMps: 0, clock: 3 };
 let eyeOffsetM = 0;
-let rifleCategory = "all";
+let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
@@ -764,6 +766,9 @@ function breakShot(quality: number): void {
   const onPaper = !steel && onFace(paper, shot.xM, shot.yM);
   playShot({
     suppressed: Boolean(rifle.profile.suppressorPoiMoa),
+    blastDb: rifle.profile.blastDb,
+    caliber: rifle.profile.caliber,
+    manualAction: rifle.profile.manualAction,
     distanceM: session.distanceM,
     timeOfFlightS: shot.timeS,
     speedOfSoundMps: speedOfSound(currentAir()),
@@ -803,6 +808,7 @@ function breakShot(quality: number): void {
       support,
       suppressed: Boolean(rifle.profile.suppressorPoiMoa),
       bipodLoaded: state.loadout.bipodLoaded,
+      recoil: rifle.profile.kickFactor,
       jump: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.15 : 1,
     },
   );
@@ -828,7 +834,7 @@ function supportGear(): SupportGear {
 }
 
 function currentSupport(): number {
-  return supportFactor(shooter.position, supportGear(), state.loadout);
+  return supportFactor(shooter.position, supportGear(), state.loadout) * (rifle.profile.swayFactor ?? 1);
 }
 
 function currentLimits() {
@@ -2070,6 +2076,7 @@ function computerSheet(): HTMLElement[] {
       ${cell(word("Uçuş", "Flight"), `${num(s.timeS, 2, lang())} s`)}
       ${cell(word("Hız", "Speed"), `${Math.round(s.speedMps)} m/s`)}
       ${cell(word("Enerji", "Energy"), `${Math.round(energy)} J`)}</dl>`;
+    if (s.speedMps < speedOfSound(currentAir()) * 1.2) result.append(reachNote());
   };
   input.addEventListener("input", () => {
     usedRangeM = Number(input.value) || null;
@@ -3071,7 +3078,7 @@ function lessonPicture(id: string | undefined, step: number): LessonPicture | nu
 
 function paintReticleCards(): void {
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-reticle]")) {
-    paintReticleCard(canvas, reticleId(canvas.dataset.reticle));
+    paintReticleCard(canvas, canvas.dataset.reticle ?? "Quadplex");
   }
 }
 
@@ -3188,20 +3195,35 @@ function riflePage(): HTMLElement {
       : "Real brands and published figures. A line marked approximate was not on the manufacturer page. Review trademark licensing before a US commercial launch.";
   const form = el("form", "card grid");
   const categories = ["all", ...new Set(GEAR.rifles.map((r) => r.category ?? "carbine"))];
-  const rifles = GEAR.rifles.filter((r) => rifleCategory === "all" || (r.category ?? "carbine") === rifleCategory || r.id === state.loadout.rifleId);
-  form.append(
+  const shown = filterGear(gearFilter, state.loadout);
+  const choices = filterChoices(lang());
+  const filters = el("fieldset", "gear-filters");
+  filters.append(el("legend", ""));
+  filters.querySelector("legend")!.textContent = lang() === "tr" ? "Listeyi daralt" : "Narrow the lists";
+  const only = document.createElement("input");
+  only.type = "checkbox";
+  only.name = "fitsOnly";
+  only.checked = gearFilter.fitsOnly;
+  filters.append(
     gearSelect(
       lang() === "tr" ? "Sınıf" : "Class",
       "category",
       categories.map((id) => [id, categoryLabel(id)]),
-      rifleCategory,
+      gearFilter.category,
     ),
-    gearSelect(lang() === "tr" ? "Tüfek" : "Rifle", "rifle", rifles.map((r) => [r.id, `${r.brand} ${r.name}`]), state.loadout.rifleId),
-    gearSelect(lang() === "tr" ? "Dürbün" : "Scope", "scope", GEAR.scopes.map((s) => [s.id, `${s.brand} ${s.name}`]), state.loadout.scopeId),
+    gearSelect(lang() === "tr" ? "Kalibre" : "Calibre", "caliber", choices.calibers, gearFilter.caliber),
+    gearSelect(lang() === "tr" ? "Marka" : "Brand", "brand", choices.brands, gearFilter.brand),
+    gearSelect(lang() === "tr" ? "En çok fiyat" : "Highest price", "maxUsd", choices.prices, String(gearFilter.maxUsd)),
+    labeled(lang() === "tr" ? "Yalnız kalibreye uyan susturucular" : "Only suppressors for this calibre", only),
+  );
+  form.append(
+    filters,
+    gearSelect(lang() === "tr" ? "Tüfek" : "Rifle", "rifle", shown.rifles.map((r) => [r.id, `${r.brand} ${r.name}`]), state.loadout.rifleId),
+    gearSelect(lang() === "tr" ? "Dürbün" : "Scope", "scope", shown.scopes.map((s) => [s.id, `${s.brand} ${s.name}`]), state.loadout.scopeId),
     gearSelect(
       lang() === "tr" ? "Susturucu" : "Suppressor",
       "can",
-      [["", lang() === "tr" ? "Yok" : "None"], ...GEAR.suppressors.map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      [["", lang() === "tr" ? "Yok" : "None"], ...shown.cans.map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
       state.loadout.suppressorId ?? "",
     ),
     gearSelect(
@@ -3309,8 +3331,9 @@ function riflePage(): HTMLElement {
   form.addEventListener("change", (e) => {
     const target = e.target as HTMLSelectElement;
     if (!target.name) return;
-    if (target.name === "category") {
-      rifleCategory = target.value;
+    if (target.name in gearFilter) {
+      const value = target.name === "maxUsd" ? Number(target.value) : target.name === "fitsOnly" ? only.checked : target.value;
+      gearFilter = { ...gearFilter, [target.name]: value };
       render();
       return;
     }
@@ -3326,6 +3349,8 @@ function riflePage(): HTMLElement {
       const picked = GEAR.scopes.find((s) => s.id === target.value);
       next.clickMoa = picked?.clickValue ?? next.clickMoa;
       next.reticle = picked?.reticles?.[0] ?? next.reticle;
+      // A maker's drawing is worth looking through. The owner's glass and any without a drawing keep the numbered cross.
+      state.reticleStyle = publishedReticle(next.reticle) ? "factory" : "scale";
     }
     if (target.name === "click") next.clickMoa = Number(target.value);
     if (target.name === "bipod") next.bipodId = target.value || null;
@@ -3340,7 +3365,7 @@ function riflePage(): HTMLElement {
       next.ammoId = target.value;
       next.chronoVelocityMps = null;
     }
-    const clears = target.name !== "bipod" && target.name !== "rear" && target.name !== "feet" && target.name !== "surface" && target.name !== "click" && target.name !== "level" && target.name !== "category";
+    const clears = target.name !== "bipod" && target.name !== "rear" && target.name !== "feet" && target.name !== "surface" && target.name !== "click" && target.name !== "level";
     applyLoadout(next, clears);
   });
   page.append(note, form);
@@ -3363,7 +3388,7 @@ function riflePage(): HTMLElement {
         ? `Yeni parti, hız farkı yaklaşık ${state.lotDeltaMps.toFixed(0)} m/s. Üç atışla kontrol et.`
         : `New lot, speed change about ${state.lotDeltaMps.toFixed(0)} m/s. Check with three shots.`;
   lot.append(lotNote);
-  page.append(lot, gearFacts(), zeroChooser(), ballisticCard(), turretNotebookCard());
+  page.append(fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
   return page;
 }
 
@@ -3438,8 +3463,16 @@ function reticlePicker(names: string[]): HTMLElement {
   const title = el("p", "muted");
   title.textContent =
     lang() === "tr"
-      ? "Camındaki artıya bak. Hangisi seninkine benziyor? Düz artı, altında çizgiler olan, ya da ortası kırmızı yanan."
-      : "Look at the cross in your glass. Which one matches: a plain cross, lines under the centre, or a centre that lights red.";
+      ? names.includes("Quadplex")
+        ? "Camındaki artıya bak. Hangisi seninkine benziyor? Düz artı, altında çizgiler olan, ya da ortası kırmızı yanan."
+        : names[0] === SCALE_CROSS
+          ? "Bu dürbünün artısı için yayımlanmış çizim bulunamadı. Oyunun numaralı artısı kullanılır."
+          : "Artı, üreticinin yayımladığı ölçülerle çizildi."
+      : names.includes("Quadplex")
+        ? "Look at the cross in your glass. Which one matches: a plain cross, lines under the centre, or a centre that lights red."
+        : names[0] === SCALE_CROSS
+          ? "No published drawing was found for this reticle, so the game's own numbered cross is used."
+          : "The reticle is drawn to the figures the maker publishes.";
   box.append(title);
   for (const name of names) {
     const card = document.createElement("button");
@@ -3457,6 +3490,12 @@ function reticlePicker(names: string[]): HTMLElement {
           ? lang() === "tr"
             ? "Altında tutuş çizgileri"
             : "Hold lines under the centre"
+          : name === SCALE_CROSS
+            ? lang() === "tr"
+              ? "Numaralı artı"
+              : "Numbered cross"
+          : publishedReticle(name)
+            ? name
           : lang() === "tr"
             ? "Ortası kırmızı yanar"
             : "Centre lights red";
@@ -3498,63 +3537,6 @@ function applyLoadout(next: GearLoadout, clearZero: boolean): void {
   }
   persist();
   render();
-}
-
-function gearFacts(): HTMLElement {
-  const card = el("article", "card");
-  const rifleRow = GEAR.rifles.find((r) => r.id === state.loadout.rifleId);
-  const scope = GEAR.scopes.find((s) => s.id === state.loadout.scopeId);
-  const can = mountedSuppressor(state.loadout);
-  const laser = GEAR.lasers.find((l) => l.id === state.loadout.laserId);
-  const lines: string[] = [];
-  if (rifleRow) {
-    const reach = supersonicRangeM(rifle.profile);
-    const reachText =
-      reach > 0
-        ? lang() === "tr"
-          ? `Önerilen en uzak mesafe yaklaşık ${reach} m, mermi ses hızının üstünde kaldığı yer.`
-          : `Recommended farthest distance about ${reach} m, where the bullet is still above the speed of sound.`
-        : lang() === "tr"
-          ? "Bu yük ses hızının altında kalır."
-          : "This load stays below the speed of sound.";
-    lines.push(
-      `${rifleRow.brand} ${rifleRow.name}: ${rifleRow.barrelIn} in, 1:${rifleRow.twistIn}, ${rifleRow.weightLb} lb. ${categoryLabel(rifleRow.category ?? "carbine")}. ${reachText} ${rifleRow.verified ? "" : lang() === "tr" ? "Yaklaşık. " : "Approximate. "}${rifleRow.source}`,
-    );
-  }
-  if (scope) {
-    lines.push(
-      lang() === "tr"
-        ? `${scope.brand} ${scope.name}: ${scope.magMin}–${scope.magMax}× büyütme. Bir tık ${rifle.profile.clickValue === 0.5 ? "yarım" : "çeyrek"}; 100 m’de yaklaşık ${rifle.profile.clickValue === 0.5 ? "1,5" : "0,7"} cm. Düğmeler kapaklı, bir turdan fazla döner, sıfırda kilit yok. Netlik yaklaşık 100 m’ye ayarlı, ayrı düğme yok. ${scope.source}`
-        : `${scope.brand} ${scope.name}: ${scope.magMin}–${scope.magMax}×. One click is ${rifle.profile.clickValue === 0.5 ? "half" : "a quarter"}; about ${rifle.profile.clickValue === 0.5 ? "1.5" : "0.7"} cm at 100 m. Knobs are capped, turn more than once, and have no stop at zero. Sharpness is set near 100 m, with no separate knob. ${scope.source}`,
-    );
-  }
-  if (can) {
-    const len = can.lengthCm ? `${can.lengthCm.toFixed(1)} cm` : `${can.lengthIn} in`;
-    const wt = can.weightG ? `${Math.round(can.weightG)} g` : `${can.weightOz} oz`;
-    const origin = can.madeInUkraine ? (lang() === "tr" ? " Ukrayna malı." : " Made in Ukraine.") : "";
-    lines.push(
-      `${can.brand} ${can.name}: ${len}, ${wt}${can.thread ? `, ${can.thread}` : ""}${can.priceUah ? `, ${can.priceUah} UAH` : ""}.${origin} ${lang() === "tr" ? "Hız farkı ve vuruş kayması yaklaşık" : "Velocity change and POI shift approximate"}: ${can.velocityDeltaMps.toFixed(1)} m/s, ${can.poiShiftMoa.toFixed(2)} MOA. ${lang() === "tr" ? "Taktıktan veya çıkardıktan sonra sıfırı yeniden kontrol et. Kutu tablosu susturucusuz 940 m/s’dir." : "Re-check zero after mounting or removing it. The box table is the bare 940 m/s load."} ${can.source}`,
-    );
-  }
-  if (laser) {
-    const zero = rifle.zeroDistanceM ?? 50;
-    lines.push(
-      `${laser.brand} ${laser.name}: ${laser.clickMoa} MOA/click, ${laser.weightOz} oz. ${lang() === "tr" ? "Namlu üstü yükseklik yaklaşık" : "Height over bore approximate"} ${laser.heightIn} in. ${lang() === "tr" ? "Lazer ile namlu" : "Laser vs bore"} ${laserOffsetMoa(laser.heightIn, zero).toFixed(1)} MOA @ ${zero} m. ${laser.source}`,
-    );
-  }
-  const box = rifle.profile.boxVelocityMps ?? rifle.profile.muzzleVelocityMps;
-  const chrono = rifle.profile.chronoVelocityMps;
-  lines.push(
-    chrono
-      ? `${lang() === "tr" ? "Kutu hızı" : "Box velocity"} ${box.toFixed(1)} m/s · ${lang() === "tr" ? "kronograf" : "chronograph"} ${chrono.toFixed(1)} m/s · ${lang() === "tr" ? "fark" : "difference"} ${(chrono - box).toFixed(1)} m/s.`
-      : `${lang() === "tr" ? "Kutu hızı" : "Box velocity"} ${box.toFixed(1)} m/s. ${lang() === "tr" ? "Kronograf yok; çözücü kutu hızını kullanır." : "No chronograph yet; the solver is using box velocity."}`,
-  );
-  for (const line of lines) {
-    const p = document.createElement("p");
-    p.textContent = line;
-    card.append(p);
-  }
-  return card;
 }
 
 function zeroChooser(): HTMLElement {

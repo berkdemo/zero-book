@@ -25,6 +25,11 @@ export interface AudioScene {
 
 export interface ShotSound {
   suppressed: boolean;
+  /** Peak level, dB, from the calibre and the can. */
+  blastDb?: number;
+  caliber?: string;
+  /** Bolt gun: the brass comes out when the hand works the bolt. */
+  manualAction?: boolean;
   distanceM: number;
   timeOfFlightS: number;
   speedOfSoundMps: number;
@@ -64,8 +69,9 @@ function placed(ac: BaseAudioContext, side: number): PannerNode {
 }
 
 /** Playback gain of the muzzle blast, the owner's bare .223 being 1. */
-export function blastGain(suppressed: boolean): number {
-  return dbToGain((suppressed ? SUPPRESSED_DB : UNSUPPRESSED_DB) - UNSUPPRESSED_DB);
+export function blastGain(suppressed: boolean, db = suppressed ? SUPPRESSED_DB : UNSUPPRESSED_DB): number {
+  // Above the .223 there is little room left before the limiter.
+  return Math.min(1.7, dbToGain(db - UNSUPPRESSED_DB));
 }
 
 /**
@@ -299,17 +305,24 @@ export class RangeMix {
     const jitter = 0.98 + Math.random() * 0.04;
     const supersonic = shot.muzzleVelocityMps > shot.speedOfSoundMps;
     const crack = dbToGain(CRACK_DB - UNSUPPRESSED_DB);
+    const blast = blastGain(shot.suppressed, shot.blastDb);
+    const rim = shot.caliber === ".22 LR";
+    const big = !rim && shot.caliber !== undefined && !shot.caliber.startsWith(".223");
+    // There is no recording of the magnums. The .308 played a little slower stands in for them.
+    const heavy = shot.caliber === ".50 BMG" ? 0.78 : shot.caliber === ".338 Lapua" || shot.caliber === ".300 Win Mag" ? 0.9 : 1;
     if (shot.suppressed) {
       // A dull low thump from the can. What stings is the bullet's own crack, thin and high.
-      this.play("suppressed", "guns", { when: t, gain: blastGain(true) * 1.4, rate: jitter, lowpassHz: 1500, tail: 0.25 });
+      this.play("suppressed", "guns", { when: t, gain: blast * 1.4, rate: jitter * heavy, lowpassHz: 1500, tail: 0.25 });
       if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
     } else {
-      this.play("rifle", "guns", { when: t, gain: 1, rate: jitter, tail: 0.5 });
+      this.play(rim ? "r22" : big ? "r308" : "rifle", "guns", { when: t, gain: blast, rate: jitter * heavy, tail: 0.5 });
       if (supersonic) this.play("crack", "guns", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
     }
     // The action works at the same level either way, so a can lets the shooter hear it.
-    this.play("bolt", "guns", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
-    this.play("brass", "guns", { when: t + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
+    const eject = shot.manualAction ? 1.15 : 0;
+    if (shot.manualAction) this.play("charge", "guns", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
+    else this.play("bolt", "guns", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
+    this.play("brass", "guns", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
     if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
   }
 

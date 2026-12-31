@@ -28,6 +28,8 @@ export interface AmmoSpec {
   bc: number;
   dragModel: DragModel;
   source?: SourceNote;
+  /** Fields without a published figure. */
+  unverified?: string[];
 }
 
 export interface ScopeSpec {
@@ -87,6 +89,14 @@ export interface RifleProfile {
   magTrue?: number;
   /** Extra elevation built into a canted base, MOA. Zeroing absorbs it. */
   baseCantMoa?: number;
+  /** Rifle, glass and can together, compared with the owner's kit at 1. */
+  swayFactor?: number;
+  kickFactor?: number;
+  weightKg?: number;
+  /** Peak level of the shot, dB. */
+  blastDb?: number;
+  /** The shooter works the bolt by hand. */
+  manualAction?: boolean;
 }
 
 export interface DopeEntry {

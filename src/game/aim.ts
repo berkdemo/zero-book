@@ -197,6 +197,8 @@ export interface KickContext {
   support: number;
   suppressed: boolean;
   bipodLoaded: boolean;
+  /** Free recoil against the owner's kit. */
+  recoil?: number;
   /** 0–1. Reduced-motion players get a small jump. */
   jump?: number;
 }
@@ -205,7 +207,7 @@ export interface KickContext {
 export function kickAim(a: AimState, ctx: KickContext, rng: () => number = Math.random): void {
   const steadied = 0.55 + 0.45 * Math.min(1.4, ctx.support);
   const peak =
-    KICK_MOA[ctx.position] * steadied * (ctx.suppressed ? 0.72 : 1) * (ctx.bipodLoaded ? 0.85 : 1.1) * (0.85 + rng() * 0.3) * MOA;
+    KICK_MOA[ctx.position] * steadied * (ctx.suppressed ? 0.72 : 1) * (ctx.bipodLoaded ? 0.85 : 1.1) * (ctx.recoil ?? 1) * (0.85 + rng() * 0.3) * MOA;
   const side = (rng() - 0.35) * 0.7 * peak;
   const jump = ctx.jump ?? 1;
   a.kickVelPitch += peak * SPRING * Math.E * jump;

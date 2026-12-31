@@ -23,7 +23,8 @@ import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
 import { bulletMesh, FlightFx } from "./flightFx";
-import { paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics } from "./reticleArt";
+import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics } from "./reticleArt";
+import { SCALE_CROSS, publishedReticle } from "../data/reticles";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
 import { BIPOD_HEAD, loadRifleModel } from "./rifleModel";
@@ -1198,7 +1199,7 @@ function mark(map: THREE.Texture): THREE.MeshBasicMaterial {
 
 export function drawReticle(
   canvas: HTMLCanvasElement,
-  _unit: "MOA" | "MRAD",
+  unit: "MOA" | "MRAD",
   distanceM: number,
   mag: number,
   cantDeg: number,
@@ -1321,18 +1322,25 @@ export function drawReticle(
   ctx.beginPath();
   ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
   ctx.clip();
-  if (optics?.scale) {
-    // A second-plane cross never changes size on the glass, so its marks are cut for one power.
-    const cutFor = optics.focalPlane === "SFP" ? (magTrue ?? optics.magMax) : mag;
-    const pxPerMoa = moaToMeters(1, distanceM) * scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, cutFor);
-    const off = pxPerMoa / (moaToMeters(1, distanceM) * pxPerM);
+  const art = optics?.scale ? null : publishedReticle(reticle);
+  // A second-plane cross never changes size on the glass, so its marks are cut for one power.
+  const cutFor = optics?.focalPlane === "SFP" ? (magTrue ?? optics.magMax) : mag;
+  const pxPerMAtCut = scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, cutFor);
+  const mrad = unit === "MRAD";
+  if (art) {
+    const metres = art.unit === "MOA" ? moaToMeters(1, distanceM) : distanceM * Math.tan(0.001);
+    paintPublished(ctx, cx, cy, radius, art, metres * pxPerMAtCut, cantDeg);
+  } else if (optics && (optics.scale || reticle === SCALE_CROSS)) {
+    const step = mrad ? distanceM * Math.tan(MIL_STEP / 1000) : moaToMeters(1, distanceM);
+    const pxPerMoa = step * pxPerMAtCut;
+    const off = pxPerMoa / (step * pxPerM);
     const { tick } = scaleSteps(pxPerMoa);
     const tr = optics.lang === "tr";
     const num = (v: number) => (tr ? v.toFixed(1).replace(".", ",") : v.toFixed(1)).replace(/[.,]0$/, "");
     const note: string[] = [];
-    if (tick > 1) note.push(tr ? `çizgi arası ${tick}` : `${tick} per mark`);
-    if (off > 1.02) note.push(tr ? `Ölçüler ${num(cutFor)}x'te doğru` : `Marks are true at ${num(cutFor)}x`, tr ? `şimdi 1 = ${num(off)} MOA` : `now 1 = ${num(off)} MOA`);
-    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
+    if (tick > 1) note.push(tr ? `çizgi arası ${num(mrad ? tick * MIL_STEP : tick)}` : `${num(mrad ? tick * MIL_STEP : tick)} per mark`);
+    if (off > 1.02) note.push(tr ? `Ölçüler ${num(cutFor)}x'te doğru` : `Marks are true at ${num(cutFor)}x`, tr ? `şimdi 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}` : `now 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}`);
+    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, mrad, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
   }
   else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {

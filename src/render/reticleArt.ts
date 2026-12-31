@@ -1,5 +1,6 @@
 /** Draw the Whiskey3 reticles at a true subtension. */
 
+import { SCALE_CROSS, publishedReticle, type Reticle } from "../data/reticles";
 import { BDC_HOLDS_MOA, moaToMeters, sfpScale } from "../game/focal";
 
 export type ReticleId = "Quadplex" | "BDC-1 Quadplex" | "Hellfire Quadplex";
@@ -127,7 +128,12 @@ export interface ScaleReticle {
   note: string[];
   /** Advanced: a dot on every 5 MOA crossing and bars as tall as a 1 m target at the marked distances. */
   grid?: { label: string };
+  /** MRAD glass: `pxPerMoa` is then the size of 0.2 mil, so the marks and numbers fall on whole mils. */
+  mrad?: boolean;
 }
+
+/** The small step of the mil cross. Five of them make one mil, as five MOA make a number on the MOA cross. */
+export const MIL_STEP = 0.2;
 
 /** Distances the 1 m bars are cut for, metres. */
 const BAR_M = [200, 300, 400, 600];
@@ -155,7 +161,7 @@ function paintGrid(ctx: CanvasRenderingContext2D, radius: number, r: ScaleReticl
   let x = -radius * 0.78;
   ctx.textAlign = "center";
   for (const m of BAR_M) {
-    const tall = metreMoa(m) * r.pxPerMoa;
+    const tall = (r.mrad ? 1000 / m / MIL_STEP : metreMoa(m)) * r.pxPerMoa;
     if (tall > radius * 0.42) continue;
     ctx.strokeRect(x - 1, base - tall, 2, tall);
     ctx.fillRect(x - 1, base - tall, 2, tall);
@@ -239,16 +245,17 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   // Zoomed out, the first number alone says little. Four of them in a row do.
   const top = Math.max(NUMBERED_MOA, label * 4);
   // Along the flat arm numbers can touch. Then only every second or fourth one stays.
+  const shown = (n: number) => String(r.mrad ? Math.round(n * MIL_STEP * 10) / 10 : n);
   const flat = [1, 2, 4].find((every) => every * label * r.pxPerMoa >= font * 1.7) ?? 8;
   for (let moa = label; moa <= top && moa * r.pxPerMoa < radius * 0.8; moa += label) {
     const at = moa * r.pxPerMoa;
     ctx.textAlign = "left";
-    text(String(moa), beside, at);
-    text(String(moa), beside, -at);
+    text(shown(moa), beside, at);
+    text(shown(moa), beside, -at);
     ctx.textAlign = "center";
     if ((moa / label) % flat === 0) {
-      text(String(moa), at, -beside - font * 0.42);
-      text(String(moa), -at, -beside - font * 0.42);
+      text(shown(moa), at, -beside - font * 0.42);
+      text(shown(moa), -at, -beside - font * 0.42);
     }
   }
   ctx.textAlign = "left";
@@ -260,11 +267,11 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
     paintGrid(ctx, radius, r, r.grid.label, text);
     ctx.restore();
   }
-  ["MOA", ...r.note].forEach((line, i) => text(line, beside, radius * 0.6 + i * font * 1.15));
+  [r.mrad ? "MIL" : "MOA", ...r.note].forEach((line, i) => text(line, beside, radius * 0.6 + i * font * 1.15));
   ctx.restore();
 }
 
-export function paintReticleCard(canvas: HTMLCanvasElement, kind: ReticleId): void {
+export function paintReticleCard(canvas: HTMLCanvasElement, name: string): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -280,5 +287,56 @@ export function paintReticleCard(canvas: HTMLCanvasElement, kind: ReticleId): vo
   ctx.strokeStyle = "#1a1612";
   ctx.lineWidth = 6;
   ctx.stroke();
-  paintReticle(ctx, w / 2, h / 2, Math.min(w, h) * 0.4, kind);
+  const reach = Math.min(w, h) * 0.44;
+  const art = publishedReticle(name);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, reach, 0, Math.PI * 2);
+  ctx.clip();
+  // About as wide as each maker's own sheet shows it.
+  if (art) paintPublished(ctx, w / 2, h / 2, reach, art, reach / (name === "V-Plex MOA" || name === "Dead-Hold BDC MOA" ? 12 : art.unit === "MOA" ? 34 : 9));
+  else if (name === SCALE_CROSS) paintScaleReticle(ctx, w / 2, h / 2, reach, { pxPerMoa: reach / 22, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg: 0, note: [] });
+  else paintReticle(ctx, w / 2, h / 2, Math.min(w, h) * 0.4, reticleId(name));
+  ctx.restore();
+}
+
+/** A maker's reticle at a given size. Under a pixel a line keeps one pixel, and numbers too small to read are left out. */
+export function paintPublished(ctx: CanvasRenderingContext2D, cx: number, cy: number, reach: number, art: Reticle, pxPerUnit: number, cantDeg = 0): void {
+  const far = reach * 1.05;
+  const clip = (v: number) => Math.max(-far, Math.min(far, v * pxPerUnit));
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((cantDeg * Math.PI) / 180);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // A hair of light around the black first, so the marks stay visible in front of dark trees.
+  for (const [ink, grow] of [["rgba(255, 255, 255, 0.24)", 1.4], ["#14120e", 0]] as const) {
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    for (const m of art.marks) {
+      if (m.k === "line") {
+        ctx.lineWidth = Math.max(0.9, m.w * pxPerUnit) + grow;
+        ctx.beginPath();
+        ctx.moveTo(clip(m.x1), clip(m.y1));
+        ctx.lineTo(clip(m.x2), clip(m.y2));
+        ctx.stroke();
+      } else if (m.k === "dot") {
+        if (Math.abs(m.x) * pxPerUnit > reach || Math.abs(m.y) * pxPerUnit > reach) continue;
+        ctx.beginPath();
+        ctx.arc(m.x * pxPerUnit, m.y * pxPerUnit, Math.max(0.55, (m.d / 2) * pxPerUnit) + grow / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (m.k === "arc") {
+        ctx.lineWidth = Math.max(1, m.w * pxPerUnit) + grow;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r * pxPerUnit, m.from, m.to);
+        ctx.stroke();
+      } else if (!grow) {
+        const px = m.h * pxPerUnit * 1.35;
+        if (px < 7) continue;
+        ctx.font = `600 ${px}px "Barlow Condensed", sans-serif`;
+        ctx.fillText(m.s, m.x * pxPerUnit, m.y * pxPerUnit);
+      }
+    }
+  }
+  ctx.restore();
 }

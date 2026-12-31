@@ -1,6 +1,10 @@
 import gear from "./gear.json";
+import sources from "./gear-sources.json";
+import { handlingOf } from "../game/handling";
 import { AMMO_CATALOG } from "./defaults";
-import { impactFromZero } from "../ballistics/solver";
+import { ICAO_SEA_LEVEL } from "../ballistics/atmosphere";
+import { loadFromProfile } from "../game/rifle";
+import { soundLimits } from "../game/valley";
 import type { AngularUnit, FocalPlane, RifleProfile } from "./schema";
 
 export interface GearRifle {
@@ -14,7 +18,15 @@ export interface GearRifle {
   sightHeightIn: number;
   ammoId: string;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
+  oalIn?: number;
+  action?: "semi" | "bolt" | "straight-pull";
+  stock?: string;
+  /** Muzzle thread, only where a maker or catalogue gives it. */
+  thread?: string;
+  priceUsd?: number;
   category?: string;
   madeInUkraine?: boolean;
 }
@@ -32,12 +44,19 @@ export interface GearScope {
   parallaxFixed?: boolean;
   clickChoices?: number[];
   reticles?: string[];
+  /** Whole elevation range and one turn, in the unit of the scope. */
   travelMoa?: number;
   moaPerRev?: number;
   capped?: boolean;
   zeroStop?: boolean;
   trackingError: number;
+  tubeMm?: number;
+  weightOz?: number;
+  windageMoa?: number;
+  priceUsd?: number;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
 }
 
@@ -59,7 +78,15 @@ export interface GearSuppressor {
   priceUah?: number;
   velocityDeltaMps: number;
   poiShiftMoa: number;
+  calibers?: string[];
+  /** Peak dB with the can, by calibre, as published. Test positions differ between makers. */
+  db?: Record<string, number>;
+  /** Published drop in dB, where the maker gives only that. */
+  reductionDb?: number;
+  priceUsd?: number;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
   madeInUkraine?: boolean;
 }
@@ -72,6 +99,8 @@ export interface GearLaser {
   weightOz: number;
   heightIn: number;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
 }
 
@@ -81,12 +110,27 @@ export interface GearMount {
   name: string;
   sightHeightIn: number;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
+  /** Ring sizes the mount comes in. */
+  tubeMm?: number[];
   cantMoa?: number;
   madeInUkraine?: boolean;
 }
 
-export const GEAR = gear as {
+export interface GearAdapter {
+  id: string;
+  brand: string;
+  name: string;
+  attach: string;
+  weightOz: number;
+  verified: boolean;
+  unverified?: string[];
+  source: string;
+}
+
+export const GEAR = gear as unknown as {
   note: string;
   rifles: GearRifle[];
   scopes: GearScope[];
@@ -94,7 +138,19 @@ export const GEAR = gear as {
   lasers: GearLaser[];
   mounts: GearMount[];
   supports: GearSupport[];
+  adapters: GearAdapter[];
 };
+
+export interface GearSource {
+  url: string | null;
+  /** maker: the product page. site: the maker's site, the page itself was not found again. owner: read from the owner's own kit. */
+  kind: "maker" | "site" | "press" | "retailer" | "owner" | "none";
+  checked: string;
+  note?: string;
+}
+
+/** Where every catalogue row comes from, by id. */
+export const GEAR_SOURCES = sources as Record<string, GearSource>;
 
 export interface GearLevel {
   id: string;
@@ -142,6 +198,8 @@ export interface GearSupport {
   panDeg: number;
   feet: string;
   verified: boolean;
+  /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
+  unverified?: string[];
   source: string;
 }
 
@@ -231,7 +289,9 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
   const laser = GEAR.lasers.find((l) => l.id === load.laserId);
   const box = ammo.muzzleVelocityMps;
   const chrono = load.chronoVelocityMps;
+  const handling = handlingOf(load, rifle, scope, can, ammo);
   return {
+    ...handling,
     id: rifle.id,
     name: `${rifle.brand} ${rifle.name}`,
     caliber: rifle.caliber,
@@ -252,8 +312,9 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
     focalPlane: scope.focalPlane,
     parallaxFixedM: scope.parallaxFixed ? scope.parallaxYd * 0.9144 : undefined,
     reticle: scope.reticles?.includes(load.reticle) ? load.reticle : (scope.reticles?.[0] ?? load.reticle),
-    travelMoa: scope.travelMoa,
-    moaPerRev: scope.moaPerRev,
+    travelMoa: scope.travelMoa ?? (scope.unit === "MRAD" ? 26 : undefined),
+    // Where the maker gives no turn, the usual one for the unit.
+    moaPerRev: scope.moaPerRev ?? (scope.unit === "MRAD" ? 10 : 25),
     magTrue: scope.focalPlane === "SFP" ? scope.magMax : undefined,
     baseCantMoa: mount.cantMoa ?? 0,
     trackingError: scope.trackingError,
@@ -264,22 +325,9 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
   };
 }
 
-/** Farthest 50 m step, up to 2000 m, where the solver still has the bullet above the speed of sound. */
-export function supersonicRangeM(profile: RifleProfile): number {
-  let last = 0;
-  for (let range = 50; range <= 2000; range += 50) {
-    const hit = impactFromZero(
-      {
-        load: { muzzleVelocityMps: profile.muzzleVelocityMps, bc: profile.bc, dragModel: profile.dragModel },
-        sightHeightM: profile.sightHeightIn * 0.0254,
-        zeroRangeM: 100,
-      },
-      range,
-    );
-    if (hit.speedMps < 340) break;
-    last = range;
-  }
-  return last;
+/** Where the load slows to Mach 1.2 and to the speed of sound, in standard air. */
+export function reachM(profile: RifleProfile): { transonicM: number | null; subsonicM: number | null } {
+  return soundLimits(loadFromProfile(profile), profile.sightHeightIn * 0.0254, ICAO_SEA_LEVEL);
 }
 
 /** Laser height versus the bore, as an angle at the zero distance. Height itself is approximate. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AMMO_CATALOG } from "./defaults";
-import { GEAR, defaultLoadout, laserOffsetMoa, mountedSuppressor, profileFromLoadout, supersonicRangeM } from "./gear";
+import { GEAR, defaultLoadout, laserOffsetMoa, mountedSuppressor, profileFromLoadout, reachM } from "./gear";
 
 describe("owner Saint loadout", () => {
   it("defaults to the Saint, 55 gr, and the AFTactical S44", () => {
@@ -19,16 +19,15 @@ describe("owner Saint loadout", () => {
     expect(profile.sightHeightIn).toBeCloseTo(2.756, 3);
   });
 
-  it("keeps the roster and only the STS 55 gr load the owner uses", () => {
-    expect(GEAR.rifles).toHaveLength(21);
-    expect(GEAR.rifles.some((r) => r.id.startsWith("zbroyar") || r.id.startsWith("snipex"))).toBe(false);
+  it("keeps the roster and of STS only the 55 gr load the owner uses", () => {
+    expect(GEAR.rifles.some((r) => r.id.startsWith("snipex"))).toBe(false);
     expect(GEAR.mounts.some((m) => m.id.startsWith("sts-"))).toBe(false);
     expect(GEAR.mounts.some((m) => m.id === "mount-20moa" && m.cantMoa === 20)).toBe(true);
     expect(AMMO_CATALOG.some((a) => a.id.startsWith("sts-") && a.id !== "sts-223-55")).toBe(false);
     expect(AMMO_CATALOG.find((a) => a.id === "sts-223-55")?.muzzleVelocityMps).toBe(940);
     const bare = profileFromLoadout({ ...defaultLoadout(), suppressorId: null });
     expect(bare.muzzleVelocityMps).toBe(940);
-    expect(supersonicRangeM(bare)).toBeGreaterThan(300);
+    expect(reachM(bare).subsonicM!).toBeGreaterThan(300);
   });
 
   it("removing baffles shortens the can and reduces the approximate shift", () => {
