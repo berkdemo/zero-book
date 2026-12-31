@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bermEcho, blastGain, impactDelayS, neighbourGain } from "./audio";
+// @ts-expect-error node modules carry no types in this project
+import { readFileSync } from "node:fs";
+import { bermEcho, CLIPS, plateRate, blastGain, impactDelayS, neighbourGain } from "./audio";
 
 describe("impact timing", () => {
   it("waits for time of flight plus the sound trip back to the bench", () => {
@@ -27,4 +29,20 @@ describe("the echo from the bank", () => {
     expect(bermEcho(400, 343).gain).toBeLessThan(bermEcho(100, 343).gain);
     expect(bermEcho(5, 343).gain).toBeLessThanOrEqual(0.2);
   });
+});
+
+it("a big plate rings lower than a small one", () => {
+  const [small, usual, big] = [0.1, 0.3, 1].map(plateRate);
+  expect(small).toBeGreaterThan(usual);
+  expect(usual).toBeCloseTo(0.42);
+  expect(big).toBeLessThan(usual);
+});
+
+it("every recording is downloaded by the asset script and named with its licence", () => {
+  const listed = JSON.parse(readFileSync("scripts/range-assets.json", "utf8")).files.map((f: { path: string }) => f.path);
+  const credits: string = readFileSync("CREDITS.md", "utf8");
+  for (const file of new Set(Object.values(CLIPS).map((c) => c.file))) {
+    expect(listed, file).toContain(`snd/${file}`);
+    expect(credits, file).toContain(`\`${file}\``);
+  }
 });

@@ -14,9 +14,9 @@ export type ImpactKind = "paper" | "steel" | "dirt" | "none";
 export type Calibre = ".223" | ".308" | "9mm" | "12ga" | ".22lr";
 
 /** What the player can set apart: own rifle, the line beside, hits, the place itself, hands on the gear. */
-export type AudioPart = "own" | "others" | "impacts" | "ambience" | "tools";
+export type AudioPart = "own" | "others" | "impacts" | "ambience" | "tools" | "ui";
 export type AudioLevels = Record<AudioPart, number>;
-export const FULL_LEVELS: AudioLevels = { own: 1, others: 1, impacts: 1, ambience: 1, tools: 1 };
+export const FULL_LEVELS: AudioLevels = { own: 1, others: 1, impacts: 1, ambience: 1, tools: 1, ui: 0.5 };
 
 export interface AudioScene {
   levels?: AudioLevels;
@@ -25,6 +25,8 @@ export interface AudioScene {
   /** Roof over the line: short, strong reflections. Off: open field with a late, soft return. */
   indoor: boolean;
   tunnel: boolean;
+  /** Rain drums, and birds keep quiet in it. Snow swallows the birds and most of the echo. */
+  weather?: "clear" | "overcast" | "fog" | "rain" | "snow";
   earPro: EarPro;
   windMps: number;
   /** Master volume, 0 to 1. */
@@ -45,6 +47,8 @@ export interface ShotSound {
   speedOfSoundMps: number;
   muzzleVelocityMps: number;
   impact: ImpactKind;
+  /** Width of the plate that was hit, metres. A big one rings lower and longer. */
+  plateM?: number;
 }
 
 export interface NeighbourShot {
@@ -96,13 +100,18 @@ export function impactDelayS(timeOfFlightS: number, distanceM: number, speedOfSo
   return Math.max(0, timeOfFlightS + distanceM / Math.max(speedOfSoundMps, 280));
 }
 
+/** Playback speed of the ring for a plate this wide. The recording as used so far stands for 30 cm. */
+export function plateRate(widthM = 0.3): number {
+  return 0.42 * Math.max(0.6, Math.min(1.9, Math.sqrt(0.3 / Math.max(0.05, widthM))));
+}
+
 /** The bank behind the target throws the shot back: there and back at the speed of sound, weaker with the way it went. */
 export function bermEcho(distanceM: number, speedOfSoundMps: number): { delayS: number; gain: number } {
   return { delayS: (2 * distanceM) / Math.max(speedOfSoundMps, 280), gain: Math.min(0.2, 6 / Math.max(1, distanceM)) };
 }
 
 /** Pieces cut from the recordings at load. `at` lists start and end seconds of each take. */
-const CLIPS = {
+export const CLIPS = {
   rifle: { file: "ar15_close.mp3", at: [[0, 2.6]] },
   rifleFar: { file: "ar15_50yd.mp3", at: [[0.4, 3.8]] },
   suppressed: { file: "rifle_suppressed.mp3", at: [[0, 0.33]] },
@@ -124,10 +133,29 @@ const CLIPS = {
   chatter: { file: "chatter.mp3", at: [[0, 121]] },
   wind: { file: "wind_field.mp3", at: [[0, 27.8]] },
   birds: { file: "meadow_birds.mp3", at: [[0, 62]] },
+  rain: { file: "rain.mp3", at: [[0, 10.8]] },
+  chain: { file: "chain.mp3", at: [[0, 0.73]] },
+  detent: { file: "click_metal.mp3", at: [[0.08, 0.17], [0.28, 0.37]] },
+  setDown: { file: "wood_set.mp3", at: [[0, 0.3]] },
+  cloth1: { file: "cloth1.mp3", at: [[0, 0.63]] },
+  cloth2: { file: "cloth2.mp3", at: [[0, 0.39]] },
+  cloth3: { file: "cloth3.mp3", at: [[0, 0.5]] },
+  cloth4: { file: "cloth4.mp3", at: [[0, 0.42]] },
+  snow0: { file: "step_snow0.mp3", at: [[0, 0.4]] },
+  snow1: { file: "step_snow1.mp3", at: [[0, 0.4]] },
+  snow2: { file: "step_snow2.mp3", at: [[0, 0.4]] },
+  snow3: { file: "step_snow3.mp3", at: [[0, 0.4]] },
+  snow4: { file: "step_snow4.mp3", at: [[0, 0.4]] },
+  uiClick: { file: "ui_click.mp3", at: [[0, 0.2]] },
+  uiDone: { file: "ui_done.mp3", at: [[0, 0.6]] },
 } satisfies Record<string, { file: string; at: number[][] }>;
 type ClipName = keyof typeof CLIPS;
 /** Beds keep their own start. Everything else is trimmed to its attack so timing stays exact. */
-const BEDS: ClipName[] = ["chatter", "wind", "birds", "steps"];
+const BEDS: ClipName[] = ["chatter", "wind", "birds", "steps", "rain"];
+/** These run round and round, so their end is laid over their start. */
+const LOOPS: ClipName[] = ["chatter", "wind", "birds", "rain"];
+const CLOTH = ["cloth1", "cloth2", "cloth3", "cloth4"] as const;
+const SNOW = ["snow0", "snow1", "snow2", "snow3", "snow4"] as const;
 
 const CALIBRE_CLIP: Record<Calibre, ClipName> = { ".223": "rifleFar", ".308": "r308", "9mm": "pistol9", "12ga": "shotgun", ".22lr": "r22" };
 
@@ -212,7 +240,7 @@ export class RangeMix {
       node.connect(to);
       return node;
     };
-    this.parts = { own: part(this.guns), others: part(this.guns), impacts: part(this.room), ambience: part(this.room), tools: part(this.room) };
+    this.parts = { own: part(this.guns), others: part(this.guns), impacts: part(this.room), ambience: part(this.room), tools: part(this.room), ui: part(this.room) };
     this.tail.connect(this.guns);
     this.guns.connect(this.gunComp).connect(this.gunEar).connect(this.master);
     this.room.connect(this.roomEar).connect(this.master);
@@ -226,13 +254,13 @@ export class RangeMix {
         const raw = await fetchFile(CLIPS[name].file);
         if (!raw) return;
         const whole = await this.ac.decodeAudioData(raw.slice(0)).catch(() => null);
-        if (whole) this.clips.set(name, CLIPS[name].at.map(([from, to]) => this.cut(whole, from, to, !BEDS.includes(name))));
+        if (whole) this.clips.set(name, CLIPS[name].at.map(([from, to]) => this.cut(whole, from, to, !BEDS.includes(name), LOOPS.includes(name))));
       }),
     );
   }
 
   /** Mono slice at full scale with a faded end. */
-  private cut(whole: AudioBuffer, fromS: number, toS: number, trim: boolean): AudioBuffer {
+  private cut(whole: AudioBuffer, fromS: number, toS: number, trim: boolean, loop: boolean): AudioBuffer {
     const sr = whole.sampleRate;
     let from = Math.floor(fromS * sr);
     const to = Math.min(whole.length, Math.floor(toS * sr));
@@ -249,10 +277,17 @@ export class RangeMix {
       start = Math.max(0, start - Math.floor(sr * 0.002));
     }
     from = start;
-    const length = mono.length - from;
+    const lap = loop ? Math.min(Math.floor(mono.length / 4), Math.floor(sr * 0.6)) : 0;
+    const length = mono.length - from - lap;
     const buffer = this.ac.createBuffer(1, length, sr);
     const out = buffer.getChannelData(0);
     const fade = Math.min(length / 3, sr * (trim ? 0.12 : 0.02));
+    if (lap) {
+      // Equal power: the last bit of the take fades out under the first bit of it.
+      for (let i = 0; i < length; i++) out[i] = mono[i] / peak;
+      for (let i = 0; i < lap; i++) out[i] = (mono[i] * Math.sqrt(i / lap) + mono[length + i] * Math.sqrt(1 - i / lap)) / peak;
+      return buffer;
+    }
     for (let i = 0; i < length; i++) out[i] = (mono[from + i] / peak) * Math.min(1, (length - i) / fade);
     return buffer;
   }
@@ -264,7 +299,7 @@ export class RangeMix {
     if (at === 0) {
       for (const [p, v] of this.sceneValues(scene)) p.value = v;
     } else for (const [p, v] of this.sceneValues(scene)) set(p, v);
-    const kind = scene.tunnel ? "tunnel" : scene.indoor ? "roof" : "open";
+    const kind = scene.tunnel ? "tunnel" : scene.indoor ? "roof" : scene.weather === "snow" ? "snow" : "open";
     if (kind !== this.tailKind) {
       this.tailKind = kind;
       this.tail.buffer = this.reflections(kind);
@@ -295,8 +330,11 @@ export class RangeMix {
   }
 
   /** Reflection pattern of the place. The recordings carry their own near field, so this is only the return. */
-  private reflections(kind: "tunnel" | "roof" | "open"): AudioBuffer {
+  private reflections(place: "tunnel" | "roof" | "open" | "snow"): AudioBuffer {
     const { ac } = this;
+    const kind = place === "snow" ? "open" : place;
+    // Fresh snow takes most of what would come back.
+    const kept = place === "snow" ? 0.35 : 1;
     const seconds = kind === "open" ? 2.4 : kind === "roof" ? 0.8 : 1.8;
     const length = Math.floor(ac.sampleRate * seconds);
     const buffer = ac.createBuffer(2, length, ac.sampleRate);
@@ -311,7 +349,7 @@ export class RangeMix {
         for (const [when, size] of returns) if (t > when) level += size * Math.exp(-(t - when) * (kind === "open" ? 14 : 45)) * (kind === "open" ? 0.4 : 1);
         const smooth = kind === "open" ? 0.12 : 0.5;
         low += smooth * (Math.random() * 2 - 1 - low);
-        data[i] = low * level;
+        data[i] = low * level * kept;
       }
     }
     return buffer;
@@ -371,22 +409,24 @@ export class RangeMix {
     const eject = shot.manualAction ? 1.15 : 0;
     if (shot.manualAction) this.play("charge", "own", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
     else this.play("bolt", "own", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
-    this.play("brass", "own", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
+    this.play("brass", "own", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.97 + Math.random() * 0.06 });
     const slap = scene.indoor || scene.tunnel ? null : bermEcho(shot.distanceM, shot.speedOfSoundMps);
     if (slap) this.play("rifleFar", "own", { when: t + slap.delayS, gain: blast * slap.gain, lowpassHz: 900 });
-    if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
+    if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM, shot.plateM);
   }
 
   thud(distanceM: number): void {
     this.play("dirt", "impacts", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520 });
   }
 
-  impact(when: number, kind: ImpactKind, distanceM: number): void {
+  impact(when: number, kind: ImpactKind, distanceM: number, plateM?: number): void {
     const far = 1 / (1 + distanceM / 90);
     const lowpassHz = 16000 / (1 + distanceM / 160);
     if (kind === "steel") {
       this.play("plate", "impacts", { when, gain: 0.32 * far, lowpassHz });
-      this.play("ping", "impacts", { when, gain: 0.3 * far, rate: 0.42, lowpassHz });
+      this.play("ping", "impacts", { when, gain: 0.3 * far, rate: plateRate(plateM), lowpassHz });
+      // The plate swings back on its chains a moment later.
+      this.play("chain", "impacts", { when: when + 0.28, gain: 0.1 * far, lowpassHz });
     } else if (kind === "paper") this.play("paper", "impacts", { when, gain: 0.16 * far, highpassHz: 90 });
     else if (kind === "dirt") this.play("dirt", "impacts", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400) });
   }
@@ -396,7 +436,7 @@ export class RangeMix {
       when: t + shot.distanceM / 343,
       gain: neighbourGain(shot.calibre, shot.distanceM),
       pan: shot.x / Math.max(4, shot.distanceM * 0.8),
-      rate: 0.95 + Math.random() * 0.1,
+      rate: 0.97 + Math.random() * 0.06,
       lowpassHz: 15000 / (1 + shot.distanceM / 14),
       tail: 0.5,
     });
@@ -404,9 +444,11 @@ export class RangeMix {
 
   bed(scene: AudioScene): AudioBufferSourceNode[] {
     const t = this.ac.currentTime;
+    const wet = scene.weather === "rain" && !scene.tunnel;
     const beds = [
       this.play("wind", "ambience", { when: t, gain: 0.05 + Math.min(0.12, scene.windMps * 0.018), loop: true, lowpassHz: 2200 }),
-      scene.tunnel ? null : this.play("birds", "ambience", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
+      wet ? this.play("rain", "ambience", { when: t, gain: scene.indoor ? 0.16 : 0.11, loop: true, lowpassHz: scene.indoor ? 5200 : 9000 }) : null,
+      scene.tunnel || wet || scene.weather === "snow" ? null : this.play("birds", "ambience", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
       // People further down the line. The low-pass keeps it a murmur: no word can be made out.
       this.play("chatter", "ambience", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
     ];
@@ -448,8 +490,11 @@ export function preloadAudio(): void {
 }
 
 export function setAudioScene(next: AudioScene): void {
+  const turned = scene.weather !== next.weather || scene.tunnel !== next.tunnel;
   scene = next;
   live?.mix.setScene(scene);
+  // Rain starts and birds stop with the weather.
+  if (turned && beds) startBeds();
 }
 
 export function unlockAudio(): void {
@@ -462,6 +507,12 @@ export function unlockAudio(): void {
 function startBeds(): void {
   beds?.forEach((bed) => bed.stop());
   beds = live?.mix.bed(scene) ?? [];
+}
+
+/** Out of sight, out of hearing: the whole mix rests while the window is hidden. */
+export function pauseAudio(hidden: boolean): void {
+  if (!live) return;
+  void (hidden ? live.ac.suspend() : live.ac.resume());
 }
 
 /** The range falls silent when the player leaves it. */
@@ -502,8 +553,11 @@ function scheduleSteps(): void {
   stepTimer = window.setTimeout(() => {
     if (!beds) return;
     if (live && !document.hidden) {
-      const src = live.mix.play("steps", "ambience", { when: live.ac.currentTime, gain: 0.07, pan: Math.random() < 0.5 ? -0.6 : 0.6 });
-      src?.stop(live.ac.currentTime + 7.6);
+      const pan = Math.random() < 0.5 ? -0.6 : 0.6;
+      const now = live.ac.currentTime;
+      if (scene.weather === "snow") {
+        for (let i = 0; i < 12; i++) live.mix.play(SNOW[(i * 2) % 5], "ambience", { when: now + i * 0.58 + Math.random() * 0.03, gain: 0.08, pan: pan * (1 - i / 14) });
+      } else live.mix.play("steps", "ambience", { when: now, gain: 0.07, pan })?.stop(now + 7.6);
     }
     scheduleSteps();
   }, 14000 + Math.random() * 26000);
@@ -538,7 +592,7 @@ export function compareEars(): void {
   void a.ready.then(() => window.setTimeout(() => a.mix.setScene(scene), 3 * 2600));
 }
 
-/** Turret detents and the zoom ring are tiny ticks, still synthesised. */
+/** The zoom ring, the headphone check and the hammer on nothing are tiny ticks, still synthesised. */
 function tick(freq: number, seconds: number, peak: number, pan: number, after = 0): void {
   const a = audio();
   if (!a) return;
@@ -566,9 +620,33 @@ export function playThud(distanceM: number): void {
   audio()?.mix.thud(distanceM);
 }
 
+function hand(name: ClipName, gain: number, pan: number, after = 0, rate = 1): void {
+  const a = audio();
+  a?.mix.play(name, "tools", { when: a.ac.currentTime + after, gain, pan, rate });
+}
+
+/** Clothes and sling as the shooter gets down, kneels or stands up. The rifle comes off the wood, or back onto it. */
+export function playMove(from: string, to: string): void {
+  if (from === to) return;
+  if (from === "bench" || to === "bench") hand("setDown", 0.14, 0.1, to === "bench" ? 0.75 : 0);
+  for (let i = 0; i < 3; i++) hand(CLOTH[(i + from.length) % 4], 0.16 - i * 0.03, i % 2 ? 0.2 : -0.2, 0.05 + i * 0.27);
+}
+
+/** A button on a page. Quieter than anything on the range. */
+export function playPress(): void {
+  const a = audio();
+  a?.mix.play("uiClick", "ui", { when: a.ac.currentTime, gain: 0.1 });
+}
+
+/** A lesson or a stage is through. */
+export function playDone(): void {
+  const a = audio();
+  a?.mix.play("uiDone", "ui", { when: a.ac.currentTime, gain: 0.16 });
+}
+
 /** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
 export function playClick(clicks = 1): void {
-  for (let i = 0; i < Math.min(24, Math.max(1, Math.round(clicks))); i++) tick(2100, 0.02, 0.35, 0.3, i * 0.045);
+  for (let i = 0; i < Math.min(24, Math.max(1, Math.round(clicks))); i++) hand("detent", 0.22, 0.3, i * 0.045, 0.98 + (i % 3) * 0.02);
   if (navigator.vibrate) navigator.vibrate(8);
 }
 

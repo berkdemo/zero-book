@@ -53,6 +53,41 @@ run(async () => {
   check("own rifle off is silent", got.ownOff.db < -80, got.ownOff);
   check("the line can be off alone", got.othersOff.db < -80 && Math.abs(got.others.db - got.othersOwnOff.db) < 0.5, [got.othersOff, got.others, got.othersOwnOff]);
 
+  // Every take, as the game cuts it: how long until it speaks, how loud, and how big the step is where a loop closes.
+  const cuts = await page.evaluate(async () => {
+    const { RangeMix } = await import("/src/game/audio.ts");
+    const mix = new RangeMix(new OfflineAudioContext(2, 44100, 44100));
+    await mix.load();
+    return [...mix.clips].flatMap(([name, list]) => list.map((b) => {
+      const d = b.getChannelData(0);
+      let first = 0, peak = 0, step = 0;
+      for (const v of d) peak = Math.max(peak, Math.abs(v));
+      while (first < d.length && Math.abs(d[first]) < peak * 0.1) first++;
+      for (let i = 1; i < d.length; i++) step = Math.max(step, Math.abs(d[i] - d[i - 1]));
+      return { name, s: b.duration, waitMs: (first / b.sampleRate) * 1000, peak, seam: Math.abs(d[0] - d[d.length - 1]), step };
+    }));
+  });
+  const beds = ["wind", "birds", "chatter", "rain"];
+  check("no recording is silent or over full scale", cuts.length > 35 && cuts.every((c) => c.peak > 0.5 && c.peak <= 1.0001), cuts.filter((c) => !(c.peak > 0.5 && c.peak <= 1.0001)));
+  check("everything but the beds speaks within 20 ms", cuts.every((c) => c.name === "steps" || beds.includes(c.name) || c.waitMs < 20), cuts.filter((c) => c.waitMs >= 20));
+  check("no click where a bed starts over", cuts.filter((c) => beds.includes(c.name)).every((c) => c.seam <= c.step), cuts.filter((c) => beds.includes(c.name)));
+  const place = await page.evaluate(async () => {
+    const { RangeMix } = await import("/src/game/audio.ts");
+    const out = {};
+    for (const weather of ["clear", "rain", "snow"]) {
+      const ac = new OfflineAudioContext(2, 44100 * 6, 44100);
+      const mix = new RangeMix(ac);
+      await mix.load();
+      const scene = { indoor: false, tunnel: false, earPro: "off", windMps: 1, volume: 1, weather };
+      mix.setScene(scene);
+      mix.bed(scene);
+      const d = (await ac.startRendering()).getChannelData(0);
+      out[weather] = 10 * Math.log10(d.reduce((s, v) => s + v * v, 0) / d.length);
+    }
+    return out;
+  });
+  check("rain is heard, snow is the quietest", place.rain > place.clear + 3 && place.snow <= place.clear + 0.5, place);
+
   await page.evaluate(() => (location.hash = "#/settings"));
   const row = page.locator("label", { hasText: "Yandaki atıcılar" }).locator("input");
   await row.evaluate((n) => { n.value = "0.2"; n.dispatchEvent(new Event("input", { bubbles: true })); });

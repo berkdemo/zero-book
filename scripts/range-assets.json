@@ -411,6 +411,81 @@
       "path": "tex/worn_grass_nor_gl.jpg",
       "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_nor_gl_1k.jpg",
       "sha256": "32528a7cdee962cc0b248ee4023a74d0df175737ea90e1eb425122351e0bdab4"
+    },
+    {
+      "path": "snd/rain.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/opengameart/rain-2.mp3",
+      "sha256": "fa90dce43e1c3e4978f7ce5d86e8530eeed28bd47b99498682855543e74c92be"
+    },
+    {
+      "path": "snd/click_metal.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/rpg-audio/metalClick.mp3",
+      "sha256": "34ccc670a5947c02c38dddf192c08a071109f809d360fffd03840a2e6590fc69"
+    },
+    {
+      "path": "snd/chain.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/opengameart/chain-3.mp3",
+      "sha256": "6e474f59f89cf4bda3a14813a975c6e788b28ce16f6df9972bc96993e77297e5"
+    },
+    {
+      "path": "snd/wood_set.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/impactWood_light_000.mp3",
+      "sha256": "478ef09486bbe3011a67d84c969b24148cbd25b29fdb3d0fe0194b0e5a9471e0"
+    },
+    {
+      "path": "snd/cloth1.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/rpg-audio/cloth1.mp3",
+      "sha256": "57403d310a4b6fbc02a1705c8031849e6defddf7e4c776d62029b61138c7ce9f"
+    },
+    {
+      "path": "snd/cloth2.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/rpg-audio/cloth2.mp3",
+      "sha256": "3ebe8a1ccf0d66bbc9e632ef777ddea935bf277e508e67d14084b39c665a2527"
+    },
+    {
+      "path": "snd/cloth3.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/rpg-audio/cloth3.mp3",
+      "sha256": "3ecfc588fa733afe2911e6fc00d01b7129ae64242afebdce54ed21dab28d9db4"
+    },
+    {
+      "path": "snd/cloth4.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/rpg-audio/cloth4.mp3",
+      "sha256": "9ee95ae7067ed0425600e9154724756a20f7ff62bbc77dbccf8272f98f35e278"
+    },
+    {
+      "path": "snd/ui_click.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/interface-sounds/click_001.mp3",
+      "sha256": "3685c952879a3bd30ee1d132fc2a7ec3230c1a63ff3599b4fc836ce7ae239f60"
+    },
+    {
+      "path": "snd/ui_done.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/interface-sounds/confirmation_001.mp3",
+      "sha256": "3efe0df1294e3d62903f5a48e7361b498fed9d0dd3e9c1918937854d9646c21b"
+    },
+    {
+      "path": "snd/step_snow0.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_000.mp3",
+      "sha256": "72ff30f6ed29a020f83387905f1df86cecff80b82ae4492ce70cc96a069df472"
+    },
+    {
+      "path": "snd/step_snow1.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_001.mp3",
+      "sha256": "25dcb61dec4efd1fc04a60a17eaec09919fe60eaa800444867cb2b8594971100"
+    },
+    {
+      "path": "snd/step_snow2.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_002.mp3",
+      "sha256": "286e5a4a32e69e0c7de8bbc15488573ea66f3e565764dafba53440b0d1535af6"
+    },
+    {
+      "path": "snd/step_snow3.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_003.mp3",
+      "sha256": "b9863314d7b5c34d0875ed88ad50821b46b41bf361cbf4e9f822a9acd35c69b3"
+    },
+    {
+      "path": "snd/step_snow4.mp3",
+      "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_004.mp3",
+      "sha256": "be40aaa9b3396562451640037f6f240fe6bb0d897b27ac1ee60e9e942f1c3059"
     }
   ]
 }

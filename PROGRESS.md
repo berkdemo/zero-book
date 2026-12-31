@@ -265,7 +265,19 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 613 | done | Left, middle, right and a bare and suppressed shot in the settings. |
 | 614, 615 | done, measured | Night listening. The suppressed shot stays 12 dB below the bare one (19 dB normally). |
 | 580, 591, 595, 600 | already there, not rechecked against the wording | |
-| the rest | not marked yet | |
+| 549, 601, 616, 617 | done | A test wants every file in the asset list and named in `CREDITS.md`. `e2e/sound.cjs` measures every take: silence, full scale, 20 ms to the attack. |
+| 553–555, 559, 561, 562, 577, 581–585, 586, 589, 593 | already there | Levels are written in `src/game/audio.ts`; delays use flight time and the speed of sound of the day's air; sounds stand round the head; three kinds of ears. |
+| 564, 605 | done | The ring goes lower with the width of the plate, and the chains answer. One recording of steel, so pitch and not a second take. |
+| 568 | done | Recorded detent. The end of the turret has no sound of its own. |
+| 574, 608, 609 | done | Rain bed; steps in snow; no birds and a third of the echo in snow. |
+| 590 | done | Pitch within 3%. |
+| 592 | done | Beds are laid over their own start for 0.6 s, seams measured. |
+| 594 | done | The mix rests while the window is hidden. |
+| 597, 598, 603, 604 | done | End of a lesson, quiet button, clothes, rifle on the bench. "Menü" has its own slider. |
+| 551, 552, 557, 563, 566, 567, 570, 572, 573, 579, 606, 607, 610, 611 | needs recordings | No CC0 recording could be found from here that can be judged without listening. freesound.org asks automated visitors to stay away, so it was not searched. |
+| 596 | not done on purpose | The title has the range itself for a sound. |
+| 602 | part | Six seconds of each weather and every take are measured, not a minute. |
+| 612 | not done | No building stands between a sound and the shooter. |
 
 ### Phase 8
 

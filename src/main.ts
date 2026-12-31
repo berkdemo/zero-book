@@ -100,7 +100,7 @@ import { changes } from "./game/kits";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playSample, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playMove, pauseAudio, playPress, playDone, playSample, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -347,6 +347,7 @@ function tuneAudio(): void {
     volume: state.volume,
     levels: state.levels,
     night: state.nightListening,
+    weather: weatherNow(),
   });
 }
 
@@ -1014,6 +1015,7 @@ function breakShot(quality: number): void {
     speedOfSoundMps: speedOfSound(currentAir()),
     muzzleVelocityMps: rifle.profile.muzzleVelocityMps,
     impact: steel && onSteel ? "steel" : steel || !onPaper ? "dirt" : "paper",
+    plateM: steel ? paper.widthM : undefined,
   });
   if (steel && onSteel) {
     session.lastHit = t("steelHit");
@@ -1374,7 +1376,10 @@ function afterLessonShot(): void {
 }
 
 function completeLesson(id: string): void {
-  if (!state.lessonsDone.includes(id)) state.lessonsDone.push(id);
+  if (!state.lessonsDone.includes(id)) {
+    state.lessonsDone.push(id);
+    playDone();
+  }
   note("lesson_done", id);
   persist();
   if (session) {
@@ -2092,6 +2097,7 @@ function stageOver(run: StageRun): void {
   if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
   if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn).then(() => note("daily_done"), () => {});
   note("stage_done", run.spec.id);
+  playDone();
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
   bookAttempt(run);
   if (run.spec.id === SKILL_CHECK.id && run.shots.length) state.growth.skill = skillOf(run.shots, 100);
@@ -2629,6 +2635,7 @@ const WEATHER: [Weather, string, string][] = [["clear", "Açık", "Clear"], ["ov
 function weatherRow(): HTMLElement {
   return choiceRow(word("Hava", "Weather"), WEATHER.map(([id, tr, en]): [string, string] => [id, word(tr, en)]), state.weather, (v) => {
     state.weather = v as Weather;
+    tuneAudio();
     ranged = null;
     persist();
     syncRange();
@@ -4727,7 +4734,7 @@ function settingsCard(): HTMLElement {
     ),
     group(
       tr ? "Atış" : "Shooting",
-      choiceRow(t("position"), (["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((id) => [id, t(id)]), state.position, (v) => set(() => (shooter.position = state.position = v as typeof state.position))()),
+      choiceRow(t("position"), (["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((id) => [id, t(id)]), state.position, (v) => set(() => (playMove(state.position, v), shooter.position = state.position = v as typeof state.position))()),
       choiceRow(tr ? "Baskın göz" : "Dominant eye", [["right", t("eyeRight")], ["left", t("eyeLeft")]], state.dominantEye, (v) => set(() => (state.dominantEye = v as "right" | "left"))()),
       flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
       choiceRow(tr ? "Nişan aracı" : "Aiming device", [["mouse", tr ? "fare" : "mouse"], ["trackpad", "trackpad"]], state.pointer, (v) => set(() => (state.pointer = v as "mouse" | "trackpad"))()),
@@ -4754,7 +4761,7 @@ function settingsCard(): HTMLElement {
       slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
       slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, percent, (v) => { state.volume = v; tuneAudio(); }),
-      ...([["own", "Kendi tüfeğin", "Your rifle"], ["others", "Yandaki atıcılar", "Other shooters"], ["impacts", "Vuruşlar", "Hits"], ["ambience", "Çevre", "Surroundings"], ["tools", "Kule ve şarjör", "Turrets and magazine"]] as const).map(([id, a, b]) =>
+      ...([["own", "Kendi tüfeğin", "Your rifle"], ["others", "Yandaki atıcılar", "Other shooters"], ["impacts", "Vuruşlar", "Hits"], ["ambience", "Çevre", "Surroundings"], ["tools", "Kule ve şarjör", "Turrets and magazine"], ["ui", "Menü", "Menus"]] as const).map(([id, a, b]) =>
         slide(`– ${tr ? a : b}`, 0, 1, 0.05, state.levels[id], percent, (v) => { state.levels[id] = v; tuneAudio(); })),
       switchRow(tr ? "Gece dinleme: gürültü kısılır, hafif sesler açılır" : "Night listening: loud comes down, soft comes up", state.nightListening, (on) => { state.nightListening = on; persist(); tuneAudio(); }),
       hearRow(),
@@ -4979,6 +4986,7 @@ function positionSelect(): HTMLElement {
     select.append(opt);
   }
   select.addEventListener("change", () => {
+    playMove(state.position, select.value);
     state.position = select.value as typeof state.position;
     shooter.position = state.position;
     persist();
@@ -5308,6 +5316,10 @@ window.addEventListener("pagehide", () => {
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberRange();
+  pauseAudio(document.hidden);
+});
+document.addEventListener("click", (e) => {
+  if (!session && e.target instanceof Element && e.target.closest("button, a, [role=switch]")) playPress();
 });
 window.addEventListener("hashchange", () => {
   if (session && !session.stage?.spec.id.startsWith("duel-")) {

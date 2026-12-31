@@ -57,7 +57,7 @@ it("no sound gets past the master volume at nothing", async () => {
   vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) }));
   const a = await import("./audio");
-  const scene = { indoor: false, tunnel: false, earPro: "off" as const, windMps: 3 };
+  const scene = { weather: "rain" as const, indoor: false, tunnel: false, earPro: "off" as const, windMps: 3 };
   const every = async () => {
     sources.length = 0;
     a.unlockAudio();
@@ -66,6 +66,9 @@ it("no sound gets past the master volume at nothing", async () => {
     a.playShot({ suppressed: false, distanceM: 100, timeOfFlightS: 0.1, speedOfSoundMps: 340, muzzleVelocityMps: 940, impact: "steel" });
     a.playThud(100);
     a.playClick(3);
+    a.playMove("bench", "prone");
+    a.playPress();
+    a.playDone();
     a.playSignal();
     a.playDryFire();
     a.playMagRing();
