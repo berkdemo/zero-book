@@ -46,7 +46,9 @@ The range will look empty if `public/__cursor/assets/range/` is missing. That fo
 
 Local storage key: `zerobook.v2`. A saved state without `version: 2` and a `profile` is discarded. First launch asks the player to acknowledge the Whiskey3 click value. Safety is not a play gate.
 
-Publish, when the owner asks:
+A playable private copy exists as the owner's claude.ai artifact "Zero Book". `npm run page` builds it into `dist-page/`: the host serves no `.glb`, `.hdr` or `.wasm`, so `scripts/build-page.mjs` stores them as JSON. Update that same artifact, do not make a second one. Its frame blocks downloads, printing, and the `prompt` and `alert` boxes, so the DOPE PDF, group picture, typed clicks and "Tık nedir?" do nothing there.
+
+The other route, `publish-app`, when the owner asks:
 
 1. `npm run build` and `npm test` must pass.
 2. Commit and push. `publish-app` refuses uncommitted or unpushed work.

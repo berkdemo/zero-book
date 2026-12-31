@@ -5,3 +5,4 @@ dist
 .vite
 coverage
 public/__cursor/assets
+dist-page

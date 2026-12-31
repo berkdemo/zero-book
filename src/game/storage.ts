@@ -36,7 +36,11 @@ export function loadState(): SavedState {
 }
 
 export function saveState(state: SavedState): void {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // Storage can be blocked or full. The session still plays, it just is not remembered.
+  }
 }
 
 function migrateLoadout(parsed: SavedState["loadout"] | undefined): SavedState["loadout"] {
