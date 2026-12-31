@@ -40,11 +40,11 @@ npm test         # vitest run
 npm run build    # tsc --noEmit && vite build
 ```
 
-`npm run dev` is what this workspace uses. The production build and all 47 tests in 12 files passed on 31 December 2026, after the free-aim work. Behind a proxy with its own certificate, run the asset script with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=<ca file>`.
+`npm run dev` is what this workspace uses. Behind a proxy with its own certificate, run the asset script with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=<ca file>`.
 
 The range will look empty if `public/__cursor/assets/range/` is missing. That folder holds HDRIs, glTF/GLB models, and textures. It is listed in `.gitignore` and named in `cursor-app.json` as `"assets": "public/__cursor/assets"`. Decoder scripts stay in git under `public/range/draco/` and `public/range/basis/`. Loaders in `src/render/range3d.ts`, `src/render/rangeEnv.ts`, and `src/render/gearPreview.ts` read media from `./__cursor/assets/range/...`.
 
-Local storage key: `zerobook.v2`. A saved state without `version: 2` and a `profile` is discarded. First launch asks the player to acknowledge the Whiskey3 click value. Safety is not a play gate.
+Local storage key: `zerobook.v2`. A saved state without `version: 2` and a `profile` is discarded. Nothing stands between the first launch and the range.
 
 A playable private copy exists as the owner's claude.ai artifact "Zero Book". `npm run page` builds it into `dist-page/`: the host serves no `.glb`, `.hdr` or `.wasm`, so `scripts/build-page.mjs` stores them as JSON. Update that same artifact, do not make a second one. Its frame blocks downloads, printing, and the `prompt` and `alert` boxes, so the DOPE PDF, group picture, typed clicks and "Tık nedir?" do nothing there.
 
@@ -57,6 +57,46 @@ The other route, `publish-app`, when the owner asks:
 5. After it is live, republish only when the owner asks or after a requested app change. Do not republish for documentation-only commits unless asked.
 
 Playwright with SwiftShader captured the range without a crash in the free-aim session, at about one frame per second. Freeze `window.__zb.render` before a capture. No frame rate on a real GPU has been measured. The scope view draws roughly 4.2 million triangles per frame on Texas and 4.4 million on the club range, wide view included.
+
+## The Mac app
+
+The Mac app is the main product; the web build is a demo of the same code. `desktop/` holds only the shell.
+
+```bash
+npm run build:mac                  # on a Mac: desktop/out/Zero Book-<version>-arm64.dmg
+npm run build:mac -- --universal   # one app for Apple Silicon and Intel
+npm run build:mac -- --dir         # only the app folder, for the system you are on; works on Linux for tests
+```
+
+The GitHub workflow `.github/workflows/mac.yml` does the first of these on a real Mac at every push, installs the app
+out of the `.dmg`, opens it, fires one shot and keeps the `.dmg` for 30 days under **Actions → run → Artifacts → zero-book-mac**.
+
+| What | Where |
+| --- | --- |
+| Saves, settings, progress | `~/Library/Application Support/ZeroBook/save.json`, the version before in `save.json.bak` |
+| Window size and mode, V-Sync | `window.json` in the same folder |
+| Log and crash dumps | `~/Library/Logs/ZeroBook/` |
+| App files | served from inside the app at `zerobook://app/`; nothing is downloaded while playing |
+
+**Without a certificate** the app is signed ad hoc and macOS stops the first opening. The owner opens it once, sees the
+warning, then goes to **System Settings → Privacy & Security → Open Anyway**. On macOS 14 and older, right-click → Open also works.
+
+**Signing and notarizing** need the owner's Apple Developer account. Set these, then run the same command:
+`CSC_LINK` and `CSC_KEY_PASSWORD` (Developer ID Application certificate, .p12), `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`.
+As GitHub secrets they must be passed to the build step in the workflow; that step does not read any today.
+
+**Updates**: `electron-updater` is in the app and looks at this repository's GitHub releases, but only in a build made with
+`ZB_UPDATES=1`. macOS lets an app replace itself only when it is signed, so leave it off until then.
+
+**Stores**: `ZB_STORE=steam` makes the plain app folder without the updater, `ZB_STORE=mas` the Mac App Store package.
+Neither store's own services (achievements, cloud saves, sandbox entitlements) are wired in.
+
+Speed: `src/game/pace.ts` holds the frame limit, the battery saver and the choice of preset. The first range visit measures
+the machine at Yüksek and picks a preset. The 3D picture has its own resolution; the reticle and all text stay at full Retina.
+
+Not done: WebGPU (every plant, ground, mirage and shadow shader is a WebGL edit; on a Mac WebGL2 already runs on Metal
+through ANGLE), KTX2/ASTC for the remaining plain textures, force-click as trigger (Chromium does not report it), real loudness in dB.
+A later Unreal port is prepared in `docs/port/`.
 
 ## Architecture
 
@@ -282,9 +322,9 @@ Driven with Playwright on 31 December 2026: pointer lock, mouse, wheel, right bu
 
 All five items are built, one commit each: reticle, targets, audio, shooter and populated range, picture.
 
-- The default reticle is the thin Quadplex. The numbered MOA version is behind **Öğretici artı**.
+- The default reticle is the numbered MOA cross. The scope's own reticle, the dot grid and the 1 m bars are in Settings.
 - Мішень №4 V hangs on every lane, with its 10-ring at 100 mm as measured on the maker's 1 cm grid. The older code used 50 mm.
-- `V` steps through scope, bench from the front, bench from the side.
+- `V` steps through scope, bare eye, bench from the front, bench from the side. Every key is in `src/game/controls.ts`.
 
 ### Picture presets
 

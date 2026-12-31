@@ -1,0 +1,402 @@
+{
+ "units": "metres, seconds, radians, m/s. x downrange, y up, z right. Impact is measured from the line of sight.",
+ "toleranceM": 0.001,
+ "cases": [
+  {
+   "name": "calm sea level",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": -0.0377,
+     "zM": 0,
+     "timeS": 0.02709,
+     "speedMps": 905.84245
+    },
+    {
+     "rangeM": 50,
+     "yM": -0.01686,
+     "zM": 0,
+     "timeS": 0.05521,
+     "speedMps": 872.55979
+    },
+    {
+     "rangeM": 100,
+     "yM": 0,
+     "zM": 0,
+     "timeS": 0.11475,
+     "speedMps": 808.40905
+    },
+    {
+     "rangeM": 200,
+     "yM": -0.08551,
+     "zM": 0,
+     "timeS": 0.24879,
+     "speedMps": 688.65264
+    },
+    {
+     "rangeM": 300,
+     "yM": -0.38016,
+     "zM": 0,
+     "timeS": 0.40712,
+     "speedMps": 579.54577
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.98695,
+     "zM": 0,
+     "timeS": 0.82409,
+     "speedMps": 401.37615
+    },
+    {
+     "rangeM": 800,
+     "yM": -9.6007,
+     "zM": 0,
+     "timeS": 1.7487,
+     "speedMps": 280.60784
+    }
+   ]
+  },
+  {
+   "name": "crosswind 5 m/s to the right",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100,
+    "windMps": {
+     "x": 0,
+     "y": 0,
+     "z": 5
+    }
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": -0.0377,
+     "zM": 0.00249,
+     "timeS": 0.02709,
+     "speedMps": 905.84213
+    },
+    {
+     "rangeM": 50,
+     "yM": -0.01686,
+     "zM": 0.01011,
+     "timeS": 0.05521,
+     "speedMps": 872.55922
+    },
+    {
+     "rangeM": 100,
+     "yM": 0,
+     "zM": 0.04184,
+     "timeS": 0.11475,
+     "speedMps": 808.40818
+    },
+    {
+     "rangeM": 200,
+     "yM": -0.08551,
+     "zM": 0.18014,
+     "timeS": 0.24879,
+     "speedMps": 688.65195
+    },
+    {
+     "rangeM": 300,
+     "yM": -0.38016,
+     "zM": 0.43984,
+     "timeS": 0.40712,
+     "speedMps": 579.5463
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.98697,
+     "zM": 1.46088,
+     "timeS": 0.82409,
+     "speedMps": 401.38251
+    },
+    {
+     "rangeM": 800,
+     "yM": -9.60086,
+     "zM": 4.48826,
+     "timeS": 1.74872,
+     "speedMps": 280.62545
+    }
+   ]
+  },
+  {
+   "name": "hot and high, zeroed at sea level",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 31,
+     "pressureHpa": 941,
+     "humidity": 0,
+     "altitudeM": 620
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100,
+    "zeroAtmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    }
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": -0.03769,
+     "zM": 0,
+     "timeS": 0.02704,
+     "speedMps": 909.65936
+    },
+    {
+     "rangeM": 50,
+     "yM": -0.01678,
+     "zM": 0,
+     "timeS": 0.05498,
+     "speedMps": 879.98832
+    },
+    {
+     "rangeM": 100,
+     "yM": 0.00072,
+     "zM": 0,
+     "timeS": 0.11375,
+     "speedMps": 822.51643
+    },
+    {
+     "rangeM": 200,
+     "yM": -0.0786,
+     "zM": 0,
+     "timeS": 0.24423,
+     "speedMps": 714.29849
+    },
+    {
+     "rangeM": 300,
+     "yM": -0.35181,
+     "zM": 0,
+     "timeS": 0.39519,
+     "speedMps": 614.50693
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.78329,
+     "zM": 0,
+     "timeS": 0.77887,
+     "speedMps": 444.88459
+    },
+    {
+     "rangeM": 800,
+     "yM": -8.18821,
+     "zM": 0,
+     "timeS": 1.61493,
+     "speedMps": 307.26056
+    }
+   ]
+  },
+  {
+   "name": "dialled 6 MOA up, 2 MOA right",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100,
+    "dialElevationRad": 0.0017453292519943296,
+    "dialWindageRad": 0.0005817764173314432
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": 0.00594,
+     "zM": 0.01454,
+     "timeS": 0.02709,
+     "speedMps": 905.84187
+    },
+    {
+     "rangeM": 50,
+     "yM": 0.0704,
+     "zM": 0.02909,
+     "timeS": 0.05521,
+     "speedMps": 872.55864
+    },
+    {
+     "rangeM": 100,
+     "yM": 0.17453,
+     "zM": 0.05818,
+     "timeS": 0.11475,
+     "speedMps": 808.40682
+    },
+    {
+     "rangeM": 200,
+     "yM": 0.26355,
+     "zM": 0.11636,
+     "timeS": 0.24879,
+     "speedMps": 688.64838
+    },
+    {
+     "rangeM": 300,
+     "yM": 0.14344,
+     "zM": 0.17453,
+     "timeS": 0.40712,
+     "speedMps": 579.53971
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.11431,
+     "zM": 0.29089,
+     "timeS": 0.82409,
+     "speedMps": 401.36789
+    },
+    {
+     "rangeM": 800,
+     "yM": -8.20439,
+     "zM": 0.46542,
+     "timeS": 1.74869,
+     "speedMps": 280.59814
+    }
+   ]
+  },
+  {
+   "name": "Coriolis at 45 north, facing north",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100,
+    "earth": {
+     "latitudeDeg": 45,
+     "headingDeg": 0
+    }
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": -0.0377,
+     "zM": 0.00003,
+     "timeS": 0.02709,
+     "speedMps": 905.84245
+    },
+    {
+     "rangeM": 50,
+     "yM": -0.01686,
+     "zM": 0.00014,
+     "timeS": 0.05521,
+     "speedMps": 872.55979
+    },
+    {
+     "rangeM": 100,
+     "yM": 0,
+     "zM": 0.00058,
+     "timeS": 0.11475,
+     "speedMps": 808.40905
+    },
+    {
+     "rangeM": 200,
+     "yM": -0.08551,
+     "zM": 0.00243,
+     "timeS": 0.24879,
+     "speedMps": 688.65264
+    },
+    {
+     "rangeM": 300,
+     "yM": -0.38016,
+     "zM": 0.00579,
+     "timeS": 0.40712,
+     "speedMps": 579.54577
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.98695,
+     "zM": 0.01826,
+     "timeS": 0.82409,
+     "speedMps": 401.37615
+    },
+    {
+     "rangeM": 800,
+     "yM": -9.6007,
+     "zM": 0.05764,
+     "timeS": 1.7487,
+     "speedMps": 280.60784
+    }
+   ]
+  }
+ ],
+ "spinDrift": [
+  {
+   "weightGr": 55,
+   "diameterIn": 0.224,
+   "twistIn": 8,
+   "muzzleMps": 940,
+   "timeS": 0.1,
+   "driftM": 0.00195
+  },
+  {
+   "weightGr": 55,
+   "diameterIn": 0.224,
+   "twistIn": 8,
+   "muzzleMps": 940,
+   "timeS": 0.4,
+   "driftM": 0.02469
+  },
+  {
+   "weightGr": 55,
+   "diameterIn": 0.224,
+   "twistIn": 8,
+   "muzzleMps": 940,
+   "timeS": 1,
+   "driftM": 0.13204
+  },
+  {
+   "weightGr": 55,
+   "diameterIn": 0.224,
+   "twistIn": 8,
+   "muzzleMps": 940,
+   "timeS": 1.6,
+   "driftM": 0.31207
+  }
+ ]
+}
