@@ -51,6 +51,8 @@ import {
   type AimState,
 } from "./game/aim";
 import { cleanSheet } from "./cleanDesk";
+import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
+import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
@@ -103,7 +105,7 @@ import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
 import { SCALE_CROSS, publishedReticle } from "./data/reticles";
 import { mountGearPreview } from "./render/gearPreview";
-import { btn, choiceRow, el, escapeHtml, labeled } from "./dom";
+import { btn, choiceRow, el, escapeHtml, labeled, text } from "./dom";
 import { bookShot, better, elapsedS, fireShot, finishStage, lostTurn, mayFire, openStage, repaired, resultOf, startStage, tickStage, type StageRun } from "./game/stageRun";
 import type { StageSpec } from "./data/stages";
 import { editorPage, paintStageClock, stageById, stagePanel, stagesPage, takeCode, type RepairView, type StageHost } from "./stageDesk";
@@ -2165,6 +2167,7 @@ function setupSheet(): HTMLElement[] {
     ...(open ? [] : [settingRow(t("position"), positionSelect())]),
     supportToggles(),
     settingRow(word("Günün saati", "Time of day"), timeSelect()),
+    ...(state.timeOfDay === "night" ? nightRows() : []),
     slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, (v) => `${v} °C`, (v) => {
       state.powderTempC = v;
       persist();
@@ -3285,6 +3288,7 @@ function syncRange(): void {
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),
     timeOfDay: hourNow(),
+    night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
     quality: state.quality,
     weather: weatherNow(),
     valley: openTarget() ? state.valley! : undefined,
@@ -4129,6 +4133,40 @@ function mountLessonCan(): void {
   render();
 }
 
+/** The lamp, the moon and the device, with what the device can show at this distance. */
+function nightRows(): HTMLElement[] {
+  const n = state.night;
+  const change = (set: () => void) => {
+    set();
+    persist();
+    syncRange();
+    render();
+  };
+  const device = nightDevice(n.device);
+  const out = [
+    choiceRow(word("Rayda", "On the rail"), [["", word("Gündüz dürbünü", "Day scope")], ...NIGHT_DEVICES.map((d): [string, string] => [d.id, `${d.name} · ${d.kind === "thermal" ? word("termal", "thermal") : word("dijital gece görüş", "digital night vision")}`])], n.device, (v) => change(() => (n.device = v))),
+    ...(device?.kind === "thermal" ? [choiceRow(word("Görüntü", "Picture"), [["white", word("Sıcak beyaz", "White hot")], ["black", word("Sıcak siyah", "Black hot")]], n.palette, (v) => change(() => (n.palette = v === "black" ? "black" : "white")))] : []),
+    choiceRow(word("Ay", "Moon"), [["today", `${word("Bugünkü", "Today's")} · %${Math.round(moonShare("today") * 100)}`], ["new", word("Yeni ay", "New moon")], ["quarter", word("Yarım ay", "Half moon")], ["full", word("Dolunay", "Full moon")]], n.moon, (v) => change(() => (n.moon = v as typeof n.moon))),
+    choiceRow(word("Silah feneri", "Weapon light"), [["off", word("Kapalı", "Off")], ["on", `${WEAPON_LIGHT.name} · ${WEAPON_LIGHT.lumens} lm`]], n.light ? "on" : "off", (v) => change(() => (n.light = v === "on"))),
+  ];
+  const range = session?.distanceM ?? 100;
+  const lines: string[] = [];
+  if (device) {
+    const guess = (key: "detectM" | "hz") => (device.unverified?.includes(key) ? word(" (doğrulanmadı)", " (unverified)") : "");
+    lines.push(`${device.sensor[0]}×${device.sensor[1]} · ${device.hz ? `${device.hz} Hz${guess("hz")}` : word("yenileme hızı yayımlanmamış", "no published refresh rate")} · ${device.detectM ? `${word("insanı fark etme", "notices a person at")} ${device.detectM} m${guess("detectM")}` : ""}`);
+    const px = pixelsOn(device, 1.8, range);
+    if (px !== null) {
+      const sees = { nothing: word("hiçbir şey seçilmez", "nothing stands out"), something: word("bir şey olduğu görülür, ne olduğu görülmez", "something is there, but not what"), kind: word("insan mı hayvan mı ayrılır", "person or animal can be told apart"), certain: word("ne olduğu kesin görülür", "there is no doubt what it is") }[johnson(px)];
+      lines.push(word(`${range} m'de insan boyunda ${Math.round(px)} piksel: ${sees}.`, `${Math.round(px)} pixels on a standing person at ${range} m: ${sees}.`));
+    }
+    if (device.kind === "thermal") lines.push(word("Termal mürekkebi görmez. Kâğıdın ortasına ısı pedi takıldı, ona nişan al.", "Thermal cannot see ink. A heat pad is fixed to the middle of the paper: aim at that."));
+    lines.push(word("Retikül ve tıklar kendi dürbününün aynısı, sıfırın bozulmaz.", "Reticle and clicks stay those of your scope, so your zero holds."));
+  }
+  if (n.light) lines.push(word(`Fener ${range} m'de ${num(lampLux(WEAPON_LIGHT.candela, range), 1, lang())} lüks verir. Dolunay 0,25 lükstür.`, `At ${range} m the lamp gives ${num(lampLux(WEAPON_LIGHT.candela, range), 1, lang())} lux. A full moon gives 0.25.`));
+  out.push(...lines.map((l) => text("p", "note", l)));
+  return out;
+}
+
 function timeSelect(): HTMLElement {
   const select = document.createElement("select");
   select.setAttribute("aria-label", lang() === "tr" ? "Günün saati" : "Time of day");
@@ -4136,6 +4174,7 @@ function timeSelect(): HTMLElement {
     ["morning", "Sabah", "Morning"],
     ["midday", "Öğle", "Midday"],
     ["evening", "Akşam", "Evening"],
+    ["night", "Gece", "Night"],
   ] as const) {
     const opt = document.createElement("option");
     opt.value = id;
@@ -4147,6 +4186,7 @@ function timeSelect(): HTMLElement {
     state.timeOfDay = select.value as typeof state.timeOfDay;
     persist();
     syncRange();
+    render();
   });
   return select;
 }

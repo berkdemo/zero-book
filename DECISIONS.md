@@ -22,3 +22,5 @@
 - **Pistols have their own 2D range.** Sights, trigger and group matter there, not a landscape, and it runs on anything.
 - **A held button is the trigger.** Filled bar: clean break. Early release: a slapped trigger that throws the shot the way the correction chart says.
 - **Empty pistol figures stay empty.** The simulation then uses the barrel length plus 45 mm as sight radius and 24 N as pull, and the page still says the figure was not found.
+- **A night device replaces the picture, not the scope.** Reticle, clicks and zero stay those of the day scope, so a player's data holds after dark.
+- **Thermal shows no ink.** The paper gets a heat pad, as on real night ranges.

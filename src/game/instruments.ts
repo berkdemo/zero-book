@@ -1,7 +1,7 @@
 import type { Atmosphere } from "../ballistics/atmosphere";
 import type { RangeMap } from "../data/maps";
 
-export type TimeOfDay = "morning" | "midday" | "evening";
+export type TimeOfDay = "morning" | "midday" | "evening" | "night";
 export type InstrumentTier = "cheap" | "good";
 
 /** What the player set by hand. Anything missing comes from the range and the time of day. */
@@ -17,12 +17,12 @@ export function stationPressureHpa(altitudeM: number): number {
 
 export function atmosphereFor(map: Pick<RangeMap, "altitudeM" | "temperatureC" | "humidity">, time: TimeOfDay, choice: AirChoice = {}): Atmosphere {
   const altitudeM = choice.altitudeM ?? map.altitudeM;
-  const hour = time === "morning" ? 0 : time === "midday" ? 1 : 2;
-  return { temperatureC: choice.temperatureC ?? map.temperatureC[hour], pressureHpa: stationPressureHpa(altitudeM), humidity: map.humidity, altitudeM };
+  const hour = time === "morning" || time === "night" ? 0 : time === "midday" ? 1 : 2;
+  return { temperatureC: choice.temperatureC ?? map.temperatureC[hour] + (time === "night" ? 1 : 0), pressureHpa: stationPressureHpa(altitudeM), humidity: map.humidity, altitudeM };
 }
 
 export function mirageMoa(time: TimeOfDay): number {
-  return time === "midday" ? 0.18 : time === "evening" ? 0.06 : 0.03;
+  return time === "midday" ? 0.18 : time === "evening" ? 0.06 : time === "night" ? 0 : 0.03;
 }
 
 /** Stable instrument error. Cheap tools wander more than good ones. */

@@ -89,4 +89,6 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | P7 | done | Dry fire, dummy rounds, random start signal, par times, splits. |
 | P8 | done | Ten lessons, each with a goal checked on the range; every shot and group explained. |
 
-Open: F3, F4, F9, F10, F11.
+| F4 | done | Night with moon phases (from the date or chosen), stars, a lamp by its published candela, one digital and four thermal devices with sensor rows, refresh rate and detection range. Pixels on target decide what can be told apart. Refresh rate of two devices and four ranges are unverified and say so. |
+
+Open: F3, F9, F10, F11.

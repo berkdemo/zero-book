@@ -1038,5 +1038,40 @@
     "url": "https://gunmagwarehouse.com/blog/aimpoint-acro-vs-holosun-509t/",
     "kind": "press",
     "checked": "2026-12-31"
+  },
+  "digex-c50": {
+    "url": "https://pulsarvision.com/products/night-vision-riflescopes/digex/",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "550 m with the 850 nm illuminator, 500 m with 940 nm."
+  },
+  "thermion-xp50": {
+    "url": "https://pulsar-nv.com/glo/support/manuals/2966/thermion-2-lrf-pro-specifications/s1486",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Detection range from dealer listings."
+  },
+  "thor4-640": {
+    "url": "https://www.adorama.com/atnst4642a.html",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "Sources disagree on the detection range."
+  },
+  "tube-th50": {
+    "url": "https://www.tacticalscope.co.uk/infiray-tube-th50-v2-3-5-14x-640x512-12um-25mk-thermal-weapon-rifle-scope.html",
+    "kind": "press",
+    "checked": "2026-12-31",
+    "note": "No maker page was reached."
+  },
+  "stellar-sq50": {
+    "url": "https://webassets.hikmicrotech.com/global/asset/0f2de149b5ad468680d94be012762d88.pdf",
+    "kind": "maker",
+    "checked": "2026-12-31"
+  },
+  "protac-hlx": {
+    "url": "https://www.streamlight.com/products/detail/protac-rail-mount-hl-x",
+    "kind": "maker",
+    "checked": "2026-12-31",
+    "note": "Older dealer pages say 27,600 candela and 332 m."
   }
 }

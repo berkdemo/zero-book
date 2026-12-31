@@ -1,3 +1,4 @@
+import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
 import type { Atmosphere } from "../ballistics/atmosphere";
 import type { BatterySaver } from "../game/pace";
@@ -200,7 +201,9 @@ export interface SavedState {
     reticle: string;
     levelId: string | null;
   };
-  timeOfDay: "morning" | "midday" | "evening";
+  timeOfDay: "morning" | "midday" | "evening" | "night";
+  /** What is on the rifle at night. An empty device means the day scope. */
+  night: { device: string; palette: "white" | "black"; light: boolean; moon: MoonChoice };
   instrumentTier: "cheap" | "good";
   earPro: "off" | "passive" | "electronic";
   /** Master volume, 0 to 1. */

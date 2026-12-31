@@ -38,6 +38,8 @@ export interface EnvHandles {
   /** False while parts of the ground are still being built. */
   ready?: () => boolean;
   setPaper: (kind: PaperKind, w: number, h: number) => void;
+  setLight: (level: number) => void;
+  setHeat: (on: boolean) => void;
   setDistance: (distanceM: number, steel: boolean) => void;
   tick: (time: number, wind: WindZones, gust: number) => void;
   /** Set a hit plate swinging. */
@@ -468,6 +470,8 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     staged: null,
     ground: groundHeight,
     setPaper: target.setPaper,
+    setLight: target.setLight,
+    setHeat: target.setHeat,
     setDistance(distanceM, steelOn) {
       const groundY = groundHeight(0, -distanceM);
       target.place(groundY, -distanceM, steelOn);

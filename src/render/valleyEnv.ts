@@ -548,6 +548,8 @@ export function buildValley(loader: GLTFLoader, renderer: THREE.WebGLRenderer, q
     paper: target.paper,
     plate: target.plate,
     setPaper: target.setPaper,
+    setLight: target.setLight,
+    setHeat: target.setHeat,
     aimAt(id) {
       const t = VALLEY_TARGETS.find((v) => v.id === id) ?? VALLEY_TARGETS[0];
       const stand = standById(t.stand);

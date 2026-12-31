@@ -54,6 +54,10 @@ export interface TargetHandles {
   tick: (time: number) => void;
   swing: (xM: number, yM: number) => void;
   swinging: () => boolean;
+  /** The paper is drawn unlit, so the night has to be told to it. 1 is day. */
+  setLight: (level: number) => void;
+  /** For a thermal picture: the paper is cool with a heat pad in the middle, the plate is warm all over. */
+  setHeat: (on: boolean) => void;
 }
 
 export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material; woodDark: THREE.Material }): TargetHandles {
@@ -131,6 +135,22 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
     }
   };
   buildPlate("steel");
+  const pad = () => {
+    const c = Object.assign(document.createElement("canvas"), { width: 128, height: 128 });
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#0b0b0b";
+    g.fillRect(0, 0, 128, 128);
+    const glow = g.createRadialGradient(64, 64, 6, 64, 64, 22);
+    glow.addColorStop(0, "#fff");
+    glow.addColorStop(0.6, "#ddd");
+    glow.addColorStop(1, "#0b0b0b");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  };
+  let hotPaper: THREE.MeshBasicMaterial | null = null;
+  const hotPlate = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
+  hotPlate.color.setScalar(4);
   let clock = 0;
   let swungAt = -1;
   let swingSize = 0;
@@ -142,15 +162,28 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
     steel,
     plate,
     swinging: () => swungAt >= 0,
+    setLight(level) {
+      paperMat.color.setScalar(level);
+      boardMat.color.set("#cfcabf").multiplyScalar(level);
+      stapleMat.color.set("#c9ccd0").multiplyScalar(level);
+    },
+    setHeat(on) {
+      if (on && !hotPaper) {
+        hotPaper = new THREE.MeshBasicMaterial({ map: pad(), fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        hotPaper.color.setScalar(8);
+      }
+      paper.material = on ? hotPaper! : paperMat;
+      for (const hole of paper.children) hole.visible = !on;
+      if (slab) slab.material = on ? hotPlate : paintMat;
+    },
     setPaper(kind, w, h) {
       if (isSteel(kind)) {
         buildPlate(kind);
         return;
       }
-      const material = paper.material as THREE.MeshBasicMaterial;
-      material.map?.dispose();
-      material.map = paperTexture(kind);
-      material.needsUpdate = true;
+      paperMat.map?.dispose();
+      paperMat.map = paperTexture(kind);
+      paperMat.needsUpdate = true;
       paper.scale.set(w, h, 1);
       backing.scale.set(w + 0.1, h + 0.1, 1);
       // A round face hangs on boards. A sheet is stapled to cardboard.

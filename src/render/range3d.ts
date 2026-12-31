@@ -13,6 +13,8 @@ import { AIM_Y, isSteel } from "./targetStand";
 import type { Position } from "../data/schema";
 import { Hills } from "./hills";
 import { GRADE_GLSL, Post } from "./post";
+import { WEAPON_LIGHT, type NightDevice } from "../data/night";
+import { lampLux, moonLux, rowsShown } from "../game/night";
 import { LAYER, type Sight } from "./plants";
 import { SunShadows } from "./shadows";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
@@ -45,12 +47,13 @@ const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowM
   ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8 },
 };
 
-type TimeOfDay = "morning" | "midday" | "evening";
-const SKIES: Record<TimeOfDay, string> = { morning: "morning_1k", midday: "texas_2k", evening: "evening_1k" };
+type TimeOfDay = "morning" | "midday" | "evening" | "night";
+const SKIES: Record<TimeOfDay, string> = { morning: "morning_1k", midday: "texas_2k", evening: "evening_1k", night: "evening_1k" };
 const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: number; exposure: number }> = {
   morning: { sun: "#ffdcb0", power: 1.7, fill: 0.5, sky: 1, exposure: 0.95 },
   midday: { sun: "#fff1d6", power: 1.95, fill: 0.52, sky: 1.02, exposure: 0.95 },
   evening: { sun: "#ffb070", power: 1.45, fill: 0.34, sky: 0.55, exposure: 0.95 },
+  night: { sun: "#b9c9ee", power: 0.16, fill: 0.03, sky: 0, exposure: 0.95 },
 };
 
 /** Files asked for and files here, over every loader. */
@@ -90,6 +93,31 @@ function readSky(hdr: THREE.DataTexture): SkyInfo {
   };
 }
 
+/** What one lux is worth in the picture. A full moon, a quarter lux, then looks like a full moon. */
+const LUX = 0.4;
+
+function starField(): THREE.Points {
+  const at: number[] = [];
+  const shade: number[] = [];
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1500; i++) {
+    const y = 0.04 + next() * 0.96;
+    const turn = next() * Math.PI * 2;
+    const r = Math.sqrt(1 - y * y);
+    at.push(Math.cos(turn) * r * 5000, y * 5000, Math.sin(turn) * r * 5000);
+    const c = 0.12 + next() ** 6 * 0.9;
+    shade.push(c, c, c * 1.08);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(shade, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false }));
+  stars.frustumCulled = false;
+  stars.visible = false;
+  return stars;
+}
+
 const CALM: WindState = { speedMps: 0, clock: 3 };
 
 /** Height of the scope over the firing point. */
@@ -118,7 +146,9 @@ export interface RangeView {
   scoped?: boolean;
   /** Heat shimmer in the glass, MOA. */
   mirage?: number;
-  timeOfDay?: "morning" | "midday" | "evening";
+  timeOfDay?: TimeOfDay;
+  /** Only at night: lit share of the moon, the lamp on the rifle, and what sits on the rail. */
+  night?: { moon: number; light: boolean; device: NightDevice | null; black: boolean };
   quality?: QualityPreset;
   /** The firing position and the target in use on the open valley. */
   valley?: { stand: Stand["id"]; target: string };
@@ -232,7 +262,10 @@ export class RangeWorld {
     const distChanged = view.distanceM !== this.view.distanceM || view.paperKind !== this.view.paperKind;
     const was = this.view.weather ?? "clear";
     const spotChanged = view.valley?.target !== this.view.valley?.target;
-    const timeChanged = view.timeOfDay !== this.view.timeOfDay;
+    const nightOf = (v: RangeView) => (v.night ? `${v.night.moon}${v.night.light}` : "");
+    const timeChanged = view.timeOfDay !== this.view.timeOfDay || nightOf(view) !== nightOf(this.view);
+    // The lamp is one more light in every shader.
+    if (Boolean(view.night?.light) !== Boolean(this.view.night?.light)) this.built = false;
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
     this.view = view;
     if (qualityChanged) this.applyQuality(view.quality ?? "high");
@@ -657,6 +690,8 @@ export class RangeWorld {
     this.scope.updateProjectionMatrix();
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
     this.scope.position.set(this.view.eyeOffsetM, this.scopeY(), -SCOPE_AHEAD_M);
+    this.lamp.position.set(this.view.eyeOffsetM, this.scopeY() - 0.12, -SCOPE_AHEAD_M);
+    this.lamp.target.position.set(this.view.eyeOffsetM + Math.tan(this.aimYaw) * 50, this.scopeY() + ((this.env?.active.position.y ?? 0) + AIM_Y - this.scopeY()) * (50 / this.flatM), -SCOPE_AHEAD_M - 50);
     // Zero aim is the paper centre. Everything else is where the player points the rifle.
     const paperY = (this.env?.active.position.y ?? 0) + AIM_Y;
     const { valley } = this.view;
@@ -784,10 +819,22 @@ export class RangeWorld {
     this.scope.updateMatrixWorld();
     this.listPlants(LAYER.glass, this.scope, rtSize);
     this.shadows?.fit("glass", this.scope, this.view.distanceM, this.glassPace());
-    this.renderer.setRenderTarget(this.scopeTarget);
-    this.renderer.setScissorTest(false);
-    this.renderer.render(this.scene, this.scope);
-    this.renderer.setRenderTarget(null);
+    const device = this.view.timeOfDay === "night" ? this.view.night?.device ?? null : null;
+    const tick = performance.now();
+    // The sensor has its own frame rate. Between two of its pictures the old one stays.
+    if (!device?.hz || tick - this.sensorAt >= 1000 / device.hz - 1 || !this.sensorAt) {
+      this.sensorAt = tick;
+      const restore = device ? this.throughSensor(device, fog instanceof THREE.Fog ? fog : null) : null;
+      this.renderer.setRenderTarget(this.scopeTarget);
+      this.renderer.setScissorTest(false);
+      this.renderer.render(this.scene, this.scope);
+      this.renderer.setRenderTarget(null);
+      restore?.();
+    }
+    const s = this.sensor;
+    s.uSensor.value = device ? (device.kind === "digital" ? 1 : this.view.night?.black ? 3 : 2) : 0;
+    s.uRows.value = device ? rowsShown(device, this.view.mag) : 1;
+    s.uFrame.value = Math.floor((tick / 1000) * (device?.hz ?? 30)) % 997;
     if (fog instanceof THREE.Fog) {
       fog.near = fogNear;
       fog.far = fogFar;
@@ -804,10 +851,10 @@ export class RangeWorld {
         toneMapped: true,
       });
       material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, this.shimmer);
+        Object.assign(shader.uniforms, this.shimmer, this.sensor);
         // Boiling air bends the picture. Its waves run with the crosswind, which is how a shooter reads them.
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;")
+          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;\nuniform float uSensor;\nuniform float uRows;\nuniform float uFrame;\nfloat grain(vec2 p) { return fract(sin(dot(p + uFrame * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }")
           .replace(
             "#include <map_fragment>",
             `vec2 air = vMapUv * vec2(34.0, 58.0);
@@ -818,10 +865,26 @@ export class RangeWorld {
               sin(air.y - rise + sin(air.x * 0.6)) + 0.5 * sin(air.x * 1.7 + air.y * 0.5),
               0.7 * sin(air.x + sin(air.y * 0.7 - rise))
             );
-            diffuseColor *= texture2D(map, vMapUv + bend * uShimmer);`,
+            vec2 spot = vMapUv + bend * uShimmer;
+            if (uSensor > 0.5) spot = (floor(spot * uRows) + 0.5) / uRows;
+            diffuseColor *= texture2D(map, spot);`,
           )
           .replace("void main() {", `${GRADE_GLSL}\nvoid main() {`)
-          .replace("#include <tonemapping_fragment>", "#include <tonemapping_fragment>\ngl_FragColor.rgb = zbGrade(gl_FragColor.rgb);");
+          .replace("#include <tonemapping_fragment>", "#include <tonemapping_fragment>\nif (uSensor < 0.5) gl_FragColor.rgb = zbGrade(gl_FragColor.rgb);")
+          .replace("#include <dithering_fragment>", `#include <dithering_fragment>
+            if (uSensor > 0.5) {
+              float light = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              float speck = grain(floor(vMapUv * uRows)) - 0.5;
+              float v;
+              if (uSensor < 1.5) v = pow(clamp(light * 1.5, 0.0, 1.0), 0.6) + speck * 0.09;
+              else {
+                // Ground and plants differ by a degree or two. Whatever is warm stands far above them.
+                v = light < 1.0 ? 0.1 + 0.36 * smoothstep(0.0, 0.7, light) : mix(0.5, 1.0, clamp((light - 1.0) / 4.0, 0.0, 1.0));
+                v += speck * 0.035;
+                if (uSensor > 2.5) v = 0.92 - v * 0.9;
+              }
+              gl_FragColor.rgb = clamp(uSensor < 1.5 ? vec3(v * 0.62, v, v * 0.66) : vec3(v), 0.0, 1.0);
+            }`);
       };
       this.scopeDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 80), material);
       this.scopeBlit.add(this.scopeDisc);
@@ -850,6 +913,40 @@ export class RangeWorld {
     this.renderer.clearDepth();
     this.renderer.render(this.scopeBlit, this.scopeBlitCam);
     this.renderer.autoClear = true;
+  }
+
+  private sensorAt = 0;
+  private sensor = { uSensor: { value: 0 }, uRows: { value: 1 }, uFrame: { value: 0 } };
+
+  /** Light the scene the way the sensor sees it, and hand back the way out. */
+  private throughSensor(device: NightDevice, fog: THREE.Fog | null): () => void {
+    const { scene } = this;
+    const was = { fill: scene.environmentIntensity, back: scene.background, fog: fog?.color.clone(), near: fog?.near ?? 0, far: fog?.far ?? 0 };
+    const thermal = device.kind === "thermal";
+    // A clear sky is the coldest thing in a thermal picture.
+    scene.background = new THREE.Color(thermal ? 0 : 0.004);
+    scene.environmentIntensity = thermal ? 0.7 : 0.55;
+    this.stars.visible = false;
+    if (fog) {
+      fog.color.setScalar(thermal ? 0.14 : 0.004);
+      fog.near = thermal ? this.view.distanceM : 0;
+      // The illuminator runs out where the maker says a man is no longer noticed.
+      fog.far = thermal ? 6000 : (device.detectM ?? 500) * 1.15;
+    }
+    if (thermal) this.env?.setHeat(true);
+    else this.env?.setLight(Math.max(0.05, 0.8 * (1 - this.view.distanceM / ((device.detectM ?? 500) * 1.15))));
+    return () => {
+      scene.background = was.back;
+      scene.environmentIntensity = was.fill;
+      this.stars.visible = (this.view.weather ?? "clear") === "clear";
+      if (fog) {
+        fog.color.copy(was.fog!);
+        fog.near = was.near;
+        fog.far = was.far;
+      }
+      if (thermal) this.env?.setHeat(false);
+      this.lightPaper();
+    };
   }
 
   private applyQuality(quality: QualityPreset): void {
@@ -983,7 +1080,8 @@ export class RangeWorld {
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
-    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage);
+    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars);
+    this.roomLights = [hemi, rifleKey, benchFill].map((l) => [l, l.intensity]);
     this.buildShadows();
     this.env?.dispose();
     const quality = this.view.quality ?? "high";
@@ -1045,7 +1143,14 @@ export class RangeWorld {
     const weather = this.view.weather ?? "clear";
     // Cloud and mist take the sun away and spread its light over the whole sky.
     const veil = weather === "fog" ? 0.22 : weather === "rain" ? 0.3 : 1;
-    const power = map.sunIntensity * day.power * veil;
+    const moon = tod === "night" ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
+    const power = map.sunIntensity * day.power * veil * moon;
+    for (const [light, full] of this.roomLights) light.intensity = tod === "night" ? full * 0.05 : full;
+    this.stars.visible = tod === "night" && veil === 1;
+    this.lamp.removeFromParent();
+    this.lamp.target.removeFromParent();
+    if (tod === "night" && this.view.night?.light) this.stage.add(this.lamp, this.lamp.target);
+    this.lightPaper();
     this.fx.light = tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1;
     this.shadows?.setSun(from, color, power);
     if (this.plainSun) {
@@ -1058,7 +1163,7 @@ export class RangeWorld {
       const turn = this.sky.azimuth - side;
       this.scene.backgroundRotation.set(0, turn, 0);
       this.scene.environmentRotation.set(0, turn, 0);
-      this.scene.environmentIntensity = day.fill * (veil < 1 ? 1.35 : 1);
+      this.scene.environmentIntensity = day.fill * (veil < 1 ? 1.35 : 1) * (0.35 + 0.65 * moon);
       this.scene.backgroundIntensity = day.sky * (weather === "rain" ? 0.6 : 1);
       this.scene.backgroundBlurriness = veil < 1 ? 0.55 : 0;
       // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
@@ -1068,12 +1173,29 @@ export class RangeWorld {
         const grey = (this.air.r + this.air.g + this.air.b) / 3 * (weather === "rain" ? 0.62 : 0.86);
         this.air.setRGB(grey * 0.97, grey, grey * 1.04);
       }
-      this.scene.background = veil < 1 ? this.air.clone() : this.photo;
+      if (tod === "night") this.air.setRGB(0.006, 0.009, 0.017).multiplyScalar(0.5 + 2 * moon);
+      this.scene.background = veil < 1 || tod === "night" ? this.air.clone() : this.photo;
       if (this.scene.fog) this.scene.fog.color.copy(this.air);
     }
     this.hills?.setLight(from, color, power, this.air);
     // The far ridges are painted, so mist cannot thicken over them. In closed air they are out of sight.
     if (this.hills) this.hills.group.visible = veil === 1;
+  }
+
+  private roomLights: [THREE.Light, number][] = [];
+  /** Beam of the lamp under the barrel. A lux of it weighs as much as a lux of moon. */
+  private lamp = new THREE.SpotLight("#f2f5ff", WEAPON_LIGHT.candela * LUX, 0, 0.13, 1, 2);
+  private stars = starField();
+
+  /** Paper is drawn without lights. At night it gets the moon and, in the beam, the lamp. */
+  private lightPaper(): void {
+    const { night, timeOfDay, distanceM } = this.view;
+    if (timeOfDay !== "night") {
+      this.env?.setLight(1);
+      return;
+    }
+    const lux = moonLux(night?.moon ?? 1) + (night?.light ? lampLux(WEAPON_LIGHT.candela, distanceM) : 0);
+    this.env?.setLight(Math.min(1, 0.004 + lux * LUX));
   }
 
   private rifleFailed = false;

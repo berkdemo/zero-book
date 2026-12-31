@@ -17,7 +17,7 @@ export function loadState(): SavedState {
       markers: { ...freshState().markers, ...parsed.markers },
       groupSize: parsed.groupSize === 2 || parsed.groupSize === 3 ? parsed.groupSize : 5,
       loadout: migrateLoadout(parsed.loadout),
-      timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" ? parsed.timeOfDay : "midday",
+      timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" || parsed.timeOfDay === "night" ? parsed.timeOfDay : "midday",
       instrumentTier: parsed.instrumentTier === "cheap" ? "cheap" : "good",
       // Saves from before lane targets carry the old defaults: the grid paper and a talking coach.
       targetId: parsed.laneTargets ? parsed.targetId : "mishen4",
@@ -97,6 +97,7 @@ export function freshState(): SavedState {
     groupSize: 5,
     loadout: defaultLoadout(),
     timeOfDay: "midday",
+    night: { device: "stellar-sq50", palette: "white", light: false, moon: "today" },
     instrumentTier: "good",
     earPro: "electronic",
     volume: 0.8,
