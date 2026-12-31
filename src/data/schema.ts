@@ -1,5 +1,6 @@
 import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
+import type { GearChange, GearMark, Kit, OwnPart } from "../game/kits";
 import type { PracticeSkill, RealSession } from "../game/practice";
 import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
@@ -27,6 +28,8 @@ export interface SourceNote {
 
 export interface AmmoSpec {
   id: string;
+  /** Described by the player. */
+  own?: true;
   name: string;
   caliber: string;
   bulletWeightGr: number;
@@ -269,6 +272,11 @@ export interface SavedState {
   /** Sounds that carry a message are also written on the screen. */
   captions: boolean;
   /** What the progress page is drawn from. */
+  /** Kits saved by name, parts the player described, marks on parts, and what was swapped when. */
+  kits: Kit[];
+  ownParts: OwnPart[];
+  gearMarks: Record<string, GearMark>;
+  gearLog: GearChange[];
   growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] } };
   powderTempC: number;
   lotDeltaMps: number;

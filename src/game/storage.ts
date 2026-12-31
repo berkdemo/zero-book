@@ -1,3 +1,4 @@
+import { readOwn, shelve } from "./kits";
 import { FULL_LEVELS } from "./audio";
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
 import { desktop } from "../desktop";
@@ -26,9 +27,12 @@ export function loadState(): SavedState {
     if (!raw) return freshState();
     const parsed = JSON.parse(raw) as SavedState;
     if (parsed.version !== 2 || !parsed.profile) return setAside(raw);
+    const ownParts = (Array.isArray(parsed.ownParts) ? parsed.ownParts : []).map(readOwn).filter((p) => p !== null);
+    shelve(ownParts);
     return {
       ...freshState(),
       ...parsed,
+      ownParts,
       mapId: parsed.mapId === "texas" || parsed.mapId === "valley" ? parsed.mapId : "club",
       markers: { ...freshState().markers, ...parsed.markers },
       levels: { ...FULL_LEVELS, ...parsed.levels },
@@ -148,6 +152,10 @@ export function freshState(): SavedState {
     newsSeen: 0,
     locale: null,
     captions: false,
+    kits: [],
+    ownParts: [],
+    gearMarks: {},
+    gearLog: [],
     growth: { groups: [], daily: {}, windBest: null, skill: null, cleanKills: 0, roundsToZero: null },
     keys: {},
     air: {},

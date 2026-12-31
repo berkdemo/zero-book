@@ -9,6 +9,8 @@ import type { AngularUnit, FocalPlane, RifleProfile } from "./schema";
 
 export interface GearRifle {
   id: string;
+  /** Described by the player, not from the catalogue. */
+  own?: true;
   brand: string;
   name: string;
   caliber: string;
@@ -33,6 +35,7 @@ export interface GearRifle {
 
 export interface GearScope {
   id: string;
+  own?: true;
   brand: string;
   name: string;
   magMin: number;
@@ -300,7 +303,7 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
   return {
     ...handling,
     id: rifle.id,
-    name: `${rifle.brand} ${rifle.name}`,
+    name: `${rifle.brand} ${rifle.name}`.trim(),
     caliber: rifle.caliber,
     ammoId: ammo.id,
     bulletWeightGr: ammo.bulletWeightGr,
@@ -308,10 +311,11 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
     muzzleVelocityMps: (chrono ?? box) + (can?.velocityDeltaMps ?? 0),
     bc: load.ownBc ?? ammo.bc,
     dragModel: ammo.dragModel,
-    sightHeightIn: mount.sightHeightIn,
+    // Whoever describes a rifle by hand has measured the sight on it.
+    sightHeightIn: rifle.own ? rifle.sightHeightIn : mount.sightHeightIn,
     twistIn: rifle.twistIn,
     barrelIn: rifle.barrelIn,
-    scopeName: `${scope.brand} ${scope.name}${load.reticle ? ` · ${load.reticle}` : ""}`,
+    scopeName: `${scope.brand} ${scope.name}${load.reticle ? ` · ${load.reticle}` : ""}`.trim(),
     magMin: scope.magMin,
     magMax: scope.magMax,
     unit: scope.unit,

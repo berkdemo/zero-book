@@ -57,3 +57,8 @@
 
 - **Real shooting stays apart** from the game's numbers: its own list, totals and mean.
 - **The day's plan starts with the worst measured skill**, then what was never tried. Under three groups a skill counts as not measured.
+
+## Kits
+
+- **A part the player describes sits on the same shelves** as the catalogue (`shelve`), so solver, fit checks and comparison need no second path. It carries `own` and is never called sourced.
+- **An unknown part in a code is an error**, not replaced by a default. A kit that silently changed would give wrong drops.

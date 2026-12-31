@@ -90,6 +90,8 @@ import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
+import { changes } from "./game/kits";
+import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
 import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playSample, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
@@ -3962,7 +3964,7 @@ function riflePage(): HTMLElement {
       : "Real brands and published figures. A line marked approximate was not on the manufacturer page. Review trademark licensing before a US commercial launch.";
   const form = el("form", "card grid");
   const categories = ["all", ...new Set(GEAR.rifles.map((r) => r.category ?? "carbine"))];
-  const shown = filterGear(gearFilter, state.loadout);
+  const shown = filterGear(gearFilter, state.loadout, state.gearMarks);
   const choices = filterChoices(lang());
   const filters = el("fieldset", "gear-filters");
   filters.append(el("legend", ""));
@@ -3981,16 +3983,43 @@ function riflePage(): HTMLElement {
     gearSelect(lang() === "tr" ? "Kalibre" : "Calibre", "caliber", choices.calibers, gearFilter.caliber),
     gearSelect(lang() === "tr" ? "Marka" : "Brand", "brand", choices.brands, gearFilter.brand),
     gearSelect(lang() === "tr" ? "En çok fiyat" : "Highest price", "maxUsd", choices.prices, String(gearFilter.maxUsd)),
+    gearSelect(word("Dürbün artısı", "Scope reticle"), "plane", [["all", word("Hepsi", "All")], ["SFP", "SFP"], ["FFP", "FFP"]], gearFilter.plane),
+    gearSelect(word("Dürbün birimi", "Scope unit"), "unit", [["all", word("Hepsi", "All")], ["MOA", "MOA"], ["MRAD", "MRAD"]], gearFilter.unit),
+    gearSelect(word("Sırala", "Sort by"), "sort", [["none", word("Katalog sırası", "Catalogue order")], ["name", word("Ad", "Name")], ["weight", word("Ağırlık", "Weight")], ["price", word("Fiyat", "Price")], ["size", word("Namlu, büyütme, boy", "Barrel, power, length")]], gearFilter.sort),
+    gearSelect(word("İşaretlerim", "My marks"), "marked", [["all", word("Hepsi", "All")], ["fav", word("Sık kullandıklarım", "Favourites")], ["have", word("Bende olanlar", "Owned")]], gearFilter.marked),
     labeled(lang() === "tr" ? "Yalnız kalibreye uyan susturucular" : "Only suppressors for this calibre", only),
   );
+  const search = document.createElement("input");
+  Object.assign(search, { type: "search", value: gearFilter.query, autocomplete: "off", placeholder: word("Marka, model ya da kalibre", "Maker, model or calibre") });
+  const found = el("p", "muted gear-found");
+  found.setAttribute("role", "status");
+  const count = (s: typeof shown) => {
+    found.textContent = word(`${s.rifles.length} tüfek, ${s.scopes.length} dürbün, ${s.cans.length} susturucu`, `${s.rifles.length} rifles, ${s.scopes.length} scopes, ${s.cans.length} suppressors`);
+  };
+  count(shown);
+  // The lists follow the typing. The page is not drawn again, so the cursor stays where it is.
+  search.addEventListener("input", () => {
+    gearFilter = { ...gearFilter, query: search.value };
+    const now = filterGear(gearFilter, state.loadout, state.gearMarks);
+    count(now);
+    for (const [name, rows, id] of [["rifle", now.rifles, state.loadout.rifleId], ["scope", now.scopes, state.loadout.scopeId], ["can", now.cans, state.loadout.suppressorId ?? ""]] as const) {
+      const select = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+      const none = name === "can" ? [new Option(word("Yok", "None"), "", false, id === "")] : [];
+      select.replaceChildren(...none, ...rows.map((r) => new Option(gearLabel(r), r.id, false, r.id === id)));
+    }
+  });
+  const searchField = labeled(word("Ara", "Search"), search);
+  searchField.classList.add("gear-search");
+  filters.querySelector("legend")!.after(searchField);
+  filters.append(found);
   form.append(
     filters,
-    gearSelect(lang() === "tr" ? "Tüfek" : "Rifle", "rifle", shown.rifles.map((r) => [r.id, `${r.brand} ${r.name}`]), state.loadout.rifleId),
-    gearSelect(lang() === "tr" ? "Dürbün" : "Scope", "scope", shown.scopes.map((s) => [s.id, `${s.brand} ${s.name}`]), state.loadout.scopeId),
+    gearSelect(lang() === "tr" ? "Tüfek" : "Rifle", "rifle", shown.rifles.map((r) => [r.id, gearLabel(r)]), state.loadout.rifleId),
+    gearSelect(lang() === "tr" ? "Dürbün" : "Scope", "scope", shown.scopes.map((s) => [s.id, gearLabel(s)]), state.loadout.scopeId),
     gearSelect(
       lang() === "tr" ? "Susturucu" : "Suppressor",
       "can",
-      [["", lang() === "tr" ? "Yok" : "None"], ...shown.cans.map((s) => [s.id, `${s.brand} ${s.name}`] as [string, string])],
+      [["", lang() === "tr" ? "Yok" : "None"], ...shown.cans.map((s) => [s.id, gearLabel(s)] as [string, string])],
       state.loadout.suppressorId ?? "",
     ),
     gearSelect(
@@ -4158,9 +4187,12 @@ function riflePage(): HTMLElement {
         ? `Yeni parti, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
         : `New lot, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
   lot.append(lotNote);
-  page.append(fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
+  const kits: KitHost = { state, lang, persist, render, apply: (load) => applyLoadout(load, true) };
+  page.append(kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
   return page;
 }
+
+const gearLabel = (r: { id: string; brand: string; name: string }): string => `${state.gearMarks[r.id]?.fav ? "★ " : ""}${r.brand} ${r.name}`.trim();
 
 function categoryLabel(id: string): string {
   const tr: Record<string, string> = {
@@ -4173,6 +4205,7 @@ function categoryLabel(id: string): string {
     magnum: "Magnum",
     extreme: "Uzak",
     rimfire: "Kenar ateşlemeli",
+    own: "Benim girdiklerim",
   };
   const en: Record<string, string> = {
     all: "All",
@@ -4184,6 +4217,7 @@ function categoryLabel(id: string): string {
     magnum: "Magnum",
     extreme: "Long range",
     rimfire: "Rimfire",
+    own: "My own",
   };
   return (lang() === "tr" ? tr : en)[id] ?? id;
 }
@@ -4297,6 +4331,7 @@ function applyLoadout(next: GearLoadout, clearZero: boolean): void {
   const was = state.loadout;
   if (rifle.zeroDistanceM) state.zeros[zeroKey(was)] = { zeroM: rifle.zeroDistanceM, air: state.zeroAir };
   state.mags[was.scopeId] = rifle.mag;
+  state.gearLog = [...state.gearLog, ...changes(was, next, new Date().toISOString().slice(0, 10))].slice(-100);
   state.loadout = next;
   rifle.profile = profileFromLoadout(next);
   rifle.mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, state.mags[next.scopeId] ?? rifle.mag));

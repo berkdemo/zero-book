@@ -8,6 +8,7 @@
     "page": "npm run build && node scripts/build-page.mjs",
     "build:mac": "node scripts/build-mac.mjs",
     "export:unreal": "node scripts/export-unreal.mjs",
+    "gear:report": "node scripts/gear-report.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173",
     "build": "tsc --noEmit && tsc -p server && vite build",
     "build:server": "vite build --ssr server/main.ts --outDir server/dist --emptyOutDir",

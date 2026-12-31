@@ -3078,3 +3078,92 @@ input[type="range"] {
 .growth .sheet-table td:first-child {
   text-align: left;
 }
+
+.gear-search {
+  grid-column: 1 / -1;
+}
+
+.gear-found {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.kit-list,
+.kit-log {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.kit-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--glass-edge);
+}
+
+.kit-list input {
+  width: min(340px, 100%);
+  font-weight: 700;
+}
+
+.kit-card td.differs {
+  font-weight: 700;
+}
+
+.kit-code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.kit-card summary,
+.own-card summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.kit-card textarea {
+  width: 100%;
+}
+
+.own-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.own-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+.own-form .fault {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.own-form input[aria-invalid="true"] {
+  outline: 2px solid #c8402f;
+}
+
+.marks-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) auto auto minmax(160px, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+@media (max-width: 700px) {
+  .marks-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .marks-row strong,
+  .marks-row > input {
+    grid-column: 1 / -1;
+  }
+}

@@ -3,6 +3,7 @@ import { AMMO_CATALOG } from "./data/defaults";
 import { fits } from "./data/compat";
 import { GEAR, GEAR_SOURCES, laserOffsetMoa, mountedSuppressor, profileFromLoadout, reachM, type GearLoadout, type GearRifle, type GearScope, type GearSuppressor } from "./data/gear";
 import type { AmmoSpec, RifleProfile } from "./data/schema";
+import type { GearMark } from "./game/kits";
 import { blastDb } from "./game/handling";
 import { clickSizeM } from "./ballistics/units";
 
@@ -16,30 +17,57 @@ export interface GearFilter {
   /** Highest known price, USD. 0: no limit, and parts without a price stay in the list. */
   maxUsd: number;
   fitsOnly: boolean;
+  /** Maker, model or calibre. Every word must be found. */
+  query: string;
+  plane: "all" | "FFP" | "SFP";
+  unit: "all" | "MOA" | "MRAD";
+  sort: "none" | "name" | "weight" | "price" | "size";
+  marked: "all" | "fav" | "have";
 }
 
-export const freshFilter = (): GearFilter => ({ category: "all", caliber: "all", brand: "all", maxUsd: 0, fitsOnly: false });
+const plain = (s: string) => s.toLowerCase().replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Typed words against a name, without regard to case or accents. */
+export const matches = (query: string, ...where: string[]): boolean => {
+  const hay = plain(where.join(" "));
+  return plain(query).split(/\s+/).every((word) => hay.includes(word));
+};
+type Sortable = { brand: string; name: string; priceUsd?: number; weightLb?: number; weightOz?: number; weightG?: number; barrelIn?: number; magMax?: number; lengthCm?: number };
+/** Rows without the figure go last. */
+function sorted<T extends object>(rows: T[], by: GearFilter["sort"]): T[] {
+  if (by === "none") return rows;
+  const value = (row: T): number => {
+    const r = row as Sortable;
+    return (by === "price" ? r.priceUsd : by === "weight" ? (r.weightLb ?? r.weightOz ?? r.weightG) : (r.barrelIn ?? r.magMax ?? r.lengthCm)) ?? Infinity;
+  };
+  const name = (row: T) => `${(row as Sortable).brand} ${(row as Sortable).name}`;
+  return [...rows].sort((a, b) => (by === "name" ? 0 : value(a) === value(b) ? 0 : value(a) - value(b)) || name(a).localeCompare(name(b)));
+}
+
+export const freshFilter = (): GearFilter => ({ category: "all", caliber: "all", brand: "all", maxUsd: 0, fitsOnly: false, query: "", plane: "all", unit: "all", sort: "none", marked: "all" });
 
 const affordable = (usd: number | undefined, max: number) => !max || (usd !== undefined && usd <= max);
 /** A brand that makes no scopes must not empty the scope list. */
 const byBrand = <T extends { brand: string }>(rows: T[], brand: string) => (brand !== "all" && rows.some((r) => r.brand === brand) ? rows.filter((r) => r.brand === brand) : rows);
 
 /** What the lists show. The part in use always stays, so a filter never changes the kit. */
-export function filterGear(f: GearFilter, load: GearLoadout): { rifles: GearRifle[]; scopes: GearScope[]; cans: GearSuppressor[] } {
+export function filterGear(f: GearFilter, load: GearLoadout, marks: Record<string, GearMark> = {}): { rifles: GearRifle[]; scopes: GearScope[]; cans: GearSuppressor[] } {
   const rifle = GEAR.rifles.find((r) => r.id === load.rifleId);
-  const keep = <T extends { id: string }>(all: T[], left: T[], id: string | null) => all.filter((row) => row.id === id || left.includes(row));
+  const keep = <T extends { id: string }>(all: T[], left: T[], id: string | null) => {
+    const fits = left.filter((row) => f.marked === "all" || marks[row.id]?.[f.marked]);
+    return sorted(all.filter((row) => row.id === id || fits.includes(row)), f.sort);
+  };
   const rifles = byBrand(
-    GEAR.rifles.filter((r) => (f.category === "all" || (r.category ?? "carbine") === f.category) && (f.caliber === "all" || r.caliber === f.caliber) && affordable(r.priceUsd, f.maxUsd)),
+    GEAR.rifles.filter((r) => (f.category === "all" || (r.category ?? "carbine") === f.category) && (f.caliber === "all" || r.caliber === f.caliber) && affordable(r.priceUsd, f.maxUsd) && matches(f.query, r.brand, r.name, r.caliber)),
     f.brand,
   );
-  const scopes = byBrand(GEAR.scopes.filter((s) => affordable(s.priceUsd, f.maxUsd)), f.brand);
-  const cans = byBrand(GEAR.suppressors.filter((s) => affordable(s.priceUsd, f.maxUsd) && (!f.fitsOnly || !rifle || s.calibers?.includes(rifle.caliber))), f.brand);
+  const scopes = byBrand(GEAR.scopes.filter((s) => affordable(s.priceUsd, f.maxUsd) && (f.plane === "all" || s.focalPlane === f.plane) && (f.unit === "all" || s.unit === f.unit) && matches(f.query, s.brand, s.name)), f.brand);
+  const cans = byBrand(GEAR.suppressors.filter((s) => affordable(s.priceUsd, f.maxUsd) && (!f.fitsOnly || !rifle || s.calibers?.includes(rifle.caliber)) && matches(f.query, s.brand, s.name, ...(s.calibers ?? []))), f.brand);
   return { rifles: keep(GEAR.rifles, rifles, load.rifleId), scopes: keep(GEAR.scopes, scopes, load.scopeId), cans: keep(GEAR.suppressors, cans, load.suppressorId) };
 }
 
 export function filterChoices(lang: Lang): { calibers: [string, string][]; brands: [string, string][]; prices: [string, string][] } {
   const all = lang === "tr" ? "Hepsi" : "All";
-  const brands = [...new Set([...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors].map((r) => r.brand))].sort((a, b) => a.localeCompare(b));
+  const brands = [...new Set([...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors].map((r) => r.brand))].filter(Boolean).sort((a, b) => a.localeCompare(b));
   return {
     calibers: [["all", all], ...[...new Set(GEAR.rifles.map((r) => r.caliber))].map((c): [string, string] => [c, c])],
     brands: [["all", all], ...brands.map((b): [string, string] => [b, b])],
@@ -169,6 +197,10 @@ function sourceLine(id: string, unverified: string[] | undefined, lang: Lang): H
   const line = p("", "gear-source");
   const src = GEAR_SOURCES[id];
   const tr = lang === "tr";
+  if (id.startsWith("own-")) {
+    line.textContent = tr ? "Senin girdiğin değerler" : "Figures you entered";
+    return line;
+  }
   const what = {
     maker: tr ? "Kaynak: üretici sayfası" : "Source: maker's page",
     site: tr ? "Kaynak: üreticinin sitesi" : "Source: maker's site",

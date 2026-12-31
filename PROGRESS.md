@@ -299,3 +299,23 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1090, 1120, 1154 | not done on purpose | No points for time or rounds, no reminders, nothing sold. |
 | 1094, 1098–1100, 1106, 1108, 1111 | partly there, not rechecked against the wording | |
 | the rest | not marked yet | |
+
+### Phase 11
+
+| Tasks | State | Note |
+|---|---|---|
+| 826, 827, 841, 848, 850 | done | `gear.json`, `gear-sources.json`; 37 scopes, 14 suppressors, 13 supports. |
+| 829–838 | part | `docs/gear-report.md` counts every class. No class has fifteen rifles; 60 rifles with sources in all. |
+| 839, 843, 846, 849, 851 | done | The owner's kit, held by tests. |
+| 863, 864 | done | Weight, length, power, velocity and drop at 100, 300 and 600 m; a saved kit next to it with differences in bold. |
+| 865–868 | done | Search as you type, focal plane, unit, order, favourites. |
+| 869 | done | Save, rename, duplicate, delete, undo. |
+| 870–873 | done | Own rifle, load and scope, limits shown, comma accepted. |
+| 874 | done | Every kit keeps its own zero. |
+| 875, 892, 893 | done | File and code, shown before anything is saved. |
+| 881–884, 887, 898–900 | done | `src/data/audit.test.ts`. |
+| 891, 896, 897 | done | What was swapped when, "I own it", a note on each part. |
+| 844 | part | Factory loads: fewer than forty. |
+| 853–855, 890 | not done | No published figures that would change a shot in the game yet. |
+| 856, 895 | not done | 3D rack and scale comparison: Unreal. |
+| the rest | not marked yet | |

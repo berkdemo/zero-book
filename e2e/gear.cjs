@@ -7,13 +7,13 @@ run(async () => {
   const count = () => rifles.locator("option").count();
   check("fifty rifles or more", (await count()) >= 50, await count());
   if (OUT) await page.screenshot({ path: `${OUT}/gear.png`, fullPage: true });
-  await page.locator('select[name="caliber"]').selectOption(".338 Lapua");
+  await page.locator('.gear-filters select[name="caliber"]').selectOption(".338 Lapua");
   const few = await count();
   check("the calibre filter narrows the list and keeps the rifle in use", few > 1 && few < 15 && (await rifles.inputValue()) === "saint-223", few);
   check("the owner's kit fits", (await page.locator(".gear-fit li.no").count()) === 0);
   await rifles.selectOption("ai-axmc").catch(() => check("AXMC is in the list", false));
   check("a .223 can on a .338 is refused", /Uymaz/.test(await page.locator(".gear-fit").innerText()), await page.locator(".gear-fit").innerText());
-  await page.locator('select[name="caliber"]').selectOption("all");
+  await page.locator('.gear-filters select[name="caliber"]').selectOption("all");
   await page.locator('select[name="scope"]').selectOption({ label: await page.locator('select[name="scope"] option', { hasText: "Razor" }).first().innerText() });
   check("a published reticle switches on", (await page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).reticleStyle)) === "factory");
   if (OUT) await page.screenshot({ path: `${OUT}/gear2.png`, fullPage: true });
