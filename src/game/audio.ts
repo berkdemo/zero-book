@@ -488,6 +488,24 @@ export function playClick(clicks = 1): void {
   if (navigator.vibrate) navigator.vibrate(8);
 }
 
+/** The shot timer. */
+export function playSignal(): void {
+  const a = audio();
+  if (!a) return;
+  const { ac } = a;
+  const tone = ac.createOscillator();
+  tone.type = "square";
+  tone.frequency.value = 2600;
+  const gain = ac.createGain();
+  const at = ac.currentTime;
+  gain.gain.setValueAtTime(0.07 * scene.volume, at);
+  gain.gain.setValueAtTime(0.07 * scene.volume, at + 0.28);
+  gain.gain.linearRampToValueAtTime(0, at + 0.3);
+  tone.connect(gain).connect(ac.destination);
+  tone.start(at);
+  tone.stop(at + 0.3);
+}
+
 /** Hammer on an empty chamber. */
 export function playDryFire(): void {
   tick(1250, 0.045, 0.5, 0.05);

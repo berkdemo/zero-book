@@ -2,6 +2,8 @@ import type { Atmosphere } from "../ballistics/atmosphere";
 import type { BatterySaver } from "../game/pace";
 import type { KeyMap } from "../game/controls";
 import type { AirChoice } from "../game/instruments";
+import type { StageResult } from "../game/stageRun";
+import type { StageSpec } from "./stages";
 import type { TargetId } from "./targets";
 /**
  * Equipment schema. MVP ships one editable profile; later catalogues
@@ -130,6 +132,16 @@ export interface LastRange {
   windClock: number;
 }
 
+/** A range built in the editor or received as a link. */
+export interface OwnRange {
+  spec: StageSpec;
+  /** How many voted, and the sum of their marks from 1 to 5. */
+  votes: [count: number, sum: number];
+  mine: boolean;
+  /** This player's own mark. */
+  rated?: number;
+}
+
 export interface SavedState {
   version: 2;
   language: Language;
@@ -155,6 +167,9 @@ export interface SavedState {
   /** Firing position and target last used in the open valley. */
   valley: { stand: "hut" | "ridge" | "rock" | "grass"; target: string } | null;
   weather: "clear" | "fog" | "rain";
+  /** Best attempt at each stage. */
+  stageBest: Record<string, StageResult>;
+  ranges: OwnRange[];
   /** Range markers over the targets of the valley. Until a style is chosen they show with the coach and stay off without. */
   markers: { style: "diamond" | "outline" | "off" | null; light: number };
   groupSize: 2 | 3 | 5;

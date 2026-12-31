@@ -1,4 +1,4 @@
-import type { TargetId } from "../data/targets";
+import { targetById, type TargetId } from "../data/targets";
 import * as THREE from "three";
 
 function canvasTexture(
@@ -422,7 +422,7 @@ export function cardboardTexture(): THREE.CanvasTexture {
 /** The face as a canvas. `used` adds a few old holes, for the neighbours' stands. */
 export function paperCanvas(kind: PaperKind, used = false): HTMLCanvasElement {
   const sheet = kind === "mishen4";
-  const s = kind === "bull" ? 1024 : 512;
+  const s = kind === "bull" || kind === "mr1fc" || kind === "lrfc" ? 1024 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = sheet ? Math.round(0.42 * SHEET_PX) : s;
   canvas.height = sheet ? Math.round(0.594 * SHEET_PX) : s;
@@ -453,6 +453,23 @@ function drawPaper(ctx: CanvasRenderingContext2D, s: number, kind: PaperKind): v
     drawBull(ctx, s);
     return;
   }
+  if (kind === "mr1fc" || kind === "lrfc") {
+    const face = targetById(kind);
+    const black = face.rings.filter((r) => r.diameterM < face.blackM!);
+    ctx.fillStyle = "#efe6cf";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#1c1914";
+    ctx.beginPath();
+    ctx.arc(s / 2, s / 2, (face.blackM! / 2 / face.widthM) * s, 0, Math.PI * 2);
+    ctx.fill();
+    drawRings(ctx, s, face.widthM, black, "#f3efe4");
+    drawRings(ctx, s, face.widthM, face.rings.filter((r) => !black.includes(r)), "#1c1914");
+    ctx.strokeStyle = "#f3efe4";
+    ctx.beginPath();
+    ctx.arc(s / 2, s / 2, (face.xRingM! / 2 / face.widthM) * s, 0, Math.PI * 2);
+    ctx.stroke();
+    return;
+  }
   if (kind === "issf50" || kind === "nraSr1") {
     ctx.fillStyle = "#f3efe4";
     ctx.fillRect(0, 0, s, s);
@@ -476,7 +493,7 @@ function drawPaper(ctx: CanvasRenderingContext2D, s: number, kind: PaperKind): v
     ctx.strokeStyle = "#f3efe4";
     return;
   }
-  if (kind === "steel") {
+  if (targetById(kind).kind === "steel") {
     const g = ctx.createRadialGradient(s * 0.4, s * 0.35, 10, s * 0.5, s * 0.5, s * 0.5);
     g.addColorStop(0, "#d8d2c4");
     g.addColorStop(0.55, "#8d8680");

@@ -69,4 +69,12 @@ CI Mac (Apple Silicon, virtual, 60 Hz): 79.9 ms a picture before, 11.0 ms now; 6
 
 The 3D rifle on the bench and on the gear page is always the Saint-style carbine, whatever rifle is chosen.
 
-Open: F1–F12, P1–P8.
+### 0.7 Feature pack and pistols
+
+| Task | State | Note |
+|---|---|---|
+| F2 | done | Stage "Hocamın sıfırı": cap reads 0, dust above or below the paper, count from the stop, name the fault, three shots to prove it. |
+| F5 | done | PRS barricade, big and small, four distances; F-Class 600 and 1000 yd (MR-1FC, LR-FC rings); benchrest five groups of five; rimfire PRS. Each card says what is from a rule book and what is ours. No official F-Class time limit found, so 20 minutes is ours. |
+| F7 | done | Editor for targets, distances, ground, hour, weather, wind and rules. Shared as a link, or as a code from the app. The rating travels with the link because there is no server. |
+
+Open: F1, F3, F4, F6, F8–F12, P1–P8.

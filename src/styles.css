@@ -2352,3 +2352,132 @@ body.loading .compass {
 .gear-fit li.ok strong {
   color: #a9d18e;
 }
+
+/* Stages */
+.stage-section {
+  margin-top: var(--space-5);
+}
+.stage-section > .row {
+  margin-top: var(--space-3);
+}
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-3);
+}
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--paper-2);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border-color: var(--glass-edge);
+  color: var(--hud-ink);
+}
+.stage-card h3,
+.stage-card p {
+  margin: 0;
+}
+.stage-card .row {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+.stage-best {
+  font-weight: 600;
+}
+.stage-share input {
+  width: 100%;
+}
+.stage-rate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-rate .btn {
+  min-width: 40px;
+  padding: 0;
+}
+.stage-editor {
+  max-width: 860px;
+}
+.stage-part {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 2fr) minmax(0, 1fr) 80px 44px;
+  gap: var(--space-2);
+  align-items: end;
+  margin-bottom: var(--space-3);
+}
+.stage-part select,
+.stage-part input {
+  width: 100%;
+}
+.stage-part .btn {
+  padding: 0;
+}
+@media (max-width: 640px) {
+  .stage-part {
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--paper-2);
+  }
+}
+body[data-area="range"] .stage-panel p {
+  margin: 0 0 6px;
+}
+.stage-panel .stage-clock {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.stage-panel .stage-clock.low {
+  color: #ffb27a;
+}
+.stage-panel .stage-score {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.stage-panel .stage-call {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.stage-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stage-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 8px;
+  padding: 5px 0 5px 8px;
+  border-left: 3px solid transparent;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.stage-list li.now {
+  border-left-color: var(--accent);
+  background: rgba(255, 255, 255, 0.07);
+}
+.stage-list li.done {
+  color: var(--hud-soft);
+}
+.stage-list em {
+  font-style: normal;
+}
+.stage-list small {
+  grid-column: 1 / -1;
+}
+.stage-turns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 8px 0;
+}
+.stage-turns .btn,
+.stage-panel .quiz .btn {
+  padding: 4px 8px;
+  font-size: 0.86rem;
+}

@@ -1,4 +1,4 @@
-export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1" | "bull" | "ipscSteel" | "gong60" | "plate100" | "plate200";
+export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1" | "bull" | "ipscSteel" | "gong60" | "plate100" | "plate200" | "disc1" | "disc1h" | "disc2" | "disc3" | "disc6" | "disc8" | "disc10" | "mr1fc" | "lrfc";
 
 export interface RingSpec {
   value: number;
@@ -16,6 +16,12 @@ export interface TargetPaper {
   kind: "paper" | "silhouette" | "steel";
   /** Highest score first. Empty when the face is not a ring target. */
   rings: RingSpec[];
+  /** A round plate or board. Its corners are air. */
+  round?: boolean;
+  /** Diameter of the X ring, metres. It breaks ties. */
+  xRingM?: number;
+  /** Diameter of the black, metres. */
+  blackM?: number;
   /** Intended distance, metres. Scoring still works at other lanes. */
   faceDistanceM: number | null;
 }
@@ -41,6 +47,20 @@ const ISSF50_RINGS: RingSpec[] = ISSF50_MM.map((mm, i) => ({ value: 10 - i, diam
 const SR1_IN = [3.35, 6.35, 9.35, 12.35, 15.35, 18.35];
 const NRA_SR1_RINGS: RingSpec[] = SR1_IN.map((inches, i) => ({ value: 10 - i, diameterM: inches * 0.0254 }));
 
+const ringsIn = (inches: number[]): RingSpec[] => inches.map((d, i) => ({ value: 10 - i, diameterM: d * 0.0254 }));
+
+/** Round match plates, named by their size in inches as the rule books do. */
+function disc(id: TargetId, inches: number): TargetPaper {
+  const m = inches * 0.0254;
+  const cm = String(Math.round(m * 1000) / 10);
+  return { id, name: { tr: `Çelik daire, ${cm.replace(".", ",")} cm (${String(inches).replace(".", ",")} in)`, en: `Steel circle, ${inches} in` }, widthM: m, heightM: m, gridM: null, kind: "steel", round: true, rings: [], faceDistanceM: null };
+}
+
+/** F-Class centres pasted on the old high power sheets. Ring diameters in inches from NRA High Power Rules 4.6 and 4.7. */
+function fclass(id: TargetId, tr: string, en: string, inches: number[], xIn: number, blackIn: number, faceDistanceM: number): TargetPaper {
+  return { id, name: { tr, en }, widthM: 72 * 0.0254, heightM: 72 * 0.0254, gridM: null, kind: "paper", rings: ringsIn(inches), xRingM: xIn * 0.0254, blackM: blackIn * 0.0254, faceDistanceM };
+}
+
 /** Faces used on the bench. Ring sizes are the published diameters. */
 export const TARGETS: TargetPaper[] = [
   {
@@ -55,6 +75,7 @@ export const TARGETS: TargetPaper[] = [
   },
   {
     id: "bull",
+    round: true,
     name: { tr: "Yuvarlak hedef, 50 cm", en: "Round bullseye, 50 cm" },
     widthM: 0.5,
     heightM: 0.5,
@@ -135,6 +156,7 @@ export const TARGETS: TargetPaper[] = [
   },
   {
     id: "steel",
+    round: true,
     name: { tr: "Çelik gong, 32 cm", en: "Steel gong, 32 cm" },
     widthM: 0.32,
     heightM: 0.32,
@@ -145,6 +167,7 @@ export const TARGETS: TargetPaper[] = [
   },
   {
     id: "gong60",
+    round: true,
     name: { tr: "Çelik gong, 60 cm", en: "Steel gong, 60 cm" },
     widthM: 0.6,
     heightM: 0.6,
@@ -173,6 +196,15 @@ export const TARGETS: TargetPaper[] = [
     rings: [],
     faceDistanceM: null,
   },
+  disc("disc1", 1),
+  disc("disc1h", 1.5),
+  disc("disc2", 2),
+  disc("disc3", 3),
+  disc("disc6", 6),
+  disc("disc8", 8),
+  disc("disc10", 10),
+  fclass("mr1fc", "F-Class, 600 yarda (MR-1FC)", "F-Class, 600 yards (MR-1FC)", [6, 12, 18, 24, 36, 48], 3, 36, 548.64),
+  fclass("lrfc", "F-Class, 1000 yarda (LR-FC)", "F-Class, 1000 yards (LR-FC)", [10, 20, 30, 44, 60], 5, 44, 914.4),
 ];
 
 export function targetById(id: TargetId): TargetPaper {
@@ -181,7 +213,7 @@ export function targetById(id: TargetId): TargetPaper {
 
 /** True when the bullet centre meets the face itself. */
 export function onFace(target: TargetPaper, xM: number, yM: number): boolean {
-  if (target.id === "steel" || target.id === "gong60" || target.id === "bull") return Math.hypot(xM, yM) <= target.widthM / 2;
+  if (target.round) return Math.hypot(xM, yM) <= target.widthM / 2;
   if (target.id === "ipscSteel") {
     let inside = false;
     for (let i = 0, j = IPSC_OUTLINE.length - 1; i < IPSC_OUTLINE.length; j = i++) {

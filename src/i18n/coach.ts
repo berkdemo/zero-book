@@ -18,7 +18,7 @@ const COACH: Record<string, Lines> = {
   scope: {
     tr: [
       "Bu senin dürbünün. İçindeki artı, nişan aldığın yerdir. Üstteki ve yandaki düğmeler bir tık dönünce vuruş biraz kayar. Bu dürbünde bir tık, 100 m’de yaklaşık 1,5 cm, 50 m’de yaklaşık 0,7 cm’dir.",
-      "Üstteki düğmede UP yazar. UP çevirmek bir sonraki vuruşu yukarı taşır. Yandaki düğmede R, vuruşu sağa taşır. Düğmelerin kapağı vardır. Kapak açıkken bir tur 12 tık eder, sonra sayı başa döner. Sıfırda duran bir kilit yoktur.",
+      "Üstteki düğmede UP yazar. UP çevirmek bir sonraki vuruşu yukarı taşır. Yandaki düğmede R, vuruşu sağa taşır. Düğmelerin kapağı vardır. Kapak açıkken bir tur 24 tık eder, sonra sayı başa döner. Sıfırda duran bir kilit yoktur.",
       "Büyütme kolunu çevir. Hedef büyür, artı aynı kalır. Alttaki tutuş çizgileri varsa, bunlar yalnız en yüksek büyütmede, 7×, doğru mesafeyi gösterir. Sıfırlarken büyütmeyi değiştirme.",
       "Bu dürbünde netlik ayar düğmesi yoktur. Fabrika netliği yaklaşık 100 m’dir. 50 m’de gözünü sağa sola kaydır: artı hedefte yürüyorsa gözün ortada değildir. Gözü camın ortasına getir.",
       "Şimdi 200 m. Aynı şey burada da olur. Göz kayınca vuruş da kayar. Yanak yerini her atışta aynı tut.",
@@ -26,7 +26,7 @@ const COACH: Record<string, Lines> = {
     ],
     en: [
       "This is your scope. The cross inside is where you aim. The top and side knobs move the hit a little with each click. On this scope one click is about 1.5 cm at 100 m, and about 0.7 cm at 50 m.",
-      "The top knob is marked UP. Turning UP moves the next shot up. R on the side knob moves the shot right. The knobs have caps. With the cap off, one full turn is 12 clicks, then the numbers start again. There is no stop at zero.",
+      "The top knob is marked UP. Turning UP moves the next shot up. R on the side knob moves the shot right. The knobs have caps. With the cap off, one full turn is 24 clicks, then the numbers start again. There is no stop at zero.",
       "Turn the magnification ring. The target grows and the cross stays the same size. If there are hold marks under the centre, they show the right distance only at the highest power, 7×. Do not change power while you zero.",
       "This scope has no sharpness knob for distance. The factory sharp distance is about 100 m. At 50 m, move your eye left and right: if the cross walks on the target, your eye is not centred. Bring the eye to the middle of the glass.",
       "Now 200 m. The same thing happens here. If the eye walks, the hit walks. Keep the same cheek place on every shot.",

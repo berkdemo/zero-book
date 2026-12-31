@@ -88,6 +88,8 @@ export function freshState(): SavedState {
     mapId: "club",
     valley: null,
     weather: "clear",
+    stageBest: {},
+    ranges: [],
     markers: { style: null, light: 0.7 },
     groupSize: 5,
     loadout: defaultLoadout(),

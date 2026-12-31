@@ -11,3 +11,6 @@
 - **Models that changed names.** Sako 85 is out of production, so the 90 stands in; Orion Pro Max is a 3-18; Vector sells "Tauron", not "Taurus"; the Razor 1-10 is Gen III. The Hornady ELD Match in .223 is 73 gr, so the 77 gr load is Federal's Sierra MatchKing.
 - **Handling is relative to the owner's kit**, which stays at exactly 1 for sway and kick. Recoil is pressed together (power 0.6) because a .50 at true scale would leave the screen.
 - **Published reticle drawings switch on with the scope.** A scope without one gets the numbered cross, in mils on MRAD glass.
+- **One engine for stages.** Matches, the story mission and player-made ranges are the same kind of data (`data/stages.ts`) run by one state machine (`game/stageRun.ts`). The wind on a stage depends only on its seed and clock, so every attempt gets the same wind.
+- **A stage lends a rifle** when it needs another calibre (.22, or 6.5 for 1000 yards). Nothing from a stage is written into the player's own zero or profile.
+- **Against the clock the hit card stays closed**; the stage panel calls hit, miss or ring. The card is one button away.

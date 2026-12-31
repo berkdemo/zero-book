@@ -68,7 +68,7 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
-import { leaveRange, playClick, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { leaveRange, playClick, playSignal, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -100,6 +100,10 @@ import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
 import { SCALE_CROSS, publishedReticle } from "./data/reticles";
 import { mountGearPreview } from "./render/gearPreview";
+import { btn, choiceRow, el, escapeHtml, labeled } from "./dom";
+import { bookShot, better, elapsedS, fireShot, finishStage, lostTurn, mayFire, openStage, repaired, resultOf, startStage, tickStage, type StageRun } from "./game/stageRun";
+import type { StageSpec } from "./data/stages";
+import { editorPage, paintStageClock, stageById, stagePanel, stagesPage, takeCode, type RepairView, type StageHost } from "./stageDesk";
 
 import { paperCanvas, type PaperKind } from "./render/textures";
 
@@ -108,6 +112,9 @@ type Route =
   | { name: "academy" }
   | { name: "lesson"; id: string }
   | { name: "sandbox" }
+  | { name: "stages" }
+  | { name: "stage"; id: string }
+  | { name: "stage-edit"; id: string }
   | { name: "dope" }
   | { name: "rifle" }
   | { name: "settings" };
@@ -121,7 +128,8 @@ interface Shot {
 }
 
 interface Session {
-  kind: "lesson" | "sandbox";
+  kind: "lesson" | "sandbox" | "stage";
+  stage?: StageRun;
   lessonId?: string;
   step: number;
   distanceM: number;
@@ -205,11 +213,24 @@ function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   if (h.startsWith("lesson/")) return { name: "lesson", id: h.slice(7) };
   if (h === "academy") return { name: "academy" };
+  if (h === "stages") return { name: "stages" };
+  if (h.startsWith("stage/")) return { name: "stage", id: h.slice(6) };
+  if (h.startsWith("stage-edit/")) return { name: "stage-edit", id: h.slice(11) };
+  if (h.startsWith("stage-in/")) {
+    const spec = takeCode(stageHost(), h);
+    history.replaceState(null, "", spec ? `#/stage/${spec.id}` : "#/stages");
+    return spec ? { name: "stage", id: spec.id } : { name: "stages" };
+  }
   if (h === "sandbox") return { name: "sandbox" };
   if (h === "dope") return { name: "dope" };
   if (h === "rifle") return { name: "rifle" };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
+}
+
+/** Is this a page where the rifle is in hand? */
+function onLine(route: Route): boolean {
+  return route.name === "sandbox" || route.name === "lesson" || route.name === "stage";
 }
 
 function go(path: string): void {
@@ -223,9 +244,9 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy"
+    route.name === "academy" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
-      : route.name === "sandbox" || route.name === "lesson"
+      : onLine(route)
         ? "range"
         : route.name === "rifle"
           ? "gear"
@@ -240,7 +261,7 @@ function applyDisplay(): void {
 }
 
 function armRangeAudio(): void {
-  const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
+  const map = rangeMap();
   setAudioScene({
     indoor: map.coveredLine,
     tunnel: map.id === "tunnel",
@@ -318,11 +339,24 @@ function followAim(): void {
 }
 
 function rangeMap(): RangeMap {
+  if (session?.stage) return mapById(session.stage.spec.mapId);
   return mapById(session?.kind === "lesson" ? "club" : state.mapId);
+}
+
+/** A stage brings its own hour and weather. */
+function hourNow(): SavedState["timeOfDay"] {
+  return session?.stage?.spec.timeOfDay ?? state.timeOfDay;
+}
+
+function weatherNow(): Weather {
+  return session?.stage?.spec.weather ?? (openTarget() ? state.weather : "clear");
 }
 
 /** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
 function windNow(): WindZones {
+  const run = session?.stage;
+  // On a stage the wind follows the stage clock, so every attempt and every shooter gets the same one.
+  if (run) return windZones(wind, run.spec.gust, run.spec.seed, elapsedS(run, performance.now()));
   const zones = windZones(wind, session?.kind === "sandbox" ? rangeMap().gust : 0, windSeed, performance.now() / 1000);
   const target = openTarget();
   return target ? valleyWind(zones, target, coverOf(target)) : zones;
@@ -332,7 +366,7 @@ function currentAir(): Atmosphere {
   if (lessonBoxAir()) return STS_BOX_ATM;
   const choice = session?.kind === "sandbox" ? state.air : {};
   const target = openTarget();
-  if (!target) return atmosphereFor(rangeMap(), state.timeOfDay, choice);
+  if (!target) return atmosphereFor(rangeMap(), hourNow(), choice);
   const map = rangeMap();
   const wet = state.weather !== "clear";
   const air = atmosphereFor({ ...map, humidity: wet ? 0.95 : map.humidity }, state.timeOfDay, { ...choice, altitudeM: choice.altitudeM ?? meanAltitudeM(map.altitudeM, target) });
@@ -342,7 +376,7 @@ function currentAir(): Atmosphere {
 
 /** No sun on the ground, no boiling air over it. */
 function airMirage(): number {
-  return state.weather === "clear" || !openTarget() ? mirageMoa(state.timeOfDay) : 0;
+  return weatherNow() === "clear" ? mirageMoa(hourNow()) : 0;
 }
 
 function currentEarth(): Earth | undefined {
@@ -357,8 +391,11 @@ function applyMapWind(): void {
 }
 
 function persist(): void {
-  state.profile = rifle.profile;
-  state.zeroDistanceM = rifle.zeroDistanceM;
+  // A stage may be shot with a lent rifle, or with a turret someone else turned. Neither belongs in the save.
+  if (!session?.stage) {
+    state.profile = rifle.profile;
+    state.zeroDistanceM = rifle.zeroDistanceM;
+  }
   state.language = getLanguage();
   saveState(state);
 }
@@ -752,6 +789,7 @@ function breakShot(quality: number): void {
   lastBreakAt = nowMs;
   const shot = { ...fired, aimM, dial: `${rifle.elevClicks}/${rifle.windClicks}` };
   session.shots.push(shot);
+  if (session.stage) fireShot(session.stage);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
   world?.shotFired(shot, flight, state.tracer);
   shotUi.hide();
@@ -794,10 +832,12 @@ function breakShot(quality: number): void {
     advice: advice(turretError(sameDial, session.distanceM), sameDial.length, rifle.profile, session.distanceM, lang()),
   };
   if (session.kind === "lesson") afterLessonShot();
-  const note = explainShot(shot.shooterMoa, quality, aimM);
-  session.message = note.short;
-  session.detail = note.detail;
-  if (session.shots.length >= state.groupSize) session.measuring = true;
+  if (!session.stage) {
+    const note = explainShot(shot.shooterMoa, quality, aimM);
+    session.message = note.short;
+    session.detail = note.detail;
+  }
+  if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
@@ -823,7 +863,9 @@ function breakShot(quality: number): void {
     inFlight -= 1;
     if (session !== played) return;
     world?.landed(shot, flight, onSteel ? "steel" : onPaper ? "paper" : "miss");
-    shotUi.show(record);
+    if (session.stage) stageLanded(session.stage, shot, nowMs);
+    // In the lost-turn mission the player has to work out from the dust where the shots go.
+    if (session.stage?.spec.scoring !== "repair" || onPaper) shotUi.show(record, Boolean(session.stage?.spec.parS));
     render();
     paintHitCard();
   }, shot.timeS * 1000);
@@ -893,6 +935,9 @@ async function lockAim(): Promise<void> {
 
 function pressTrigger(): void {
   if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  const run = session.stage;
+  if (run?.state === "ready") return beginStage();
+  if (run && !mayFire(run, performance.now())) return;
   if (!canFire(magazine)) {
     // An empty rifle only clicks. The next press should not do the same, so the magazine is changed.
     playDryFire();
@@ -1060,14 +1105,20 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
     paintCoach();
     return;
   }
-  if (session && session.shots.length > 0 && session.shots.length < 3) {
+  if (session && !session.stage && session.shots.length > 0 && session.shots.length < 3) {
     session.message =
       lang() === "tr"
         ? "Tek atıştan sonra kuleyi çevirme. Düzeltmek için 3 atış, doğrulamak için 5 atış."
         : "Do not adjust after one shot. Use 3 shots to correct, and 5 shots to confirm.";
   }
+  const before = rifle.elevClicks;
   applyDial(rifle, dElev, dWind);
   playClick(Math.abs(dElev) + Math.abs(dWind));
+  if (session?.stage?.spec.scoring === "repair") {
+    lost.counted += rifle.elevClicks - before;
+    render();
+    return;
+  }
   if (session?.lessonId === "clicks" && session.step === 0) {
     session.step = 1;
     session.shots = [];
@@ -1090,7 +1141,7 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
 /** "+12 tık yukarı · 0 tur". The lost-turn lesson shows only what the ring itself shows. */
 function dialReadout(clicks: number, plus: string, minus: string): string {
   const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-  if (session?.lessonId === "turret-turns" && session.step < 4) return `${repeatingMark(clicks, per)}`;
+  if ((session?.lessonId === "turret-turns" && session.step < 4) || session?.stage?.spec.scoring === "repair") return `${repeatingMark(clicks, per)}`;
   return `${signed(clicks)} ${word("tık", clicks === 1 || clicks === -1 ? "click" : "clicks")}${clicks ? ` ${clicks > 0 ? plus : minus}` : ""} · ${Math.floor(Math.abs(clicks) / per)} ${word("tur", "turn")}`;
 }
 
@@ -1162,6 +1213,13 @@ function render(): void {
     return;
   }
 
+  if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
+    const spec = stageById(state, route.id);
+    if (spec) startStageSession(spec);
+    else go("/stages");
+    return;
+  }
+
   // Keep the WebGL canvas alive across HUD redraws. Recreating it drops the range
   // and, after enough rebuilds, the browser refuses a new context.
   const liveCanvas = world?.ok ? world.canvas : null;
@@ -1183,9 +1241,11 @@ function render(): void {
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
-  } else if (route.name === "settings") app.append(settingsPage());
+  } else if (route.name === "stages") app.append(stagesPage(stageHost()));
+  else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
+  else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
-  if (route.name !== "sandbox" && route.name !== "lesson") {
+  if (!onLine(route)) {
     world?.dispose();
     world = null;
   }
@@ -1220,6 +1280,7 @@ function topbar(): HTMLElement {
   nav.append(
     tab(t("train"), "/academy", route.name === "academy" || route.name === "lesson"),
     tab(t("range"), "/sandbox", route.name === "sandbox"),
+    tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope"),
     tab(t("settings"), "/settings", route.name === "settings"),
@@ -1438,11 +1499,190 @@ function realCases(): HTMLElement {
   return box;
 }
 
+/** The coach's place holds the stage: what is asked, the clock and the score. */
+function stageShell(shell: HTMLElement, coach: HTMLElement, run: StageRun): HTMLElement {
+  coach.replaceChildren(coach.firstElementChild!);
+  coach.firstElementChild!.textContent = word("Paneli kapat", "Close the panel");
+  coach.classList.add("stage-panel");
+  const note = session?.message ? [Object.assign(el("p", "stage-call"), { textContent: session.message })] : [];
+  const [title, ...rest] = stagePanel({ ...stageHost(), ...stagePanelView(run) }, run);
+  coach.append(title, ...note, ...rest);
+  return assembleRange(shell, coach);
+}
+
+function stagePanelView(run: StageRun) {
+  const { profile } = rifle;
+  return {
+    rifleName: `${profile.name} · ${profile.caliber} · ${profile.scopeName}`,
+    lent: run.spec.scoring === "repair" ? null : lentRifle,
+    setLent: (lent: boolean) => startStageSession(run.spec, lent),
+    start: beginStage,
+    solution: (distanceM: number) => {
+      const s = solveAt(distanceM);
+      return dialWords(s.up, s.right, lang()) ?? word("sıfırda kalsın", "leave it at zero");
+    },
+    repair: run.spec.scoring === "repair" ? repairView() : null,
+  };
+}
+
+function stageHost(): StageHost {
+  return { state, go, persist, render };
+}
+
+/** Rifles handed out for a stage the player's own rifle cannot shoot. */
+const LENT = {
+  rimfire: { rifleId: "cz-457-mtr", scopeId: "vortex-venom-5-25" },
+  centre: { rifleId: "ruger-precision-65", scopeId: "vortex-venom-5-25" },
+};
+let lentRifle = false;
+/** The lost-turn mission: which way the turn went, and what the player has counted and said. */
+let lost = { counted: 0, verdict: "none" as RepairView["verdict"], solved: false };
+
+function startStageSession(spec: StageSpec, lent?: boolean): void {
+  const own = !spec.calibers?.length || spec.calibers.includes(state.profile.caliber);
+  lentRifle = lent ?? !own;
+  const kit = spec.calibers?.includes(".22 LR") ? LENT.rimfire : LENT.centre;
+  const profile = lentRifle ? profileFromLoadout({ ...defaultLoadout(), ...kit, suppressorId: null, ammoId: "", reticle: "" }) : state.profile;
+  const zeroM = spec.scoring === "repair" || profile.caliber === ".22 LR" ? 50 : (lentRifle ? null : state.zeroDistanceM) ?? 100;
+  rifle = freshRifle(profile, zeroM);
+  barrel = freshBarrel();
+  eyeOffsetM = 0;
+  baseCantDeg = 0;
+  magazine = freshMagazine();
+  wind = { speedMps: spec.windMps, clock: spec.windClock };
+  ranged = null;
+  usedRangeM = null;
+  sheet = null;
+  coachCollapsed = false;
+  shotUi.reset();
+  const [first] = spec.parts;
+  shooter = freshShooter(first.position);
+  session = {
+    kind: "stage",
+    stage: openStage(spec),
+    step: 0,
+    distanceM: first.distanceM,
+    shots: [],
+    marker: null,
+    measuring: false,
+    message: "",
+    detail: "",
+    flash: 0,
+    notes: "",
+    review: false,
+    prevShots: [],
+    lastHit: "",
+  };
+  rifle.parallaxM = rifle.profile.parallaxFixedM ?? first.distanceM;
+  if (spec.scoring === "repair") hideTurn();
+  resetAim();
+  armRangeAudio();
+  playMagInsert();
+  render();
+}
+
+function hideTurn(): void {
+  lost = { counted: 0, verdict: "none", solved: false };
+  rifle.elevClicks = lostTurn(perRevNow(), Math.random() * 100);
+  settleTurret(rifle);
+}
+
+function perRevNow(): number {
+  return clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+}
+
+function repairView(): RepairView {
+  const stop = elevStop();
+  return {
+    mark: repeatingMark(rifle.elevClicks, perRevNow()),
+    perRev: perRevNow(),
+    counted: lost.counted,
+    book: turnsAndClicksFromStop(0, stop, perRevNow()),
+    verdict: lost.verdict,
+    solved: lost.solved,
+    atStop: rifle.elevClicks === stop,
+    turn: (clicks) => applyTypedOrDelta(clicks, 0),
+    toStop: () => applyTypedOrDelta(stop - rifle.elevClicks, 0),
+    zeroCount: () => {
+      lost.counted = 0;
+      render();
+    },
+    judge: (right) => {
+      lost.verdict = right ? "right" : "wrong";
+      render();
+    },
+  };
+}
+
+/** The signal. A second start begins the stage again from the first target. */
+function beginStage(): void {
+  const run = session?.stage;
+  if (!session || !run) return;
+  startStage(run, performance.now());
+  if (run.spec.scoring === "repair") hideTurn();
+  session.message = run.spec.scoring === "repair" ? word("Kapak 0 gösteriyor. Bir atış yap ve nereye gittiğine bak.", "The cap reads 0. Fire a shot and see where it goes.") : "";
+  playSignal();
+  showPart(run);
+}
+
+/** Puts the target of the current part in place and the shooter in its position. */
+function showPart(run: StageRun): void {
+  const part = run.spec.parts[run.part];
+  if (shooter.position !== part.position) shooter = freshShooter(part.position);
+  setDistance(part.distanceM);
+}
+
+function stageLanded(run: StageRun, shot: Shot, firedAt: number): void {
+  if (!session) return;
+  const { spec } = run;
+  const part = spec.parts[run.part];
+  const face = targetById(part.target);
+  const on = onFace(face, shot.xM, shot.yM);
+  const moved = bookShot(run, shot.xM, shot.yM, (rifle.profile.diameterIn * 0.0254) / 2, firedAt, performance.now());
+  const last = run.shots.at(-1);
+  if (spec.scoring === "repair") {
+    session.message = on
+      ? word("Kâğıtta delik var.", "There is a hole in the paper.")
+      : word(`Kâğıtta delik yok. Toz hedefin ${shot.yM > 0 ? "üstünden" : "altından"} kalktı.`, `No hole in the paper. Dust came up ${shot.yM > 0 ? "above" : "below"} the target.`);
+    const fix = repaired(session.shots, `${rifle.elevClicks}/${rifle.windClicks}`, session.distanceM);
+    if (lost.verdict === "right" && fix.ok) {
+      lost.solved = true;
+      finishStage(run, firedAt);
+      session.message = word(
+        `Sıfır geri geldi. Bir tam tur 50 m'de ${num(Math.tan((perRevNow() * rifle.profile.clickValue * Math.PI) / 10800) * 5000, 1, "tr")} cm eder. Bu yüzden atışlar kâğıdı bulmadı. Dayanaktan sayıp deftere yazan bu hatayı bir dakikada bulur.`,
+        `The zero is back. One full turn is ${num(Math.tan((perRevNow() * rifle.profile.clickValue * Math.PI) / 10800) * 5000, 1, "en")} cm at 50 m. That is why the shots missed the paper. If you count from the stop and write it down, you find this fault in a minute.`,
+      );
+    }
+  } else if (last) {
+    session.message =
+      spec.scoring === "rings"
+        ? `${last.points}${last.x ? "X" : ""}`
+        : spec.scoring === "group"
+          ? ""
+          : last.hit ? word("Vuruş.", "Hit.") : word("Iska.", "Miss.");
+  }
+  if (run.state === "done") return stageOver(run);
+  const next = spec.parts[run.part];
+  if (moved && (next.distanceM !== part.distanceM || next.target !== part.target || next.position !== part.position || spec.scoring === "group")) showPart(run);
+  else if (moved && spec.moveS) resetAim();
+}
+
+/** Books the result once the last bullet is down. */
+function stageOver(run: StageRun): void {
+  if (run.inAir) return;
+  const result = resultOf(run);
+  if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
+  persist();
+  if (run.spec.scoring !== "repair" && session) session.message = "";
+  playSignal();
+  if (aimLocked()) freeMouse();
+}
+
 function rangePage(): HTMLElement {
   const shell = el("div", `range-shell${state.leftHanded ? " lefty" : ""}${hudHidden ? " hud-hidden" : ""}`);
   const coach = el("aside", `coach${coachCollapsed ? " collapsed" : ""}`);
   const lesson = session?.lessonId ? lessonById(session.lessonId) : null;
-  const map = mapById(session?.kind === "lesson" ? "club" : state.mapId);
+  const map = rangeMap();
   const fold = btn(coachCollapsed ? (lang() === "tr" ? "Dersi aç" : "Show lesson") : (lang() === "tr" ? "Dersi kapat" : "Hide lesson"), () => {
     coachCollapsed = !coachCollapsed;
     render();
@@ -1450,6 +1690,7 @@ function rangePage(): HTMLElement {
   fold.classList.add("coach-fold");
   coach.append(fold);
   coach.insertAdjacentHTML("beforeend", `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`);
+  if (session?.stage) return stageShell(shell, coach, session.stage);
   if (session?.kind === "sandbox") {
     const ammo = el("p", "muted");
     ammo.textContent = t("unlimited");
@@ -1675,7 +1916,11 @@ function rangePage(): HTMLElement {
   });
   for (const node of movable) drawer.append(node);
   if (drawer.children.length > 1) coach.append(drawer);
+  return assembleRange(shell, coach);
+}
 
+/** The glass in the middle, the panels around it. */
+function assembleRange(shell: HTMLElement, coach: HTMLElement): HTMLElement {
   const stage = el("section", "stage");
   const wrap = el("div", "scope-wrap");
   const gl = heldRangeCanvas ?? document.createElement("canvas");
@@ -1709,7 +1954,7 @@ function rangePage(): HTMLElement {
 function stageBar(): HTMLElement {
   const tr = lang() === "tr";
   const bar = el("div", "stage-bar");
-  const distances = mapById(session?.kind === "lesson" ? "club" : state.mapId).distancesM;
+  const distances = rangeMap().distancesM;
   const pick = el("label", "dist-pick");
   const read = document.createElement("strong");
   read.className = "dist-readout";
@@ -1728,7 +1973,9 @@ function stageBar(): HTMLElement {
       option.disabled = !can;
       select.add(option);
     }
-  } else for (const m of distances) select.add(new Option(rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
+  } else if (session?.stage) select.add(new Option(rangeLabel(session.distanceM), "", true, true));
+  else for (const m of distances) select.add(new Option(rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
+  select.disabled = Boolean(session?.stage);
   select.addEventListener("change", () => (open ? pickTarget(valleyTarget(select.value)) : setDistance(Number(select.value))));
   pick.append(read, measured, select);
   bar.append(pick);
@@ -1745,7 +1992,7 @@ function stageBar(): HTMLElement {
   const seeing = scopedIn && !laneView;
   round(seeing ? ICONS.eye : ICONS.scope, seeing ? word("Geniş", "Wide") : word("Dürbün", "Scope"), "scope");
   round(ICONS.range, word("Ölç", "Range"), "range", Boolean(ranged));
-  if (session?.kind === "sandbox") {
+  if (session?.kind !== "lesson" && session?.stage?.spec.scoring !== "repair") {
     round(ICONS.dope, word("Kart", "Card"), "dope", sheet === "dope");
     round(ICONS.computer, word("Hesap", "Computer"), "computer", sheet === "computer");
   }
@@ -1753,7 +2000,7 @@ function stageBar(): HTMLElement {
   round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
   if (session?.kind === "sandbox") round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
   if (shotUi.last) round(ICONS.last, word("Son atış", "Last shot"), "lastShot");
-  round(ICONS.coach, session?.kind === "lesson" ? word("Ders", "Lesson") : word("Koç", "Coach"), "coach", !coachCollapsed);
+  round(ICONS.coach, session?.stage ? word("Etap", "Stage") : session?.kind === "lesson" ? word("Ders", "Lesson") : word("Koç", "Coach"), "coach", !coachCollapsed);
   round(ICONS.help, word("Tuşlar", "Keys"), "help", sheet === "help");
   bar.setAttribute("aria-label", tr ? "Poligon düğmeleri" : "Range buttons");
   return bar;
@@ -2041,12 +2288,12 @@ function solveAt(rangeM: number): { up: number; right: number; dropM: number; dr
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
 
 function dopeSheet(): HTMLElement[] {
-  const map = mapById(state.mapId);
+  const map = rangeMap();
   const table = document.createElement("table");
   table.className = "sheet-table";
   const now = session?.distanceM;
   const place = openTarget();
-  const list = place ? targetsOf(place.stand).filter((t) => isOpen(t, rifle.profile)).map((t) => t.rangeM) : map.distancesM.filter((m) => m <= 1000);
+  const list = place ? targetsOf(place.stand).filter((t) => isOpen(t, rifle.profile)).map((t) => t.rangeM) : session?.stage ? [...new Set(session.stage.spec.parts.map((p) => p.distanceM))].sort((a, b) => a - b) : map.distancesM.filter((m) => m <= 1000);
   const rows = list.map((m) => {
     const s = solveAt(m);
     return `<tr class="${m === now ? "now" : ""}"><th>${rangeLabel(m)}</th><td>${length(s.dropM, state.units, lang())}</td><td>${signed(s.up)}</td><td>${signed(s.right)}</td><td>${num(s.timeS, 2, lang())}</td></tr>`;
@@ -2961,6 +3208,7 @@ function mountWorld(): void {
 
 function activeTarget() {
   if (session?.lessonId === "turret-turns") return targetById("zero");
+  if (session?.stage) return targetById(session.stage.spec.parts[session.stage.part].target);
   const open = openTarget();
   if (open) return targetById(open.kind);
   // The player's own pick for a lane applies in free practice. Lessons always use the club sheet.
@@ -2980,7 +3228,7 @@ function syncRange(): void {
   const paper = paperSize();
   const kind = activeTarget().id as PaperKind;
   world.setView({
-    mapId: session.kind === "lesson" ? "club" : state.mapId,
+    mapId: rangeMap().id as SavedState["mapId"],
     distanceM: session.distanceM,
     mag: rifle.mag,
     shots: session.shots,
@@ -2996,9 +3244,9 @@ function syncRange(): void {
     position: shooter.position,
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),
-    timeOfDay: state.timeOfDay,
+    timeOfDay: hourNow(),
     quality: state.quality,
-    weather: openTarget() ? state.weather : "clear",
+    weather: weatherNow(),
     valley: openTarget() ? state.valley! : undefined,
   });
 }
@@ -3812,15 +4060,6 @@ function switchRow(label: string, on: boolean, change: (on: boolean) => void): H
   return b;
 }
 
-function choiceRow(label: string, options: [string, string][], value: string, change: (value: string) => void): HTMLElement {
-  const row = el("label", "setting-row");
-  const select = document.createElement("select");
-  for (const [id, name] of options) select.add(new Option(name, id, false, id === value));
-  select.addEventListener("change", () => change(select.value));
-  row.append(document.createTextNode(label), select);
-  return row;
-}
-
 function reticleToggle(): HTMLElement {
   return choiceRow(lang() === "tr" ? "Artı" : "Reticle", RETICLES[lang()], state.reticleStyle, (v) => {
     state.reticleStyle = v as "scale" | "factory";
@@ -3972,37 +4211,12 @@ function pollGamepad(dt: number): void {
   padPrev = pressed;
 }
 
-function labeled(label: string, control: HTMLElement): HTMLElement {
-  const lab = el("label", "field");
-  lab.append(document.createTextNode(label), control);
-  return lab;
-}
-
-function btn(label: string, onClick: () => void, kind = ""): HTMLButtonElement {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = `btn ${kind}`.trim();
-  b.textContent = label;
-  b.addEventListener("click", onClick);
-  return b;
-}
-
 function navBtn(label: string, onClick: () => void): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
   b.textContent = label;
   b.addEventListener("click", onClick);
   return b;
-}
-
-function el(tag: string, className: string): HTMLElement {
-  const node = document.createElement(tag);
-  node.className = className;
-  return node;
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 const PICTURE = { low: ["düşük", "low"], medium: ["orta", "medium"], high: ["yüksek", "high"], ultra: ["çok yüksek", "ultra"] } as const;
@@ -4167,6 +4381,13 @@ function frame(now: number): void {
     if (overlay && session) overlay.style.filter = diopter ? `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)` : "none";
     paintFocalLesson();
   }
+  if (session?.stage) {
+    if (tickStage(session.stage, now)) {
+      stageOver(session.stage);
+      render();
+    }
+    paintStageClock(session.stage, now);
+  }
   if (session) {
     tickMagazine(magazine, performance.now());
     hud.tick(now);
@@ -4186,6 +4407,7 @@ window.addEventListener("hashchange", () => {
   laneView = false;
   sheet = null;
   menuOpen = false;
+  if (session?.stage) rifle = freshRifle(state.profile, state.zeroDistanceM);
   session = null;
   render();
   window.scrollTo(0, 0);

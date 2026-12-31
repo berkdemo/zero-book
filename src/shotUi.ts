@@ -63,9 +63,10 @@ export class ShotUi {
     this.last = null;
   }
 
-  show(record: ShotRecord): void {
+  /** @param quiet Against the clock only the spotting scope shows. The card waits behind its button. */
+  show(record: ShotRecord, quiet = false): void {
     this.last = record;
-    this.reopen();
+    if (!quiet) this.reopen();
     this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlemci dürbünü" : "Spotting scope"}</span>`;
     this.inset.hidden = false;
     this.spotUntil = performance.now() + SPOT_MS;
