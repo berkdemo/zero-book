@@ -244,6 +244,25 @@ These are in the lesson list or bench flow. They were not replayed one by one fo
 | Safety in the background | DONE | Optional academy lesson. No safety gate before the range. Click-value acknowledgement still appears once. |
 | Ballastic-beating visuals | NOT DONE | See the next section. |
 
+## Top-priority gameplay gap: fixed scope
+
+The owner says the scope is static: the player shoots through a fixed, centered scope view. Ballastic does not work that way.
+
+Required:
+
+- Free aiming with mouse (pointer lock) and gamepad stick. The player moves the rifle and scope across the 3D landscape to find and acquire the target.
+- The scope view pans over the world.
+- Natural sway from breath, pulse, and muscle tremor moves the reticle continuously. Bipod, bag, position, and breath hold reduce that sway.
+- Sensitivity scales with magnification: faster at 2×, slower at 7×.
+- Bipod mode allows limited pan and cant, within the Magpul MAG933 limits.
+- Optional scope-in from a wide unscoped view.
+- Recoil kicks the view, and the player must re-acquire the target.
+- The shot goes wherever the reticle is at trigger break. The solver uses the actual aim angle, not a centered aim.
+
+Acceptance: free aiming feels at least as free and alive as Ballastic, which lets the player look around through the scope.
+
+This comes before any other new feature, together with the visual gaps.
+
 ## Visual gaps versus Ballastic
 
 Ballastic reference frames used for comparison: scope view `081.webp` and bench/table view `079.webp`. Those files were in the agent upload assets, not in this repo. A finished side-by-side image was never produced. Do not tell the owner the range beats Ballastic.
@@ -281,15 +300,16 @@ Also unfinished visually: club range was not recaptured after the Texas work; sh
 
 ## Next steps, in order
 
-Do not add features until the range visuals clear Ballastic. The owner said that directly.
+Do not add other features until free aiming and the range visuals clear Ballastic. The owner said that directly. Free aiming and the visual gaps come together, before any other new feature.
 
-1. **Restore and confirm assets.** Acceptance: `public/__cursor/assets/range/models/carbine.glb` and `hdri/texas_2k.hdr` load with HTTP 200 from the dev server, and the Texas sandbox draws the carbine and sky.
-2. **Finish the scope landscape.** Acceptance: Texas 100 m, 7×, desktop screenshot after assets load, showing lawn, rolls, grass, trees, backstop, target, and sky, with no trench walls and no beige void.
-3. **Finish the bench rifle.** Acceptance: lane-view screenshot with Saint, Whiskey3, MAG933 bipod, and S44 all readable on the bench.
-4. **Side-by-side against Ballastic.** Acceptance: two comparison images, scope versus `081.webp` and bench versus `079.webp`, at similar framing. Stop only if Zero Book is clearly the stronger range picture. If it is not, keep iterating on terrain, foliage, and framing only.
-5. **Recheck the compact distance picker and collapsible lesson card** on desktop and a phone width. Acceptance: no 13-button distance grid, no inner lesson scrollbar, coach card not covering the glass.
-6. **Commit and push after each visual improvement** if the owner wants the live app updated, and republish only after the app is actually live and the owner wants that update.
-7. Only after the visual bar: replay the academy, Hocamın sıfırı, audio by ear, and the phone layout. Then the untouched roadmap items.
+1. **Free aiming.** Acceptance: pointer-lock mouse and gamepad stick pan the scope over the 3D landscape; sway moves the reticle continuously and is reduced by bipod, bag, position, and breath hold; sensitivity is faster at 2× and slower at 7×; bipod pan and cant stay within the MAG933 limits; recoil kicks the view and the player must re-acquire; the shot uses the reticle angle at trigger break. The feel is at least as free and alive as Ballastic.
+2. **Restore and confirm assets.** Acceptance: `public/__cursor/assets/range/models/carbine.glb` and `hdri/texas_2k.hdr` load with HTTP 200 from the dev server, and the Texas sandbox draws the carbine and sky.
+3. **Finish the scope landscape.** Acceptance: Texas 100 m, 7×, desktop screenshot after assets load, showing lawn, rolls, grass, trees, backstop, target, and sky, with no trench walls and no beige void.
+4. **Finish the bench rifle.** Acceptance: lane-view screenshot with Saint, Whiskey3, MAG933 bipod, and S44 all readable on the bench.
+5. **Side-by-side against Ballastic.** Acceptance: two comparison images, scope versus `081.webp` and bench versus `079.webp`, at similar framing. Stop only if Zero Book is clearly the stronger range picture. If it is not, keep iterating on terrain, foliage, and framing only.
+6. **Recheck the compact distance picker and collapsible lesson card** on desktop and a phone width. Acceptance: no 13-button distance grid, no inner lesson scrollbar, coach card not covering the glass.
+7. **Commit and push after each visual or aiming improvement** if the owner wants the live app updated, and republish only after the app is actually live and the owner wants that update.
+8. Only after free aiming and the visual bar: replay the academy, Hocamın sıfırı, audio by ear, and the phone layout. Then the untouched roadmap items.
 
 ## Asset sources and licences
 
@@ -306,10 +326,10 @@ Brand names in `gear.json` are for the private trainer.
 
 ## Design rules
 
-- Ballastic is the minimum visual bar. Do not add features before the range looks better than those reference frames.
+- Ballastic is the minimum visual bar. Free aiming and the visual gaps come before any other new feature.
 - The shooting view is the 3D range. HUD cards are dark, minimal, translucent glass with one brass accent. The scope circle stays clear. `DESIGN.md` still describes paper menu cards and a photographic range; the later presentation rebuild moved the range HUD to dark glass. If those two disagree, the owner's later visual request wins: dark minimal HUD, and Ballastic as the bar.
 - Turkish copy stays plain. The owner plays in Turkish. English is the second language.
-- Do not add features before the visuals.
+- Do not add other features before free aiming and the visuals.
 - Coaching never covers the scope. Distance stays a compact picker. The lesson card stays collapsible and must not grow an inner scrollbar.
 - Do not invent a second colour system. Tokens live in `src/design/tokens.css`.
 - Do not rewrite the solver, the profile schema, or the range session to add a lesson. New lessons and weekly cases are data.
