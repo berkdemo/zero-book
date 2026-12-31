@@ -166,6 +166,8 @@ export interface SavedState {
   earPro: "off" | "passive" | "electronic";
   /** Master volume, 0 to 1. */
   volume: number;
+  /** Dot grid and 1 m bars on the numbered cross. Off unless asked for. */
+  reticleGrid: boolean;
   colorblind: boolean;
   /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
   reticleStyle: "scale" | "factory";

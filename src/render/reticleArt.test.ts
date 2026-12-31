@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freshState, loadState } from "../game/storage";
-import { centredWidth, scaleBars, scaleSteps } from "./reticleArt";
+import { centredWidth, metreMoa, scaleBars, scaleSteps } from "./reticleArt";
 
 describe("scale reticle", () => {
   it("is the default, with a mark every MOA and a number every five", () => {
@@ -33,5 +33,11 @@ describe("scale reticle", () => {
   it("keeps line widths even about the middle", () => {
     expect(centredWidth(1.5, 1, 800)).toBe(2);
     expect(centredWidth(1.5, 1, 801)).toBe(3);
+  });
+
+  it("keeps the dot grid and the 1 m bars off until asked for, and cuts the bars true", () => {
+    expect(freshState().reticleGrid).toBe(false);
+    expect(metreMoa(100)).toBeCloseTo(34.38, 1);
+    expect(metreMoa(300)).toBeCloseTo(11.46, 1);
   });
 });

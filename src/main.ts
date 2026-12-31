@@ -3199,7 +3199,7 @@ function settingsPage(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -3245,6 +3245,7 @@ function settingsPage(): HTMLElement {
       flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
       slide(t("sensitivity"), 0.4, 2, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
+      flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
     ),
@@ -3622,6 +3623,7 @@ function frame(now: number): void {
           illuminated: rifle.profile.reticle === "Hellfire Quadplex",
           illum,
           scale: state.reticleStyle === "scale",
+          grid: state.reticleGrid,
           lang: lang(),
         },
       );

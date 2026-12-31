@@ -92,6 +92,7 @@ export function freshState(): SavedState {
     volume: 0.8,
     colorblind: false,
     reticleStyle: "scale",
+    reticleGrid: false,
     tracer: true,
     quality: "high",
     powderTempC: 20,

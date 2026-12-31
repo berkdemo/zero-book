@@ -889,6 +889,7 @@ export function drawReticle(
     illum: number;
     /** The numbered MOA cross instead of the one etched in the owner's glass. */
     scale: boolean;
+    grid: boolean;
     lang: "tr" | "en";
   },
 ): void {
@@ -1001,8 +1002,8 @@ export function drawReticle(
     const num = (v: number) => (tr ? v.toFixed(1).replace(".", ",") : v.toFixed(1)).replace(/[.,]0$/, "");
     const note: string[] = [];
     if (tick > 1) note.push(tr ? `çizgi arası ${tick}` : `${tick} per mark`);
-    if (off > 1.02) note.push(tr ? `${num(cutFor)}×'te doğru` : `true at ${num(cutFor)}×`, tr ? `şimdi 1 = ${num(off)} MOA` : `now 1 = ${num(off)} MOA`);
-    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note });
+    if (off > 1.02) note.push(tr ? `Ölçüler ${num(cutFor)}x'te doğru` : `Marks are true at ${num(cutFor)}x`, tr ? `şimdi 1 = ${num(off)} MOA` : `now 1 = ${num(off)} MOA`);
+    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
   }
   else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {

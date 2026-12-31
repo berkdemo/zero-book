@@ -125,6 +125,45 @@ export interface ScaleReticle {
   cantDeg: number;
   /** Shown under the scale when the marks do not read true, one line each. */
   note: string[];
+  /** Advanced: a dot on every 5 MOA crossing and bars as tall as a 1 m target at the marked distances. */
+  grid?: { label: string };
+}
+
+/** Distances the 1 m bars are cut for, metres. */
+const BAR_M = [200, 300, 400, 600];
+
+/** Height of a 1 m target in MOA. */
+export function metreMoa(rangeM: number): number {
+  return (Math.atan(1 / rangeM) * 180 * 60) / Math.PI;
+}
+
+/** Dots below the centre for holding off, and bars in the lower left to judge distance. */
+function paintGrid(ctx: CanvasRenderingContext2D, radius: number, r: ScaleReticle, label: string, text: (value: string, x: number, y: number) => void): void {
+  const step = scaleSteps(r.pxPerMoa).label * r.pxPerMoa;
+  for (let y = step; y < radius * 0.54; y += step) {
+    for (let x = step; x < radius * 0.8; x += step) {
+      if (Math.hypot(x, y) > radius * 0.8) break;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(side * x, y, 1.8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fill();
+      }
+    }
+  }
+  const base = -radius * 0.18;
+  let x = -radius * 0.78;
+  ctx.textAlign = "center";
+  for (const m of BAR_M) {
+    const tall = metreMoa(m) * r.pxPerMoa;
+    if (tall > radius * 0.42) continue;
+    ctx.strokeRect(x - 1, base - tall, 2, tall);
+    ctx.fillRect(x - 1, base - tall, 2, tall);
+    text(String(m), x, base + 9);
+    x += radius * 0.12;
+  }
+  ctx.textAlign = "left";
+  text(label, -radius * 0.82, base + 24);
 }
 
 /** Rectangles of the scale cross, as x, y, width, height from the centre. */
@@ -212,6 +251,13 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   }
   ctx.textAlign = "left";
   ctx.font = `600 ${font * 0.86}px "Source Sans 3", sans-serif`;
+  if (r.grid) {
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.font = `600 ${font * 0.72}px "Source Sans 3", sans-serif`;
+    paintGrid(ctx, radius, r, r.grid.label, text);
+    ctx.restore();
+  }
   ["MOA", ...r.note].forEach((line, i) => text(line, beside, radius * 0.6 + i * font * 1.15));
   ctx.restore();
 }
