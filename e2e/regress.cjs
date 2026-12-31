@@ -1,7 +1,7 @@
 // Changes in the middle of things: settings during a group, a shot right after a new range, a new rifle over an open replay, no network.
 const { open, run } = require("./lib.cjs");
 run(async () => {
-  const { page, check, still, shoot, done } = await open("sandbox", { save: { mapId: "club" } });
+  const { page, check, still, shoot, until, done } = await open("sandbox", { save: { mapId: "club" } });
   const said = () => page.locator("body").innerText();
   const left = async () => Number(/(\d+) \/ \d+ mermi/.exec(await said())?.[1]);
   await still();
@@ -9,7 +9,7 @@ run(async () => {
   const full = await left();
   await shoot();
   await shoot();
-  check("two shots are counted without a network", (await left()) === full - 2, [full, await left()]);
+  check("two shots are counted without a network", await until(async () => (await left()) === full - 2), [full, await left()]);
   await page.evaluate(() => (location.hash = "#/settings"));
   await page.locator("label.setting-row", { has: page.locator("option[value=ultra]") }).locator("select").selectOption("medium");
   await page.evaluate(() => (location.hash = "#/sandbox"));
@@ -40,7 +40,7 @@ run(async () => {
   await page.waitForTimeout(650);
   await page.keyboard.up("Space");
   await page.waitForTimeout(1500);
-  check("the first moment on a new range takes a shot", (await left()) === before - 1, [before, await left()]);
+  check("the first moment on a new range takes a shot", await until(async () => (await left()) === before - 1), [before, await left()]);
   check("the settings page tells the build", (await page.evaluate(() => (location.hash = "#/settings")), /Sürüm 0\.\d+\.\d+ · \w{5,7} · 20\d\d-/.test(await page.locator(".build-line").innerText())));
   await done();
 });

@@ -15,7 +15,7 @@ const SLOW = process.env.CI ? 4 : 1;
 async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
   // BROWSER=firefox or webkit tries another engine; those take no Chromium switches.
   const engine = process.env.BROWSER || "chromium";
-  const browser = await playwright[engine].launch(engine === "firefox" ? { firefoxUserPrefs: { "webgl.force-enabled": true } } : engine === "webkit" ? {} : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
+  const browser = await playwright[engine].launch(engine === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : engine === "webkit" ? {} : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, acceptDownloads: true });
   const page = await context.newPage();
   last = page;

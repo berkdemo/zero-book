@@ -6,6 +6,7 @@ import type { RangeMap } from "../data/maps";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { meadowMaterial } from "./ground";
+import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
 import type { PlantLists } from "./plants";
 import { Foliage, type FoliageQuality } from "./foliage";
@@ -335,6 +336,22 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
 
+  // Boards of one bench top: each from another part of the log, two tones, a dark joint between, screws at both ends.
+  const timberPale = timber.clone();
+  timberPale.color.set("#b3925f");
+  const boards = (to: THREE.Group, w: number, d: number, count: number, x: number, z: number, seed: number) => {
+    const deep = d / count;
+    for (let i = 0; i < count; i++) {
+      const at = z - d / 2 + (i + 0.5) * deep;
+      const board = box(w, 0.08, deep - 0.004, (i * 5 + seed) % 3 ? timber : timberPale, x, 0.78, at);
+      const uv = board.geometry.getAttribute("uv");
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w * 0.62 + i * 0.37 + seed * 0.21, uv.getY(k) * 0.12 + i * 0.27 + seed * 0.11);
+      to.add(board);
+      for (const side of [-1, 1]) to.add(box(0.009, 0.002, 0.009, steelMat, x + side * (w / 2 - 0.045), 0.8202, at, false));
+    }
+    to.add(box(w - 0.004, 0.06, d - 0.004, timberDark, x, 0.778, z, false));
+  };
+
   /** Lane 3, the player's. Hidden when shooting prone. */
   const ownBench = new THREE.Group();
   root.add(ownBench);
@@ -342,11 +359,15 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     const x = lane * LANE;
     const bench = lane === 0 ? ownBench : root;
     // L-shaped shooting bench: the rifle lies on the front boards, the firing elbow rests on the right wing.
-    bench.add(box(1.7, 0.08, 0.84, timber, x, 0.78, 0.06));
-    bench.add(box(0.5, 0.08, 0.56, timber, x + 0.6, 0.78, 0.76));
+    boards(bench, 1.7, 0.84, 6, x, 0.06, lane + 2);
+    boards(bench, 0.5, 0.56, 4, x + 0.6, 0.76, lane + 9);
     const legZ0 = -0.26;
     for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.41, 0.98], [0.78, 0.98]]) {
       bench.add(box(0.08, 0.74, 0.08, timberDark, x + lx, 0.37, lz));
+      // An angle iron under the top, with two bolt heads.
+      const inward = lz > 0.3 ? -1 : 1;
+      bench.add(box(0.05, 0.11, 0.004, steelMat, x + lx, 0.68, lz + inward * 0.042, false), box(0.05, 0.004, 0.06, steelMat, x + lx, 0.737, lz + inward * 0.07, false));
+      for (const y of [0.65, 0.7]) bench.add(box(0.012, 0.012, 0.006, steelMat, x + lx, y, lz + inward * 0.046, false));
     }
     const plate = new THREE.Mesh(
       new THREE.PlaneGeometry(0.28, 0.18),
@@ -425,7 +446,11 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
   const cardboard = new THREE.MeshStandardMaterial({ map: cardboardTexture(), roughness: 0.95 });
-  root.add(mergeStatic(sideWood, timberDark), mergeStatic(sideBack, cardboard));
+  const standWood = mergeStatic(sideWood, timberDark);
+  const standBack = mergeStatic(sideBack, cardboard);
+  standWood.castShadow = standBack.castShadow = true;
+  root.add(standWood, standBack);
+  if (quality !== "low") root.add(buildLitter({ medium: 700, high: 1400, ultra: 2200 }[quality], laneIds.map((lane) => lane * LANE), map.distancesM, groundHeight, dry));
   sideFaces.forEach((faces, i) => {
     if (faces.length) root.add(mergeStatic(faces, new THREE.MeshStandardMaterial({ map: paperTexture("mishen4", i === 1), roughness: 0.8 })));
   });
@@ -550,7 +575,7 @@ function drapedStrip(
       const x = xCenter + across[c] * width * 0.72 * wander;
       positions.push(x, groundHeight(x, z) + 0.03, z);
       // Stretched along the lane. At a grazing angle square stones squash into plank-like stripes.
-      uvs.push(((x - xCenter) / width + 0.5) * (width / 3.6), (z - z0) / 14 + Math.sin(z * 0.31) * 0.05);
+      uvs.push(((x - xCenter) / width + 0.5) * (width / 3.6), (z - z0) / 7 + Math.sin(z * 0.31) * 0.05);
       colors.push(1, 1, 1, fade[c]);
       if (i > 0 && c > 0) {
         const a = (i - 1) * across.length + c - 1;
@@ -566,8 +591,9 @@ function drapedStrip(
   geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 4));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  // It lies 3 cm over the ground, too close for the shadow map to tell them apart. It would only show stripes.
-  return new THREE.Mesh(geo, material);
+  const strip = new THREE.Mesh(geo, material);
+  strip.receiveShadow = true;
+  return strip;
 }
 
 /** A filled bag, 2 units across: flat faces, soft edges, pinched seams. */

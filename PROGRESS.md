@@ -288,6 +288,10 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 675, 678 | done | Nine fixed scenes kept as 24 x 15 mean colours in `e2e/scenes.json`; `node e2e/scenes.cjs` compares, `--update` keeps new ones. |
 | 689 | done | Dusk scenes of the three ranges looked at: the target reads clearly in each. |
 | 676 | not done | There are no pictures of Ballastic here that may be used, so there is no comparison and no claim. |
+| 635, 639, 662, 673, 674, 680, 681, 683 | done | Bench tops are boards of two tones with joints, screws and angle irons. Stones, twigs and dry leaves lie in clumps by the line and round the stands (`src/render/litter.ts`). The lanes were stretched four to one and took no shadow: both fixed, every stand throws one. The sheet darkens the cardboard at its edge. Looked at close up on the club range. |
+| 657, 686, 687 | already there | A shot lights nothing but itself; three.js widens roughness by the bend of the surface; the glass is clean. |
+| 684, 685 | not done | The indoor line is not open. |
+| 648–650, 654 | waits | A Saint of its own, moving bolt and magazine: with the Unreal models and the animation talk. |
 | the rest | not marked yet | |
 
 ### Phase 13

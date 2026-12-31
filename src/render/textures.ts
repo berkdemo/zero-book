@@ -407,7 +407,8 @@ export function splashTexture(): THREE.CanvasTexture {
 }
 
 /** Corrugated-brown backer board behind the sheet. */
-export function cardboardTexture(): THREE.CanvasTexture {
+/** `sheet`: share of the board that the paper covers. Its edge leaves a soft dark line on the board. */
+export function cardboardTexture(sheet?: [number, number]): THREE.CanvasTexture {
   return canvasTexture((ctx, w, h) => {
     ctx.fillStyle = "#b08a5b";
     ctx.fillRect(0, 0, w, h);
@@ -416,6 +417,14 @@ export function cardboardTexture(): THREE.CanvasTexture {
       ctx.fillRect(x, 0, 3, h);
     }
     noise(ctx, w, h, ["rgba(70,46,22,0.16)", "rgba(230,200,160,0.14)"], 500, 3);
+    if (sheet) {
+      const [pw, ph] = [sheet[0] * w, sheet[1] * h];
+      ctx.shadowColor = "rgba(24, 14, 6, 0.75)";
+      ctx.shadowBlur = 9;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = "#3a2a18";
+      ctx.fillRect((w - pw) / 2, (h - ph) / 2, pw, ph);
+    }
   }, 256);
 }
 

@@ -5,6 +5,8 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify({ version: "0.0.0", commit: "test", date: "2026-01-01" }) },
   test: {
     environment: "node",
+    // A shared runner with coverage on takes many times as long as a desk. Late is not wrong.
+    testTimeout: 60000,
     include: ["src/**/*.test.ts", "desktop/*.test.js", "server/*.test.ts"],
     coverage: {
       include: ["src/ballistics/**", "src/game/**"],

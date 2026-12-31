@@ -248,6 +248,8 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
       paperMat.needsUpdate = true;
       paper.scale.set(w, h, 1);
       backing.scale.set(w + 0.1, h + 0.1, 1);
+      boardMat.map?.dispose();
+      boardMat.map = cardboardTexture([w / (w + 0.1), h / (h + 0.1)]);
       // A round face hangs on boards. A sheet is stapled to cardboard.
       backing.material = kind === "bull" ? timber : boardMat;
       for (const child of [...stand.children]) {

@@ -83,12 +83,15 @@ jobs:
       - run: |
           npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0
           "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 libglx-mesa0
       - run: |
           export NODE_PATH="$RUNNER_TEMP/tools/node_modules" BROWSER=${{ matrix.engine }} FAIL_DIR="$RUNNER_TEMP/failed"
           mkdir -p "$FAIL_DIR"
           npm run dev > vite.log 2>&1 &
           curl -s --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
-          node e2e/smoke.cjs || node e2e/smoke.cjs
+          # Firefox only gets WebGL from the software driver when it has a screen to draw on.
+          run() { if [ ${{ matrix.engine }} = firefox ]; then xvfb-run -a -s "-screen 0 1280x900x24" node e2e/smoke.cjs; else node e2e/smoke.cjs; fi; }
+          run || run
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -33,7 +33,7 @@ run(async () => {
   page.on("console", (m) => m.type() === "error" && console.log("  page said:", m.text()));
   const line = await page.locator(".group-stats").first().textContent();
   check("the card tells mean radius and both deviations", /Ortalama yarıçap .*yatay .*dikey/.test(line), line);
-  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 12000 }), page.locator("button", { hasText: "Grubu resim kaydet" }).first().evaluate((b) => b.click())]);
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 12000 * (process.env.CI ? 4 : 1) }), page.locator("button", { hasText: "Grubu resim kaydet" }).first().evaluate((b) => b.click())]);
   const png = readFileSync(await file.path());
   check("the picture is 1600 by 1200", png.readUInt32BE(16) === 1600 && png.readUInt32BE(20) === 1200);
   if (process.env.SHOT) writeFileSync(`${process.env.SHOT}/group.png`, png);
