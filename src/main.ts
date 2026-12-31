@@ -112,7 +112,7 @@ import { frameDue, paceFor, presetFor, trackpadGain } from "./game/pace";
 import { ShotUi } from "./shotUi";
 import { ICONS, RangeHud } from "./rangeHud";
 import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind, type Action } from "./game/controls";
-import { firstTarget, headingDeg as headingOf, isOpen, laserReading, markerFade, meanAltitudeM, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, type Weather } from "./game/valley";
+import { firstTarget, headingDeg as headingOf, isOpen, laserReading, markerFade, meanAltitudeM, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, weatherAir, type Weather } from "./game/valley";
 import { standById, STANDS, targetsOf, type Stand, type ValleyTarget } from "./data/valley";
 import { paintMarkers, type MarkerStyle } from "./render/markers";
 import { bindScout, valleyMap } from "./valleyMap";
@@ -408,7 +408,7 @@ function hourNow(): SavedState["timeOfDay"] {
 }
 
 function weatherNow(): Weather {
-  return session?.stage?.spec.weather ?? (openTarget() ? state.weather : "clear");
+  return session?.stage?.spec.weather ?? (session?.kind === "sandbox" || openTarget() ? state.weather : "clear");
 }
 
 /** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
@@ -426,12 +426,11 @@ function currentAir(): Atmosphere {
   if (lessonBoxAir()) return STS_BOX_ATM;
   const choice = session?.kind === "sandbox" ? state.air : {};
   const target = openTarget();
-  if (!target) return atmosphereFor(rangeMap(), hourNow(), choice);
   const map = rangeMap();
-  const wet = state.weather !== "clear";
-  const air = atmosphereFor({ ...map, humidity: wet ? 0.95 : map.humidity }, state.timeOfDay, { ...choice, altitudeM: choice.altitudeM ?? meanAltitudeM(map.altitudeM, target) });
-  // Under cloud the day stays cooler.
-  return wet && choice.temperatureC === undefined ? { ...air, temperatureC: air.temperatureC - 5 } : air;
+  const plain = atmosphereFor(map, hourNow(), target ? { ...choice, altitudeM: choice.altitudeM ?? meanAltitudeM(map.altitudeM, target) } : choice);
+  // What the player set by hand stands. The rest follows the weather.
+  const moved = weatherAir(weatherNow(), plain.temperatureC, plain.humidity);
+  return { ...plain, temperatureC: choice.temperatureC === undefined ? moved.temperatureC : plain.temperatureC, humidity: moved.humidity };
 }
 
 /** No sun on the ground, no boiling air over it. */
@@ -975,7 +974,7 @@ function breakShot(quality: number): void {
   if (session.stage) fireShot(session.stage);
   together.shot(shot, aimM);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
-  world?.shotFired(shot, flight, state.tracer, Boolean(rifle.profile.suppressorPoiMoa));
+  world?.shotFired(shot, flight, state.tracer, Boolean(rifle.profile.suppressorPoiMoa), { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
   shotUi.hide();
   if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
@@ -2461,7 +2460,7 @@ function setupSheet(): HTMLElement[] {
   return out;
 }
 
-const WEATHER: [Weather, string, string][] = [["clear", "Açık", "Clear"], ["fog", "Sis", "Fog"], ["rain", "Hafif yağmur", "Light rain"]];
+const WEATHER: [Weather, string, string][] = [["clear", "Açık", "Clear"], ["overcast", "Kapalı", "Overcast"], ["fog", "Sis", "Fog"], ["rain", "Hafif yağmur", "Light rain"], ["snow", "Kar", "Snow"]];
 function weatherRow(): HTMLElement {
   return choiceRow(word("Hava", "Weather"), WEATHER.map(([id, tr, en]): [string, string] => [id, word(tr, en)]), state.weather, (v) => {
     state.weather = v as Weather;
@@ -2555,7 +2554,7 @@ function mapSheet(): HTMLElement[] {
   return [map, note, stands, scout, hunts];
 }
 
-/** Winter is the same place 22 °C colder. The ground keeps its summer look. */
+/** Winter air without snow: the same place 22 °C colder. */
 function seasonRow(): HTMLElement {
   const cold = (state.air.temperatureC ?? 99) <= 2;
   return choiceRow(word("Mevsim", "Season"), [["summer", word("yaz", "summer")], ["winter", word("kış havası", "winter air")]], cold ? "winter" : "summer", (v) => {
@@ -2609,8 +2608,8 @@ function airSheet(): HTMLElement[] {
       render();
     });
   return [
-    ...(openTarget() ? [weatherRow()] : []),
-    ...(free ? [seasonRow(), ...blow, ...own] : []),
+    ...(session?.kind === "sandbox" ? [weatherRow()] : []),
+    ...(free ? [...(weatherNow() === "snow" ? [] : [seasonRow()]), ...blow, ...own] : []),
     facts,
     toggle(word("Dönme kayması", "Spin drift"), "spinDrift"),
     note("Dönen mermi uçarken yavaşça sağa kayar. 300 m’de birkaç santim, 800 m’de kat kat fazla.", "A spinning bullet slowly walks right. A few centimetres at 300 m, many times that at 800 m."),
@@ -2811,6 +2810,14 @@ function takePhoto(): void {
   photo.toBlob((png) => png && saveFile(png, `zero-book-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`), "image/png");
 }
 
+/** The rifle waits while the player walks round it with a camera. */
+function freePhoto(): void {
+  if (!world) return;
+  openSheet(null);
+  document.exitPointerLock?.();
+  bindScout(world, lang(), () => render(), takePhoto);
+}
+
 function pauseSheet(): HTMLElement[] {
   const leave = (path: string) => () => {
     sheet = null;
@@ -2827,6 +2834,7 @@ function pauseSheet(): HTMLElement[] {
     }, "quiet"),
     btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
     btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
+    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
@@ -2849,7 +2857,7 @@ function rangeTarget(): void {
   if (!session) return;
   const target = openTarget();
   if (target) {
-    const back = laserReading(target.rangeM, state.instrumentTier, state.weather, activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1);
+    const back = laserReading(target.rangeM, state.instrumentTier, weatherNow(), activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1);
     session.message = !back
       ? word("Lazer cevap almadı. Hedef cihazın menzili dışında ya da hava kapalı.", "The laser got no answer. The target is out of its range, or the air is too thick.")
       : back.mist

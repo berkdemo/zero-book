@@ -8,7 +8,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { mapById, type MapId } from "../data/maps";
 import { buildRange, type EnvHandles } from "./rangeEnv";
 import { buildValley } from "./valleyEnv";
-import { restDrop, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
+import { restDrop, STANDS, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
 import { AIM_Y, isSteel } from "./targetStand";
 import type { Position } from "../data/schema";
 import { Hills } from "./hills";
@@ -19,7 +19,9 @@ import { LAYER, type Sight } from "./plants";
 import { SunShadows } from "./shadows";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { visibilityM, type Weather } from "../game/valley";
+import { Brass } from "./brass";
 import { Rain } from "./rain";
+import { Snow, greySky, setCover, takeWeather } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -48,6 +50,17 @@ const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowM
 };
 
 type TimeOfDay = "morning" | "midday" | "evening" | "night";
+/** x from, x to, z front, z back of what keeps the sky off the ground. */
+type Roof = [number, number, number, number];
+const LINE_ROOF: Roof = [-9.75, 9.75, -0.7, 3.7];
+const HUT_ROOF: Roof = [STANDS[0].x - 2.7, STANDS[0].x + 2.7, STANDS[0].z - 1.45, STANDS[0].z + 3.55];
+const NO_ROOF: Roof = [1e6, -1e6, 1e6, -1e6];
+
+/** The shooting bench: boards that catch the brass. */
+const BENCH_TOP = { x0: -0.85, x1: 0.85, z0: -0.36, z1: 1.04, topM: 0.82 };
+/** Middle of the ejection port, from the muzzle: right side, behind the barrel. */
+const PORT = new THREE.Vector3(0.032, 0.004, 0.47);
+
 const SKIES: Record<TimeOfDay, string> = { morning: "morning_1k", midday: "texas_2k", evening: "evening_1k", night: "evening_1k" };
 const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: number; exposure: number }> = {
   morning: { sun: "#ffdcb0", power: 1.7, fill: 0.5, sky: 1, exposure: 0.95 },
@@ -211,6 +224,11 @@ export class RangeWorld {
   private sky: SkyInfo | null = null;
   private photo: THREE.DataTexture | null = null;
   private rain = new Rain();
+  private snow = new Snow();
+  private brass = new Brass();
+  private taught = -1;
+  /** Sky and weather of the closed cloud now overhead. */
+  private clouds: { key: string; sky: THREE.DataTexture } | null = null;
   private air = new THREE.Color("#a8bccd");
   private plainSun: THREE.DirectionalLight | null = null;
   private hills: Hills | null = null;
@@ -316,6 +334,8 @@ export class RangeWorld {
     if (env.aimAt && view.valley) {
       const { x, y, z, heading } = env.aimAt(view.valley.target);
       this.stage.position.set(x, y, z);
+      // The brass lies in the frame of the bench, and that has just turned.
+      if (this.stage.rotation.y !== -heading) this.brass.clear();
       this.stage.rotation.y = -heading;
       this.flatM = -env.active.position.z;
     } else {
@@ -375,7 +395,7 @@ export class RangeWorld {
 
   private drawSpotter(): void {
     const { spotting, view } = this;
-    if (!spotting || !this.renderer || !this.env || this.watching) return;
+    if (!spotting || !this.renderer || !this.env || this.watching || this.scouting) return;
     const { hit, box } = spotting;
     if (box.width < 8) return;
     // Wide enough for the whole sheet, and for the hole when it missed the sheet.
@@ -401,7 +421,7 @@ export class RangeWorld {
   }
 
   /** Recoil goes through the body, which rocks back and returns. The bullet leaves in the same instant. */
-  shotFired(shot: RangeShot, flight: Flight, tracer: boolean, suppressed = false): void {
+  shotFired(shot: RangeShot, flight: Flight, tracer: boolean, suppressed = false, brass?: { caliber: string; manual: boolean }): void {
     this.body.recoil = 1;
     const out = new THREE.Vector3(Math.sin(this.aimYaw), Math.sin(this.aimPitch), -1).normalize();
     const at = this.rifle && !this.view.scoped
@@ -409,6 +429,10 @@ export class RangeWorld {
       : new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2);
     this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
     this.airborne.add(shot);
+    if (this.rifle && brass) {
+      this.brass.cap = (this.view.quality ?? "high") === "low" ? 20 : 100;
+      this.brass.eject(brass.caliber, this.stage.worldToLocal(this.rifle.localToWorld(PORT.clone().sub(BIPOD_HEAD))), brass.manual, this.seconds());
+    }
     if (tracer) this.fx.fire(flight, this.placer(flight.rangeM), this.seconds());
     this.rebuildHoles();
   }
@@ -673,7 +697,7 @@ export class RangeWorld {
   private drawWide(w: number, h: number, scoped: boolean): void {
     if (!this.renderer || !this.env) return;
 
-    this.wide.fov = this.scouting?.title ? 42 : this.watching ? 46 : this.view.laneView ? 40 : 52;
+    this.wide.fov = this.scouting?.fov ?? (this.scouting?.title ? 42 : this.watching ? 46 : this.view.laneView ? 40 : 52);
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
     if (this.scouting) {
@@ -711,8 +735,15 @@ export class RangeWorld {
       );
     }
 
+    // Only falling weather needs it, and models keep arriving while the map opens.
+    if (this.env && (this.view.weather === "snow" || this.view.weather === "rain") && this.taught !== traffic.done) {
+      this.taught = traffic.done;
+      takeWeather(this.env.root);
+    }
     this.rain.tick(this.seconds(), this.view.weather === "rain", this.wide, this.stage, this.wind[0]);
+    this.snow.tick(this.seconds(), this.view.weather === "snow", this.wide, this.stage, this.wind[0], h * this.renderer.getPixelRatio());
     this.fx.tick(this.seconds());
+    this.brass.tick(this.seconds(), !this.view.valley || (this.view.position ?? "bench") === "bench" ? BENCH_TOP : null, 0.02);
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, w, h);
     const pr = this.renderer.getPixelRatio();
@@ -758,7 +789,7 @@ export class RangeWorld {
   }
 
   /** The free camera over the valley: place and direction. */
-  scouting: { at: THREE.Vector3; yaw: number; pitch: number; scoped?: boolean; mag?: number; focusM?: number; title?: boolean } | null = null;
+  scouting: { at: THREE.Vector3; yaw: number; pitch: number; scoped?: boolean; mag?: number; focusM?: number; title?: boolean; fov?: number } | null = null;
 
   private onHeat: ((hot: boolean) => void) | null = null;
   /** Something that lives in the valley for a while, and how it shows in a thermal picture. */
@@ -784,14 +815,27 @@ export class RangeWorld {
     this.scouting = { at: new THREE.Vector3(x, y + 28, z + 30), yaw: this.stage.rotation.y, pitch: -0.2 };
   }
 
+  /** The same camera for photos: it starts where the eye is, and may come close to things. */
+  startPhoto(): void {
+    const at = this.wide.getWorldPosition(new THREE.Vector3());
+    const way = this.wide.getWorldDirection(new THREE.Vector3());
+    this.scouting = { at, yaw: Math.atan2(-way.x, -way.z), pitch: Math.asin(way.y), fov: 45 };
+  }
+
+  zoomPhoto(by: number): void {
+    if (this.scouting?.fov) this.scouting.fov = Math.min(75, Math.max(8, this.scouting.fov * by));
+  }
+
   stopScout(): void {
     this.scouting = null;
   }
 
   turnScout(dx: number, dy: number): void {
     if (!this.scouting) return;
-    this.scouting.yaw += dx * 0.0032;
-    this.scouting.pitch = Math.min(1.2, Math.max(-1.4, this.scouting.pitch + dy * 0.0032));
+    // A long lens turns slower, as the picture moves faster.
+    const fine = (this.scouting.fov ?? 45) / 45;
+    this.scouting.yaw += dx * 0.0032 * fine;
+    this.scouting.pitch = Math.min(1.2, Math.max(-1.4, this.scouting.pitch + dy * 0.0032 * fine));
   }
 
   moveScout(right: number, up: number, ahead: number, metres: number): void {
@@ -799,9 +843,15 @@ export class RangeWorld {
     if (!s) return;
     const step = new THREE.Vector3(right, up, -ahead).multiplyScalar(metres).applyEuler(new THREE.Euler(s.pitch, s.yaw, 0, "YXZ"));
     s.at.add(step);
+    if (!this.view.valley) {
+      s.at.x = Math.min(60, Math.max(-60, s.at.x));
+      s.at.z = Math.min(20, Math.max(-this.view.distanceM - 60, s.at.z));
+      s.at.y = Math.min(40, Math.max(0.15, s.at.y));
+      return;
+    }
     s.at.x = Math.min(VALLEY.east - 60, Math.max(VALLEY.west + 60, s.at.x));
     s.at.z = Math.min(VALLEY.south - 60, Math.max(VALLEY.north + 60, s.at.z));
-    s.at.y = Math.min(420, Math.max(valleyHeight(s.at.x, s.at.z) + 1.7, s.at.y));
+    s.at.y = Math.min(420, Math.max(valleyHeight(s.at.x, s.at.z) + (s.fov ? 0.15 : 1.7), s.at.y));
   }
 
   /** Where each target of this firing position stands on the page, in pixels from the canvas corner. */
@@ -876,12 +926,12 @@ export class RangeWorld {
     if (this.rifle) this.rifle.visible = false;
     // The glass looks downrange from ahead of the line, so nobody on it can be in the picture.
     if (this.life) this.life.group.visible = false;
-    this.rain.mesh.visible = false;
+    this.rain.mesh.visible = this.snow.mesh.visible = false;
     // The magnified lane sees hundreds of metres of pasture. Wide-view haze would bleach that band.
     const fog = this.scene.fog;
     const fogNear = fog instanceof THREE.Fog ? fog.near : 0;
     const fogFar = fog instanceof THREE.Fog ? fog.far : 0;
-    const thick = (this.view.weather ?? "clear") !== "clear";
+    const thick = !["clear", "overcast"].includes(this.view.weather ?? "clear");
     if (fog instanceof THREE.Fog && !thick) {
       fog.near = this.view.distanceM + 260;
       fog.far = this.view.distanceM + 7000;
@@ -912,6 +962,7 @@ export class RangeWorld {
     if (this.rifle) this.rifle.visible = true;
     if (this.life) this.life.group.visible = true;
     this.rain.mesh.visible = this.view.weather === "rain";
+    this.snow.mesh.visible = this.view.weather === "snow";
 
     if (!this.scopeDisc) {
       const material = new THREE.MeshBasicMaterial({
@@ -1160,12 +1211,14 @@ export class RangeWorld {
     const quality = this.view.quality ?? "high";
     this.env = valley ? buildValley(this.models, this.renderer!, quality) : buildRange(map, this.models, quality);
     this.listed.clear();
+    this.taught = -1;
     this.ready = false;
     this.share = 0;
     this.openedAt = performance.now();
     this.built = false;
     this.scene.add(this.env.root);
-    this.stage.add(this.rain.mesh, this.fx.mesh, this.bullet, ...(this.env.staged ?? []));
+    this.brass.clear();
+    this.stage.add(this.brass.mesh, this.rain.mesh, this.snow.mesh, this.fx.mesh, this.bullet, ...(this.env.staged ?? []));
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
     this.toTarget();
@@ -1215,7 +1268,8 @@ export class RangeWorld {
     const color = new THREE.Color(day.sun);
     const weather = this.view.weather ?? "clear";
     // Cloud and mist take the sun away and spread its light over the whole sky.
-    const veil = weather === "fog" ? 0.22 : weather === "rain" ? 0.3 : 1;
+    const veil = { clear: 1, overcast: 0.34, fog: 0.22, rain: 0.3, snow: 0.32 }[weather];
+    setCover(weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? LINE_ROOF : NO_ROOF);
     const moon = tod === "night" ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
     const power = map.sunIntensity * day.power * veil * moon;
     for (const [light, full] of this.roomLights) light.intensity = tod === "night" ? full * 0.05 : full;
@@ -1237,22 +1291,31 @@ export class RangeWorld {
       this.scene.backgroundRotation.set(0, turn, 0);
       this.scene.environmentRotation.set(0, turn, 0);
       this.scene.environmentIntensity = day.fill * (veil < 1 ? 1.35 : 1) * (0.35 + 0.65 * moon);
-      this.scene.backgroundIntensity = day.sky * (weather === "rain" ? 0.6 : 1);
-      this.scene.backgroundBlurriness = veil < 1 ? 0.55 : 0;
+      // The cloud is painted in the colours it should have. The photo is dimmed with the hour.
+      this.scene.backgroundIntensity = veil < 1 ? 1 : day.sky;
       // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
       this.air.copy(this.sky.horizon).multiplyScalar(day.sky).multiply(new THREE.Color(0.92, 1.02, 1.16));
       if (veil < 1) {
         // Without a blue sky the distance fades into plain grey.
-        const grey = (this.air.r + this.air.g + this.air.b) / 3 * (weather === "rain" ? 0.62 : 0.86);
+        const grey = (this.air.r + this.air.g + this.air.b) / 3 * { clear: 1, overcast: 0.8, fog: 0.86, rain: 0.62, snow: 0.9 }[weather];
         this.air.setRGB(grey * 0.97, grey, grey * 1.04);
       }
       if (tod === "night") this.air.setRGB(0.006, 0.009, 0.017).multiplyScalar(0.5 + 2 * moon);
-      this.scene.background = veil < 1 || tod === "night" ? this.air.clone() : this.photo;
+      this.scene.background = tod === "night" || weather === "fog" ? this.air.clone() : veil < 1 ? this.cloudSky(weather) : this.photo;
       if (this.scene.fog) this.scene.fog.color.copy(this.air);
     }
     this.hills?.setLight(from, color, power, this.air);
     // The far ridges are painted, so mist cannot thicken over them. In closed air they are out of sight.
     if (this.hills) this.hills.group.visible = veil === 1;
+  }
+
+  private cloudSky(weather: Weather): THREE.Texture {
+    const key = `${weather}${this.air.getHexString()}`;
+    if (this.clouds?.key !== key) {
+      this.clouds?.sky.dispose();
+      this.clouds = { key, sky: greySky(this.air) };
+    }
+    return this.clouds.sky;
   }
 
   private roomLights: [THREE.Light, number][] = [];
@@ -1358,8 +1421,9 @@ export class RangeWorld {
     const fog = this.scene.fog;
     if (!(fog instanceof THREE.Fog)) return;
     const weather = this.view.weather ?? "clear";
-    if (weather !== "clear" || this.view.valley) {
-      fog.near = weather === "clear" ? 500 : 0;
+    const open = weather === "clear" || weather === "overcast";
+    if (!open || this.view.valley) {
+      fog.near = open ? 500 : 0;
       fog.far = visibilityM(weather);
       return;
     }

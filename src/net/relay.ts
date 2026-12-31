@@ -2,6 +2,7 @@
  * What two players tell each other: the scene, the aim, the shots, the calls. A recording is the same messages with their times,
  * so a live guest and a replay go down the same road. Plain rules, no page and no network.
  */
+import { WEATHERS, type Weather } from "../game/valley";
 import { MAPS_KNOWN, TARGET_IDS } from "./known";
 import { STAGES, type StageSpec } from "../data/stages";
 
@@ -14,7 +15,7 @@ export interface Scene {
   distanceM: number;
   targetId: string;
   hour: "morning" | "midday" | "evening" | "night";
-  weather: "clear" | "fog" | "rain";
+  weather: Weather;
   position: string;
   rifleId: string;
   ammoId: string;
@@ -54,7 +55,7 @@ export function readMsg(raw: unknown): Msg | null {
       const targetId = pick(r.targetId, TARGET_IDS);
       const distanceM = num(r.distanceM, 3000);
       const hour = pick(r.hour, ["morning", "midday", "evening", "night"] as const);
-      const weather = pick(r.weather, ["clear", "fog", "rain"] as const);
+      const weather = pick(r.weather, WEATHERS);
       const position = pick(r.position, ["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const);
       const [rifleId, ammoId] = [id(r.rifleId), id(r.ammoId)];
       const place = r.valley as Record<string, unknown> | null;

@@ -23,7 +23,7 @@ jobs:
           - aim hud title settings
           - bugs phase0 groups lock
           - gear kits growth practice regress pair
-          - pistol stages instruments sound
+          - pistol stages instruments sound weather
           - routes layout monkey
     steps:
       - uses: actions/checkout@v4

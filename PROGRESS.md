@@ -273,7 +273,12 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 |---|---|---|
 | 620 | done | Brightness, one stop either way. |
 | 672, 688 | done | P saves the view without panels, with the live tone mapping. |
-| 671 | part | The photo keeps the present view. No free camera. |
+| 671 | done | "Serbest kamera" in the pause menu: walk, look, zoom, P takes the picture. The rifle waits (`e2e/weather.cjs`). |
+| 666, 667, 668, 679 | done | Weather on every map: clear, overcast, fog, rain, snow. Rain darkens and shines what lies open, snow lies on what faces the sky and stays off the covered line. Temperature and humidity of the solver follow. |
+| 632 | part | Closed cloud is drawn, but it stands still. A clear sky is a photo. |
+| 660, 111 | done | Brass flies out, bounces on the bench or the ground and rolls to rest; 20 cases on Low, 100 above. |
+| 622, 625–627, 629–631, 634, 636, 643, 644, 656, 658, 659, 663 | already there, not rechecked against the wording | Four hours of the day, contact shade, glow, grade, air colour, mixed ground, wind in the plants, muzzle flash and smoke, barrel heat, staples and cardboard. |
+| 677 | already there | `HANDOFF.md`, "What a browser build does not do". |
 | 618 | not done on purpose | WebGPU, see `DECISIONS.md`. |
 | the rest | not marked yet | |
 

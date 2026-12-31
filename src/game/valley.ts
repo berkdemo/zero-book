@@ -7,7 +7,8 @@ import { eyeOver, headingTo, standById, targetsOf, TARGET_M, valleyHeight, VALLE
 import type { AimState } from "./aim";
 import type { WindZones } from "./windField";
 
-export type Weather = "clear" | "fog" | "rain";
+export const WEATHERS = ["clear", "overcast", "fog", "rain", "snow"] as const;
+export type Weather = (typeof WEATHERS)[number];
 
 const DEG = Math.PI / 180;
 
@@ -119,7 +120,7 @@ export function meanAltitudeM(baseM: number, target: ValleyTarget): number {
 /** How far a laser gets an answer, metres. Steel sends more light back than paper, rain and fog swallow it. */
 export function laserReachM(tier: "cheap" | "good", weather: Weather, steel: boolean): number {
   const clear = tier === "cheap" ? 900 : 2400;
-  return clear * (steel ? 1.25 : 1) * (weather === "fog" ? 0.16 : weather === "rain" ? 0.55 : 1);
+  return clear * (steel ? 1.25 : 1) * { clear: 1, overcast: 1, fog: 0.16, rain: 0.55, snow: 0.45 }[weather];
 }
 
 export interface LaserReading {
@@ -134,9 +135,9 @@ export function laserReading(trueM: number, tier: "cheap" | "good", weather: Wea
   const reach = laserReachM(tier, weather, steel);
   if (trueM > reach) return null;
   const share = trueM / reach;
-  const mistAt = weather === "fog" ? 0.3 * share : weather === "rain" ? 0.16 * share : 0;
+  const mistAt = { clear: 0, overcast: 0, fog: 0.3, rain: 0.16, snow: 0.22 }[weather] * share;
   if (luck < mistAt) return { shownM: Math.round(trueM * (0.15 + 0.5 * (luck / mistAt))), bandM: 1, mist: true };
-  const bandM = Math.max(1, trueM * (tier === "cheap" ? 0.008 : 0.0022) * (weather === "clear" ? 1 : 1.8));
+  const bandM = Math.max(1, trueM * (tier === "cheap" ? 0.008 : 0.0022) * (weather === "clear" || weather === "overcast" ? 1 : 1.8));
   return { shownM: Math.round(trueM + slip * bandM), bandM, mist: false };
 }
 
@@ -146,7 +147,14 @@ export function markerFade(scoped: boolean, mag: number, magMax: number): number
   return Math.max(0, 1 - (mag - 1) / Math.max(0.1, magMax - 1));
 }
 
+/** How the weather moves the air of a clear day: colder under cloud, damp when something falls, and frost with snow. */
+export function weatherAir(weather: Weather, temperatureC: number, humidity: number): { temperatureC: number; humidity: number } {
+  if (weather === "clear") return { temperatureC, humidity };
+  if (weather === "snow") return { temperatureC: Math.min(-3, temperatureC - 25), humidity: 0.9 };
+  return { temperatureC: temperatureC - (weather === "overcast" ? 3 : 5), humidity: weather === "overcast" ? Math.max(0.7, humidity) : 0.95 };
+}
+
 export function visibilityM(weather: Weather): number {
-  return weather === "fog" ? 750 : weather === "rain" ? 3400 : 9000;
+  return { clear: 9000, overcast: 7000, fog: 750, rain: 3400, snow: 2200 }[weather];
 }
 

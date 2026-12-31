@@ -117,7 +117,7 @@ export class RangeHud {
         <span class="dial-slot"></span><strong>${num(mean, 1, lang)} <small>m/s</small></strong></button>
       <p class="wind-say">${windSentence(zones, lang)}</p>
       <dl>${[tr ? "yakın" : "near", tr ? "orta" : "middle", tr ? "uzak" : "far"].map((name, i) => `<div><dt>${name}</dt><dd>${ms(zones[i])}</dd></div>`).join("")}</dl>
-      <button type="button" class="wind-open">${num(air.temperatureC, 0, lang)} °C · ${Math.round(air.pressureHpa)} hPa · ${Math.round(air.altitudeM)} m</button>`;
+      <button type="button" class="wind-open">${Math.round(air.temperatureC)} °C · ${Math.round(air.pressureHpa)} hPa · ${Math.round(air.altitudeM)} m</button>`;
     this.wind.querySelector(".dial-slot")!.append(this.dial);
     this.wind.querySelector(".wind-open")!.setAttribute("title", tr ? "Hava ve rüzgâr ayarı" : "Air and wind setup");
     const shells = Array.from({ length: MAGAZINE }, (_, i) => `<i class="shell${i < rounds ? "" : " spent"}"></i>`).join("");

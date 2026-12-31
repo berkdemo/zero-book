@@ -149,9 +149,10 @@ export function valleyMap(host: MapHost): HTMLCanvasElement {
 }
 
 /** Fly over the land with W A S D and the mouse. Escape or the button goes back to the rifle. */
-export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void): void {
+export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void, photo?: () => void): void {
   const down = new Set<string>();
-  world.startScout();
+  if (photo) world.startPhoto();
+  else world.startScout();
   const tr = lang === "tr";
   const bar = document.createElement("div");
   bar.className = "scout-bar";
@@ -160,7 +161,14 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
   const back = document.createElement("button");
   back.type = "button";
   back.textContent = tr ? "Tüfeğe dön" : "Back to the rifle";
-  bar.append(say, back);
+  if (photo) {
+    say.textContent = tr ? "W A S D gez · Q E alçal, yüksel · sürükleyip bak · tekerlek yakınlaştırır" : "W A S D move · Q E down, up · drag to look · wheel zooms";
+    const take = document.createElement("button");
+    take.type = "button";
+    take.textContent = tr ? "Çek (P)" : "Take it (P)";
+    take.addEventListener("click", photo);
+    bar.append(say, take, back);
+  } else bar.append(say, back);
   document.body.append(bar);
   document.body.classList.add("scouting");
   let last = performance.now();
@@ -170,7 +178,7 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const axis = (minus: string, plus: string) => Number(down.has(plus)) - Number(down.has(minus));
-    world.moveScout(axis("KeyA", "KeyD"), axis("KeyQ", "KeyE"), axis("KeyS", "KeyW"), dt * (down.has("ShiftLeft") || down.has("ShiftRight") ? 160 : 45));
+    world.moveScout(axis("KeyA", "KeyD"), axis("KeyQ", "KeyE"), axis("KeyS", "KeyW"), dt * (down.has("ShiftLeft") || down.has("ShiftRight") ? 160 : 45) * (photo ? 0.06 : 1));
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -178,6 +186,7 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
     e.stopImmediatePropagation();
     if (e.type === "keyup") down.delete(e.code);
     else if (e.code === "Escape") stop();
+    else if (photo && e.code === "KeyP" && !e.repeat) photo();
     else {
       down.add(e.code);
       if (e.code !== "Tab" && e.code !== "Enter") e.preventDefault();
@@ -189,6 +198,11 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
       world.turnScout(e.movementX, e.movementY);
     }
   };
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (photo) world.zoomPhoto(Math.exp(e.deltaY * 0.0012));
+  };
   const block = (e: Event) => {
     if (!(e.target as HTMLElement).closest(".scout-bar")) e.stopImmediatePropagation();
   };
@@ -198,6 +212,7 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
     window.removeEventListener("keyup", key, true);
     window.removeEventListener("pointermove", drag, true);
     window.removeEventListener("pointerdown", block, true);
+    window.removeEventListener("wheel", wheel, true);
     window.removeEventListener("hashchange", stop);
     bar.remove();
     document.body.classList.remove("scouting");
@@ -208,6 +223,7 @@ export function bindScout(world: RangeWorld, lang: "tr" | "en", done: () => void
   window.addEventListener("keyup", key, true);
   window.addEventListener("pointermove", drag, true);
   window.addEventListener("pointerdown", block, true);
+  window.addEventListener("wheel", wheel, { capture: true, passive: false });
   window.addEventListener("hashchange", stop);
   back.addEventListener("click", stop);
   back.focus();

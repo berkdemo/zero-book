@@ -1,3 +1,4 @@
+import type { Weather } from "../game/valley";
 import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
 import type { GearChange, GearMark, Kit, OwnPart } from "../game/kits";
@@ -178,7 +179,7 @@ export interface SavedState {
   mapId: "club" | "texas" | "valley";
   /** Firing position and target last used in the open valley. */
   valley: { stand: "hut" | "ridge" | "rock" | "grass"; target: string } | null;
-  weather: "clear" | "fog" | "rain";
+  weather: Weather;
   /** Rounds through the player's barrel since it was cleaned. */
   sinceClean: number;
   pistol: { pistolId: string; ammoId: string; sightId: string; coWitness: boolean; hand: "right" | "left"; grip: number; distanceM: number; lessons: string[]; best: Record<string, DrillResult> };

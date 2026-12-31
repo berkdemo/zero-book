@@ -2269,6 +2269,15 @@ body.loading .compass {
   background: rgba(24, 22, 17, 0.82);
   border-radius: 8px;
 }
+.scout-bar button {
+  min-height: 40px;
+  padding: 0 14px;
+  color: #17150f;
+  background: #f6eed8;
+  border: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+}
 
 /* Gear page: filters, facts, comparison. */
 .gear-filters {

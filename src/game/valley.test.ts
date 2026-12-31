@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STANDS, targetsOf } from "../data/valley";
 import { atmosphereFor } from "./instruments";
 import { mapById } from "../data/maps";
-import { firstTarget, headingDeg, isOpen, laserReachM, laserReading, markerFade, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind } from "./valley";
+import { firstTarget, headingDeg, isOpen, laserReachM, laserReading, markerFade, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, visibilityM, weatherAir, WEATHERS } from "./valley";
 
 const DEG = Math.PI / 180;
 const STS = { muzzleVelocityMps: 940, bc: 0.243, dragModel: "G1" as const };
@@ -89,4 +89,22 @@ it("fades the markers out with power", () => {
   expect(markerFade(true, 1, 7)).toBe(1);
   expect(markerFade(true, 7, 7)).toBe(0);
   expect(markerFade(true, 4, 7)).toBeCloseTo(0.5, 6);
+});
+
+describe("weather", () => {
+  it("cools and wets the air, and snow brings frost at any hour", () => {
+    expect(weatherAir("clear", 22, 0.55)).toEqual({ temperatureC: 22, humidity: 0.55 });
+    expect(weatherAir("rain", 22, 0.55)).toEqual({ temperatureC: 17, humidity: 0.95 });
+    for (const t of [-10, 5, 22, 35]) expect(weatherAir("snow", t, 0.4).temperatureC).toBeLessThan(0);
+    expect(weatherAir("snow", 22, 0.4).temperatureC).toBe(-3);
+  });
+
+  it("closed cloud alone hides nothing, everything that falls does", () => {
+    for (const w of WEATHERS) {
+      expect(visibilityM(w)).toBeGreaterThanOrEqual(750);
+      expect(laserReachM("good", w, false)).toBeLessThanOrEqual(laserReachM("good", "clear", false));
+    }
+    expect(laserReachM("good", "overcast", false)).toBe(laserReachM("good", "clear", false));
+    expect(visibilityM("snow")).toBeLessThan(visibilityM("rain"));
+  });
 });

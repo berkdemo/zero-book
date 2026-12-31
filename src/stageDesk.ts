@@ -232,7 +232,7 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
     text("h2", "", say(host, "Arazi ve hava", "Ground and weather")),
     choiceRow(say(host, "Arazi", "Ground"), [["club", say(host, "Kulüp, 300 m'ye kadar", "Club, up to 300 m")], ["texas", say(host, "Açık arazi, uzun hat", "Open country, long lane")]], spec.mapId, (v) => (spec.mapId = v as StageSpec["mapId"])),
     choiceRow(say(host, "Saat", "Time"), [["morning", say(host, "Sabah", "Morning")], ["midday", say(host, "Öğle", "Midday")], ["evening", say(host, "Akşam", "Evening")]], spec.timeOfDay, (v) => (spec.timeOfDay = v as StageSpec["timeOfDay"])),
-    choiceRow(say(host, "Hava", "Weather"), [["clear", say(host, "Açık", "Clear")], ["fog", say(host, "Sis", "Fog")], ["rain", say(host, "Yağmur", "Rain")]], spec.weather, (v) => (spec.weather = v as StageSpec["weather"])),
+    choiceRow(say(host, "Hava", "Weather"), [["clear", say(host, "Açık", "Clear")], ["overcast", say(host, "Kapalı", "Overcast")], ["fog", say(host, "Sis", "Fog")], ["rain", say(host, "Yağmur", "Rain")], ["snow", say(host, "Kar", "Snow")]], spec.weather, (v) => (spec.weather = v as StageSpec["weather"])),
     range(say(host, "Rüzgâr", "Wind"), 0, 12, 0.5, spec.windMps, (v) => `${dec(host, v, 1)} m/s`, (v) => (spec.windMps = v)),
     range(say(host, "Geldiği yön", "Comes from"), 1, 12, 1, Math.round(spec.windClock) || 12, (v) => say(host, `saat ${v}`, `${v} o'clock`), (v) => (spec.windClock = v)),
     range(say(host, "Rüzgârın değişkenliği", "Gusts"), 0, 1, 0.1, spec.gust, (v) => `%${Math.round(v * 100)}`, (v) => (spec.gust = v)),

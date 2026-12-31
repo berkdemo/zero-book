@@ -67,3 +67,9 @@
 
 - **A save entry of the wrong kind falls back to its default alone.** One spoiled entry must not cost the player the rest.
 - **Browser checks run apart from the build**, nightly and when they change, so a push is not held up by software drawing.
+
+## Weather
+
+- **Snow and water are laid on by the shader** over the summer scene, from the direction a surface faces. No second set of models, and any new prop takes part by itself.
+- **Snow means frost**: at least three degrees below zero, whatever the hour. A temperature the player set by hand stands.
+- **No live weather** from the player's place, see F11.

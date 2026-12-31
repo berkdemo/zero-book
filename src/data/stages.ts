@@ -2,6 +2,7 @@
  * Stages: a short course of fire with its own range, wind and clock. Matches, missions and the ranges players
  * build themselves are all written this way, so one engine runs them.
  */
+import { WEATHERS, type Weather } from "../game/valley";
 import type { Position } from "./schema";
 import { TARGETS, type TargetId } from "./targets";
 
@@ -22,7 +23,7 @@ export interface StageSpec {
   basis?: { tr: string; en: string };
   mapId: "club" | "texas";
   timeOfDay: "morning" | "midday" | "evening";
-  weather: "clear" | "fog" | "rain";
+  weather: Weather;
   windMps: number;
   windClock: number;
   /** 0 to 1. */
@@ -181,7 +182,7 @@ export function cleanStage(raw: unknown): StageSpec | null {
     brief: { tr: `${parts.length} hedef, en uzağı ${far} m.`, en: `${parts.length} targets, the farthest at ${far} m.` },
     mapId: far > 300 ? "texas" : pick(s.mapId, ["club", "texas"] as const, "club"),
     timeOfDay: pick(s.timeOfDay, ["morning", "midday", "evening"] as const, "midday"),
-    weather: pick(s.weather, ["clear", "fog", "rain"] as const, "clear"),
+    weather: pick(s.weather, WEATHERS, "clear"),
     windMps: num(s.windMps, 0, 12, 2),
     windClock: num(s.windClock, 0, 12, 3),
     gust: num(s.gust, 0, 1, 0.3),
