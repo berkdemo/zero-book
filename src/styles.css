@@ -2990,3 +2990,91 @@ input[type="range"] {
   justify-self: start;
   margin-top: 8px;
 }
+
+.practice-plan ol {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 14px;
+}
+
+.practice-plan p {
+  margin: 2px 0;
+}
+
+.practice-calendar .row {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.practice-calendar table {
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-calendar th {
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+.practice-calendar td {
+  height: 32px;
+  border-radius: 6px;
+}
+
+.practice-calendar td.game {
+  background: #d9a441;
+  color: #17130a;
+  font-weight: 700;
+}
+
+.practice-calendar td.real {
+  outline: 2px solid #338ced;
+  outline-offset: -2px;
+}
+
+.practice-calendar td[aria-current] {
+  text-decoration: underline;
+}
+
+.real-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.real-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.real-form input {
+  width: 150px;
+  min-width: 0;
+}
+
+.real-form input[aria-invalid="true"] {
+  outline: 2px solid #c8402f;
+}
+
+.real-log summary {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.growth .sheet-table td:first-child {
+  text-align: left;
+}

@@ -52,3 +52,8 @@
 - **Turrets by number in a panel of the game**, not a browser prompt: Electron has none, so typing clicks did nothing in the Mac app.
 - **A found BC belongs to the load.** Choosing another load or rifle drops it.
 - **Escape leaves a text field and closes its panel.** Other keys still type.
+
+## Practice
+
+- **Real shooting stays apart** from the game's numbers: its own list, totals and mean.
+- **The day's plan starts with the worst measured skill**, then what was never tried. Under three groups a skill counts as not measured.

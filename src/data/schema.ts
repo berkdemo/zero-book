@@ -1,5 +1,6 @@
 import type { AudioLevels } from "../game/audio";
 import type { GroupLog } from "../game/growth";
+import type { PracticeSkill, RealSession } from "../game/practice";
 import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
 import type { Atmosphere } from "../ballistics/atmosphere";
@@ -268,7 +269,7 @@ export interface SavedState {
   /** Sounds that carry a message are also written on the screen. */
   captions: boolean;
   /** What the progress page is drawn from. */
-  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null };
+  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] } };
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

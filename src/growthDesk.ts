@@ -1,5 +1,6 @@
 /** "Gelişim": the day's course, the trends, career and achievements; and the wind school. */
 import { btn, el, text } from "./dom";
+import { practiceCards } from "./practiceDesk";
 import { GLOSSARY } from "./data/glossary";
 import type { SavedState } from "./data/schema";
 import type { StageSpec } from "./data/stages";
@@ -169,7 +170,9 @@ export function growthPage(host: GrowthHost): HTMLElement {
     list.append(item);
   }
   awards.append(list);
-  page.append(topRow, charts);
+  const practice = el("div", "grid cards");
+  practice.append(...practiceCards(host));
+  page.append(topRow, practice, charts);
   if (zero !== null) page.append(text("p", "muted", say(`Tüfeği ilk kez ${zero} mermide sıfırladın.`, `You first zeroed the rifle after ${zero} rounds.`)));
   page.append(career, awards);
   return page;

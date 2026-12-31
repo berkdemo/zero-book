@@ -1,0 +1,35 @@
+// Today's plan, the week, the calendar and the real range log on the progress page.
+const { open, run } = require("./lib.cjs");
+const day = (back) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10);
+const g = (back, o = {}) => ({ date: day(back), rangeM: 100, shots: 5, spreadMoa: 2.4, offXMoa: 0.2, offYMoa: 0.1, crossMps: 0.5, ...o });
+const groups = [g(9, { spreadMoa: 4.4 }), g(8, { spreadMoa: 4.2 }), g(2), g(1), g(0, { spreadMoa: 6 }), g(0, { rangeM: 300, crossMps: 3, offXMoa: 2 })];
+run(async () => {
+  const { page, check, done } = await open("progress", { save: { growth: { groups, daily: {}, windBest: null, skill: null, cleanKills: 0, roundsToZero: null } } });
+  const plan = page.locator(".practice-plan li");
+  check("three exercises", await plan.count() === 3);
+  const first = await plan.first().locator("strong").textContent();
+  await plan.first().getByRole("button", { name: "Bugün olmasın" }).click();
+  check("one can be waved away for the day", !(await page.locator(".practice-plan").textContent()).includes(first) && await plan.count() === 3, first);
+  check("the week is compared", /Önceki haftadan .* MOA/.test(await page.locator("main").textContent()));
+  const log = page.locator(".real-log");
+  await log.locator("summary").click();
+  await log.locator("[name=rangeM]").fill("9000");
+  await log.locator("[name=rounds]").fill("20");
+  await log.getByRole("button", { name: "Kaydet" }).click();
+  check("a wrong field is named and nothing typed is lost", /3000 m/.test(await log.locator(".fault").textContent()) && await log.locator("[name=rounds]").inputValue() === "20");
+  await log.locator("[name=rangeM]").fill("100");
+  await log.locator("[name=spreadCm]").fill("2,9");
+  await log.locator("[name=price]").fill("30");
+  await log.getByRole("button", { name: "Kaydet" }).click();
+  const line = await log.locator("li span").textContent();
+  check("the day is written with its angle", /20 mermi/.test(line) && /1,0 MOA/.test(line), line);
+  check("the money is added up", /toplam 600/.test(await log.textContent()));
+  check("the calendar shows both kinds of day", await page.locator("td.real").count() === 1 && await page.locator("td.game").count() >= 1);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/practice.png`, fullPage: true });
+  await log.getByRole("button", { name: "Sil", exact: true }).click();
+  check("a deleted day can come back", await log.locator("li").count() === 0);
+  await log.getByRole("button", { name: "Silineni geri al" }).click();
+  await page.reload();
+  check("and is kept", await page.locator(".real-log li").count() === 1);
+  await done();
+});

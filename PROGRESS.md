@@ -286,3 +286,16 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1060, 1064, 1075, 1085 | done for 13 pages | `e2e/routes.cjs`: both languages, 1280×720, 960×600 and a phone; `e2e/layout.cjs` for the range up to 3440×1440. The fire button was cut off in the smallest window. |
 | 1016, 1023, 1047, 1050, 1057, 1078 | already there, not rechecked against the wording | |
 | the rest | not marked yet | |
+
+### Phase 14
+
+| Tasks | State | Note |
+|---|---|---|
+| 1092 | part | Mean error for zero, trigger, distance and wind over the last twenty groups that show it, with their number. No rating for shooting positions. |
+| 1115 | part | Best group at each distance and rounds to the first zero. |
+| 1117–1119 | done | Three exercises for ten minutes, each can be waved away for the day. One day off a week does not break the run. |
+| 1121–1124 | done | Calendar, and a log for days on a real range with rounds and cost. A photo is measured on the paper page but not stored with the day. |
+| 1145 | done | This week against the week before. |
+| 1090, 1120, 1154 | not done on purpose | No points for time or rounds, no reminders, nothing sold. |
+| 1094, 1098–1100, 1106, 1108, 1111 | partly there, not rechecked against the wording | |
+| the rest | not marked yet | |
