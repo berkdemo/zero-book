@@ -51,6 +51,7 @@ import {
   type AimState,
 } from "./game/aim";
 import { cleanSheet } from "./cleanDesk";
+import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
   beginPress,
@@ -68,7 +69,7 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
-import { leaveRange, playClick, playSignal, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, playClick, playSignal, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -1367,7 +1368,7 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), list, troubleWizard(), realCases());
+  page.append(flightLessons(), list, certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
 }
 
@@ -2141,6 +2142,10 @@ function setupSheet(): HTMLElement[] {
     slider(word("Göz mesafesi", "Eye relief"), 0, 100, 1, Math.round(eyeRelief * 100), (v) => `%${v}`, (v) => (eyeRelief = v / 100)),
     slider(word("Diyopter", "Diopter"), -2, 2, 0.25, diopter, (v) => num(v, 2, lang()), (v) => (diopter = v)),
     earProSelect(),
+    btn(word("Üç kulakla dinle", "Hear it three ways"), () => {
+      armRangeAudio();
+      compareEars();
+    }, "quiet"),
   );
   if (session?.kind !== "sandbox") return out;
   const open = openTarget();

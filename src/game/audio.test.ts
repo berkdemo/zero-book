@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blastGain, impactDelayS, neighbourGain } from "./audio";
+import { bermEcho, blastGain, impactDelayS, neighbourGain } from "./audio";
 
 describe("impact timing", () => {
   it("waits for time of flight plus the sound trip back to the bench", () => {
@@ -18,5 +18,13 @@ describe("levels", () => {
     expect(neighbourGain(".308", 3.2)).toBeLessThan(blastGain(false));
     expect(neighbourGain(".308", 90)).toBeLessThan(neighbourGain(".308", 3.2) / 5);
     expect(neighbourGain(".22lr", 3.2)).toBeLessThan(neighbourGain(".308", 3.2) / 5);
+  });
+});
+
+describe("the echo from the bank", () => {
+  it("takes the sound's way there and back and fades with distance", () => {
+    expect(bermEcho(343, 343).delayS).toBeCloseTo(2);
+    expect(bermEcho(400, 343).gain).toBeLessThan(bermEcho(100, 343).gain);
+    expect(bermEcho(5, 343).gain).toBeLessThanOrEqual(0.2);
   });
 });

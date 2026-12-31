@@ -14,3 +14,6 @@
 - **One engine for stages.** Matches, the story mission and player-made ranges are the same kind of data (`data/stages.ts`) run by one state machine (`game/stageRun.ts`). The wind on a stage depends only on its seed and clock, so every attempt gets the same wind.
 - **A stage lends a rifle** when it needs another calibre (.22, or 6.5 for 1000 yards). Nothing from a stage is written into the player's own zero or profile.
 - **Against the clock the hit card stays closed**; the stage panel calls hit, miss or ring. The card is one button away.
+- **Barrel figures are approximate and say so.** The scale follows open tests (RECOIL's AR-15 barrel test: about half an inch to an inch after 35 quick rounds). Velocity spread is 8 m/s for plain FMJ and 4 for match loads.
+- **Certificates are pictures inside a PDF**, because the built-in PDF fonts lack ğ, ş, ı and Cyrillic. The name is never stored.
+- **Club reports are files.** Until there is a server the student saves one and the instructor opens it.

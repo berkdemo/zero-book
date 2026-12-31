@@ -76,5 +76,8 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | F2 | done | Stage "Hocamın sıfırı": cap reads 0, dust above or below the paper, count from the stop, name the fault, three shots to prove it. |
 | F5 | done | PRS barricade, big and small, four distances; F-Class 600 and 1000 yd (MR-1FC, LR-FC rings); benchrest five groups of five; rimfire PRS. Each card says what is from a rule book and what is ours. No official F-Class time limit found, so 20 minutes is ours. |
 | F7 | done | Editor for targets, distances, ground, hour, weather, wind and rules. Shared as a link, or as a code from the app. The rating travels with the link because there is no server. |
+| F6 | done | Barrel heat moves the hits and shimmers in the glass, fouling opens groups, each round has its own speed (SD, ES on the group card), cold bore, cleaning exercise with the rod. All barrel figures are approximate: no maker publishes them. |
+| F8 | done, not listened to | Same shot through bare ears, passive and electronic muffs; roof and open-field echo; echo from the target bank; impacts arrive late with distance; other shooters. |
+| F12 | done | PDF certificate after every lesson, report file for the instructor, club table with CSV. No server: files change hands. |
 
-Open: F1, F3, F4, F6, F8–F12, P1–P8.
+Open: F1, F3, F4, F9, F10, F11, P1–P8.

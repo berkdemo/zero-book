@@ -86,6 +86,11 @@ export function impactDelayS(timeOfFlightS: number, distanceM: number, speedOfSo
   return Math.max(0, timeOfFlightS + distanceM / Math.max(speedOfSoundMps, 280));
 }
 
+/** The bank behind the target throws the shot back: there and back at the speed of sound, weaker with the way it went. */
+export function bermEcho(distanceM: number, speedOfSoundMps: number): { delayS: number; gain: number } {
+  return { delayS: (2 * distanceM) / Math.max(speedOfSoundMps, 280), gain: Math.min(0.2, 6 / Math.max(1, distanceM)) };
+}
+
 /** Pieces cut from the recordings at load. `at` lists start and end seconds of each take. */
 const CLIPS = {
   rifle: { file: "ar15_close.mp3", at: [[0, 2.6]] },
@@ -323,6 +328,8 @@ export class RangeMix {
     if (shot.manualAction) this.play("charge", "guns", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
     else this.play("bolt", "guns", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
     this.play("brass", "guns", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.95 + Math.random() * 0.12 });
+    const slap = scene.indoor || scene.tunnel ? null : bermEcho(shot.distanceM, shot.speedOfSoundMps);
+    if (slap) this.play("rifleFar", "guns", { when: t + slap.delayS, gain: blast * slap.gain, lowpassHz: 900 });
     if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
   }
 
@@ -458,6 +465,20 @@ export function playShot(shot: ShotSound): void {
   if (!a) return;
   unlockAudio();
   a.mix.shot(shot, a.ac.currentTime);
+}
+
+/** The same shot with bare ears, passive muffs and electronic muffs, one after the other. */
+export function compareEars(): void {
+  const a = audio();
+  if (!a) return;
+  const own = scene;
+  (["off", "passive", "electronic"] as const).forEach((earPro, i) => {
+    window.setTimeout(() => {
+      a.mix.setScene({ ...own, earPro });
+      a.mix.shot({ suppressed: false, distanceM: 100, timeOfFlightS: 0.12, speedOfSoundMps: 343, muzzleVelocityMps: 940, impact: "none" }, a.ac.currentTime + 0.15);
+    }, i * 2600);
+  });
+  window.setTimeout(() => a.mix.setScene(scene), 3 * 2600);
 }
 
 /** Turret detents and the zoom ring are tiny ticks, still synthesised. */
