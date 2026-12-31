@@ -25,6 +25,8 @@ export interface HuntHost {
   rounds: number;
   empty: () => void;
   again: () => void;
+  /** The animal is down. */
+  down: (clean: boolean) => void;
   done: () => void;
 }
 
@@ -262,6 +264,7 @@ export function startHunt(world: RangeWorld, host: HuntHost): void {
     const first = hunt.hits[0];
     const card = el("div", "card hunt-card");
     const clean = hunt.hits.length === 1 && hunt.worst!.clean;
+    host.down(clean);
     card.append(
       text("h2", "", BUILDS[host.species].name[host.lang]),
       text("p", "", `${say("İlk isabet", "First hit")}: ${say(...zones[first.zone])}, ${Math.round(firstShotM)} m`),

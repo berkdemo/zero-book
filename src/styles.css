@@ -2675,3 +2675,99 @@ canvas.sketch {
   left: auto;
   translate: 0;
 }
+.growth > *,
+.wind-school > * {
+  margin-bottom: var(--space-4);
+}
+.trend-now {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+.trend {
+  --series: #338ced;
+}
+.trend svg {
+  display: block;
+  width: 100%;
+}
+.trend svg text {
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+.trend .grid-line {
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+.trend-line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.trend-dot {
+  fill: var(--series);
+}
+.trend-tip {
+  min-height: 1.5em;
+  margin: 0;
+}
+.career-step + .career-step {
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--paper-2);
+}
+.career-step h3,
+.wind-lessons h3 {
+  margin: 0;
+}
+.checks {
+  padding: 0;
+  list-style: none;
+}
+.met {
+  color: #7fc29b;
+  font-weight: 600;
+}
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.awards li {
+  display: grid;
+}
+.awards li:not(.met) strong {
+  color: var(--ink-soft);
+}
+.awards span {
+  font-weight: 400;
+}
+.wind-lessons {
+  max-width: 70ch;
+}
+.wind-lessons p {
+  margin: 0 0 var(--space-3);
+}
+.wind-q {
+  font-size: var(--text-lg);
+}
+.wind-school .btn.right {
+  color: #fff;
+  background: var(--ok);
+  opacity: 1;
+}
+.wind-school .btn.wrong {
+  color: #fff;
+  background: var(--marker);
+  opacity: 1;
+}
+.glossary dt {
+  font-weight: 700;
+}
+.glossary dd {
+  margin: 0 0 var(--space-3);
+}

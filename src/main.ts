@@ -55,6 +55,9 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
+import { dailyChallenge, logGroup, skillOf } from "./game/growth";
+import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
+import { paintDopeSheet } from "./dope/dopeSheet";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
@@ -77,7 +80,8 @@ import { loadState, saveState } from "./game/storage";
 import { holdMoa, windComponents, windValue, type WindState } from "./game/wind";
 import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
-import { buildDopeCard, dopeCardPdf } from "./dope/card";
+import { buildDopeCard } from "./dope/card";
+import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
 import { compareEars, leaveRange, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
@@ -131,6 +135,8 @@ type Route =
   | { name: "paper" }
   | { name: "pistol" }
   | { name: "together" }
+  | { name: "progress" }
+  | { name: "wind" }
   | { name: "rifle" }
   | { name: "settings" };
 
@@ -244,7 +250,7 @@ function parseHash(): Route {
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
-  if (h === "together") return { name: "together" };
+  if (h === "together" || h === "progress" || h === "wind") return { name: h };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
 }
@@ -265,7 +271,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "wind" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -418,6 +424,7 @@ function persist(): void {
   if (!session?.stage) {
     state.profile = rifle.profile;
     state.zeroDistanceM = rifle.zeroDistanceM;
+    if (state.zeroDistanceM !== null && state.growth.roundsToZero === null && state.roundsFired) state.growth.roundsToZero = state.roundsFired;
   }
   state.language = getLanguage();
   saveState(state);
@@ -958,6 +965,10 @@ function breakShot(quality: number): void {
     session.detail += ` ${word(`Namlu ${hot} °C. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot} °C. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
   if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
+  if (session.kind === "sandbox" && session.shots.length === state.groupSize) {
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date());
+    persist();
+  }
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
@@ -1334,8 +1345,7 @@ function render(): void {
   }
 
   if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
-    const week = weeklyEvent(new Date()).spec;
-    const spec = route.id === week.id ? week : stageById(state, route.id);
+    const spec = [weeklyEvent(new Date()).spec, dailyChallenge(new Date()), SKILL_CHECK].find((s) => s.id === route.id) ?? stageById(state, route.id);
     if (spec) startStageSession(spec);
     else go("/stages");
     return;
@@ -1367,6 +1377,8 @@ function render(): void {
   } else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
   else if (route.name === "together") app.append(together.page());
+  else if (route.name === "progress") app.append(growthPage(growthHost()));
+  else if (route.name === "wind") app.append(windPage(growthHost()));
   else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
   if (!onLine(route)) {
@@ -1402,11 +1414,12 @@ function topbar(): HTMLElement {
     return b;
   };
   nav.append(
-    tab(t("train"), "/academy", route.name === "academy" || route.name === "lesson"),
+    tab(t("train"), "/academy", route.name === "academy" || route.name === "wind" || route.name === "lesson"),
     tab(t("range"), "/sandbox", route.name === "sandbox"),
     tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
     tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
     tab(word("Birlikte", "Together"), "/together", route.name === "together"),
+    tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     tab(t("settings"), "/settings", route.name === "settings"),
@@ -1470,6 +1483,17 @@ function homePage(): HTMLElement {
   return page;
 }
 
+function growthHost(): GrowthHost {
+  return { state, lang, go, persist, shot: solverShot };
+}
+
+function windSchoolCard(): HTMLElement {
+  const box = el("section", "card");
+  const best = state.growth.windBest;
+  box.append(text("h2", "", word("Rüzgâr okulu", "Wind school")), text("p", "", `${word("On kısa ders ve kendi mermin için on soru.", "Ten short lessons and ten questions about your own load.")}${best !== null ? ` ${word("En iyin", "Your best")}: ${best}/10.` : ""}`), btn(word("Aç", "Open"), () => go("/wind")));
+  return box;
+}
+
 function academyPage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("academy")}</h1><p class="muted">${t("academyLead")}</p>`;
@@ -1485,7 +1509,7 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), list, videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
+  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
 }
 
@@ -1798,6 +1822,8 @@ function stageOver(run: StageRun): void {
   if (run.inAir) return;
   const result = resultOf(run);
   if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
+  if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
+  if (run.spec.id === SKILL_CHECK.id && run.shots.length) state.growth.skill = skillOf(run.shots, 100);
   persist();
   if (run.spec.scoring !== "repair" && session) session.message = "";
   playSignal();
@@ -2351,6 +2377,10 @@ function beginHunt(species: Species): void {
             distanceM: rangeM, timeOfFlightS: timeS, speedOfSoundMps: speedOfSound(currentAir()), muzzleVelocityMps: rifle.profile.muzzleVelocityMps, impact: "none",
           }),
     empty: () => playMagInsert(),
+    down: (clean) => {
+      if (clean) state.growth.cleanKills++;
+      persist();
+    },
     again: () => beginHunt(species),
     done: () => render(),
   });
@@ -3584,7 +3614,7 @@ function dopePage(): HTMLElement {
   const actions = el("div", "row no-print");
   actions.append(
     btn(t("print"), () => window.print()),
-    btn(t("dopeCard"), downloadDope, "quiet"),
+    btn(t("dopeCard"), () => void downloadDope(), "quiet"),
     btn(word("Gerçek kâğıdını ölç", "Measure your real paper"), () => go("/paper"), "quiet"),
   );
   book.append(actions);
@@ -3603,23 +3633,15 @@ function dopePage(): HTMLElement {
   return page;
 }
 
-function downloadDope(): void {
+async function downloadDope(): Promise<void> {
   const zero = rifle.zeroDistanceM ?? 100;
-  const rows = buildDopeCard(rifle.profile, zero);
-  const lines = [
-    `${rifle.profile.name}  ${rifle.profile.bulletWeightGr} gr  zero ${Math.round(zero)} m`,
-    ...rows.map(
-      (r) =>
-        `${r.rangeM} m   drop ${(r.dropM * 100).toFixed(1)} cm   ${r.elevClicks} clicks   wind 4.5 m/s ${r.wind10Clicks}`,
-    ),
-  ];
-  const blob = dopeCardPdf("Zero Book DOPE", lines);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "zero-book-dope.pdf";
-  a.click();
-  URL.revokeObjectURL(url);
+  const air = currentAir();
+  const { atmosphere, zeroAtmosphere } = solverShot();
+  const reach = [25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800];
+  const rows = buildDopeCard(rifle.profile, zero, reach, 4, { atmosphere, zeroAtmosphere });
+  await document.fonts.load('400 28px "Source Sans 3"', "ğışŞ");
+  const sheet = paintDopeSheet(rifle.profile, zero, `${Math.round(air.temperatureC)} °C · ${Math.round(air.pressureHpa)} hPa`, rows, 4, lang());
+  saveFile(await canvasPdf(sheet), "zero-book-dope.pdf");
 }
 
 let stopGearPreview: (() => void) | null = null;
@@ -4721,6 +4743,8 @@ document.addEventListener("pointerlockchange", () => {
 });
 window.addEventListener("blur", dropTrigger);
 
+// The very first start goes straight to the bench: the first shot needs no menu.
+if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") location.replace("#/sandbox");
 applyDisplay();
 render();
 requestAnimationFrame(loop);

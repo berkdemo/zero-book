@@ -1,3 +1,4 @@
+import type { GroupLog } from "../game/growth";
 import type { MoonChoice } from "../game/night";
 import type { DrillResult } from "../game/pistol";
 import type { Atmosphere } from "../ballistics/atmosphere";
@@ -239,6 +240,8 @@ export interface SavedState {
   measured: boolean;
   /** The pointers of the first visit were followed or skipped. */
   tutorialDone: boolean;
+  /** What the progress page is drawn from. */
+  growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null };
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

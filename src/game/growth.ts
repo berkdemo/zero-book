@@ -1,0 +1,173 @@
+/** How the player grows: every finished group, the daily course, the first skill check, and what has been earned. Plain rules. */
+import { STAGES, type StageSpec } from "../data/stages";
+import type { SavedState } from "../data/schema";
+import { extremeSpreadM } from "./dispersion";
+
+export interface GroupLog {
+  date: string;
+  rangeM: number;
+  shots: number;
+  spreadMoa: number;
+  /** How far the centre of the group sat from the aim, sideways and up. */
+  offXMoa: number;
+  offYMoa: number;
+  /** Crosswind while it was shot, m/s. */
+  crossMps: number;
+}
+
+export const moaAt = (m: number, rangeM: number): number => (Math.atan2(m, rangeM) * 10800) / Math.PI;
+const KEEP = 400;
+
+export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date): GroupLog[] {
+  if (shots.length < 2) return log;
+  const mean = (k: "xM" | "yM") => shots.reduce((s, p) => s + p[k], 0) / shots.length;
+  const round = (v: number) => Math.round(v * 100) / 100;
+  const entry = {
+    date: date.toISOString().slice(0, 10), rangeM, shots: shots.length, spreadMoa: round(moaAt(extremeSpreadM(shots), rangeM)),
+    offXMoa: round(moaAt(mean("xM"), rangeM)), offYMoa: round(moaAt(mean("yM"), rangeM)), crossMps: round(crossMps),
+  };
+  return [...log, entry].slice(-KEEP);
+}
+
+export interface Trend {
+  points: number[];
+  /** Mean of the last ten against the ten before. Negative is better. Null while there is too little. */
+  change: number | null;
+}
+
+const trend = (points: number[]): Trend => {
+  const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const [now, before] = [points.slice(-10), points.slice(-20, -10)];
+  return { points: points.slice(-60), change: before.length >= 5 ? mean(now) - mean(before) : null };
+};
+
+export const spreadTrend = (log: GroupLog[]): Trend => trend(log.map((g) => g.spreadMoa));
+/** Only groups shot in a wind that matters tell anything about reading it. */
+export const windTrend = (log: GroupLog[]): Trend => trend(log.filter((g) => Math.abs(g.crossMps) >= 1 && g.rangeM >= 100).map((g) => Math.abs(g.offXMoa)));
+
+export type Skill = "beginner" | "mid" | "senior";
+
+/** Three shots at 100 m from the bench: their spread and their distance from the centre. */
+export function skillOf(shots: { xM: number; yM: number }[], rangeM: number): Skill {
+  const spread = moaAt(extremeSpreadM(shots), rangeM);
+  const miss = moaAt(Math.max(...shots.map((s) => Math.hypot(s.xM, s.yM))), rangeM);
+  return spread <= 2 && miss <= 3 ? "senior" : spread <= 5 && miss <= 8 ? "mid" : "beginner";
+}
+
+/** Whole days since 1970, UTC. The whole world has the same day. */
+export const dayNumber = (date: Date): number => Math.floor(date.getTime() / 86400000);
+
+/** One short course a day. The same for everybody, wind included. */
+export function dailyChallenge(date: Date): StageSpec {
+  const day = dayNumber(date);
+  const roll = (n: number, salt: number) => ((day * 2654435 + salt * 40503) >>> 3) % n;
+  const distanceM = [100, 200, 300, 100, 200, 400][roll(6, 1)];
+  const windMps = 1 + roll(9, 2) * 0.5;
+  const [d, m] = [date.getUTCDate(), date.getUTCMonth() + 1];
+  return {
+    ...STAGES[0],
+    id: `day-${day}`,
+    basis: undefined,
+    name: { tr: `Günün görevi, ${d}.${String(m).padStart(2, "0")}`, en: `Today's course, ${m}/${d}` },
+    brief: { tr: `${distanceM} m, beş atış. Bugün herkes aynı rüzgârda atar.`, en: `${distanceM} m, five shots. Everybody has the same wind today.` },
+    mapId: distanceM > 300 || roll(2, 3) ? "texas" : "club",
+    timeOfDay: (["morning", "midday", "evening"] as const)[roll(3, 4)],
+    weather: "clear",
+    windMps,
+    windClock: 1 + roll(12, 5),
+    gust: 0.35,
+    seed: day % 1000,
+    parS: 0,
+    scoring: "rings",
+    pointsPerHit: 0,
+    moveS: 0,
+    parts: [{ distanceM, target: "mishen4", position: "bench", shots: 5 }],
+    calibers: [],
+  };
+}
+
+/** Days in a row with the daily course finished, up to today or yesterday. */
+export function streak(days: number[], today: number): number {
+  const set = new Set(days);
+  let at = set.has(today) ? today : today - 1;
+  let n = 0;
+  while (set.has(at--)) n++;
+  return n;
+}
+
+export interface Achievement {
+  id: string;
+  name: { tr: string; en: string };
+  how: { tr: string; en: string };
+  got: (s: SavedState) => boolean;
+}
+
+const group = (s: SavedState, rangeM: number, moa: number, shots = 5) => s.growth.groups.some((g) => g.rangeM >= rangeM && g.shots >= shots && g.spreadMoa <= moa);
+
+/** Only for something shot or understood. None for time spent or rounds burned. */
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: "zeroed", name: { tr: "Sıfırlandı", en: "Zeroed" }, how: { tr: "Tüfeğini sıfırla ve kaydet.", en: "Zero your rifle and save it." }, got: (s) => s.zeroDistanceM !== null },
+  { id: "two-moa", name: { tr: "2 MOA", en: "2 MOA" }, how: { tr: "100 m ve ötesinde beş atış, 2 MOA içinde.", en: "Five shots inside 2 MOA at 100 m or further." }, got: (s) => group(s, 100, 2) },
+  { id: "one-moa", name: { tr: "1 MOA", en: "1 MOA" }, how: { tr: "100 m ve ötesinde beş atış, 1 MOA içinde.", en: "Five shots inside 1 MOA at 100 m or further." }, got: (s) => group(s, 100, 1) },
+  { id: "far-one", name: { tr: "Uzakta da 1 MOA", en: "1 MOA, far out" }, how: { tr: "300 m ve ötesinde beş atış, 1 MOA içinde.", en: "Five shots inside 1 MOA at 300 m or further." }, got: (s) => group(s, 300, 1) },
+  { id: "wind-held", name: { tr: "Rüzgâr okundu", en: "Wind read" }, how: { tr: "En az 3 m/s yan rüzgârda, 200 m ve ötesinde grubun ortası 0,5 MOA içinde.", en: "In 3 m/s of crosswind or more, at 200 m or further, a group centred within 0.5 MOA." }, got: (s) => s.growth.groups.some((g) => g.rangeM >= 200 && g.shots >= 3 && Math.abs(g.crossMps) >= 3 && Math.abs(g.offXMoa) <= 0.5) },
+  { id: "centred", name: { tr: "Tam ortada", en: "Dead centre" }, how: { tr: "100 m ve ötesinde beş atışlık grubun ortası her yönde 0,25 MOA içinde.", en: "A five-shot group at 100 m or further, centred within 0.25 MOA both ways." }, got: (s) => s.growth.groups.some((g) => g.rangeM >= 100 && g.shots >= 5 && Math.hypot(g.offXMoa, g.offYMoa) <= 0.25) },
+  { id: "lost-turn", name: { tr: "Tur bulundu", en: "Turn found" }, how: { tr: "Hocamın sıfırı görevini çöz.", en: "Solve My instructor's zero." }, got: (s) => Boolean(s.stageBest["lost-turn"]) },
+  { id: "wind-school", name: { tr: "Rüzgâr okulu", en: "Wind school" }, how: { tr: "Sınavda en az 8 doğru.", en: "At least 8 right in the test." }, got: (s) => (s.growth.windBest ?? 0) >= 8 },
+  { id: "academy", name: { tr: "Akademi", en: "Academy" }, how: { tr: "Yirmi dersi bitir.", en: "Finish twenty lessons." }, got: (s) => s.lessonsDone.length >= 20 },
+  { id: "barricade", name: { tr: "Barikat temiz", en: "Clean barricade" }, how: { tr: "PRS barikatta sekizde sekiz.", en: "Eight for eight on the PRS barricade." }, got: (s) => s.stageBest["prs-barricade"]?.hits === 8 },
+  { id: "daily-45", name: { tr: "Günün iyisi", en: "Good day" }, how: { tr: "Günün görevinde 50 üzerinden en az 45.", en: "45 of 50 or better in a daily course." }, got: (s) => Object.values(s.growth.daily).some((v) => v >= 45) },
+  { id: "pistol-lessons", name: { tr: "İki elle", en: "Two hands" }, how: { tr: "On tabanca dersinin hepsini geç.", en: "Pass all ten pistol lessons." }, got: (s) => s.pistol.lessons.length >= 10 },
+];
+
+/** Career steps. Each opens with the one before; what counts is the result, not the time. */
+export interface CareerStep {
+  id: string;
+  name: { tr: string; en: string };
+  needs: { words: { tr: string; en: string }; met: (s: SavedState) => boolean }[];
+  /** Where to go for it. */
+  path: string;
+}
+
+const best = (s: SavedState, id: string, share: number) => {
+  const r = s.stageBest[id];
+  return Boolean(r && r.max > 0 && r.score / r.max >= share);
+};
+
+export const CAREER: CareerStep[] = [
+  {
+    id: "licence", name: { tr: "Avcı yeterliliği", en: "Hunter's proficiency" }, path: "/sandbox",
+    needs: [
+      { words: { tr: "Tüfeği sıfırla", en: "Zero the rifle" }, met: (s) => s.zeroDistanceM !== null },
+      { words: { tr: "100 m'de üç atış, 3 MOA içinde", en: "Three shots inside 3 MOA at 100 m" }, met: (s) => group(s, 100, 3, 3) },
+      { words: { tr: "Bir hayvanı tek ve temiz atışla al", en: "Take one animal with a single clean shot" }, met: (s) => s.growth.cleanKills > 0 },
+    ],
+  },
+  {
+    id: "club", name: { tr: "Kulüp yarışması", en: "Club match" }, path: "/stage/benchrest-100",
+    needs: [
+      { words: { tr: "Benchrest etabını bitir", en: "Finish the benchrest stage" }, met: (s) => s.stageBest["benchrest-100"]?.meanMoa != null },
+      { words: { tr: "Rimfire PRS'te en az yarısı", en: "Half the points in Rimfire PRS" }, met: (s) => best(s, "rimfire", 0.5) },
+    ],
+  },
+  {
+    id: "regional", name: { tr: "Bölge maçı", en: "Regional match" }, path: "/stage/f-class-600",
+    needs: [
+      { words: { tr: "F-Class 600 yarda, en az %85", en: "F-Class at 600 yards, 85% or better" }, met: (s) => best(s, "f-class-600", 0.85) },
+      { words: { tr: "PRS büyük küçük, en az %60", en: "PRS big and small, 60% or better" }, met: (s) => best(s, "prs-big-small", 0.6) },
+    ],
+  },
+  {
+    id: "prs", name: { tr: "PRS günü", en: "PRS match day" }, path: "/stage/prs-positions",
+    needs: [
+      { words: { tr: "PRS barikat, en az %75", en: "PRS barricade, 75% or better" }, met: (s) => best(s, "prs-barricade", 0.75) },
+      { words: { tr: "PRS dört mesafe, en az %75", en: "PRS four distances, 75% or better" }, met: (s) => best(s, "prs-positions", 0.75) },
+      { words: { tr: "F-Class 1000 yarda, en az %80", en: "F-Class at 1000 yards, 80% or better" }, met: (s) => best(s, "f-class-1000", 0.8) },
+    ],
+  },
+];
+
+export const careerAt = (s: SavedState): number => {
+  const i = CAREER.findIndex((step) => !step.needs.every((n) => n.met(s)));
+  return i < 0 ? CAREER.length : i;
+};
