@@ -14,7 +14,6 @@ import {
   offsetToMrad,
   yardsToMeters,
 } from "./ballistics/units";
-import { CAMPAIGNS } from "./data/campaigns";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, type GearLoadout } from "./data/gear";
 import { LESSONS, lessonById } from "./data/lessons";
@@ -61,6 +60,7 @@ import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
 import { note, online, sendScore, watchErrors } from "./net/api";
 import { loc, LOCALES, setLocale } from "./i18n/locale";
+import { stepTitleFocus, titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
@@ -79,14 +79,14 @@ import {
   tickShooter,
   type ShooterState,
 } from "./game/shooter";
-import { loadState, saveState } from "./game/storage";
+import { loadState, saveState, saveTrouble } from "./game/storage";
 import { holdMoa, windComponents, windValue, type WindState } from "./game/wind";
 import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
-import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
+import { mapById, type RangeMap } from "./data/maps";
 import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
@@ -239,6 +239,8 @@ let eyeRelief = 0.5;
 let diopter = 0;
 let illum = 0.7;
 
+let quick = false;
+
 function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   if (h.startsWith("lesson/")) return { name: "lesson", id: h.slice(7) };
@@ -252,6 +254,13 @@ function parseHash(): Route {
     return spec ? { name: "stage", id: spec.id } : { name: "stages" };
   }
   if (h === "sandbox") return { name: "sandbox" };
+  if (h === "quick") {
+    // Fifty metres with the player's own rifle, whatever was left on the line.
+    history.replaceState(null, "", "#/sandbox");
+    if (state.mapId === "valley") state.mapId = "club";
+    quick = true;
+    return { name: "sandbox" };
+  }
   if (h === "dope") return { name: "dope" };
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
@@ -290,7 +299,7 @@ function applyDisplay(): void {
               : "home";
   document.body.dataset.area = area;
   if (area === "range") preloadAudio();
-  else leaveRange();
+  else if (area !== "home") leaveRange();
 }
 
 function armRangeAudio(): void {
@@ -706,6 +715,8 @@ function startSandbox(): void {
     step: 0,
     distanceM: map.id === "valley"
       ? valleyTarget(state.valley!.target).rangeM
+      : quick && map.distancesM.includes(50)
+      ? 50
       : left && map.distancesM.includes(left.distanceM)
       ? left.distanceM
       : !state.zeroDistanceM && map.distancesM.includes(25)
@@ -734,6 +745,7 @@ function startSandbox(): void {
     prevShots: [],
     lastHit: "",
   };
+  quick = false;
   if (guestDistanceM !== null) {
     session.distanceM = guestDistanceM;
     session.message = word("Atıcının poligonu. Tekerlekle yaklaş, bayraklara ve seraba bak.", "The shooter's range. Zoom with the wheel, watch the flags and the mirage.");
@@ -1343,6 +1355,28 @@ function saveZero(): void {
 }
 
 function render(): void {
+  try {
+    drawPage();
+  } catch (err) {
+    // One broken page must not take the save or the rest of the game with it.
+    console.error(err);
+    saveState(state);
+    session = null;
+    const page = el("main", "page");
+    page.append(
+      text("h1", "", word("Bu sayfa açılamadı", "This page did not open")),
+      text("p", "", word("Kaydın duruyor. Yeniden yükle ya da ana menüye dön.", "Your save is safe. Reload, or go back to the main menu.")),
+      btn(word("Yeniden yükle", "Reload"), () => location.reload()),
+      btn(word("Ana menü", "Main menu"), () => {
+        location.hash = "#/";
+        location.reload();
+      }, "quiet"),
+    );
+    app.replaceChildren(page);
+  }
+}
+
+function drawPage(): void {
   applyDisplay();
   const route = parseHash();
   if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
@@ -1375,7 +1409,7 @@ function render(): void {
   stopGearPreview?.();
   stopGearPreview = null;
   app.innerHTML = "";
-  app.append(topbar());
+  if (route.name !== "home") app.append(topbar());
   if (route.name === "home") app.append(homePage());
   else if (route.name === "academy") app.append(academyPage());
   else if (route.name === "dope") app.append(dopePage());
@@ -1393,7 +1427,9 @@ function render(): void {
   else if (route.name === "pro") app.append(proPage(accountHost()));
   else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
-  if (!onLine(route)) {
+  titleOn = route.name === "home";
+  if (!titleOn && world?.scouting?.title) world.stopScout();
+  if (!onLine(route) && !titleOn) {
     world?.dispose();
     world = null;
   }
@@ -1451,49 +1487,48 @@ function topbar(): HTMLElement {
   return bar;
 }
 
+let titleOn = false;
+let titleMouse = { x: 0, y: 0 };
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+document.addEventListener("pointermove", (e) => {
+  titleMouse = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 };
+});
+
 function homePage(): HTMLElement {
-  const page = el("main", "page");
-  const hero = el("section", "hero");
-  hero.innerHTML = `<h1>${t("homeTitle")}</h1><p>${t("homeLead")}</p>`;
-  const actions = el("div", "row");
-  const next = LESSONS.find((l) => l.id !== "safety" && !state.lessonsDone.includes(l.id));
-  actions.append(
-    btn(lang() === "tr" ? "Devam et" : "Continue", () => go(next ? `/lesson/${next.id}` : "/sandbox")),
-    btn(t("sandbox"), () => go("/sandbox"), "quiet"),
-  );
-  hero.append(actions);
-  const grid = el("div", "grid two");
-  const card = el("article", "card");
-  const zero = rifle.zeroDistanceM ? rangeLabel(rifle.zeroDistanceM) : t("notZeroed");
-  card.innerHTML = `<h2>${t("todayRifle")}</h2><p class="muted">${escapeHtml(rifle.profile.name)} · ${escapeHtml(rifle.profile.caliber)} · ${rifle.profile.bulletWeightGr} gr · ${escapeHtml(rifle.profile.scopeName)}</p><p>${t("zeroLabel")}: ${zero}</p><p class="hand">${t("groupsNote")}</p>`;
-  const card2 = el("article", "card");
-  const map = mapById(state.mapId);
-  card2.innerHTML = `<h2>${map.name[lang()]}</h2><p>${map.place[lang()]}</p><p class="muted">${map.blurb[lang()]}</p>`;
-  grid.append(card, card2);
-  const maps = el("section", "map-grid");
-  const mapHead = document.createElement("h2");
-  mapHead.textContent = t("maps");
-  maps.append(mapHead);
-  for (const item of RANGE_MAPS) {
-    const cardMap = document.createElement("button");
-    cardMap.type = "button";
-    cardMap.className = `map-card${item.id === state.mapId ? " on" : ""}${item.status === "planned" ? " later" : ""}`;
-    cardMap.innerHTML = `<strong>${item.name[lang()]}</strong><span>${item.place[lang()]}</span><em>${item.status === "planned" ? t("later") : item.blurb[lang()]}</em>`;
-    cardMap.disabled = item.status === "planned";
-    cardMap.addEventListener("click", () => {
-      if (item.id !== "club" && item.id !== "texas" && item.id !== "valley") return;
-      state.mapId = item.id;
+  const page = titleScreen({
+    state, lang, go, render, persist,
+    setLanguage: (l) => {
+      setLanguage((state.language = l));
       persist();
-      session = null;
-      go("/sandbox");
-    });
-    maps.append(cardMap);
-  }
-  const camp = CAMPAIGNS[0];
-  const locked = el("p", "locked-line");
-  locked.textContent = `${camp.title[lang()]} · ${t("later")} · ${camp.stages.map((s) => `${s.distanceM} m`).join(" · ")}`;
-  page.append(hero, grid, maps, locked);
+      render();
+    },
+    online: online(),
+    version: desktop?.version ?? "web",
+    distance: rangeLabel,
+    setVolume: (v) => {
+      state.volume = v;
+      persist();
+      armRangeAudio();
+    },
+  });
+  const canvas = heldRangeCanvas ?? document.createElement("canvas");
+  heldRangeCanvas = null;
+  canvas.id = "world";
+  canvas.className = "title-world";
+  canvas.setAttribute("aria-hidden", "true");
+  page.prepend(canvas);
   return page;
+}
+
+/** The bench in morning light behind the menu. */
+function titleView(): void {
+  if (!world) return;
+  world.setView({
+    mapId: state.mapId === "texas" ? "texas" : "club", distanceM: 100, mag: 4, shots: [], marker: null, cantDeg: 0, flash: 0,
+    paperW: targetById("mishen4").widthM, paperH: targetById("mishen4").heightM, paperKind: "mishen4",
+    eyeOffsetM: 0, laneView: false, scoped: false, timeOfDay: "morning", quality: state.quality,
+  });
+  world.setAim(0, 0, 0);
 }
 
 /** A duel is that day's course under its own name. */
@@ -3456,6 +3491,12 @@ function mountWorld(): void {
     return;
   }
   world = new RangeWorld(canvas);
+  if (!world.ok && titleOn) {
+    // The menu works without the picture.
+    canvas.remove();
+    world = null;
+    return;
+  }
   if (!world.ok) {
     const note = document.createElement("p");
     note.className = "note warn";
@@ -3484,6 +3525,7 @@ function paperSize() {
 }
 
 function syncRange(): void {
+  if (titleOn) return titleView();
   if (!world || !session) return;
   if (session.lessonId !== "mount") baseCantDeg = residualCantDeg(state.loadout);
   rifle.cantDeg = baseCantDeg + aim.cantDeg;
@@ -4487,6 +4529,13 @@ function rumble(): void {
 
 function pollGamepad(dt: number): void {
   const pad = navigator.getGamepads?.()[0];
+  if (pad && titleOn) {
+    const now = pad.buttons.map((b) => b.pressed);
+    if (now[12] && !padPrev[12]) stepTitleFocus(-1);
+    if (now[13] && !padPrev[13]) stepTitleFocus(1);
+    if (now[0] && !padPrev[0]) (document.activeElement as HTMLElement | null)?.click?.();
+    padPrev = now;
+  }
   if (!pad || !session) return;
   if (pad.buttons[9]?.pressed && !padPrev[9]) openSheet("pause");
   const pressed = pad.buttons.map((b) => b.pressed);
@@ -4645,6 +4694,13 @@ function frame(now: number): void {
   together.tick(now);
   if (session?.kind === "sandbox" && !state.tutorialDone && guestDistanceM === null && !world?.scouting && !sheet && !rangeLoading()) callouts.tick();
   else callouts.hide();
+  if (world && titleOn) {
+    world.resize();
+    world.showTitle(titleCamera(now / 1000, titleMouse.x, titleMouse.y, lessMotion.matches));
+    world.setWind(windNow());
+    world.render();
+    world.canvas.classList.toggle("up", world.progress().ready);
+  }
   if (world && session) {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
@@ -4712,7 +4768,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberRange();
 });
 window.addEventListener("hashchange", () => {
+  if (session && !session.stage?.spec.id.startsWith("duel-")) state.lastPlace = session.stage ? `/stage/${session.stage.spec.id}` : session.kind === "sandbox" ? "/sandbox" : `/lesson/${session.lessonId}`;
   rememberRange();
+  persist();
   shotUi.reset();
   if (aimLocked()) freeMouse();
   scopedIn = true;
@@ -4802,6 +4860,29 @@ onSoundNote((note) => {
   window.clearTimeout(captionOff);
   captionOff = window.setTimeout(() => caption.remove(), 1800);
 });
+
+/** The save is told about once, with a way out. */
+function tellTrouble(): void {
+  const kind = saveTrouble.kind;
+  if (!kind || kind === toldTrouble) return;
+  toldTrouble = kind;
+  const box = el("div", "update-note");
+  box.setAttribute("role", "alert");
+  box.append(
+    text("span", "", kind === "full" ? word("Kayıt yazılamadı, yer kalmamış. Bu oturum sürer ama saklanmaz.", "The save could not be written, there is no room. This session goes on but is not kept.") : word("Eski kayıt okunamadı. Bir kopyası duruyor, yeni kayıtla başladın.", "The old save could not be read. A copy is kept and you start with a new one.")),
+    ...(kind === "full" ? [btn(word("Dosyaya kaydet", "Save to a file"), () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
+      a.download = "zero-book-save.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    })] : []),
+    btn(word("Tamam", "OK"), () => box.remove(), "quiet"),
+  );
+  document.body.append(box);
+}
+let toldTrouble: string | null = null;
+window.setInterval(tellTrouble, 2000);
 
 // The very first start goes straight to the bench: the first shot needs no menu.
 if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") location.replace("#/sandbox");

@@ -4,12 +4,27 @@ import type { SavedState } from "../data/schema";
 
 const KEY = "zerobook.v2";
 
-export function loadState(): SavedState {
+/** What went wrong with the save, told once: it could not be read, or it could not be written. */
+export const saveTrouble: { kind: "unreadable" | "full" | null } = { kind: null };
+
+/** Keeps the text of a save this version cannot read, so nothing is lost by starting afresh. */
+function setAside(raw: string): SavedState {
+  saveTrouble.kind = "unreadable";
   try {
-    const raw = desktop ? desktop.save : localStorage.getItem(KEY);
+    localStorage.setItem(`${KEY}.unreadable`, raw);
+  } catch {
+    // No room for the copy either.
+  }
+  return freshState();
+}
+
+export function loadState(): SavedState {
+  let raw: string | null = null;
+  try {
+    raw = (desktop ? desktop.save : localStorage.getItem(KEY)) || null;
     if (!raw) return freshState();
     const parsed = JSON.parse(raw) as SavedState;
-    if (parsed.version !== 2 || !parsed.profile) return freshState();
+    if (parsed.version !== 2 || !parsed.profile) return setAside(raw);
     return {
       ...freshState(),
       ...parsed,
@@ -39,7 +54,7 @@ export function loadState(): SavedState {
       profile: profileFromLoadout(migrateLoadout(parsed.loadout)),
     };
   } catch {
-    return freshState();
+    return raw ? setAside(raw) : freshState();
   }
 }
 
@@ -50,6 +65,7 @@ export function saveState(state: SavedState): void {
     else localStorage.setItem(KEY, text);
   } catch {
     // Storage can be blocked or full. The session still plays, it just is not remembered.
+    saveTrouble.kind ??= "full";
   }
 }
 
@@ -114,6 +130,8 @@ export function freshState(): SavedState {
     rumble: true,
     measured: false,
     tutorialDone: false,
+    lastPlace: null,
+    newsSeen: 0,
     locale: null,
     captions: false,
     growth: { groups: [], daily: {}, windBest: null, skill: null, cleanKills: 0, roundsToZero: null },

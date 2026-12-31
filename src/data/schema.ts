@@ -240,6 +240,9 @@ export interface SavedState {
   measured: boolean;
   /** The pointers of the first visit were followed or skipped. */
   tutorialDone: boolean;
+  /** Where the player last had the rifle in hand, for Continue. */
+  lastPlace: string | null;
+  newsSeen: number;
   /** A partly translated language shown over the English one. */
   locale: string | null;
   /** Sounds that carry a message are also written on the screen. */

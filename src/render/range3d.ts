@@ -563,7 +563,7 @@ export class RangeWorld {
       this.body.recoil *= Math.exp(-dt * 7);
       const reload = performance.now() / 1000 - this.reloadAt;
       this.body.reload = reload < 1.8 ? reload / 1.8 : 0;
-      this.life.showPlayer(scoped ? "none" : this.view.laneView || this.watching || this.scouting ? "body" : "hands");
+      this.life.showPlayer(scoped || this.scouting?.title ? "none" : this.view.laneView || this.watching || this.scouting ? "body" : "hands");
       this.atBench(() => this.life!.tick(dt, t, this.body));
     }
     this.lastTick = t;
@@ -635,7 +635,7 @@ export class RangeWorld {
   private drawWide(w: number, h: number, scoped: boolean): void {
     if (!this.renderer || !this.env) return;
 
-    this.wide.fov = this.watching ? 46 : this.view.laneView ? 40 : 52;
+    this.wide.fov = this.scouting?.title ? 42 : this.watching ? 46 : this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
     if (this.scouting) {
@@ -720,7 +720,7 @@ export class RangeWorld {
   }
 
   /** The free camera over the valley: place and direction. */
-  scouting: { at: THREE.Vector3; yaw: number; pitch: number; scoped?: boolean; mag?: number; focusM?: number } | null = null;
+  scouting: { at: THREE.Vector3; yaw: number; pitch: number; scoped?: boolean; mag?: number; focusM?: number; title?: boolean } | null = null;
 
   private onHeat: ((hot: boolean) => void) | null = null;
   /** Something that lives in the valley for a while, and how it shows in a thermal picture. */
@@ -732,6 +732,13 @@ export class RangeWorld {
   leaveLive(group: THREE.Object3D): void {
     group.removeFromParent();
     this.onHeat = null;
+  }
+
+  /** The title screen's slow camera beside the bench. */
+  showTitle(cam: { at: [number, number, number]; to: [number, number, number]; yaw: number; pitch: number }): void {
+    const at = new THREE.Vector3(...cam.at);
+    const way = new THREE.Vector3(...cam.to).sub(at);
+    this.scouting = { at: this.stage.localToWorld(at), yaw: Math.atan2(-way.x, -way.z) + this.stage.rotation.y + cam.yaw, pitch: Math.atan2(way.y, Math.hypot(way.x, way.z)) + cam.pitch, title: true };
   }
 
   startScout(): void {
