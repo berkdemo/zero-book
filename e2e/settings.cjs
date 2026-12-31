@@ -17,6 +17,18 @@ run(async () => {
   check("a key can be changed", (await saved()).keys.reload === "KeyT" && (await row.innerText()) === "T", (await saved()).keys);
   await page.locator("label", { hasText: "En çok kare" }).locator("select").selectOption("60");
   check("frame limit is kept", (await saved()).fpsCap === 60);
+  const find = page.locator(".settings-find");
+  const seen = () => page.locator(".setting-row:visible").count();
+  const all = await seen();
+  await find.fill("brightness");
+  check("settings are found by their English name too", (await seen()) >= 1 && (await seen()) < 4 && (await page.locator("label", { hasText: "Parlaklık" }).isVisible()), await seen());
+  await find.fill("ISLIK");
+  check("nothing found says so", await page.getByText("Böyle bir ayar yok.").isVisible());
+  await find.fill("");
+  check("an empty search shows all", (await seen()) === all);
+  await page.getByRole("switch", { name: "Büyük yazı" }).click();
+  await page.locator(".settings-group", { hasText: "Genel" }).getByText("Bu bölümü eski hâline getir").click();
+  check("one section goes back alone", !(await saved()).largeText && (await saved()).fpsCap === 60);
   await page.reload();
   check("settings survive a restart", (await page.locator("label", { hasText: "En çok kare" }).locator("select").inputValue()) === "60");
   check("no app section in the browser", await page.getByText("Kayıt klasörünü aç").count() === 0);

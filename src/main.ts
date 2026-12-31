@@ -84,7 +84,7 @@ import {
   tickShooter,
   type ShooterState,
 } from "./game/shooter";
-import { loadState, saveState, saveTrouble } from "./game/storage";
+import { freshState, loadState, saveState, saveTrouble } from "./game/storage";
 import { holdMoa, windComponents, windValue, type WindState } from "./game/wind";
 import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
@@ -2469,7 +2469,7 @@ function markerRows(): HTMLElement[] {
       state.markers.style = v as MarkerStyle;
       persist();
     }),
-    slider(word("İşaret parlaklığı", "Marker brightness"), 0, 100, 5, Math.round(state.markers.light * 100), (v) => `%${v}`, (v) => {
+    slider(word("İşaret parlaklığı", "Marker brightness"), 0, 100, 5, Math.round(state.markers.light * 100), (v) => word(`%${v}`, `${v}%`), (v) => {
       state.markers.light = v / 100;
       persist();
     }),
@@ -2806,6 +2806,11 @@ function pauseSheet(): HTMLElement[] {
       openSheet(null);
       void lockAim();
     }),
+    btn(word("Yeni grup (N)", "New group (N)"), () => {
+      openSheet(null);
+      newGroup();
+    }, "quiet"),
+    btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
     btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
@@ -4384,7 +4389,48 @@ function ballisticCard(): HTMLElement {
 function settingsPage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("settings")}</h1>`;
+  const card = settingsCard();
+  // The same rows in the other language, only to be searched.
+  const now = lang();
+  setLanguage(now === "tr" ? "en" : "tr");
+  const other = settingsCard();
+  setLanguage(now);
+  const rowsOf = (box: HTMLElement) => [...box.querySelectorAll<HTMLElement>(".settings-group > :not(h2)")];
+  const plain = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const twins = rowsOf(other);
+  const rows = rowsOf(card).map((row, i) => ({ row, words: plain(`${row.textContent} ${twins[i]?.textContent ?? ""}`) }));
+  const find = document.createElement("input");
+  Object.assign(find, { type: "search", className: "settings-find", placeholder: word("Ayar ara", "Find a setting") });
+  find.setAttribute("aria-label", find.placeholder);
+  const none = text("p", "muted", word("Böyle bir ayar yok.", "No such setting."));
+  none.hidden = true;
+  find.addEventListener("input", () => {
+    const want = plain(find.value.trim());
+    for (const { row, words } of rows) row.classList.toggle("not-found", !words.includes(want));
+    for (const box of card.querySelectorAll<HTMLElement>(".settings-group")) box.hidden = !box.querySelector(":scope > :not(h2, .not-found)");
+    none.hidden = Boolean(card.querySelector(".settings-group:not([hidden])"));
+  });
+  const unitsNote = document.createElement("p");
+  unitsNote.className = "note";
+  unitsNote.textContent = word(
+    "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
+    "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
+  );
+  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")));
+  return page;
+}
+
+function settingsCard(): HTMLElement {
   const tr = lang() === "tr";
+  /** Puts back only what stands in this group. */
+  const defaults = (...keys: (keyof SavedState)[]) =>
+    btn(tr ? "Bu bölümü eski hâline getir" : "Reset this section", () => {
+      const fresh = freshState();
+      for (const key of keys) Object.assign(state, { [key]: fresh[key] });
+      shooter.position = state.position;
+      tuneAudio();
+      set(() => {})();
+    }, "quiet");
   const set = (change: () => void) => () => {
     change();
     applyDisplay();
@@ -4441,6 +4487,7 @@ function settingsPage(): HTMLElement {
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
       flip(tr ? "Renk körü paleti" : "Colour-safe palette", "colorblind"),
       priceRow,
+      defaults("units", "largeText", "dark", "colorblind"),
     ),
     group(
       tr ? "Atış" : "Shooting",
@@ -4461,11 +4508,12 @@ function settingsPage(): HTMLElement {
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
+      defaults("position", "dominantEye", "leftHanded", "pointer", "sensitivity", "wideSensitivity", "invertX", "invertY", "rumble", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "markers", "instrumentTier"),
     ),
     group(
       tr ? "Görüntü ve ses" : "Picture and sound",
       choiceRow(tr ? "Görüntü" : "Picture", (["low", "medium", "high", "ultra"] as const).map((q) => [q, PICTURE[q][tr ? 0 : 1]]), state.quality, (v) => set(() => (state.quality = v as typeof state.quality))()),
-      slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : `%${v}`), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
+      slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : percent(v / 100)), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
       choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
       slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
@@ -4477,25 +4525,12 @@ function settingsPage(): HTMLElement {
       earProSelect(),
       flip(tr ? "Sesleri yazıyla göster" : "Write out sounds", "captions"),
       flip(t("guided"), "guided"),
+      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "volume", "levels", "nightListening", "earPro", "captions", "guided"),
     ),
     group(tr ? "Tuşlar" : "Keys", ...keyRows()),
   );
   if (desktop) card.append(group(tr ? "Uygulama" : "App", ...appRows(set)));
-  page.append(card);
-  const unitsNote = document.createElement("p");
-  unitsNote.className = "note";
-  unitsNote.textContent =
-    lang() === "tr"
-      ? "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir."
-      : "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.";
-  const about = document.createElement("p");
-  about.className = "muted about-note";
-  about.textContent =
-    lang() === "tr"
-      ? "Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir."
-      : "This is a training bench. Real shooting follows the range rules.";
-  page.append(unitsNote, about);
-  return page;
+  return card;
 }
 
 /** Try the mix without going to the range. */

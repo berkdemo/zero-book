@@ -1,6 +1,6 @@
 // Nothing may lie over the glass, over another panel or outside the window. Prints one line per size.
 const { open, run } = require("./lib.cjs");
-const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [390, 844], [844, 390]];
+const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [960, 600], [390, 844], [844, 390]];
 run(async () => {
   const { page, check, still, shoot, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null } });
   await still();

@@ -261,6 +261,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 |---|---|---|
 | 587, 599 | done | Volume for everything, own rifle, other shooters, hits, surroundings, hands on the gear. No music and no interface sounds yet, so no sliders for them. |
 | 588 | done, was a bug | Ten shots on top of each other peaked at 1.20 and clipped. Now 0.98, measured from the real mix (`e2e/sound.cjs`). |
+| 557 | bug fixed | The .308 played its bolt instead of its shot: the recording was cut at the wrong place. |
 | 613 | done | Left, middle, right and a bare and suppressed shot in the settings. |
 | 614, 615 | done, measured | Night listening. The suppressed shot stays 12 dB below the bare one (19 dB normally). |
 | 580, 591, 595, 600 | already there, not rechecked against the wording | |
@@ -274,4 +275,14 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 672, 688 | done | P saves the view without panels, with the live tone mapping. |
 | 671 | part | The photo keeps the present view. No free camera. |
 | 618 | not done on purpose | WebGPU, see `DECISIONS.md`. |
+| the rest | not marked yet | |
+
+### Phase 13
+
+| Tasks | State | Note |
+|---|---|---|
+| 1013 | done | Pause: continue, new group, keys, photo, settings, home. |
+| 1018, 1019 | done | Settings can be searched by their Turkish or English name, and each section resets alone. |
+| 1060, 1064, 1075, 1085 | done for 13 pages | `e2e/routes.cjs`: both languages, 1280×720, 960×600 and a phone; `e2e/layout.cjs` for the range up to 3440×1440. The fire button was cut off in the smallest window. |
+| 1016, 1023, 1047, 1050, 1057, 1078 | already there, not rechecked against the wording | |
 | the rest | not marked yet | |

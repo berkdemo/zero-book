@@ -107,7 +107,7 @@ const CLIPS = {
   rifleFar: { file: "ar15_50yd.mp3", at: [[0.4, 3.8]] },
   suppressed: { file: "rifle_suppressed.mp3", at: [[0, 0.33]] },
   crack: { file: "bullet_crack.mp3", at: [[0, 0.39]] },
-  r308: { file: "rifle_308.mp3", at: [[1.4, 3.8], [6.2, 8.45]] },
+  r308: { file: "rifle_308.mp3", at: [[2.28, 3.02]] },
   r22: { file: "rifle_22.mp3", at: [[0.55, 2.05], [3.25, 4.7], [6.1, 7.8]] },
   pistol9: { file: "pistol_9mm.mp3", at: [[0, 1.66]] },
   shotgun: { file: "shotgun_12ga.mp3", at: [[0, 1.2]] },

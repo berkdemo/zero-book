@@ -2940,3 +2940,53 @@ body[data-area="home"] { overflow: hidden auto; }
 input[type="range"] {
   accent-color: #d9a441;
 }
+
+/* The smallest window of the desktop app. */
+@media (min-width: 960px) and (min-height: 561px) and (max-height: 680px) {
+  .wind-card dl,
+  .wind-say,
+  body[data-area="range"] .turret-fold {
+    display: none;
+  }
+  .hud-card,
+  body[data-area="range"] .turret {
+    padding: 6px 8px;
+  }
+  .wind-card .dial-slot,
+  .wind-card .wind-dial {
+    width: 44px;
+    height: 44px;
+  }
+  body[data-area="range"] .turret .step {
+    width: 32px;
+    height: 32px;
+  }
+  .fire-btn {
+    width: 84px;
+    height: 84px;
+  }
+  .ammo-card .shells {
+    display: none;
+  }
+  .hit-card {
+    top: 60px;
+    bottom: 80px;
+    max-height: none;
+    overflow: auto;
+  }
+}
+
+.settings-find {
+  width: min(100%, 420px);
+  margin-bottom: 16px;
+}
+
+.settings .not-found,
+.settings-group[hidden] {
+  display: none;
+}
+
+.settings-group > button {
+  justify-self: start;
+  margin-top: 8px;
+}

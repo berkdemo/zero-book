@@ -22,6 +22,8 @@ run(async () => {
     const bare = (m) => m.shot({ ...shot, suppressed: false }, 0.05);
     const can = (m) => m.shot({ ...shot, suppressed: true }, 0.05);
     const beside = (m) => m.neighbour({ calibre: ".308", x: 4, distanceM: 6 }, 0.05);
+    // Every render picks the same takes.
+    Math.random = () => 0.3;
     const jobs = {
       bare: render({}, bare), can: render({}, can),
       bareNight: render({ night: true }, bare), canNight: render({ night: true }, can),
@@ -32,14 +34,24 @@ run(async () => {
     };
     return Object.fromEntries(await Promise.all(Object.entries(jobs).map(async ([k, v]) => [k, await v])));
   });
-  console.log(JSON.stringify(got));
+  const takes = await page.evaluate(async () => {
+    const { RangeMix } = await import("/src/game/audio.ts");
+    const mix = new RangeMix(new OfflineAudioContext(2, 44100, 44100));
+    await mix.load();
+    return ["rifle", "rifleFar", "r308", "r22", "pistol9", "shotgun"].flatMap((n) => mix.clips.get(n).map((b) => {
+      const d = b.getChannelData(0).subarray(0, 13230);
+      return [n, Math.round(10 * Math.log10(d.reduce((s, v) => s + v * v, 0) / d.length))];
+    }));
+  });
+  // A bolt being worked has the same peak after scaling but hardly any body.
+  check("every gun recording is a shot, not the action", takes.every(([n, db]) => db > (n === "r22" ? -22 : -15)), takes);
   check("the recordings are there", got.bare.db > -60, got.bare);
   check("ten shots on top of each other do not clip", got.ten.peak < 1, got.ten);
   check("a suppressed shot is clearly quieter", got.bare.db - got.can.db > 8, [got.bare.db, got.can.db]);
   check("and still is in night listening", got.bareNight.db - got.canNight.db > 4, [got.bareNight.db, got.canNight.db]);
   check("night listening brings the loud shot down", got.bare.db - got.bareNight.db > 3, [got.bare.db, got.bareNight.db]);
   check("own rifle off is silent", got.ownOff.db < -80, got.ownOff);
-  check("the line can be off alone", got.othersOff.db < -80 && Math.abs(got.others.db - got.othersOwnOff.db) < 1.5, [got.othersOff, got.others, got.othersOwnOff]);
+  check("the line can be off alone", got.othersOff.db < -80 && Math.abs(got.others.db - got.othersOwnOff.db) < 0.5, [got.othersOff, got.others, got.othersOwnOff]);
 
   await page.evaluate(() => (location.hash = "#/settings"));
   const row = page.locator("label", { hasText: "Yandaki atıcılar" }).locator("input");
