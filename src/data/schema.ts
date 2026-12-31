@@ -148,6 +148,8 @@ export interface SavedState {
   voiceCoach: boolean;
   earPro: "off" | "passive" | "electronic";
   colorblind: boolean;
+  /** Teaching cross with MOA numbers. The owner's real Quadplex is the default. */
+  learningReticle: boolean;
   quality: "low" | "medium" | "high";
   powderTempC: number;
   lotDeltaMps: number;

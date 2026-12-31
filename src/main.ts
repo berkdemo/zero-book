@@ -1516,6 +1516,7 @@ function rangePage(): HTMLElement {
     labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
     labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
   );
+  more.append(learningToggle());
   if (rifle.profile.reticle === "Hellfire Quadplex") {
     const light = document.createElement("input");
     light.type = "range";
@@ -3178,6 +3179,7 @@ function settingsPage(): HTMLElement {
       },
       "quiet",
     ),
+    learningToggle(),
     btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
       state.sensitivity = state.sensitivity >= 1.4 ? 0.7 : Number((state.sensitivity + 0.3).toFixed(1));
       persist();
@@ -3226,6 +3228,18 @@ function settingsPage(): HTMLElement {
       : "This is a training bench. Real shooting follows the range rules.";
   page.append(unitsNote, about);
   return page;
+}
+
+function learningToggle(): HTMLButtonElement {
+  const name = lang() === "tr" ? "Öğrenme retikülü" : "Learning reticle";
+  return pressed(
+    btn(`${name}: ${state.learningReticle ? (lang() === "tr" ? "açık" : "on") : lang() === "tr" ? "kapalı" : "off"}`, () => {
+      state.learningReticle = !state.learningReticle;
+      persist();
+      render();
+    }, "quiet"),
+    state.learningReticle,
+  );
 }
 
 function speakCoach(text: string): void {
@@ -3473,6 +3487,7 @@ function frame(now: number): void {
           glass: glassTier(state.loadout.scopeId),
           illuminated: rifle.profile.reticle === "Hellfire Quadplex",
           illum,
+          learning: state.learningReticle,
         },
       );
     }

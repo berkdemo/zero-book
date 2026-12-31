@@ -6,7 +6,8 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { mapById, type MapId } from "../data/maps";
 import { buildRange, type EnvHandles } from "./rangeEnv";
 import type { PaperKind } from "./textures";
-import { paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
+import { paintLearningReticle, paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
+import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
 import { BIPOD_HEAD, BORE_ABOVE_FEET_M, loadRifleModel } from "./rifleModel";
 import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre } from "./fov";
@@ -532,6 +533,7 @@ export function drawReticle(
     glass: GlassTier;
     illuminated: boolean;
     illum: number;
+    learning: boolean;
   },
 ): void {
   const ctx = canvas.getContext("2d");
@@ -630,7 +632,8 @@ export function drawReticle(
   ctx.beginPath();
   ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
   ctx.clip();
-  paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
+  if (optics?.learning) paintLearningReticle(ctx, cx, cy, radius, moaToMeters(1, distanceM) * pxPerM, cantDeg);
+  else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {
     paintScopeGlass(ctx, w, h, {
       eyeOffsetM: optics.eyeOffsetM,
