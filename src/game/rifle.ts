@@ -113,6 +113,8 @@ export interface FireContext {
   /** Wind by distance. Replaces the single wind. */
   windAt?: ZeroedShot["windAt"];
   earth?: Earth;
+  /** Line of sight above level, radians. */
+  slopeRad?: number;
   spinDrift?: boolean;
   zeroAtmosphere?: Atmosphere;
   looseMount?: boolean;
@@ -148,6 +150,7 @@ export function fireRound(
     windMps: { x: -wind.headMps, y: 0, z: wind.crossMps },
     windAt: ctx.windAt,
     earth: ctx.earth,
+    slopeRad: ctx.slopeRad,
     atmosphere: ctx.atmosphere ?? ICAO_SEA_LEVEL,
     zeroAtmosphere: rifle.zeroDistanceM ? ctx.zeroAtmosphere : undefined,
   };

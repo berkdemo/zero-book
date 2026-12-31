@@ -3,9 +3,12 @@
  * plus a builder branch, not a rewrite of the bench.
  */
 
+import { VALLEY_TARGETS } from "./valley";
+
 export type MapId =
   | "club"
   | "texas"
+  | "valley"
   | "wyoming"
   | "appalachia"
   | "arizona"
@@ -113,6 +116,38 @@ export const RANGE_MAPS: RangeMap[] = [
     humidity: 0.35,
     latitudeDeg: 31,
     headingDeg: 310,
+  },
+  {
+    id: "valley",
+    status: "open",
+    name: { tr: "Açık vadi", en: "Open valley" },
+    place: { tr: "4 × 4 km açık arazi · 130–3000 m · dört atış yeri", en: "4 × 4 km of open land · 130–3000 m · four firing positions" },
+    blurb: {
+      tr: "Sırt, orman, nehir, çiftlik ve harabe. Atış yerini sen seçersin, hedefleri arazide sen bulursun.",
+      en: "Ridges, woods, a river, a farm and ruins. You pick the firing position and find the targets on the land.",
+    },
+    distancesM: [...new Set(VALLEY_TARGETS.map((t) => Math.round(t.rangeM)))].sort((a, b) => a - b),
+    sky: "#a9c0d2",
+    fog: "#a8bccd",
+    fogNear: 500,
+    fogFar: 5200,
+    sun: "#fff1d2",
+    sunIntensity: 1.78,
+    sunPosition: [-46, 38, 30],
+    hemiSky: "#e4edf0",
+    hemiGround: "#5a5a38",
+    exposure: 1.0,
+    ground: "club-grass",
+    coveredLine: false,
+    defaultWindMps: 3,
+    defaultWindClock: 9,
+    gust: 0.55,
+    heatHaze: 0.3,
+    altitudeM: 480,
+    temperatureC: [8, 21, 15],
+    humidity: 0.55,
+    latitudeDeg: 41,
+    headingDeg: 0,
   },
   {
     id: "wyoming",

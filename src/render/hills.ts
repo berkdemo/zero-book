@@ -38,11 +38,15 @@ export class Hills {
     uMeadow: { value: new THREE.Color() },
   };
 
-  constructor(dry: boolean) {
+  constructor(dry: boolean, valley = false) {
     this.uniforms.uWoods.value.set(dry ? "#4d5a34" : "#34512b");
     this.uniforms.uMeadow.value.set(dry ? "#a59a62" : "#7d9250");
     const k = dry ? 0.62 : 1;
-    const ridges: Ridge[] = [
+    const ridges: Ridge[] = valley ? [
+      { radius: 2150, depth: 700, height: 420, air: 0.42, seed: 2.3 },
+      { radius: 3100, depth: 900, height: 620, air: 0.6, seed: 5.9 },
+      { radius: 4500, depth: 1200, height: 860, air: 0.76, seed: 8.3 },
+    ] : [
       { radius: 1500, depth: 520, height: 90 * k, air: 0.3, seed: 1.1 },
       { radius: 2500, depth: 800, height: 185 * k, air: 0.54, seed: 4.7 },
       { radius: 4100, depth: 1100, height: 350 * k, air: 0.74, seed: 8.3 },

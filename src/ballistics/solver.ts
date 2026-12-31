@@ -31,6 +31,8 @@ export interface ShotConditions {
   windAt?: (xM: number) => { x: number; y: number; z: number };
   /** Where on Earth and which way the shot goes. Left out, the Earth stands still. */
   earth?: Earth;
+  /** Line of sight above level, radians. Uphill is positive. Ranges stay measured along the line of sight. */
+  slopeRad?: number;
   maxRangeM: number;
   dt?: number;
 }
@@ -88,20 +90,22 @@ function accel(
   bcSi: number,
   model: DragModel,
   spin: { x: number; y: number; z: number } | null,
+  gx: number,
+  gy: number,
 ): { ax: number; ay: number; az: number } {
   const vrx = vx - wind.x;
   const vry = vy - wind.y;
   const vrz = vz - wind.z;
   const vRel = Math.hypot(vrx, vry, vrz);
-  if (vRel < 1e-6) return { ax: 0, ay: -G, az: 0 };
+  if (vRel < 1e-6) return { ax: gx, ay: gy, az: 0 };
   const mach = vRel / sos;
   const cd = dragCoefficient(model, mach);
   // US BC uses sectional density m/d², not m/A, so the factor is π/8 rather than 1/2.
   const drag = ((Math.PI / 8) * rho * vRel * cd) / bcSi;
-  if (!spin) return { ax: -drag * vrx, ay: -drag * vry - G, az: -drag * vrz };
+  if (!spin) return { ax: -drag * vrx + gx, ay: -drag * vry + gy, az: -drag * vrz };
   return {
-    ax: -drag * vrx - 2 * (spin.y * vz - spin.z * vy),
-    ay: -drag * vry - G - 2 * (spin.z * vx - spin.x * vz),
+    ax: -drag * vrx + gx - 2 * (spin.y * vz - spin.z * vy),
+    ay: -drag * vry + gy - 2 * (spin.z * vx - spin.x * vz),
     az: -drag * vrz - 2 * (spin.x * vy - spin.y * vx),
   };
 }
@@ -113,6 +117,9 @@ export function integrate(cond: ShotConditions): TrajectorySample[] {
   const bcSi = cond.load.bc * BC_LB_IN2_TO_KG_M2;
   let wind = cond.windMps ?? { x: 0, y: 0, z: 0 };
   const spin = cond.earth ? earthSpin(cond.earth) : null;
+  const slope = cond.slopeRad ?? 0;
+  const gx = slope ? -G * Math.sin(slope) : 0;
+  const gy = -G * Math.cos(slope);
   const dt = cond.dt ?? 0.0004;
   const v0 = cond.load.muzzleVelocityMps;
   const ce = Math.cos(cond.elevationRad);
@@ -135,22 +142,22 @@ export function integrate(cond: ShotConditions): TrajectorySample[] {
   const maxT = 8;
   while (x < cond.maxRangeM && t < maxT && vx > 30) {
     if (cond.windAt) wind = cond.windAt(x);
-    const k1 = accel(vx, vy, vz, wind, rho, sos, bcSi, cond.load.dragModel, spin);
+    const k1 = accel(vx, vy, vz, wind, rho, sos, bcSi, cond.load.dragModel, spin, gx, gy);
 
     const vx2 = vx + k1.ax * dt * 0.5;
     const vy2 = vy + k1.ay * dt * 0.5;
     const vz2 = vz + k1.az * dt * 0.5;
-    const k2 = accel(vx2, vy2, vz2, wind, rho, sos, bcSi, cond.load.dragModel, spin);
+    const k2 = accel(vx2, vy2, vz2, wind, rho, sos, bcSi, cond.load.dragModel, spin, gx, gy);
 
     const vx3 = vx + k2.ax * dt * 0.5;
     const vy3 = vy + k2.ay * dt * 0.5;
     const vz3 = vz + k2.az * dt * 0.5;
-    const k3 = accel(vx3, vy3, vz3, wind, rho, sos, bcSi, cond.load.dragModel, spin);
+    const k3 = accel(vx3, vy3, vz3, wind, rho, sos, bcSi, cond.load.dragModel, spin, gx, gy);
 
     const vx4 = vx + k3.ax * dt;
     const vy4 = vy + k3.ay * dt;
     const vz4 = vz + k3.az * dt;
-    const k4 = accel(vx4, vy4, vz4, wind, rho, sos, bcSi, cond.load.dragModel, spin);
+    const k4 = accel(vx4, vy4, vz4, wind, rho, sos, bcSi, cond.load.dragModel, spin, gx, gy);
 
     x += (dt / 6) * (vx + 2 * vx2 + 2 * vx3 + vx4);
     y += (dt / 6) * (vy + 2 * vy2 + 2 * vy3 + vy4);
@@ -233,6 +240,7 @@ export interface ZeroedShot {
   windMps?: { x: number; y: number; z: number };
   windAt?: ShotConditions["windAt"];
   earth?: Earth;
+  slopeRad?: number;
   /** Air on the day the rifle was zeroed. Left out, it was zeroed in the air of this shot. */
   zeroAtmosphere?: Atmosphere;
 }
@@ -250,6 +258,7 @@ export function impactFromZero(shot: ZeroedShot, rangeM: number): Impact {
       windMps: shot.windMps,
       windAt: shot.windAt,
       earth: shot.earth,
+      slopeRad: shot.slopeRad,
       maxRangeM: rangeM + 2,
     },
     rangeM,
@@ -271,6 +280,7 @@ export function trajectoryFromZero(shot: ZeroedShot, maxRangeM: number): {
     windMps: shot.windMps,
     windAt: shot.windAt,
     earth: shot.earth,
+    slopeRad: shot.slopeRad,
     maxRangeM,
     dt: 0.0008,
   });

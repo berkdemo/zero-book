@@ -221,5 +221,6 @@ export const ICONS = {
   coach: icon('<path d="M4 4h16v11h-9l-4 4.5V15H4z"/><path d="M8 8h8M8 11h5"/>'),
   last: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'),
   help: icon('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h.1M9.5 9.5h.1M13 9.5h.1M16.5 9.5h.1M7 14h10"/>'),
+  map: icon('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>'),
   menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 } as const;

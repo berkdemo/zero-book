@@ -1,3 +1,4 @@
+import { AIM_Y, box, buildTarget, standParts } from "./targetStand";
 import type { WindZones } from "../game/windField";
 import { sockTexture, WindMark, windYaw } from "./windFlags";
 import * as THREE from "three";
@@ -6,8 +7,8 @@ import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { meadowMaterial } from "./ground";
 import { joinStill } from "./batch";
+import type { PlantLists } from "./plants";
 import { Foliage, type FoliageQuality } from "./foliage";
-import { IPSC_OUTLINE } from "../data/targets";
 import {
   cardboardTexture,
   labelTexture,
@@ -19,19 +20,23 @@ import {
 
 export interface EnvHandles {
   /** Lists the plants for each camera and shadow slice. */
-  plants: Foliage;
+  plants: PlantLists;
   /** True while a struck plate still moves. */
   swinging: () => boolean;
   root: THREE.Group;
   active: THREE.Group;
   ownBench: THREE.Group;
   paper: THREE.Mesh;
-  steel: THREE.Group;
   /** Swinging part of the gong. Splash marks hang on it. */
   plate: THREE.Group;
-  berm: THREE.Mesh;
-  fill: THREE.PointLight;
-  haze: THREE.Mesh | null;
+  /** Parts that stand in front of the shooter and turn with the line of fire. Null: they belong to the map. */
+  staged: THREE.Object3D[] | null;
+  /** Ground height in front of the shooter, in the frame of the line of fire. */
+  ground: (x: number, z: number) => number;
+  /** Where the line of fire starts on this map and which way it points, radians clockwise from north. */
+  aimAt?: (targetId: string) => { x: number; y: number; z: number; heading: number };
+  /** False while parts of the ground are still being built. */
+  ready?: () => boolean;
   setPaper: (kind: PaperKind, w: number, h: number) => void;
   setDistance: (distanceM: number, steel: boolean) => void;
   tick: (time: number, wind: WindZones, gust: number) => void;
@@ -44,26 +49,7 @@ export interface EnvHandles {
 
 export const LANE = 3.2;
 const BERM_OFFSET_M = 16;
-/** Height of every aim point above the ground at the target. */
-export const AIM_Y = 1.2;
 const DISTANCES = [25, 50, 100, 200, 300, 400, 600, 800, 1000, 1200, 1500, 1800, 2000];
-
-/** Two posts and two rails as [width, height, x, y], metres from the foot of the stand. */
-function standParts(w: number, h: number): [number, number, number, number][] {
-  const half = w / 2 + 0.075;
-  const top = AIM_Y + h / 2 + 0.09;
-  const foot = -0.2;
-  return [
-    [0.05, top - foot, -half, (top + foot) / 2],
-    [0.05, top - foot, half, (top + foot) / 2],
-    [half * 2 + 0.12, 0.05, 0, AIM_Y + h / 2 + 0.03],
-    [half * 2, 0.05, 0, AIM_Y - h / 2 - 0.03],
-  ];
-}
-
-export function isSteel(kind: PaperKind): boolean {
-  return kind === "steel" || kind === "ipscSteel";
-}
 
 function mat(map: THREE.Texture | null, color: string, rough = 0.9): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
@@ -71,7 +57,7 @@ function mat(map: THREE.Texture | null, color: string, rough = 0.9): THREE.MeshS
   return material;
 }
 
-function photo(name: string, repeat: number, color = false, repeatY = repeat): THREE.Texture {
+export function photo(name: string, repeat: number, color = false, repeatY = repeat): THREE.Texture {
   const tex = new THREE.TextureLoader().load(`./__cursor/assets/range/tex/${name}`);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
@@ -84,7 +70,7 @@ function photo(name: string, repeat: number, color = false, repeatY = repeat): T
   return tex;
 }
 
-function pbr(base: string, repeat: number, tint: string, repeatY = repeat): THREE.MeshStandardMaterial {
+export function pbr(base: string, repeat: number, tint: string, repeatY = repeat): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     map: photo(`${base}_diff.jpg`, repeat, true, repeatY),
     normalMap: photo(`${base}_nor_gl.jpg`, repeat, false, repeatY),
@@ -209,23 +195,6 @@ function groundGeometry(width: number, depth: number, zShift: number): THREE.Buf
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
-}
-
-function box(
-  w: number,
-  h: number,
-  d: number,
-  material: THREE.Material,
-  x: number,
-  y: number,
-  z: number,
-  shadow = true,
-): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = shadow;
-  mesh.receiveShadow = true;
-  return mesh;
 }
 
 /** Hundreds of fence boards as one draw. */
@@ -479,134 +448,29 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const alone = new Set<THREE.Object3D>([ownBench, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
   joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
 
-  const active = new THREE.Group();
-  const paperMat = new THREE.MeshBasicMaterial({
-    map: paperTexture("mishen4"),
-    fog: false,
-    alphaTest: 0.5,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
-  const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paperMat);
-  paper.position.set(0, AIM_Y, 0.04);
-  const boardMat = new THREE.MeshBasicMaterial({ map: cardboardTexture(), color: "#cfcabf", fog: false });
-  const backing = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.BoxGeometry(1, 1, 0.006), boardMat);
-  backing.position.set(0, AIM_Y, 0.027);
-  const stand = new THREE.Group();
-  const stapleMat = new THREE.MeshBasicMaterial({ color: "#c9ccd0", fog: false });
-  active.add(stand, backing, paper);
-  root.add(active);
-
-  // Painted plate on two chains under a steel cross bar. The whole hanger swings about the bar.
-  const steel = new THREE.Group();
-  const paintMat = new THREE.MeshStandardMaterial({ color: "#eceae4", roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide, fog: false });
-  const hangY = 1.78;
-  const hanger = new THREE.Group();
-  hanger.position.set(0, hangY, 0);
-  const plate = new THREE.Group();
-  plate.position.set(0, AIM_Y - hangY, 0.02);
-  const chains = new THREE.Group();
-  hanger.add(chains, plate);
-  const barHalf = 0.42;
-  steel.add(
-    box(barHalf * 2, 0.05, 0.05, steelMat, 0, hangY, 0),
-    box(0.05, hangY + 0.2, 0.05, steelMat, -barHalf, hangY / 2 - 0.1, 0),
-    box(0.05, hangY + 0.2, 0.05, steelMat, barHalf, hangY / 2 - 0.1, 0),
-    hanger,
-  );
-  joinStill(steel, (node) => node === hanger);
-  steel.visible = false;
-  root.add(steel);
-  const buildPlate = (kind: PaperKind) => {
-    for (const group of [plate, chains]) {
-      for (const child of [...group.children]) {
-        if (!(child instanceof THREE.Mesh)) continue;
-        group.remove(child);
-        child.geometry.dispose();
-      }
-    }
-    const shape = new THREE.Shape();
-    if (kind === "ipscSteel") IPSC_OUTLINE.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
-    else shape.absarc(0, 0, 0.16, 0, Math.PI * 2);
-    const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false, curveSegments: 32 }), paintMat);
-    slab.castShadow = true;
-    plate.add(slab);
-    const [cx, top] = kind === "ipscSteel" ? [0.1, AIM_Y + 0.19] : [0.09, AIM_Y + 0.12];
-    const link = new THREE.TorusGeometry(0.012, 0.0035, 5, 10);
-    link.scale(0.75, 1.35, 1);
-    const count = Math.ceil((hangY - top) / 0.026);
-    for (const side of [-1, 1]) {
-      const row = new THREE.InstancedMesh(link, steelMat, count);
-      const turn = new THREE.Matrix4();
-      for (let i = 0; i < count; i++) {
-        turn.makeRotationY((i % 2) * (Math.PI / 2)).setPosition(side * cx, -(i + 0.5) * 0.026, 0.032);
-        row.setMatrixAt(i, turn);
-      }
-      chains.add(row);
-    }
-  };
-  buildPlate("steel");
+  const target = buildTarget({ steel: steelMat, wood: timber, woodDark: timberDark });
+  root.add(target.active, target.steel);
 
   const fill = new THREE.PointLight("#fff6e4", 1.4, 8, 1.6);
   fill.position.set(0.4, 1.8, -98);
   root.add(fill);
 
-  // Distance haze comes from scene fog. A standing haze card read as a white cone on the horizon.
-  const haze: THREE.Mesh | null = null;
-
-  let swungAt = -1;
   let clock = 0;
-  let swingSize = 0;
-  let twist = 0;
 
   const handles: EnvHandles = {
     root,
     plants: foliage,
-    swinging: () => swungAt >= 0,
-    active,
+    swinging: target.swinging,
+    active: target.active,
     ownBench,
-    paper,
-    steel,
-    plate,
-    berm,
-    fill,
-    haze,
-    setPaper(kind, w, h) {
-      if (isSteel(kind)) {
-        buildPlate(kind);
-        return;
-      }
-      const material = paper.material as THREE.MeshBasicMaterial;
-      material.map?.dispose();
-      material.map = paperTexture(kind);
-      material.needsUpdate = true;
-      paper.scale.set(w, h, 1);
-      backing.scale.set(w + 0.1, h + 0.1, 1);
-      // A round face hangs on boards. A sheet is stapled to cardboard.
-      backing.material = kind === "bull" ? timber : boardMat;
-      for (const child of [...stand.children]) {
-        stand.remove(child);
-        (child as THREE.Mesh).geometry.dispose();
-      }
-      for (const [pw, ph, px, py] of standParts(w, h)) stand.add(box(pw, ph, 0.045, timberDark, px, py, 0));
-      if (kind !== "bull") {
-        for (const sx of [-1, 1]) {
-          for (const sy of [-1, 1]) {
-            const staple = box(0.012, 0.0018, 0.002, stapleMat, sx * (w / 2 - 0.014), AIM_Y + sy * (h / 2 - 0.007), 0.042, false);
-            staple.rotation.z = sx * sy * 0.5;
-            stand.add(staple);
-          }
-        }
-      }
-      joinStill(stand);
-    },
+    paper: target.paper,
+    plate: target.plate,
+    staged: null,
+    ground: groundHeight,
+    setPaper: target.setPaper,
     setDistance(distanceM, steelOn) {
       const groundY = groundHeight(0, -distanceM);
-      active.position.set(0, groundY, -distanceM);
-      steel.position.set(0, groundY, -distanceM);
-      active.visible = !steelOn;
-      steel.visible = steelOn;
+      target.place(groundY, -distanceM, steelOn);
       // Backstop sits just behind the paper so the glass reads a grassy berm, not a far wall.
       const bankZ = -distanceM - BERM_OFFSET_M;
       const bankY = groundHeight(0, bankZ);
@@ -626,20 +490,9 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       redFlag.rotation.z = -Math.max(0, 0.9 - speedMps * 0.2) + Math.sin(time * 3) * 0.05 * Math.min(1, speedMps / 3);
       foliage.tick(time, speedMps, from, gust);
       clock = time;
-      if (swungAt >= 0) {
-        const t = time - swungAt;
-        // Pendulum of the chain length. It is pushed away from the shooter first and settles in a few seconds.
-        hanger.rotation.x = t < 7 ? swingSize * Math.exp(-t * 0.6) * Math.sin(t * 4.1) : 0;
-        plate.rotation.y = t < 7 ? twist * Math.exp(-t * 0.5) * Math.sin(t * 7) : 0;
-        if (t >= 7) swungAt = -1;
-      }
+      target.tick(time);
     },
-    swing(xM, yM) {
-      swungAt = clock;
-      // Hits low on the plate have more leverage about the bar.
-      swingSize = 0.16 + Math.max(0, hangY - AIM_Y - yM) * 0.22;
-      twist = xM * 2.4;
-    },
+    swing: target.swing,
     groundBehind(from, velocity) {
       const at = from.clone();
       const fall = velocity.clone();

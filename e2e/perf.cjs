@@ -1,13 +1,14 @@
 // How much work one picture is, per preset. Software drawing says nothing about frame rate, but draw calls, triangles,
 // shader look-ups and script time do not depend on the graphics card.
-// node e2e/perf.cjs [preset] [bare]
+// node e2e/perf.cjs [preset] [bare|glass] [map]
 const { open, run } = require("./lib.cjs");
 const preset = process.argv[2] || "high";
 const bare = process.argv[3] === "bare";
+const map = process.argv[4] || "texas";
 /** Calls and triangles (millions) allowed on average, 10 % above what was measured when they were set. */
 const BUDGET = { low: [190, 1.15], medium: [320, 2], high: [345, 2.8] };
 run(async () => {
-  const { page, check, still, done } = await open("sandbox", { width: 900, height: 600, save: { quality: preset } });
+  const { page, check, still, done } = await open("sandbox", { width: 900, height: 600, save: { quality: preset, mapId: map } });
   const t0 = Date.now();
   await still();
   const loadMs = Date.now() - t0;

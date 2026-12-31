@@ -1,4 +1,4 @@
-export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1" | "bull" | "ipscSteel";
+export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1" | "bull" | "ipscSteel" | "gong60" | "plate100" | "plate200";
 
 export interface RingSpec {
   value: number;
@@ -143,6 +143,36 @@ export const TARGETS: TargetPaper[] = [
     rings: [],
     faceDistanceM: null,
   },
+  {
+    id: "gong60",
+    name: { tr: "Çelik gong, 60 cm", en: "Steel gong, 60 cm" },
+    widthM: 0.6,
+    heightM: 0.6,
+    gridM: null,
+    kind: "steel",
+    rings: [],
+    faceDistanceM: null,
+  },
+  {
+    id: "plate100",
+    name: { tr: "Çelik levha, 1 × 1 m", en: "Steel plate, 1 × 1 m" },
+    widthM: 1,
+    heightM: 1,
+    gridM: null,
+    kind: "steel",
+    rings: [],
+    faceDistanceM: null,
+  },
+  {
+    id: "plate200",
+    name: { tr: "Çelik levha, 2 × 2 m", en: "Steel plate, 2 × 2 m" },
+    widthM: 2,
+    heightM: 2,
+    gridM: null,
+    kind: "steel",
+    rings: [],
+    faceDistanceM: null,
+  },
 ];
 
 export function targetById(id: TargetId): TargetPaper {
@@ -151,7 +181,7 @@ export function targetById(id: TargetId): TargetPaper {
 
 /** True when the bullet centre meets the face itself. */
 export function onFace(target: TargetPaper, xM: number, yM: number): boolean {
-  if (target.id === "steel" || target.id === "bull") return Math.hypot(xM, yM) <= target.widthM / 2;
+  if (target.id === "steel" || target.id === "gong60" || target.id === "bull") return Math.hypot(xM, yM) <= target.widthM / 2;
   if (target.id === "ipscSteel") {
     let inside = false;
     for (let i = 0, j = IPSC_OUTLINE.length - 1; i < IPSC_OUTLINE.length; j = i++) {

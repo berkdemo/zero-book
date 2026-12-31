@@ -44,4 +44,21 @@ CI Mac (Apple Silicon, virtual, 60 Hz): 79.9 ms a picture before, 11.0 ms now; 6
 
 ## Additions
 
-Open: V1–V14, G1–G5, F1–F12, P1–P8.
+| Task | State | Note |
+|---|---|---|
+| V1 | done | 4 × 4 km: hills, river, woods, farm, ruins. |
+| V2 | done | 42 targets, 100–3,002 m, −6.6° to +2.8°. |
+| V3 | done | Nine targets in the wood; trees take up to two thirds of the wind near the ground. |
+| V4 | done | Hut (bench), ridge (prone), rock (rest), tall grass (kneeling). |
+| V5 | done | Drawn on the page, faded out by power. |
+| V6 | done | Filled, outline or off, with brightness. Off by default when the coach is off; competitions do not exist yet. |
+| V7 | done | Swing, ring with the real delay, dust where the bullet meets the ground. Sound not listened to. |
+| V8 | done | Range and spread are plausible values, not those of one product. |
+| V9 | done | .223 up to 660 m. The computer and the range card show where the load turns transonic and subsonic. |
+| V10 | done | Slope added to the solver; the rest was there. |
+| V11 | done | Clear, fog, light rain; morning, noon, evening. |
+| V12 | done | Birds and deer, kept away from every line of fire. |
+| V13 | part | 197 draw calls and 1.1 M triangles on Medium, less than a lane. 60 fps on an M1 not measured. |
+| V14 | done | Free camera and paper map. |
+
+Open: G1–G5, F1–F12, P1–P8.

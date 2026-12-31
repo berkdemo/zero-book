@@ -26,6 +26,13 @@ describe("flight", () => {
     expect(flight.energyJ).toBeCloseTo(0.5 * 0.003564 * flight.impactMps ** 2, 0);
   });
 
+  it("follows the slope of the land like the solver", () => {
+    const steep = { ...sts, windMps: wind, slopeRad: 0.35 };
+    const there = impactFromZero(steep, 300);
+    expect(there.yM).toBeGreaterThan(solved.yM + 0.01);
+    expect(buildFlight(steep, 300, 55, { xM: 0, yM: 0 }, { xM: there.zM, yM: there.yM }).dropM).toBeCloseTo(there.yM, 3);
+  });
+
   it("slows down along the way", () => {
     const speeds = [0, 0.1, 0.2, 0.3].map((t) => flightAt(flight, t).speed);
     expect(speeds[0]).toBeCloseTo(940, 0);

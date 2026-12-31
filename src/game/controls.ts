@@ -4,7 +4,7 @@ export type Action =
   | "fire" | "breath" | "reload" | "scope" | "view"
   | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight"
   | "elevUp" | "elevDown" | "windRight" | "windLeft"
-  | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "watch" | "coach" | "hide" | "help";
+  | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "watch" | "coach" | "hide" | "help";
 
 export type KeyMap = Partial<Record<Action, string>>;
 
@@ -32,6 +32,7 @@ export const CONTROLS: Control[] = [
   { id: "windRight", key: "ArrowRight", tr: "Yan +1 tık (sağa)", en: "Windage +1 click (right)" },
   { id: "windLeft", key: "ArrowLeft", tr: "Yan −1 tık (sola)", en: "Windage −1 click (left)" },
   { id: "range", key: "KeyF", tr: "Mesafe ölç", en: "Range the target" },
+  { id: "map", key: "KeyG", tr: "Vadi haritası", en: "Valley map" },
   { id: "dope", key: "KeyK", tr: "Mesafe kartı", en: "Range card" },
   { id: "computer", key: "KeyB", tr: "Balistik hesap", en: "Ballistic computer" },
   { id: "setup", key: "KeyO", tr: "Dürbün ve hat ayarı", en: "Scope and lane setup" },

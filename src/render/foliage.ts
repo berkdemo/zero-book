@@ -110,7 +110,7 @@ function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
   return hit;
 }
 
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -121,18 +121,18 @@ function seeded(seed: number): () => number {
 }
 
 /** Smooth 0–1 patchiness, so grass and trees gather in groups. */
-function patchiness(x: number, z: number, size: number): number {
+export function patchiness(x: number, z: number, size: number): number {
   const a = Math.sin(x / size + 1.7 * Math.sin(z / (size * 1.9)));
   const b = Math.sin(z / size + 1.3 * Math.sin(x / (size * 1.4) + 2));
   return 0.5 + 0.25 * (a + b);
 }
 
 /** Smallest radius in pixels for the near, middle and far model. Below the last one the plant is left out. */
-const STEPS = { grass: [90, 28, 8], tree: [330, 48, 0], rock: [90, 5] };
-const DETAIL: Record<FoliageQuality, number> = { low: 0.4, medium: 0.7, high: 1, ultra: 1.6 };
+export const STEPS = { grass: [90, 28, 8], tree: [330, 48, 0], rock: [90, 5] };
+export const DETAIL: Record<FoliageQuality, number> = { low: 0.4, medium: 0.7, high: 1, ultra: 1.6 };
 
 /** Three looks of one plant: the near model, the far model, and the far model with fewer, larger leaves. */
-async function loadLevels(loader: GLTFLoader, name: string, far: boolean): Promise<PlantPart[][]> {
+export async function loadLevels(loader: GLTFLoader, name: string, far: boolean): Promise<PlantPart[][]> {
   const [near, middle] = await Promise.all([loadModel(loader, `${name}_1`), far ? loadModel(loader, `${name}_2`) : []]);
   if (!far) return [near];
   if (/boulder/.test(name)) return [near, middle];
@@ -152,6 +152,14 @@ function thinned(name: string, parts: PlantPart[]): PlantPart[] {
   });
   thinCache.set(name, thin);
   return thin;
+}
+
+/** Sets the wind for every plant. Clock 12 blows toward +z; 3 blows toward −x. */
+export function swayPlants(time: number, windMps: number, windClock: number, gust: number): void {
+  windUniforms.uWindTime.value = time * (0.7 + Math.min(1.2, windMps * 0.12));
+  const from = ((windClock % 12) / 12) * Math.PI * 2;
+  const push = Math.min(0.42, 0.02 + windMps * 0.035 * (1 + gust * 0.4));
+  windUniforms.uWindPush.value.set(-Math.sin(from) * push, Math.cos(from) * push);
 }
 
 export class Foliage {
@@ -182,11 +190,7 @@ export class Foliage {
   }
 
   tick(time: number, windMps: number, windClock: number, gust: number): void {
-    windUniforms.uWindTime.value = time * (0.7 + Math.min(1.2, windMps * 0.12));
-    // Clock 12 blows from the target to the shooter; 3 blows from right to left.
-    const from = ((windClock % 12) / 12) * Math.PI * 2;
-    const push = Math.min(0.42, 0.02 + windMps * 0.035 * (1 + gust * 0.4));
-    windUniforms.uWindPush.value.set(-Math.sin(from) * push, Math.cos(from) * push);
+    swayPlants(time, windMps, windClock, gust);
   }
 
   private each(visit: (planting: Planting) => void): void {

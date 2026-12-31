@@ -6,13 +6,18 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { mapById, type MapId } from "../data/maps";
-import { AIM_Y, buildRange, groundHeight, isSteel, type EnvHandles } from "./rangeEnv";
+import { buildRange, type EnvHandles } from "./rangeEnv";
+import { buildValley } from "./valleyEnv";
+import { restDrop, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
+import { AIM_Y, isSteel } from "./targetStand";
 import type { Position } from "../data/schema";
 import { Hills } from "./hills";
 import { GRADE_GLSL, Post } from "./post";
 import { LAYER, type Sight } from "./plants";
 import { SunShadows } from "./shadows";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
+import { visibilityM, type Weather } from "../game/valley";
+import { Rain } from "./rain";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -22,7 +27,7 @@ import { paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOpt
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
 import { BIPOD_HEAD, loadRifleModel } from "./rifleModel";
-import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre } from "./fov";
+import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre, useTrueField } from "./fov";
 
 export interface RangeShot {
   xM: number;
@@ -88,6 +93,7 @@ const CALM: WindState = { speedMps: 0, clock: 3 };
 
 /** Height of the scope over the firing point. */
 const SCOPE_Y = 1.34;
+const UP = new THREE.Vector3(0, 1, 0);
 /** Length of the slow replay, whatever the distance. */
 const WATCH_S = 6;
 
@@ -113,6 +119,9 @@ export interface RangeView {
   mirage?: number;
   timeOfDay?: "morning" | "midday" | "evening";
   quality?: QualityPreset;
+  /** The firing position and the target in use on the open valley. */
+  valley?: { stand: Stand["id"]; target: string };
+  weather?: Weather;
 }
 
 export class RangeWorld {
@@ -123,6 +132,10 @@ export class RangeWorld {
   private wide = new THREE.PerspectiveCamera(50, 1, 0.2, 6000);
   private scope = new THREE.PerspectiveCamera(8, 1, 0.35, 6000);
   private spotter = new THREE.PerspectiveCamera(8, 1, 0.5, 4000);
+  /** The firing point: cameras, rifle, shooter and the target in use. It stands still on the lanes and turns in the valley. */
+  private stage = new THREE.Group();
+  /** Distance over the ground, metres. On a slope it is a little less than the line of sight. */
+  private flatM = 100;
   private holes = new THREE.Group();
   private env: EnvHandles | null = null;
   private models: GLTFLoader | null = null;
@@ -146,6 +159,8 @@ export class RangeWorld {
   private marks: Record<"hole" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> | null = null;
   private skyFor = "";
   private sky: SkyInfo | null = null;
+  private photo: THREE.DataTexture | null = null;
+  private rain = new Rain();
   private air = new THREE.Color("#a8bccd");
   private plainSun: THREE.DirectionalLight | null = null;
   private hills: Hills | null = null;
@@ -203,6 +218,7 @@ export class RangeWorld {
     this.wide.layers.enable(LAYER.wide);
     this.scope.layers.enable(LAYER.glass);
     this.spotter.layers.enable(LAYER.spotter);
+    this.stage.add(this.wide, this.scope, this.spotter);
     this.applyQuality("high");
     const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(this.renderer);
     this.models = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
@@ -213,21 +229,64 @@ export class RangeWorld {
     const paperChanged =
       view.paperKind !== this.view.paperKind || view.paperW !== this.view.paperW || view.paperH !== this.view.paperH;
     const distChanged = view.distanceM !== this.view.distanceM || view.paperKind !== this.view.paperKind;
+    const was = this.view.weather ?? "clear";
+    const spotChanged = view.valley?.target !== this.view.valley?.target;
     const timeChanged = view.timeOfDay !== this.view.timeOfDay;
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
     this.view = view;
     if (qualityChanged) this.applyQuality(view.quality ?? "high");
     // Planting density belongs to the preset, so a new preset replants the map.
     if (view.mapId !== this.mapId || qualityChanged) this.loadMap(view.mapId);
-    else if (timeChanged) {
+    else if (timeChanged || (view.weather ?? "clear") !== was) {
       this.lightSun();
       this.loadSky();
     }
     if (!this.env) return;
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
-    if (distChanged || paperChanged) this.env.setDistance(view.distanceM, isSteel(view.paperKind));
+    if (distChanged || paperChanged || spotChanged) this.toTarget();
     this.syncFog(view.distanceM);
     this.rebuildHoles();
+  }
+
+  /** Puts the target in its place and, in the valley, the shooter in front of it. */
+  private toTarget(): void {
+    const { env, view } = this;
+    if (!env) return;
+    this.flatM = view.distanceM;
+    if (env.aimAt && view.valley) {
+      const { x, y, z, heading } = env.aimAt(view.valley.target);
+      this.stage.position.set(x, y, z);
+      this.stage.rotation.y = -heading;
+      this.flatM = -env.active.position.z;
+    } else {
+      this.stage.position.set(0, 0, 0);
+      this.stage.rotation.y = 0;
+      env.setDistance(view.distanceM, isSteel(view.paperKind));
+    }
+    this.stage.updateMatrixWorld(true);
+  }
+
+  /** The body works out its joints in the frame of the bench. So the stage stands at the origin while it moves. */
+  private atBench<T>(work: () => T): T {
+    const { position, quaternion } = this.stage;
+    const [p, q] = [position.clone(), quaternion.clone()];
+    position.set(0, 0, 0);
+    quaternion.identity();
+    this.stage.updateMatrixWorld(true);
+    const out = work();
+    position.copy(p);
+    quaternion.copy(q);
+    this.stage.updateMatrixWorld(true);
+    return out;
+  }
+
+  /** Height of the glass over the ground of the firing point. */
+  private scopeY(): number {
+    return SCOPE_Y - (this.view.valley ? restDrop(this.view.position) : 0);
+  }
+
+  private look(camera: THREE.Object3D, x: number, y: number, z: number): void {
+    camera.lookAt(this.stage.localToWorld(new THREE.Vector3(x, y, z)));
   }
 
   /** Where the rifle points, radians from the line to the target centre. Called every frame. */
@@ -259,8 +318,8 @@ export class RangeWorld {
     const y = this.env.active.position.y + AIM_Y;
     this.spotter.fov = (Math.atan(half / back) * 360) / Math.PI;
     this.spotter.aspect = box.width / box.height;
-    this.spotter.position.set(0, y, -view.distanceM + back);
-    this.spotter.lookAt(0, y, -view.distanceM);
+    this.spotter.position.set(0, y, -this.flatM + back);
+    this.look(this.spotter, 0, y, -this.flatM);
     this.spotter.updateProjectionMatrix();
     const at = this.canvas.getBoundingClientRect();
     const left = box.left - at.left;
@@ -304,6 +363,14 @@ export class RangeWorld {
       return;
     }
     if (on === "paper") this.fx.burst("paper", at.clone().addScaledVector(back, 0.05), back, now, flight.rangeM);
+    if (on === "miss" && this.env.aimAt) {
+      // On open ground the bullet may meet a rise long before it is level with the target.
+      const early = flight.points.map(place).find((p) => p.y < this.env!.ground(p.x, p.z));
+      if (early) {
+        this.fx.burst("dirt", early, back, now, -early.z);
+        return;
+      }
+    }
     // Paper does not stop a bullet. The dirt behind it does.
     const dirt = this.env.groundBehind(at, course.multiplyScalar(flight.impactMps));
     this.fx.burst("dirt", dirt, back, now, -dirt.z);
@@ -312,7 +379,9 @@ export class RangeWorld {
   /** Flight coordinates to the world: the line from the glass to the target centre, plus the offsets. */
   private placer(rangeM: number): (p: FlightPoint) => THREE.Vector3 {
     const paperY = (this.env?.active.position.y ?? 0) + AIM_Y;
-    return (p) => new THREE.Vector3(p.z, SCOPE_Y + ((paperY - SCOPE_Y) * (p.x - SCOPE_AHEAD_M)) / (rangeM - SCOPE_AHEAD_M) + p.y, -p.x);
+    const eyeY = this.scopeY();
+    const flat = this.flatM / this.view.distanceM;
+    return (p) => new THREE.Vector3(p.z, eyeY + ((paperY - eyeY) * (p.x - SCOPE_AHEAD_M)) / (rangeM - SCOPE_AHEAD_M) + p.y, -p.x * flat);
   }
 
   private seconds(): number {
@@ -349,12 +418,12 @@ export class RangeWorld {
     // Drawn far larger than life. A real .223 bullet would be a speck from here.
     this.bullet.scale.setScalar(0.24);
     this.bullet.position.copy(at);
-    this.bullet.lookAt(at.clone().sub(course));
+    this.look(this.bullet, ...at.clone().sub(course).toArray());
     this.bullet.rotateZ(this.seconds() * 9);
     this.fx.setReplay({
       path,
       sight: [
-        new THREE.Vector3(0, SCOPE_Y, -SCOPE_AHEAD_M),
+        new THREE.Vector3(0, this.scopeY(), -SCOPE_AHEAD_M),
         place({ ...point, x: flight.rangeM, y: flight.aim.yM, z: flight.aim.xM }),
       ],
       upTo: point.x / flight.rangeM,
@@ -367,7 +436,7 @@ export class RangeWorld {
     const camera = Math.min(point.x - 1.25, flight.rangeM - 2.2);
     const line = place({ ...point, x: Math.max(point.x, 0.01), y: 0, z: 0 });
     this.wide.position.set(at.x + 0.42, Math.max(at.y, line.y) + 0.26, -camera);
-    this.wide.lookAt(at.x, at.y - 0.02, -Math.max(point.x + 3, camera + 2.2));
+    this.look(this.wide, at.x, at.y - 0.02, -Math.max(point.x + 3, camera + 2.2));
   }
 
   private watchLands(flight: Flight): "steel" | "paper" | "miss" {
@@ -388,24 +457,25 @@ export class RangeWorld {
     if (!this.models || !this.rifle || !this.env || !this.mapId) return;
     const crowd = (this.view.quality ?? "high") !== "low";
     const prone = this.view.position === "prone";
-    const key = `${this.mapId}/${crowd}/${prone}`;
+    const alone = Boolean(this.env.aimAt);
+    const key = `${this.mapId}/${crowd}/${alone ? this.view.position : prone}`;
     if (key === this.lifeKey) return;
     this.lifeKey = key;
     this.life?.dispose();
     this.life?.group.removeFromParent();
     // Lying down, the bench goes away and the rifle stands on the mat.
-    this.rifle.position.y = RIFLE_ON_BENCH_Y - (prone ? 0.77 : 0);
+    this.rifle.position.y = RIFLE_ON_BENCH_Y - (alone ? restDrop(this.view.position) : prone ? 0.77 : 0);
     this.env.ownBench.visible = !prone;
     const { x, y, z } = this.rifle.rotation;
     this.rifle.rotation.set(0, 0, 0);
-    this.life = new RangeLife(this.models, this.rifle, groundHeight, crowd, prone);
+    this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums));
     this.rifle.rotation.set(x, y, z);
-    this.scene.add(this.life.group);
+    this.stage.add(this.life.group);
   }
 
   /** Eye to target plane. The reticle, the hole and the aim point all use this length. */
   eyeToTargetM(): number {
-    return this.view.distanceM - SCOPE_AHEAD_M;
+    return this.view.valley ? this.view.distanceM : this.view.distanceM - SCOPE_AHEAD_M;
   }
 
   resize(): void {
@@ -441,15 +511,15 @@ export class RangeWorld {
       this.rifle.rotation.set(this.aimPitch, -this.aimYaw, (-this.aimCantDeg * Math.PI) / 180, "YXZ");
       this.rifle.position.z = -0.14 + this.body.recoil * 0.022;
     }
-    const scoped = !this.watching && !this.view.laneView && this.view.scoped !== false;
+    const scoped = !this.watching && !this.scouting && !this.view.laneView && this.view.scoped !== false;
     this.syncLife();
     if (this.life) {
       const dt = Math.min(0.1, Math.max(0, t - this.lastTick));
       this.body.recoil *= Math.exp(-dt * 7);
       const reload = performance.now() / 1000 - this.reloadAt;
       this.body.reload = reload < 1.8 ? reload / 1.8 : 0;
-      this.life.showPlayer(scoped ? "none" : this.view.laneView || this.watching ? "body" : "hands");
-      this.life.tick(dt, t, this.body);
+      this.life.showPlayer(scoped ? "none" : this.view.laneView || this.watching || this.scouting ? "body" : "hands");
+      this.atBench(() => this.life!.tick(dt, t, this.body));
     }
     this.lastTick = t;
     // Drawing behind the loading screen only slows the downloads down.
@@ -507,12 +577,12 @@ export class RangeWorld {
     this.pictures++;
     // A model that came late, a new lane or new plants: all shadows once more.
     const { version } = this.env.plants;
-    const shadeKey = [traffic.done, version, this.view.distanceM, this.view.paperKind, this.lifeKey, this.life?.settled].join();
+    const shadeKey = [traffic.done, version, this.view.distanceM, this.view.valley?.target, this.view.weather, this.view.paperKind, this.lifeKey, this.life?.settled].join();
     if (shadeKey !== this.shadeKey) this.shadows?.refresh();
     this.shadeKey = shadeKey;
     const spotting = Boolean(this.spotting);
     if (!scoped) this.surround.key = "";
-    if (!scoped || this.surroundDue([w, h, this.renderer.getPixelRatio(), version, spotting].join())) this.drawWide(w, h, scoped);
+    if (!scoped || this.surroundDue([w, h, this.renderer.getPixelRatio(), version, spotting, this.view.valley?.stand].join())) this.drawWide(w, h, scoped);
     if (scoped) this.paintScopeCircle(w, h);
     this.drawSpotter();
   }
@@ -523,33 +593,42 @@ export class RangeWorld {
     this.wide.fov = this.watching ? 46 : this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
-    if (this.watching) this.followBullet();
+    if (this.scouting) {
+      this.wide.position.copy(this.stage.worldToLocal(this.scouting.at.clone()));
+      this.wide.quaternion.copy(this.stage.quaternion).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(this.scouting.pitch, this.scouting.yaw, 0, "YXZ")));
+    } else if (this.watching) this.followBullet();
     else if (this.view.laneView) {
       if (this.view.sideView) {
         // Level with the shooter. Recoil, breath and trigger finger read best from here.
         const drop = this.view.position === "prone" ? 0.7 : 0;
         this.wide.position.set(-2.15, 1.25 - drop, 0.2);
-        this.wide.lookAt(0, 0.95 - drop, 0.3 + drop * 0.6);
+        this.look(this.wide, 0, 0.95 - drop, 0.3 + drop * 0.6);
       } else {
         // From ahead of the line, looking back: the shooter, the neighbours and the car park.
         this.wide.position.set(-1.75, 1.75, -2.35);
-        this.wide.lookAt(0.55, 0.85, 1.1);
+        this.look(this.wide, 0.55, 0.85, 1.1);
       }
     } else {
       // Bare eye: head up over the stock, own hands and rifle in front. In the glass this view only shows around the tube.
+      const { position, valley } = this.view;
+      const drop = position === "prone" ? (scoped ? 0.63 : 0.77) : valley ? restDrop(position) : 0;
       const z = scoped ? 2.55 : 0.74;
       const y = scoped ? 1.58 : 1.43;
-      this.wide.position.set(scoped ? 0.12 : 0.03, y - (this.view.position === "prone" ? (scoped ? 0.63 : 0.77) : 0), z);
+      this.wide.position.set(scoped ? 0.12 : 0.03, y - drop, z);
+      // On open ground the shooter goes round with the rifle, so passing from target to target shows no jump.
+      if (valley) this.wide.position.applyAxisAngle(UP, -this.aimYaw);
       // The head turns with the rifle, so the view around the tube follows the aim.
-      const reach = this.view.distanceM + z;
-      this.wide.lookAt(
+      const reach = this.flatM + z;
+      this.look(
+        this.wide,
         Math.tan(this.aimYaw) * reach,
         // The bare eye looks a little lower, so the rifle stays in the picture.
         this.env.active.position.y + AIM_Y + Math.tan(this.aimPitch - (scoped ? 0 : 0.14)) * reach,
-        -this.view.distanceM,
+        -this.flatM,
       );
     }
 
+    this.rain.tick(this.seconds(), this.view.weather === "rain", this.wide, this.stage, this.wind[0]);
     this.fx.tick(this.seconds());
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, w, h);
@@ -570,16 +649,66 @@ export class RangeWorld {
     this.scope.far = 6000;
     this.scope.updateProjectionMatrix();
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
-    this.scope.position.set(this.view.eyeOffsetM, SCOPE_Y, -SCOPE_AHEAD_M);
+    this.scope.position.set(this.view.eyeOffsetM, this.scopeY(), -SCOPE_AHEAD_M);
     // Zero aim is the paper centre. Everything else is where the player points the rifle.
     const paperY = (this.env?.active.position.y ?? 0) + AIM_Y;
-    const reach = this.eyeToTargetM();
-    this.scope.lookAt(
+    const { valley } = this.view;
+    if (valley) this.scope.position.applyAxisAngle(UP, -this.aimYaw);
+    const reach = valley ? this.flatM : this.flatM - SCOPE_AHEAD_M;
+    this.look(
+      this.scope,
       Math.tan(this.aimYaw) * reach,
       paperY + Math.tan(this.aimPitch) * reach,
-      -this.view.distanceM,
+      -this.flatM,
     );
     return this.scope;
+  }
+
+  /** The free camera over the valley: place and direction. */
+  scouting: { at: THREE.Vector3; yaw: number; pitch: number } | null = null;
+
+  startScout(): void {
+    const { x, y, z } = this.stage.position;
+    this.scouting = { at: new THREE.Vector3(x, y + 28, z + 30), yaw: this.stage.rotation.y, pitch: -0.2 };
+  }
+
+  stopScout(): void {
+    this.scouting = null;
+  }
+
+  turnScout(dx: number, dy: number): void {
+    if (!this.scouting) return;
+    this.scouting.yaw += dx * 0.0032;
+    this.scouting.pitch = Math.min(1.2, Math.max(-1.4, this.scouting.pitch + dy * 0.0032));
+  }
+
+  moveScout(right: number, up: number, ahead: number, metres: number): void {
+    const s = this.scouting;
+    if (!s) return;
+    const step = new THREE.Vector3(right, up, -ahead).multiplyScalar(metres).applyEuler(new THREE.Euler(s.pitch, s.yaw, 0, "YXZ"));
+    s.at.add(step);
+    s.at.x = Math.min(VALLEY.east - 60, Math.max(VALLEY.west + 60, s.at.x));
+    s.at.z = Math.min(VALLEY.south - 60, Math.max(VALLEY.north + 60, s.at.z));
+    s.at.y = Math.min(420, Math.max(valleyHeight(s.at.x, s.at.z) + 1.7, s.at.y));
+  }
+
+  /** Where each target of this firing position stands on the page, in pixels from the canvas corner. */
+  targetsOnScreen(): { id: string; rangeM: number; x: number; y: number }[] {
+    const { valley } = this.view;
+    if (!valley || !this.env || this.scouting || this.view.laneView || this.watching) return [];
+    const scoped = this.view.scoped !== false;
+    const camera = scoped ? this.scope : this.wide;
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    const side = scoped ? Math.min(w, h) * SCOPE_RADIUS * 2 : 0;
+    const at = new THREE.Vector3();
+    camera.updateMatrixWorld();
+    return targetsOf(valley.stand).flatMap((t) => {
+      const top = TARGET_M + targetById(t.kind).heightM / 2 + 0.35;
+      at.set(t.x, valleyHeight(t.x, t.z) + top, t.z).project(camera);
+      if (at.z > 1 || Math.abs(at.x) > 1 || Math.abs(at.y) > 1 || (scoped && Math.hypot(at.x, at.y) > 0.96)) return [];
+      return [{ id: t.id, rangeM: t.rangeM, x: w / 2 + (at.x * (side || w)) / 2, y: h / 2 - (at.y * (side || h)) / 2 }];
+    });
   }
 
   pointerToTarget(clientX: number, clientY: number): { xM: number; yM: number } | null {
@@ -635,11 +764,13 @@ export class RangeWorld {
     if (this.rifle) this.rifle.visible = false;
     // The glass looks downrange from ahead of the line, so nobody on it can be in the picture.
     if (this.life) this.life.group.visible = false;
+    this.rain.mesh.visible = false;
     // The magnified lane sees hundreds of metres of pasture. Wide-view haze would bleach that band.
     const fog = this.scene.fog;
     const fogNear = fog instanceof THREE.Fog ? fog.near : 0;
     const fogFar = fog instanceof THREE.Fog ? fog.far : 0;
-    if (fog instanceof THREE.Fog) {
+    const thick = (this.view.weather ?? "clear") !== "clear";
+    if (fog instanceof THREE.Fog && !thick) {
       fog.near = this.view.distanceM + 260;
       fog.far = this.view.distanceM + 7000;
     }
@@ -656,6 +787,7 @@ export class RangeWorld {
     }
     if (this.rifle) this.rifle.visible = true;
     if (this.life) this.life.group.visible = true;
+    this.rain.mesh.visible = this.view.weather === "rain";
 
     if (!this.scopeDisc) {
       const material = new THREE.MeshBasicMaterial({
@@ -829,6 +961,7 @@ export class RangeWorld {
     this.skyFor = "";
     const keepRifle = this.rifle;
     while (this.scene.children.length) this.scene.remove(this.scene.children[0]);
+    for (const part of [...this.stage.children]) if (!(part instanceof THREE.Camera)) part.removeFromParent();
     this.scene.background = new THREE.Color(map.sky);
     this.scene.fog = new THREE.Fog(map.fog, map.fogNear, map.fogFar);
     const hemi = new THREE.HemisphereLight(map.hemiSky, map.hemiGround, 0.5);
@@ -837,25 +970,32 @@ export class RangeWorld {
     const rifleKey = new THREE.DirectionalLight("#fff6e8", map.coveredLine ? 0.5 : 0.3);
     rifleKey.position.set(1.4, 2.6, 2.2);
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
-    this.hills = new Hills(map.ground === "dry-grass");
-    this.scene.add(hemi, benchFill, rifleKey, this.plainSun, this.plainSun.target, this.hills.group);
+    const valley = map.id === "valley";
+    useTrueField(valley);
+    this.hills = new Hills(map.ground === "dry-grass", valley);
+    // The ridges stand around the middle of the valley.
+    if (valley) this.hills.group.position.set(0, 20, -1400);
+    this.stage.add(benchFill);
+    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage);
     this.buildShadows();
     this.env?.dispose();
-    this.env = buildRange(map, this.models, this.view.quality ?? "high");
+    const quality = this.view.quality ?? "high";
+    this.env = valley ? buildValley(this.models, this.renderer!, quality) : buildRange(map, this.models, quality);
     this.listed.clear();
     this.ready = false;
     this.share = 0;
     this.openedAt = performance.now();
     this.built = false;
-    this.scene.add(this.env.root, this.fx.mesh, this.bullet);
+    this.scene.add(this.env.root);
+    this.stage.add(this.rain.mesh, this.fx.mesh, this.bullet, ...(this.env.staged ?? []));
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
-    this.env.setDistance(this.view.distanceM, isSteel(this.view.paperKind));
+    this.toTarget();
     this.syncFog(this.view.distanceM);
     this.lifeKey = "";
     if (keepRifle) {
       this.rifle = keepRifle;
-      this.scene.add(keepRifle);
+      this.stage.add(keepRifle);
     }
     this.lightSun();
     this.loadSky();
@@ -873,8 +1013,8 @@ export class RangeWorld {
       this.scene.environment?.dispose();
       this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
       pmrem.dispose();
-      if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose();
-      this.scene.background = hdr;
+      this.photo?.dispose();
+      this.photo = this.scene.background = hdr;
       const sky = readSky(hdr);
       this.sky = sky;
       this.lightSun();
@@ -895,7 +1035,10 @@ export class RangeWorld {
     const height = this.sky?.elevation ?? 0.8;
     const from = new THREE.Vector3(Math.cos(side) * Math.cos(height), Math.sin(height), Math.sin(side) * Math.cos(height));
     const color = new THREE.Color(day.sun);
-    const power = map.sunIntensity * day.power;
+    const weather = this.view.weather ?? "clear";
+    // Cloud and mist take the sun away and spread its light over the whole sky.
+    const veil = weather === "fog" ? 0.22 : weather === "rain" ? 0.3 : 1;
+    const power = map.sunIntensity * day.power * veil;
     this.fx.light = tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1;
     this.shadows?.setSun(from, color, power);
     if (this.plainSun) {
@@ -908,13 +1051,22 @@ export class RangeWorld {
       const turn = this.sky.azimuth - side;
       this.scene.backgroundRotation.set(0, turn, 0);
       this.scene.environmentRotation.set(0, turn, 0);
-      this.scene.environmentIntensity = day.fill;
-      this.scene.backgroundIntensity = day.sky;
+      this.scene.environmentIntensity = day.fill * (veil < 1 ? 1.35 : 1);
+      this.scene.backgroundIntensity = day.sky * (weather === "rain" ? 0.6 : 1);
+      this.scene.backgroundBlurriness = veil < 1 ? 0.55 : 0;
       // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
       this.air.copy(this.sky.horizon).multiplyScalar(day.sky).multiply(new THREE.Color(0.92, 1.02, 1.16));
+      if (veil < 1) {
+        // Without a blue sky the distance fades into plain grey.
+        const grey = (this.air.r + this.air.g + this.air.b) / 3 * (weather === "rain" ? 0.62 : 0.86);
+        this.air.setRGB(grey * 0.97, grey, grey * 1.04);
+      }
+      this.scene.background = veil < 1 ? this.air.clone() : this.photo;
       if (this.scene.fog) this.scene.fog.color.copy(this.air);
     }
     this.hills?.setLight(from, color, power, this.air);
+    // The far ridges are painted, so mist cannot thicken over them. In closed air they are out of sight.
+    if (this.hills) this.hills.group.visible = veil === 1;
   }
 
   private rifleFailed = false;
@@ -927,7 +1079,7 @@ export class RangeWorld {
     if (!this.ready) {
       const people = this.rifleFailed || Boolean(this.life?.settled);
       // A dead connection must not lock the player out for ever.
-      this.ready = (people && done >= total && this.scene.environment !== null) || performance.now() - this.openedAt > 60000;
+      this.ready = (people && done >= total && this.scene.environment !== null && (this.env?.ready?.() ?? true)) || performance.now() - this.openedAt > 60000;
     }
     // More files join the queue as the first ones arrive. The bar never runs backwards.
     this.share = Math.max(this.share, Math.min(0.99, done / Math.max(total, 90)));
@@ -977,7 +1129,7 @@ export class RangeWorld {
         pivot.position.set(0, RIFLE_ON_BENCH_Y, -0.14);
         pivot.add(model);
         this.rifle = pivot;
-        this.scene.add(pivot);
+        this.stage.add(pivot);
       })
       .catch((err) => {
         // One dropped download must not leave the bench without a rifle.
@@ -991,6 +1143,12 @@ export class RangeWorld {
   private syncFog(distanceM: number): void {
     const fog = this.scene.fog;
     if (!(fog instanceof THREE.Fog)) return;
+    const weather = this.view.weather ?? "clear";
+    if (weather !== "clear" || this.view.valley) {
+      fog.near = weather === "clear" ? 500 : 0;
+      fog.far = visibilityM(weather);
+      return;
+    }
     // The glass magnifies the pasture behind the paper. Haze starts past that band.
     fog.near = distanceM + 280;
     fog.far = distanceM + 1400;

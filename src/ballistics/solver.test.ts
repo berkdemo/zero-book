@@ -204,3 +204,19 @@ describe("click math and turret directions", () => {
     expect(tr.line).toMatch(/8 tık YUKARI, 3 tık SOLA çevir/);
   });
 });
+
+describe("shooting up and down hill", () => {
+  const shot = { load: { muzzleVelocityMps: 940, bc: 0.243, dragModel: "G1" as const }, sightHeightM: 0.07, zeroRangeM: 100 };
+  const y = (slopeDeg: number, rangeM = 300) => impactFromZero({ ...shot, slopeRad: (slopeDeg * Math.PI) / 180 }, rangeM).yM;
+
+  it("hits higher both ways, by about the drop times one minus the cosine", () => {
+    const level = y(0);
+    expect(y(20)).toBeGreaterThan(level);
+    expect(y(-20)).toBeGreaterThan(level);
+    // Drop below the line of the bore at 300 m, near half of g times the flight time squared.
+    const flight = impactFromZero(shot, 300).timeS;
+    const drop = 0.5 * 9.80665 * flight * flight * 0.86;
+    expect(y(20) - level).toBeCloseTo(drop * (1 - Math.cos((20 * Math.PI) / 180)), 1);
+    expect(y(20)).toBeLessThan(y(-20));
+  });
+});

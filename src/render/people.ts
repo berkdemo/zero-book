@@ -219,6 +219,7 @@ export class Shooter {
     readonly person: Person,
     private rifle: THREE.Object3D,
     private prone = false,
+    private kneel = false,
   ) {
     if (prone) person.snapshot();
     else person.freeze("sit_table_idle", 0.2);
@@ -363,9 +364,12 @@ export class Shooter {
     if (this.prone) return;
     // Boots flat on the ground, knees forward.
     for (const side of ["L", "R"] as const) {
-      const foot = new THREE.Vector3(this.hip.x + (side === "L" ? -0.2 : 0.2), 0.1, this.hip.z - 0.36);
+      // Kneeling, the right knee is on the ground and the right heel under the seat.
+      const down = this.kneel && side === "R";
+      const foot = down ? new THREE.Vector3(this.hip.x + 0.1, 0.11, this.hip.z + 0.2) : new THREE.Vector3(this.hip.x + (side === "L" ? -0.2 : 0.2), 0.1, this.hip.z - 0.36);
       const toe = person.at(`${side} Toe0`, V()).sub(person.at(`${side} Foot`, v2));
-      person.limb(`${side} Thigh`, `${side} Calf`, `${side} Foot`, foot, v1.set(side === "L" ? -0.15 : 0.15, 0.5, -1).clone());
+      person.limb(`${side} Thigh`, `${side} Calf`, `${side} Foot`, foot, v1.set(side === "L" ? -0.15 : down ? 0.5 : 0.15, down ? -0.6 : 0.5, -1).clone());
+      if (down) continue;
       const now = person.at(`${side} Toe0`, V()).sub(person.at(`${side} Foot`, v2));
       person.turn(person.bone(`${side} Foot`), q1.setFromUnitVectors(now.normalize(), new THREE.Vector3(side === "L" ? -0.2 : 0.3, toe.y < 0 ? -0.45 : 0, -1).normalize()));
     }

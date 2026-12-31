@@ -11,6 +11,14 @@ export interface PlantField {
   at: Float32Array;
 }
 
+/** Whatever stands on a map, as the renderer sees it. */
+export interface PlantLists {
+  /** Grows with every plant that arrives or leaves. */
+  version: number;
+  look: (layer: number, sight: Sight) => void;
+  cast: (layer: number, box: ShadeBox, sharp: boolean) => void;
+}
+
 /** A cone that holds the whole picture. */
 export interface Sight {
   eye: THREE.Vector3;
@@ -177,12 +185,18 @@ export class Planting {
   private fill(layer: number, level: number, list: number[], shadow: boolean): void {
     const key = `${layer}/${level}`;
     let meshes = this.meshes.get(key);
+    if (meshes && meshes[0].instanceMatrix.count < list.length) {
+      // The list outgrew its buffers. Half as much again, so this stays rare.
+      meshes.forEach((mesh) => mesh.removeFromParent().dispose());
+      meshes = undefined;
+    }
     if (!meshes) {
       if (!list.length) return;
+      const room = Math.min(this.field.count, Math.max(64, Math.ceil(list.length * 1.5)));
       meshes = this.levels[level].map((part) => {
-        const mesh = new THREE.InstancedMesh(part.geometry, part.material, this.field.count);
+        const mesh = new THREE.InstancedMesh(part.geometry, part.material, room);
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.field.count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3).setUsage(THREE.DynamicDrawUsage);
         mesh.castShadow = shadow;
         mesh.receiveShadow = !shadow;
         // The list is the culling.

@@ -141,7 +141,12 @@ export interface SavedState {
   targetId: TargetId;
   /** The player's own face for a lane, keyed by its distance in metres. */
   laneTargets: Record<string, TargetId>;
-  mapId: "club" | "texas";
+  mapId: "club" | "texas" | "valley";
+  /** Firing position and target last used in the open valley. */
+  valley: { stand: "hut" | "ridge" | "rock" | "grass"; target: string } | null;
+  weather: "clear" | "fog" | "rain";
+  /** Range markers over the targets of the valley. Until a style is chosen they show with the coach and stay off without. */
+  markers: { style: "diamond" | "outline" | "off" | null; light: number };
   groupSize: 2 | 3 | 5;
   loadout: {
     rifleId: string;

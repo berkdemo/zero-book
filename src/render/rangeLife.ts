@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { Position } from "../data/schema";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { setFiringLine, type Calibre } from "../game/audio";
 import { headGear, Person, Shooter, STILL, type BodyState, type PersonId } from "./people";
@@ -58,6 +59,7 @@ export class RangeLife {
   private walkers: Person[] = [];
   private officer: { person: Person; dir: 1 | -1; pause: number } | null = null;
   private gone = false;
+  private readonly prone: boolean;
   /** True once every person and prop is in place, or has failed to load. */
   settled = false;
 
@@ -66,8 +68,17 @@ export class RangeLife {
     private rifle: THREE.Object3D,
     private ground: (x: number, z: number) => number,
     crowd: boolean,
-    private prone: boolean,
+    private pose: Position,
+    /** Out in the open there is no line, no car park and no table. */
+    private alone = false,
+    /** Runs body sums with the firing point at the origin, wherever it lies on the land. */
+    private atBench: (sums: () => void) => void = (sums) => sums(),
   ) {
+    this.prone = pose === "prone";
+    if (alone) {
+      void this.seatPlayer().catch((err) => console.warn("People did not load. Run npm run assets.", err)).then(() => (this.settled = true));
+      return;
+    }
     this.still();
     const fail = (err: unknown) => console.warn("People or props did not load. Run npm run assets.", err);
     const parts = [this.seatPlayer(), this.placeProps(), ...(crowd ? [this.fillLine()] : [])];
@@ -131,13 +142,18 @@ export class RangeLife {
     if (this.gone) return;
     headGear(person, { cap: "#2e3b2c", muffs: "#3a4a34", glasses: true });
     this.group.add(person.root);
-    this.rifle.updateWorldMatrix(true, false);
-    this.self = new Shooter(person, this.rifle, this.prone);
+    this.atBench(() => {
+      this.rifle.updateWorldMatrix(true, false);
+      this.self = new Shooter(person, this.rifle, this.prone, this.alone && this.pose === "kneeling");
+    });
     this.rearBag = new THREE.Mesh(pillowGeometry(), new THREE.MeshStandardMaterial({ color: "#8d7a57", roughness: 0.95 }));
     this.rearBag.scale.set(0.07, this.prone ? 0.09 : 0.1, 0.075);
     this.rearBag.castShadow = this.rearBag.receiveShadow = true;
     this.group.add(this.rearBag);
-    this.selfParts = [person.root, this.prone ? this.mat() : this.stool(this.self)];
+    const kneeling = this.alone && this.pose === "kneeling";
+    // On a bare knee there is nothing to put a bag on.
+    this.rearBag.visible = !kneeling;
+    this.selfParts = [person.root, this.prone ? this.mat() : kneeling ? new THREE.Group() : this.stool(this.self!)];
   }
 
   /** Padded mat for the prone position. */

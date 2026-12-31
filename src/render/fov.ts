@@ -14,11 +14,23 @@ function trueFovDeg(mag: number): number {
   return (Math.atan(metres / (2 * 91.44)) * 360) / Math.PI;
 }
 
+let trueField = false;
+/** In the open valley the glass shows exactly the field of its power, whatever stands in it. */
+export function useTrueField(on: boolean): void {
+  trueField = on;
+}
+
+/** Field of one power for scopes that go past 7x: field times power stays constant. */
+function openFieldDeg(mag: number): number {
+  return mag <= 7 ? trueFovDeg(mag) : (trueFovDeg(7) * 7) / mag;
+}
+
 /**
  * The 7x picture is fitted to the paper so it stays readable at every lane. Other powers open or close
  * from there by the true ratio, so 2x really shows about 3.5 times more ground than 7x.
  */
 export function scopeFovDeg(distanceM: number, paperH: number, mag: number): number {
+  if (trueField) return openFieldDeg(mag);
   const fitted = fittedFovDeg(distanceM, paperH);
   const ratio = Math.tan((trueFovDeg(mag) * Math.PI) / 360) / Math.tan((trueFovDeg(7) * Math.PI) / 360);
   const fov = (Math.atan(Math.tan((fitted * Math.PI) / 360) * ratio) * 360) / Math.PI;
