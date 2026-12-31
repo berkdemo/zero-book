@@ -31,3 +31,9 @@
 - **Playing together needs no server.** Two codes are passed by chat. The price: each side sees the other's internet address, and the page says so. Some strict networks will refuse the line until there is a relay server.
 - **A live guest and a recording share one set of messages**, checked field by field before use.
 - **A guest's own save is set aside** and comes back untouched when they leave.
+- **WebGPU is not ported.** Our grass, shadows and post effects are GLSL, which three.js' WebGPU renderer does not take; it would mean writing them all again, and the next picture is made in Unreal. The Mac app draws through Metal by way of ANGLE.
+- **The first start skips the title page** and lands on the bench. Later starts open the title page.
+- **The server stays off until the owner says so.** Without its address the account pages do not exist in the game.
+- **Nothing is locked behind Pro.** The page is a draft with pretend sales.
+- **The server counts, the player's copy does not.** Scores come from hole positions. Groups tighter than any rifle here wait for a person.
+- **Career steps and achievements ask for results, never for time or rounds.**

@@ -98,3 +98,52 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | F10 | done | Two games on one range over a direct line with invitation codes, no server. The shooter's wind card is hidden, the spotter calls MOA corrections. Tested between two windows on one machine, not yet between two homes. |
 
 Open: F11 (live weather), left out for now.
+
+## 60 fixes, the last part
+
+| Items | State | Note |
+|---|---|---|
+| 41 | done | Four pointers on the first visit, each beside its control and clear of the target; Enter skips. |
+| 42 | done | Steel swings and rings, and answers late with distance. Paper stays the default everywhere, as the owner's later rule says; steel is a choice per lane and in the stages. |
+| 43 | done | Notepad drawings: MOA, clicks, drop, drift, wind clock, cant. |
+| 44, 45 | done | Shooter with muffs and glasses, breath and recoil in the body; neighbours fire with their sound. |
+| 46–49 | done | Brass, magazines, box, bag, tripod; moving grass and trees; haze; shadows, occlusion, tone mapping, slight bloom. |
+| 50 | done | Flash without a can, slow small puff with one, from the real muzzle; heat shimmer. |
+| 51 | done | Black edge when the eye is off centre, thin colour edge on cheaper glass. |
+| 52 | done | Мішень №4 V on every stand, holes on the paper. |
+| 54, 55 | done, not listened to | Recorded shots and ambience. Levels measured in the files, never heard on speakers by us. |
+
+## 50 MVP tasks
+
+| Task | State | Note |
+|---|---|---|
+| 1 | done to 457 m | docs/ACCURACY.md: ten Federal loads, 0.3 cm at most at 274 m. No published table to 600 m was found for them. |
+| 2–6 | done | Rifle profile, zeroing with click maths, lost turn, wind school with test, group analysis. |
+| 7 | done | One printable page, 25–800 m, own rifle and air. |
+| 8 | done | 25–2000 m on the lanes, 3000 m in the valley. |
+| 9 | done | Six positions with their own sway. |
+| 10 | part | Three maps, four hours, winter air. The ground does not turn white. |
+| 11 | done | The first start opens on the bench. Loading time on a real MacBook not measured. |
+| 12, 13 | done | Three-shot check; pointers on the real range. |
+| 14 | done, no pad tried | Remappable keys and mouse, gamepad with rumble. |
+| 15–17 | done | Recoil, breath, new group in one key, glossary. |
+| 18, 20–22 | done | Daily course, trends, twelve achievements, four career steps. |
+| 19, 26, 27, 30, 31, 40, 41, 42 | built, not online | server/. Needs a host, a mail service and the owner's go. Google and Apple sign-in not built. Aim is not re-simulated on the server. |
+| 23 | part | Slow replay with path and wind; recordings as files. No video export. |
+| 24 | done | Paper photo log beside the simulator. |
+| 25 | open | Needs the mail service. |
+| 28 | part | Two games on one range (one shoots, the others watch). Everyone shooting at once is not built. |
+| 29 | done | Coach line with notes and recordings. |
+| 32, 37 | test only | Prices are a draft, sales are pretend, nothing is locked. |
+| 33, 35 | part | docs/PARTNERS.md. No brand has been contacted. |
+| 34 | part | Club table, student reports, certificates. Seats need the server. |
+| 36 | part | Every part links to its maker. Affiliate programmes need the owner's accounts. |
+| 38 | part | Mac app done. Steam needs a Steamworks account. |
+| 39 | part | The web version installs on a phone; no separate companion app. |
+| 43 | part | Tests, web, API and Mac app on every push. Nothing is deployed. |
+| 44 | done as a system | Ukrainian, Polish, German, Spanish cover the main words only, and no native speaker has read them. |
+| 45 | draft | docs/legal/. Needs a lawyer. |
+| 46 | done | Large text, colour-safe palette, written sounds, left-handed layout. |
+| 47, 49 | open | Need real instructors and testers. The feedback form is ready. |
+| 48 | part | landing/index.html. No trailer: it has to be filmed on a real Mac. |
+| 50 | part | Written and handed to the owner, not kept in this public repository. KPI figures do not exist before there are players. |

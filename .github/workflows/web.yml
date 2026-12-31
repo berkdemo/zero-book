@@ -1,0 +1,31 @@
+# Tests, the web build, the API server and the browser checks that need no range media.
+name: Web and API
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:server
+      - name: The API starts and answers
+        run: |
+          ZB_DB=:memory: node server/dist/main.js & sleep 2
+          curl -fsS http://127.0.0.1:8787/v1/health
+          kill %1
+      - uses: actions/upload-artifact@v4
+        with: { name: zero-book-api, path: server/dist, retention-days: 14 }

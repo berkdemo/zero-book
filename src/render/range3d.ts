@@ -378,7 +378,10 @@ export class RangeWorld {
   shotFired(shot: RangeShot, flight: Flight, tracer: boolean, suppressed = false): void {
     this.body.recoil = 1;
     const out = new THREE.Vector3(Math.sin(this.aimYaw), Math.sin(this.aimPitch), -1).normalize();
-    this.fx.muzzle(new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2), out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
+    const at = this.rifle && !this.view.scoped
+      ? this.stage.worldToLocal(this.rifle.localToWorld(this.muzzleAt.clone()))
+      : new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2);
+    this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
     this.airborne.add(shot);
     if (tracer) this.fx.fire(flight, this.placer(flight.rangeM), this.seconds());
     this.rebuildHoles();
@@ -1272,6 +1275,8 @@ export class RangeWorld {
     window.setTimeout(done, 15000);
   }
 
+  private muzzleAt = new THREE.Vector3();
+
   private loadRifle(again = true): void {
     if (!this.models) return;
     loadRifleModel(this.models)
@@ -1281,6 +1286,16 @@ export class RangeWorld {
         model.position.copy(BIPOD_HEAD).negate();
         pivot.position.set(0, RIFLE_ON_BENCH_Y, -0.14);
         pivot.add(model);
+        // The muzzle is the middle of whatever sticks out furthest to the front.
+        pivot.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(model);
+        const front = new THREE.Box3();
+        const p = new THREE.Vector3();
+        model.traverse((o) => {
+          const pos = o instanceof THREE.Mesh ? (o.geometry as THREE.BufferGeometry).getAttribute("position") : null;
+          for (let i = 0; pos && i < pos.count; i++) if (p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).z < box.min.z + 0.02) front.expandByPoint(p);
+        });
+        pivot.worldToLocal(front.getCenter(this.muzzleAt));
         this.rifle = pivot;
         this.stage.add(pivot);
       })
