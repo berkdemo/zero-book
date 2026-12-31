@@ -1,5 +1,5 @@
 import { clickSizeM, formatLengthM, formatRangeM, offsetToMoa, type UnitSystem } from "../ballistics/units";
-import type { TargetPaper } from "../data/targets";
+import { onFace, type TargetPaper } from "../data/targets";
 import { groupCentre, turretError } from "./dispersion";
 import { scoreRing } from "./scoring";
 
@@ -57,6 +57,12 @@ function side(valueM: number, units: UnitSystem, pos: string, neg: string, tr: b
   return `${mag} ${valueM > 0 ? pos : neg}`;
 }
 
+const SECTOR_TR = ["üstü", "sağ üstü", "sağı", "sağ altı", "altı", "sol altı", "solu", "sol üstü"];
+const SECTOR_EN = ["high", "high right", "right", "low right", "low", "low left", "left", "high left"];
+const RING_OF_TR: Record<number, string> = {
+  10: "'un", 9: "'un", 8: "'in", 7: "'nin", 6: "'nın", 5: "'in", 4: "'ün", 3: "'ün", 2: "'nin", 1: "'in",
+};
+
 function ringPhrase(shot: ExplainShot, input: ExplainInput): string {
   const tr = input.lang === "tr";
   if (!input.target.rings.length) {
@@ -65,17 +71,13 @@ function ringPhrase(shot: ExplainShot, input: ExplainInput): string {
     if (off) return tr ? "Kâğıdın dışında" : "Off the paper";
     return tr ? "Kâğıtta" : "On paper";
   }
+  if (!onFace(input.target, shot.xM, shot.yM)) return tr ? "Kâğıdın dışında" : "Off the paper";
   const call = scoreRing(shot.xM, shot.yM, input.target.rings, input.holeRadiusM);
   if (call.value <= 0) return tr ? "Halkaların dışında" : "Outside the rings";
-  const where =
-    call.radiusM < 0.004
-      ? tr
-        ? "merkezde"
-        : "in the centre"
-      : tr
-        ? `saat ${call.clock} yönünde`
-        : `at ${call.clock} o'clock`;
-  return `${call.value}, ${where}`;
+  if (call.radiusM < 0.004) return tr ? `${call.value}, tam merkez` : `${call.value}, dead centre`;
+  // Eight plain directions, clockwise from the top. "8'in sol altı" is how it is said on the range.
+  const sector = Math.round(((Math.atan2(shot.xM, shot.yM) * 4) / Math.PI + 8) % 8) % 8;
+  return tr ? `${call.value}${RING_OF_TR[call.value] ?? ""} ${SECTOR_TR[sector]}` : `${call.value}, ${SECTOR_EN[sector]}`;
 }
 
 function whyLow(input: ExplainInput, yM: number): string {

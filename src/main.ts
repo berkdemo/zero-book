@@ -64,7 +64,7 @@ import { holdMoa, windValue, type WindState } from "./game/wind";
 import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
-import { TARGETS, targetById } from "./data/targets";
+import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS } from "./data/maps";
 import { playClick, playMagInsert, playMagRing, playShot, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
@@ -82,7 +82,7 @@ import { residualCantDeg, supportFactor, type SupportGear } from "./game/support
 import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { mountGearPreview } from "./render/gearPreview";
 
-import type { PaperKind } from "./render/textures";
+import { paperCanvas, type PaperKind } from "./render/textures";
 
 type Route =
   | { name: "home" }
@@ -557,8 +557,8 @@ function breakShot(quality: number): void {
   session.flash = 1;
   const paper = activeTarget();
   const steel = paper.kind === "steel";
-  const onSteel = steel && Math.hypot(shot.xM, shot.yM) <= paper.widthM / 2;
-  const onPaper = !steel && Math.abs(shot.xM) <= paper.widthM / 2 && Math.abs(shot.yM) <= paper.heightM / 2;
+  const onSteel = steel && onFace(paper, shot.xM, shot.yM);
+  const onPaper = !steel && onFace(paper, shot.xM, shot.yM);
   const air = lessonBoxAir() ? STS_BOX_ATM : atmosphereFor(state.timeOfDay);
   playShot({
     suppressed: Boolean(rifle.profile.suppressorPoiMoa),
@@ -577,7 +577,7 @@ function breakShot(quality: number): void {
   } else {
     session.lastHit = t("offPaper");
   }
-  world?.noteHit(shot.xM, shot.yM, onSteel);
+  window.setTimeout(() => world?.noteHit(shot.xM, shot.yM, onSteel), shot.timeS * 1000);
   if (session.kind === "lesson") afterLessonShot();
   const note = explainShot(shot.shooterMoa, quality, aimM);
   session.message = note.short;
@@ -1531,7 +1531,7 @@ function rangePage(): HTMLElement {
   }
   if (session?.kind === "sandbox") {
     more.append(
-      labeled(t("target"), targetSelect()),
+      labeled(lang() === "tr" ? "Bu hattaki hedef" : "Target on this lane", targetSelect()),
       labeled(t("groupSize"), groupSizeSelect()),
       supportToggles(),
       labeled(lang() === "tr" ? "Günün saati" : "Time of day", timeSelect()),
@@ -2016,6 +2016,9 @@ function clockHour(xM: number, yM: number): number {
   return hour === 0 ? 12 : hour;
 }
 
+/** The current face for the group card, drawn once. */
+let cardFace: { kind: TargetId; canvas: HTMLCanvasElement } | null = null;
+
 function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -2023,21 +2026,17 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
   const h = canvas.height;
   ctx.fillStyle = "#f6f1e6";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(70,90,120,0.35)";
-  for (let i = 0; i <= 8; i++) {
-    const p = (i / 8) * w;
-    ctx.beginPath();
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, h);
-    ctx.moveTo(0, p);
-    ctx.lineTo(w, p);
-    ctx.stroke();
-  }
   const paper = paperSize();
+  const span = Math.max(paper.w, paper.h);
+  const kind = activeTarget().id;
+  if (cardFace?.kind !== kind) cardFace = { kind, canvas: paperCanvas(kind) };
+  ctx.globalAlpha = 0.75;
+  ctx.drawImage(cardFace.canvas, w / 2 - (paper.w / span / 2) * w, h / 2 - (paper.h / span / 2) * h, (paper.w / span) * w, (paper.h / span) * h);
+  ctx.globalAlpha = 1;
   const plot = (list: Shot[], color: string, fill: boolean) => {
     for (const shot of list) {
-      const x = w / 2 + (shot.xM / paper.w) * w;
-      const y = h / 2 - (shot.yM / paper.h) * h;
+      const x = w / 2 + (shot.xM / span) * w;
+      const y = h / 2 - (shot.yM / span) * h;
       ctx.beginPath();
       ctx.arc(x, y, fill ? 4 : 3, 0, Math.PI * 2);
       ctx.strokeStyle = color;
@@ -2053,8 +2052,8 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
   plot(shots, state.colorblind ? "#1f4e79" : "#1c1914", true);
   if (shots.length) {
     const c = groupCentre(shots);
-    const x = w / 2 + (c.xM / paper.w) * w;
-    const y = h / 2 - (c.yM / paper.h) * h;
+    const x = w / 2 + (c.xM / span) * w;
+    const y = h / 2 - (c.yM / span) * h;
     ctx.strokeStyle = "#1f4e79";
     ctx.beginPath();
     ctx.moveTo(x - 7, y);
@@ -2382,7 +2381,10 @@ function mountWorld(): void {
 }
 
 function activeTarget() {
-  return targetById(session?.lessonId === "turret-turns" ? "zero" : state.targetId);
+  if (session?.lessonId === "turret-turns") return targetById("zero");
+  // The player's own pick for a lane applies in free practice. Lessons always use the club sheet.
+  const own = session?.kind === "sandbox" ? state.laneTargets[session.distanceM] : undefined;
+  return targetById(own ?? state.targetId);
 }
 
 function paperSize() {
@@ -2442,11 +2444,11 @@ function targetSelect(): HTMLElement {
     const opt = document.createElement("option");
     opt.value = target.id;
     opt.textContent = target.name[lang()];
-    if (target.id === state.targetId) opt.selected = true;
+    if (target.id === activeTarget().id) opt.selected = true;
     select.append(opt);
   }
   select.addEventListener("change", () => {
-    state.targetId = select.value as typeof state.targetId;
+    if (session) state.laneTargets[session.distanceM] = select.value as TargetId;
     persist();
     syncRange();
   });

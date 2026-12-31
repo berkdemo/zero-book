@@ -29,7 +29,8 @@ function fittedFovDeg(distanceM: number, paperH: number): number {
   const magFov = trueFovDeg(7);
   const magSpan = 2 * Math.max(distanceM, 1) * Math.tan((magFov * Math.PI) / 360);
   // Keep the face readable, and open the glass enough that grass, berm, and sky sit around it.
-  const minSpan = paperH * 9;
+  // A full A2 sheet needs no help, so the close lanes keep the true 7x field.
+  const minSpan = Math.min(paperH * 9, 2.5);
   const maxSpan = paperH / 0.078;
   const span = Math.min(maxSpan, Math.max(magSpan, minSpan));
   if (Math.abs(span - magSpan) < 1e-4) return magFov;

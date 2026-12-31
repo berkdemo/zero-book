@@ -1,3 +1,4 @@
+import type { TargetId } from "./targets";
 /**
  * Equipment schema. MVP ships one editable profile; later catalogues
  * (rifles, scopes, ammo, suppressors) fill the same shapes.
@@ -119,7 +120,10 @@ export interface SavedState {
   bipod: boolean;
   rearBag: boolean;
   sling: boolean;
-  targetId: "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1";
+  /** Face on every lane that has no choice of its own. */
+  targetId: TargetId;
+  /** The player's own face for a lane, keyed by its distance in metres. */
+  laneTargets: Record<string, TargetId>;
   mapId: "club" | "texas";
   groupSize: 2 | 3 | 5;
   loadout: {

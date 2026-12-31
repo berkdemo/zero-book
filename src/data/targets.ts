@@ -1,4 +1,4 @@
-export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1";
+export type TargetId = "grid" | "zero" | "nra" | "ipsc" | "steel" | "mishen4" | "issf50" | "nraSr1" | "bull" | "ipscSteel";
 
 export interface RingSpec {
   value: number;
@@ -20,11 +20,20 @@ export interface TargetPaper {
   faceDistanceM: number | null;
 }
 
-const MISHEN4_RINGS: RingSpec[] = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((value) => ({
-  value,
-  // Official target No. 4 (50 m smallbore): 10-ring 50 mm, each ring +50 mm.
-  diameterM: (11 - value) * 0.05,
-}));
+/**
+ * "Мішень №4 V" by VBULL. The maker's page (vbull.cc) gives A2 paper with a 1 cm grid.
+ * Ring sizes are measured on the maker's picture against that grid: white 10 is 10 cm across, each ring adds 10 cm.
+ */
+const MISHEN4_RINGS: RingSpec[] = [10, 9, 8, 7, 6].map((value) => ({ value, diameterM: (11 - value) * 0.1 }));
+
+const BULL_RINGS: RingSpec[] = [10, 9, 8, 7, 6].map((value) => ({ value, diameterM: (11 - value) * 0.1 }));
+
+/** IPSC-style steel outline, metres from the aim point, right half from the top down. */
+const IPSC_HALF: [number, number][] = [[0.05, 0.3], [0.05, 0.2], [0.1, 0.2], [0.15, 0.13], [0.15, -0.1], [0.1, -0.2]];
+export const IPSC_OUTLINE: [number, number][] = [
+  ...IPSC_HALF,
+  ...[...IPSC_HALF].reverse().map(([x, y]): [number, number] => [-x, y]),
+];
 
 const ISSF50_MM = [10.4, 26.4, 42.4, 58.4, 74.4, 90.4, 106.4, 122.4, 138.4, 154.4];
 const ISSF50_RINGS: RingSpec[] = ISSF50_MM.map((mm, i) => ({ value: 10 - i, diameterM: mm / 1000 }));
@@ -34,6 +43,36 @@ const NRA_SR1_RINGS: RingSpec[] = SR1_IN.map((inches, i) => ({ value: 10 - i, di
 
 /** Faces used on the bench. Ring sizes are the published diameters. */
 export const TARGETS: TargetPaper[] = [
+  {
+    id: "mishen4",
+    name: { tr: "Мішень №4 V (kulüp hedefi)", en: "Мішень №4 V (club target)" },
+    widthM: 0.42,
+    heightM: 0.594,
+    gridM: 0.01,
+    kind: "paper",
+    rings: MISHEN4_RINGS,
+    faceDistanceM: 100,
+  },
+  {
+    id: "bull",
+    name: { tr: "Yuvarlak hedef, 50 cm", en: "Round bullseye, 50 cm" },
+    widthM: 0.5,
+    heightM: 0.5,
+    gridM: null,
+    kind: "paper",
+    rings: BULL_RINGS,
+    faceDistanceM: null,
+  },
+  {
+    id: "ipscSteel",
+    name: { tr: "Çelik siluet, 30 × 50 cm", en: "Steel silhouette, 30 × 50 cm" },
+    widthM: 0.3,
+    heightM: 0.6,
+    gridM: null,
+    kind: "steel",
+    rings: [],
+    faceDistanceM: null,
+  },
   {
     id: "grid",
     name: { tr: "1 in kareli sıfır kâğıdı", en: "1 in grid zeroing paper" },
@@ -53,16 +92,6 @@ export const TARGETS: TargetPaper[] = [
     kind: "paper",
     rings: [],
     faceDistanceM: 100,
-  },
-  {
-    id: "mishen4",
-    name: { tr: "Mişen No. 4 V, mavi halka", en: "Target No. 4 V, blue rings" },
-    widthM: 0.55,
-    heightM: 0.5,
-    gridM: 0.01,
-    kind: "paper",
-    rings: MISHEN4_RINGS,
-    faceDistanceM: 50,
   },
   {
     id: "issf50",
@@ -118,4 +147,19 @@ export const TARGETS: TargetPaper[] = [
 
 export function targetById(id: TargetId): TargetPaper {
   return TARGETS.find((t) => t.id === id) ?? TARGETS[0];
+}
+
+/** True when the bullet centre meets the face itself. */
+export function onFace(target: TargetPaper, xM: number, yM: number): boolean {
+  if (target.id === "steel" || target.id === "bull") return Math.hypot(xM, yM) <= target.widthM / 2;
+  if (target.id === "ipscSteel") {
+    let inside = false;
+    for (let i = 0, j = IPSC_OUTLINE.length - 1; i < IPSC_OUTLINE.length; j = i++) {
+      const [xi, yi] = IPSC_OUTLINE[i];
+      const [xj, yj] = IPSC_OUTLINE[j];
+      if (yi > yM !== yj > yM && xM < ((xj - xi) * (yM - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  return Math.abs(xM) <= target.widthM / 2 && Math.abs(yM) <= target.heightM / 2;
 }

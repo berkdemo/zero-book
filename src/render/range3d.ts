@@ -4,8 +4,9 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { mapById, type MapId } from "../data/maps";
-import { buildRange, type EnvHandles } from "./rangeEnv";
-import type { PaperKind } from "./textures";
+import { AIM_Y, buildRange, isSteel, type EnvHandles } from "./rangeEnv";
+import { onFace, targetById } from "../data/targets";
+import { holeTexture, splashTexture, type PaperKind } from "./textures";
 import { paintLearningReticle, paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
@@ -53,12 +54,12 @@ export class RangeWorld {
   private env: EnvHandles | null = null;
   private models: GLTFLoader | null = null;
   private mapId: MapId | null = null;
-  private paperSize = 0.28;
   private started = performance.now();
   private rifle: THREE.Object3D | null = null;
   private aimYaw = 0;
   private aimPitch = 0;
   private aimCantDeg = 0;
+  private marks: Record<"hole" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> | null = null;
   private hdriFor: MapId | null = null;
   private scopeTarget: THREE.WebGLRenderTarget | null = null;
   private scopeBlit = new THREE.Scene();
@@ -75,9 +76,9 @@ export class RangeWorld {
     windMps: 0,
     windClock: 3,
     flash: 0,
-    paperW: 0.22,
-    paperH: 0.28,
-    paperKind: "grid",
+    paperW: 0.42,
+    paperH: 0.594,
+    paperKind: "mishen4",
     eyeOffsetM: 0,
     laneView: false,
     quality: "high",
@@ -120,9 +121,8 @@ export class RangeWorld {
     if (view.mapId !== this.mapId) this.loadMap(view.mapId);
     else if (timeChanged) this.applyTimeOfDay();
     if (!this.env) return;
-    this.paperSize = Math.max(view.paperW, view.paperH);
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
-    if (distChanged || paperChanged) this.env.setDistance(view.distanceM, view.paperKind === "steel");
+    if (distChanged || paperChanged) this.env.setDistance(view.distanceM, isSteel(view.paperKind));
     this.syncFog(view.distanceM);
     this.rebuildHoles();
   }
@@ -203,7 +203,7 @@ export class RangeWorld {
       const reach = this.view.distanceM + 2.55;
       this.wide.lookAt(
         Math.tan(this.aimYaw) * reach,
-        this.env.active.position.y + 1.2 + Math.tan(this.aimPitch) * reach,
+        this.env.active.position.y + AIM_Y + Math.tan(this.aimPitch) * reach,
         -this.view.distanceM,
       );
     }
@@ -226,7 +226,7 @@ export class RangeWorld {
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
     this.scope.position.set(this.view.eyeOffsetM, 1.34, -SCOPE_AHEAD_M);
     // Zero aim is the paper centre. Everything else is where the player points the rifle.
-    const paperY = this.env.active.position.y + 1.2;
+    const paperY = this.env.active.position.y + AIM_Y;
     const reach = this.eyeToTargetM();
     this.scope.lookAt(
       Math.tan(this.aimYaw) * reach,
@@ -237,7 +237,7 @@ export class RangeWorld {
   }
 
   pointerToTarget(clientX: number, clientY: number): { xM: number; yM: number } | null {
-    if (!this.env || this.view.laneView || this.view.scoped === false || this.view.paperKind === "steel") return null;
+    if (!this.env || this.view.laneView || this.view.scoped === false || isSteel(this.view.paperKind)) return null;
     const rect = this.canvas.getBoundingClientRect();
     const radius = Math.min(rect.width, rect.height) * SCOPE_RADIUS;
     const cx = rect.left + rect.width / 2;
@@ -395,7 +395,7 @@ export class RangeWorld {
     this.scene.add(this.env.root);
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
-    this.env.setDistance(this.view.distanceM, this.view.paperKind === "steel");
+    this.env.setDistance(this.view.distanceM, isSteel(this.view.paperKind));
     this.syncFog(this.view.distanceM);
     if (keepRifle) {
       this.rifle = keepRifle;
@@ -480,37 +480,45 @@ export class RangeWorld {
   }
 
   private rebuildHoles(): void {
-    while (this.holes.children.length) {
-      const child = this.holes.children[0];
+    for (const child of [...this.holes.children]) {
       this.holes.remove(child);
-      if (child instanceof THREE.Mesh) {
-        child.geometry.dispose();
-        const material = child.material;
-        if (Array.isArray(material)) material.forEach((m) => m.dispose());
-        else material.dispose();
-      }
+      if (child instanceof THREE.Mesh) child.geometry.dispose();
     }
-    if (this.view.paperKind === "steel") return;
-    const s = this.paperSize;
-    this.view.shots.forEach((shot, i) => {
-      const last = i === this.view.shots.length - 1;
-      const hole = new THREE.Mesh(
-        new THREE.CircleGeometry(0.008 / s, 16),
-        new THREE.MeshBasicMaterial({ color: last ? "#b4332a" : "#1c1914" }),
-      );
-      hole.position.set(shot.xM / this.view.paperW, shot.yM / this.view.paperH, 0.012);
+    if (!this.env) return;
+    const { view } = this;
+    const steel = isSteel(view.paperKind);
+    (steel ? this.env.plate : this.env.paper).add(this.holes);
+    // The paper mesh is stretched to its size. Undo that here so marks are placed in metres and stay round.
+    this.holes.scale.set(steel ? 1 : 1 / view.paperW, steel ? 1 : 1 / view.paperH, 1);
+    this.marks ??= {
+      hole: mark(holeTexture(false)),
+      torn: mark(holeTexture(true)),
+      splash: mark(splashTexture()),
+      last: new THREE.MeshBasicMaterial({ color: "#ff5a1f", side: THREE.DoubleSide, fog: false }),
+    };
+    // True 5.7 mm holes up close. Far lanes get a larger mark, or the glass could not show them at all.
+    const r = Math.min(0.016, Math.max(0.005, view.distanceM * 0.00012));
+    const target = targetById(view.paperKind);
+    view.shots.forEach((shot, i) => {
+      if (!onFace(target, shot.xM, shot.yM)) return;
+      const overlap = view.shots.slice(0, i).some((other) => Math.hypot(other.xM - shot.xM, other.yM - shot.yM) < r * 1.3);
+      const size = steel ? 0.035 : r * (overlap ? 1.5 : 1);
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2), steel ? this.marks!.splash : overlap ? this.marks!.torn : this.marks!.hole);
+      hole.position.set(shot.xM, shot.yM, 0.012 + i * 0.0004);
+      hole.rotation.z = i * 2.4;
+      hole.renderOrder = 2;
       this.holes.add(hole);
-      if (last) {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(0.012 / s, 0.016 / s, 18),
-          new THREE.MeshBasicMaterial({ color: "#f4efe4", side: THREE.DoubleSide }),
-        );
-        ring.position.copy(hole.position);
-        ring.position.z = 0.013;
-        this.holes.add(ring);
-      }
+      if (i < view.shots.length - 1) return;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(size * 1.3, size * 1.75, 28), this.marks!.last);
+      ring.position.set(shot.xM, shot.yM, hole.position.z + 0.0002);
+      ring.renderOrder = 3;
+      this.holes.add(ring);
     });
   }
+}
+
+function mark(map: THREE.Texture): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24, fog: false });
 }
 
 export function drawReticle(
