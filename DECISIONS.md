@@ -7,3 +7,7 @@
 - **The valley turns under the shooter.** Every target is straight ahead in its own frame, so solver, turret and hit card work as on a lane. Swinging the rifle past the middle to the next target changes the frame without moving the picture.
 - **Targets are baked.** `scripts/bake-valley.mjs` finds places with a clear line of sight and writes `valleyTargets.json`; the tests check the lines again.
 - **Markers follow the coach setting** until the player picks a style, because there is no separate senior mode yet.
+- **Unverified figures stay in, marked.** Each catalogue row lists the fields no maker page confirms; the gear page prints them. `gear-sources.json` holds one entry per part.
+- **Models that changed names.** Sako 85 is out of production, so the 90 stands in; Orion Pro Max is a 3-18; Vector sells "Tauron", not "Taurus"; the Razor 1-10 is Gen III. The Hornady ELD Match in .223 is 73 gr, so the 77 gr load is Federal's Sierra MatchKing.
+- **Handling is relative to the owner's kit**, which stays at exactly 1 for sway and kick. Recoil is pressed together (power 0.6) because a .50 at true scale would leave the screen.
+- **Published reticle drawings switch on with the scope.** A scope without one gets the numbered cross, in mils on MRAD glass.

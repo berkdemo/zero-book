@@ -61,4 +61,12 @@ CI Mac (Apple Silicon, virtual, 60 Hz): 79.9 ms a picture before, 11.0 ms now; 6
 | V13 | part | 197 draw calls and 1.1 M triangles on Medium, less than a lane. 60 fps on an M1 not measured. |
 | V14 | done | Free camera and paper map. |
 
-Open: G1–G5, F1–F12, P1–P8.
+| G1 | done | 60 rifles. The .22, bolt, precision, magnum and Zbroyar rows are in; Zbroyar Z-15 is left out for want of figures. Rows with an unconfirmed figure say so. |
+| G2 | done | All ten loads, plus the ones that were there. Supersonic and transonic distance on each. |
+| G3 | done | 37 scopes. 19 reticles drawn from the makers' sheets; SIG and part of Vector publish none, so those use the numbered cross. |
+| G4 | part | 14 suppressors. Weight, kick and level follow the can. No maker publishes impact shift or first-round pop, so the shift stays marked approximate and the pop is not simulated. New sounds not listened to. |
+| G5 | done | Filters, fit checks, facts with source links, side by side table. A price is known for 24 parts only. |
+
+The 3D rifle on the bench and on the gear page is always the Saint-style carbine, whatever rifle is chosen.
+
+Open: F1–F12, P1–P8.

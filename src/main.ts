@@ -3600,7 +3600,7 @@ function ballisticCard(): HTMLElement {
   const grid = el("div", "ballistic-grid");
   for (const row of rows) {
     const cell = el("div", "ballistic-cell");
-    cell.innerHTML = `<strong>${rangeLabel(row.rangeM)}</strong><span>${formatLengthM(row.dropM, state.units)}</span><span>${row.elevClicks} clk</span><span>${row.wind10Clicks} / 4.5 m/s</span>`;
+    cell.innerHTML = `<strong>${rangeLabel(row.rangeM)}</strong><span>${formatLengthM(row.dropM, state.units)}</span><span>${row.elevClicks} ${word("tık", "clicks")}</span><span>${row.wind10Clicks} / 4.5 m/s</span>`;
     grid.append(cell);
   }
   card.append(grid);

@@ -295,7 +295,8 @@ export function fitCard(load: GearLoadout, lang: Lang): HTMLElement {
   return card;
 }
 
-const compare: { part: Part; ids: string[] } = { part: "rifle", ids: [] };
+/** `own` is the part that was in use when the first column was filled, so a new choice above replaces it. */
+const compare: { part: Part; ids: string[]; own: string | null } = { part: "rifle", ids: [], own: null };
 
 /** Up to three parts of one kind next to each other. Cells that differ are set in bold. */
 export function compareCard(load: GearLoadout, lang: Lang): HTMLElement {
@@ -310,6 +311,8 @@ export function compareCard(load: GearLoadout, lang: Lang): HTMLElement {
       ammo: { title: tr ? "Fişek" : "Ammunition", own: load.ammoId, all: AMMO_CATALOG.map((a) => ({ id: a.id, label: a.name, rows: () => ammoRows(a, lang) })) },
     };
     const kind = kinds[compare.part];
+    if (compare.own !== kind.own && compare.ids[0] === compare.own && kind.own) compare.ids[0] = kind.own;
+    compare.own = kind.own;
     if (!compare.ids.length || compare.ids.some((id) => !kind.all.some((row) => row.id === id))) {
       const first = kind.own ?? kind.all[0].id;
       compare.ids = [first, kind.all.find((row) => row.id !== first)?.id ?? first];
