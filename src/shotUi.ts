@@ -116,7 +116,7 @@ export class ShotUi {
       <div class="hit-body"><canvas></canvas><dl>
         ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, 2, lang)} s`)}
         ${row(tr ? "Nişan hattına göre" : "From line of sight", drop)}
-        ${row(tr ? "Rüzgâr" : "Wind", drift)}
+        ${row(tr ? "Rüzgâr" : "Wind", document.body.classList.contains("blind") ? (tr ? "gözcün söyler" : "ask your spotter") : drift)}
         ${row(tr ? "Çarpma hızı" : "Impact speed", `${Math.round(f.impactMps)} m/s`)}
         ${row(tr ? "Enerji" : "Energy", `${Math.round(f.energyJ)} J`)}
       </dl></div>

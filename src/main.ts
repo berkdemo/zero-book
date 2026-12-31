@@ -55,6 +55,9 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
+import { lessonVideo, videoCard } from "./coachVideoDesk";
+import { weeklyEvent, type Zone } from "./net/relay";
+import { Together } from "./togetherDesk";
 import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
@@ -125,6 +128,7 @@ type Route =
   | { name: "dope" }
   | { name: "paper" }
   | { name: "pistol" }
+  | { name: "together" }
   | { name: "rifle" }
   | { name: "settings" };
 
@@ -238,6 +242,7 @@ function parseHash(): Route {
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
+  if (h === "together") return { name: "together" };
   if (h === "settings") return { name: "settings" };
   return { name: "home" };
 }
@@ -258,7 +263,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -347,7 +352,7 @@ function goToStand(id: Stand["id"]): void {
 /** Swinging the rifle onto another target makes it the one in use. */
 function followAim(): void {
   const now = openTarget();
-  if (!now || inFlight || shotUi.watching || shooter.pressing) return;
+  if (guestDistanceM !== null || !now || inFlight || shotUi.watching || shooter.pressing) return;
   const next = nextTarget(aim, now, (t) => isOpen(t, rifle.profile));
   if (next !== now) pickTarget(next, true);
 }
@@ -368,6 +373,7 @@ function weatherNow(): Weather {
 
 /** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
 function windNow(): WindZones {
+  if (guestDistanceM !== null && together.zones) return together.zones.map(([speedMps, clock]) => ({ speedMps, clock })) as WindZones;
   const run = session?.stage;
   // On a stage the wind follows the stage clock, so every attempt and every shooter gets the same one.
   if (run) return windZones(wind, run.spec.gust, run.spec.seed, elapsedS(run, performance.now()));
@@ -405,6 +411,7 @@ function applyMapWind(): void {
 }
 
 function persist(): void {
+  if (guestDistanceM !== null) return;
   // A stage may be shot with a lent rifle, or with a turret someone else turned. Neither belongs in the save.
   if (!session?.stage) {
     state.profile = rifle.profile;
@@ -546,6 +553,70 @@ function startLesson(id: string): void {
   render();
 }
 
+/** The other player's range, painted here. The guest's own save is set aside and comes back untouched. */
+let guestDistanceM: number | null = null;
+const together = new Together({
+  lang,
+  go,
+  scene: () =>
+    session && session.kind !== "lesson" && together.role === "host"
+      ? {
+          k: "scene",
+          mapId: rangeMap().id,
+          valley: openTarget() ? { ...state.valley! } : null,
+          distanceM: session.distanceM,
+          targetId: activeTarget().id,
+          hour: hourNow(),
+          weather: weatherNow(),
+          position: shooter.position,
+          rifleId: rifle.profile.id,
+          ammoId: rifle.profile.ammoId,
+          hidden: together.hideWind,
+        }
+      : null,
+  zones: () => windNow().map((z) => [z.speedMps, z.clock]) as [Zone, Zone, Zone],
+  aim: () => ({ yaw: aimYaw(aim), pitch: aimPitch(aim) }),
+  shots: () => session?.shots.length ?? 0,
+  showScene: (s) => {
+    if (guestDistanceM === null) state = structuredClone(state);
+    guestDistanceM = s.distanceM;
+    const profile = profileFromLoadout({ ...defaultLoadout(), rifleId: s.rifleId, ammoId: s.ammoId });
+    // Looking on is done through a spotting scope.
+    Object.assign(state, {
+      mapId: s.mapId, valley: s.valley, targetId: s.targetId, laneTargets: {}, timeOfDay: s.hour, weather: s.weather, position: s.position,
+      profile: { ...profile, magMin: 12, magMax: 45, parallaxFixedM: null }, zeroDistanceM: 100, lastRange: null,
+    });
+    session = null;
+    if (parseHash().name === "sandbox") startSandbox();
+    else go("/sandbox");
+  },
+  showShot: (m) => {
+    if (!session) return;
+    const seen = { xM: m.xM, yM: m.yM, timeS: m.timeS, aimM: { xM: m.aimX, yM: m.aimY }, dial: "", shooterMoa: 0, cold: false } as unknown as Shot;
+    session.shots.push(seen);
+    const flight = buildFlight(solverShot(), session.distanceM, rifle.profile.bulletWeightGr, { xM: m.aimX, yM: m.aimY }, { xM: m.xM, yM: m.yM });
+    world?.shotFired(seen, flight, true);
+    playShot({
+      suppressed: false, blastDb: rifle.profile.blastDb, caliber: rifle.profile.caliber, manualAction: rifle.profile.manualAction,
+      distanceM: session.distanceM, timeOfFlightS: m.timeS, speedOfSoundMps: speedOfSound(currentAir()), muzzleVelocityMps: rifle.profile.muzzleVelocityMps, impact: "none",
+    });
+  },
+  clearShots: () => {
+    if (!session) return;
+    session.shots = [];
+    syncRange();
+  },
+  leaveGuest: () => {
+    if (guestDistanceM === null) return;
+    guestDistanceM = null;
+    state = loadState();
+    session = null;
+    rifle = freshRifle(state.profile, state.zeroDistanceM);
+    if (location.hash === "#/together") render();
+    else go("/together");
+  },
+});
+
 function gearKey(): string {
   const { name, scopeName, ammoId, suppressorPoiMoa } = rifle.profile;
   return [name, scopeName, ammoId, suppressorPoiMoa ?? 0, rifle.zeroDistanceM ?? 0].join("|");
@@ -625,6 +696,13 @@ function startSandbox(): void {
     prevShots: [],
     lastHit: "",
   };
+  if (guestDistanceM !== null) {
+    session.distanceM = guestDistanceM;
+    session.message = word("Atıcının poligonu. Tekerlekle yaklaş, bayraklara ve seraba bak.", "The shooter's range. Zoom with the wheel, watch the flags and the mirage.");
+    session.detail = "";
+    rifle.mag = 25;
+    rifle.parallaxM = guestDistanceM;
+  }
   resetAim();
   render();
 }
@@ -805,6 +883,7 @@ function breakShot(quality: number): void {
   if (session.kind === "sandbox") state.sinceClean = barrel.dirty;
   session.shots.push(shot);
   if (session.stage) fireShot(session.stage);
+  together.shot(shot, aimM);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
   world?.shotFired(shot, flight, state.tracer);
   shotUi.hide();
@@ -953,7 +1032,7 @@ async function lockAim(): Promise<void> {
 }
 
 function pressTrigger(): void {
-  if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
   if (run && !mayFire(run, performance.now())) return;
@@ -1233,7 +1312,8 @@ function render(): void {
   }
 
   if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
-    const spec = stageById(state, route.id);
+    const week = weeklyEvent(new Date()).spec;
+    const spec = route.id === week.id ? week : stageById(state, route.id);
     if (spec) startStageSession(spec);
     else go("/stages");
     return;
@@ -1264,6 +1344,7 @@ function render(): void {
     paintReticleCards();
   } else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
+  else if (route.name === "together") app.append(together.page());
   else if (route.name === "settings") app.append(settingsPage());
   else app.append(rangePage());
   if (!onLine(route)) {
@@ -1303,6 +1384,7 @@ function topbar(): HTMLElement {
     tab(t("range"), "/sandbox", route.name === "sandbox"),
     tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
     tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
+    tab(word("Birlikte", "Together"), "/together", route.name === "together"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     tab(t("settings"), "/settings", route.name === "settings"),
@@ -1381,7 +1463,7 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), list, certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
+  page.append(flightLessons(), list, videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
 }
 
@@ -1713,6 +1795,7 @@ function rangePage(): HTMLElement {
   coach.append(fold);
   coach.insertAdjacentHTML("beforeend", `<p class="muted">${t("instructor")} · ${map.name[lang()]}</p><h2>${lesson ? lesson.title[lang()] : t("sandbox")}</h2><p class="coach-msg">${session?.message ?? ""}</p><p class="note click-log">${clickLogLine(rifle.elevClicks, rifle.windClicks, lang())}</p><details class="coach-more"><summary>${t("whyDetail")}</summary><p class="note coach-detail">${session?.detail ?? ""}</p></details>`);
   if (session?.stage) return stageShell(shell, coach, session.stage);
+  if (session?.lessonId) coach.append(lessonVideo(session.lessonId, lang()));
   if (session?.kind === "sandbox") {
     const ammo = el("p", "muted");
     ammo.textContent = t("unlimited");
@@ -4436,7 +4519,9 @@ function frame(now: number): void {
   applyHeldKeys(dt);
   if (session) {
     followAim();
-    tickAim(aim, shooter, currentSupport(), dt);
+    if (guestDistanceM === null) tickAim(aim, shooter, currentSupport(), dt);
+    const led = together.guided(aim.yaw, aim.pitch);
+    if (led) Object.assign(aim, led);
     rifle.cantDeg = baseCantDeg + aim.cantDeg;
   }
   if (shooter.pressing) {
@@ -4453,6 +4538,7 @@ function frame(now: number): void {
     paintReplay();
     if (replayT > 2.2) replaying = false;
   }
+  together.tick(now);
   if (world && session) {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);

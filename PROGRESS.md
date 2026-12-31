@@ -94,4 +94,7 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 | F3 | done | Hunting on the open valley in first person: hoof prints, scent, sight and hearing, three animals with bones and organs, blood by wound type, bedding and pushing. No law rules and with blood, as the owner asked. Reach and wound distances are approximate. |
 | UE | started | `npm run export:unreal`: 20 data tables, row structs, height map and a C++ solver that matches ours within 0.005 cm. The plugin has not been compiled in Unreal yet. See docs/UNREAL.md. |
 
-Open: F9, F10, F11.
+| F9 | done | One video slot per lesson, filled by the instructor from a file. A weekly event with the same course and wind for all, live to invited guests, recorded, and played back through the shooter's own aim with speed, seek and notes. No videos are supplied: they need a real instructor. |
+| F10 | done | Two games on one range over a direct line with invitation codes, no server. The shooter's wind card is hidden, the spotter calls MOA corrections. Tested between two windows on one machine, not yet between two homes. |
+
+Open: F11 (live weather), left out for now.

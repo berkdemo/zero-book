@@ -28,3 +28,6 @@
 - **The hunt waits for the player, not the clock.** A bedded animal pushed too early runs again; waiting thirty minutes is one key.
 - **Unreal comes later, so rules stay apart from pictures.** Ballistics, gear, senses, anatomy and wounds import no drawing code. The three.js picture will be rebuilt there, not carried over.
 - **Unknown figures stay marked in Unreal.** A table cannot hold "nothing", so the cell is zero and its name stands in the row's Unknown list.
+- **Playing together needs no server.** Two codes are passed by chat. The price: each side sees the other's internet address, and the page says so. Some strict networks will refuse the line until there is a relay server.
+- **A live guest and a recording share one set of messages**, checked field by field before use.
+- **A guest's own save is set aside** and comes back untouched when they leave.

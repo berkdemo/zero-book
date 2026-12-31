@@ -1,0 +1,60 @@
+// Two players on one range over a direct line, a call from the spotter, then the recording played back.
+const { readFileSync } = require("fs");
+const { open, run } = require("./lib.cjs");
+run(async () => {
+  const { page: shooter, check, still, shoot, done } = await open("together", { save: { mapId: "club", rifle: {} } });
+  const spotter = await shooter.context().newPage();
+  spotter.on("pageerror", (e) => check(`spotter page error: ${e.message}`, false, e.stack?.split("\n")[1]));
+  await spotter.goto(shooter.url());
+  await shooter.getByRole("button", { name: "Davet kodu oluştur" }).click();
+  await shooter.waitForFunction(() => document.querySelector(".code-box")?.value.startsWith("ZB1."), null, { timeout: 9000 });
+  const offer = await shooter.locator(".code-box").first().inputValue();
+  check("the invitation fits in a chat message", offer.length < 2000, offer.length);
+  await spotter.getByLabel("Atıcının davet kodu").fill("ZB1.yok");
+  await spotter.getByRole("button", { name: "Cevap kodu oluştur" }).click();
+  await spotter.getByText("Bu bir davet kodu değil").waitFor();
+  await spotter.getByLabel("Atıcının davet kodu").fill(offer);
+  await spotter.getByRole("button", { name: "Cevap kodu oluştur" }).click();
+  await spotter.waitForFunction(() => [...document.querySelectorAll(".code-box")].some((b) => b.value.startsWith("ZB2.")), null, { timeout: 9000 });
+  await shooter.getByLabel("2. Onun cevap").fill(await spotter.getByLabel("Bu kodu atıcıya").inputValue());
+  await shooter.getByRole("button", { name: "Bağlan" }).click();
+  await shooter.waitForFunction(() => location.hash === "#/sandbox", null, { timeout: 12000 });
+  await still();
+  await spotter.waitForFunction(() => location.hash === "#/sandbox" && window.__zb?.progress().ready, null, { timeout: 25000, polling: 500 });
+  await spotter.evaluate(() => {
+    const w = window.__zb;
+    w.draw = w.render.bind(w);
+    w.render = () => {};
+  });
+  check("the shooter's wind card is hidden", await shooter.evaluate(() => getComputedStyle(document.querySelector(".wind-card")).visibility === "hidden"));
+  check("both look at the same lane", await spotter.evaluate(() => window.__zb.view.mapId) === "club");
+  await shooter.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await shoot(1200);
+  await spotter.waitForFunction(() => window.__zb.view.shots.length === 1, null, { timeout: 8000 });
+  const [a, b] = await Promise.all([shooter, spotter].map((p) => p.evaluate(() => window.__zb.view.shots[0].xM)));
+  check("the shot lands in the same place for both", Math.abs(a - b) < 1e-9, { a, b });
+  await spotter.getByLabel("Sağ +0,5 MOA").click();
+  await spotter.getByLabel("Sağ +0,5 MOA").click();
+  await spotter.getByRole("button", { name: "Düzeltmeyi söyle" }).click();
+  await shooter.getByText("1,0 MOA sağ").waitFor({ timeout: 5000 });
+  check("the call reaches the shooter", true);
+  if (process.env.OUT) {
+    await spotter.evaluate(() => window.__zb.draw());
+    await spotter.screenshot({ path: `${process.env.OUT}/spotter.png` });
+    await shooter.evaluate(() => window.__zb.draw());
+    await shooter.screenshot({ path: `${process.env.OUT}/shooter.png` });
+  }
+  const [file] = await Promise.all([shooter.waitForEvent("download"), shooter.getByRole("button", { name: "Kaydı indir" }).click()]);
+  const path = await file.path();
+  const kept = JSON.parse(readFileSync(path, "utf8"));
+  check("the recording holds the shot, the aim and the call", ["shot", "aim", "call", "scene", "wind"].every((k) => kept.events.some((e) => e.m.k === k)));
+  await spotter.getByRole("button", { name: "Çık", exact: true }).click();
+  await spotter.waitForFunction(() => location.hash === "#/together");
+  check("the spotter's own save is untouched", await spotter.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).profile?.magMax !== 45));
+  await spotter.getByLabel("Kayıt dosyası").setInputFiles(path);
+  await spotter.getByLabel("Kayıttaki yer").waitFor();
+  await spotter.getByLabel("Kayıttaki yer").fill(String(kept.events.at(-1).t));
+  await spotter.waitForFunction(() => window.__zb?.view.shots.length === 1, null, { timeout: 15000 });
+  check("the recording plays the shot again", true);
+  await done();
+});

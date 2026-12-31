@@ -2559,3 +2559,64 @@ body[data-area="range"] .stage-panel p {
 .hunt-bar [hidden] {
   display: none;
 }
+.together-bar {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.together-bar .together-said {
+  flex: 1 1 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+}
+.together-bar .together-said:empty {
+  display: none;
+}
+.together-bar input[type="range"] {
+  width: min(320px, 50vw);
+}
+.together-step {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.together-step output {
+  min-width: 3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.code-box {
+  width: 100%;
+  font: 13px/1.4 ui-monospace, monospace;
+  word-break: break-all;
+}
+/* A guest looks on: the shooter's own controls are out of the way. */
+.guest .coach,
+.guest .turret-col,
+.guest .stage-bar,
+.guest .replay,
+.blind .wind-card {
+  visibility: hidden;
+}
+.lesson-video video {
+  width: 100%;
+  max-height: 320px;
+}
+/* The shooter's bar sits under the compass, clear of the glass and the controls. */
+.together-bar.host {
+  top: 62px;
+  bottom: auto;
+  gap: 8px;
+  padding: 6px 10px;
+}
+.together-bar.host input {
+  width: 180px;
+}
+@media (min-width: 1000px) {
+  .together-bar.calls {
+    right: 14px;
+    left: auto;
+    width: 232px;
+    translate: none;
+  }
+}

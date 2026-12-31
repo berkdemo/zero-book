@@ -10,7 +10,7 @@ const SAVE = {
 
 /** Opens the app and hands back the page and a check function. Any page error fails the run. */
 async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
