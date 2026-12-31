@@ -336,6 +336,10 @@ export class RangeMix {
     if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM);
   }
 
+  thud(distanceM: number): void {
+    this.play("dirt", "room", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520 });
+  }
+
   impact(when: number, kind: ImpactKind, distanceM: number): void {
     const far = 1 / (1 + distanceM / 90);
     const lowpassHz = 16000 / (1 + distanceM / 160);
@@ -507,6 +511,11 @@ function tick(freq: number, seconds: number, peak: number, pan: number, after = 
 }
 
 /** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
+/** A bullet into a body: the dull slap that comes back a moment later. */
+export function playThud(distanceM: number): void {
+  audio()?.mix.thud(distanceM);
+}
+
 export function playClick(clicks = 1): void {
   for (let i = 0; i < Math.min(24, Math.max(1, Math.round(clicks))); i++) tick(2100, 0.02, 0.35, 0.3, i * 0.045);
   if (navigator.vibrate) navigator.vibrate(8);

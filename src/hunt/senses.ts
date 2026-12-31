@@ -59,4 +59,4 @@ export const WOUNDS: Record<Zone, Wound> = {
   muscle: { runM: 320, deadS: 30000, blood: "thin", gapM: 5, clean: false },
 };
 
-export const BLOOD: Record<Wound["blood"], string> = { bright: "#b30f12", dark: "#4a0508", gut: "#4b3a14", thin: "#8f0d10" };
+export const BLOOD: Record<Wound["blood"], string> = { bright: "#7d0608", dark: "#3a0305", gut: "#41310f", thin: "#6a0507" };

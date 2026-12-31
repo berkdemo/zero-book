@@ -1,0 +1,92 @@
+[
+ {
+  "Name": "brain",
+  "RunM": 0,
+  "DeadS": 0,
+  "Blood": "bright",
+  "GapM": 1,
+  "Clean": true,
+  "Unknown": []
+ },
+ {
+  "Name": "spine",
+  "RunM": 0,
+  "DeadS": 4,
+  "Blood": "bright",
+  "GapM": 1,
+  "Clean": true,
+  "Unknown": []
+ },
+ {
+  "Name": "neck",
+  "RunM": 0,
+  "DeadS": 5,
+  "Blood": "bright",
+  "GapM": 0.6,
+  "Clean": true,
+  "Unknown": []
+ },
+ {
+  "Name": "heart",
+  "RunM": 60,
+  "DeadS": 7,
+  "Blood": "bright",
+  "GapM": 0.8,
+  "Clean": true,
+  "Unknown": []
+ },
+ {
+  "Name": "lungs",
+  "RunM": 90,
+  "DeadS": 12,
+  "Blood": "bright",
+  "GapM": 1.1,
+  "Clean": true,
+  "Unknown": []
+ },
+ {
+  "Name": "shoulder",
+  "RunM": 180,
+  "DeadS": 90,
+  "Blood": "bright",
+  "GapM": 2.6,
+  "Clean": false,
+  "Unknown": []
+ },
+ {
+  "Name": "liver",
+  "RunM": 170,
+  "DeadS": 1500,
+  "Blood": "dark",
+  "GapM": 2.8,
+  "Clean": false,
+  "Unknown": []
+ },
+ {
+  "Name": "gut",
+  "RunM": 260,
+  "DeadS": 14000,
+  "Blood": "gut",
+  "GapM": 6,
+  "Clean": false,
+  "Unknown": []
+ },
+ {
+  "Name": "leg",
+  "RunM": 380,
+  "DeadS": 40000,
+  "Blood": "thin",
+  "GapM": 4.5,
+  "Clean": false,
+  "Unknown": []
+ },
+ {
+  "Name": "muscle",
+  "RunM": 320,
+  "DeadS": 30000,
+  "Blood": "thin",
+  "GapM": 5,
+  "Clean": false,
+  "Unknown": []
+ }
+]

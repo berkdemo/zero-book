@@ -1,0 +1,87 @@
+[
+ {
+  "Name": "ae9-115",
+  "Title": "Federal American Eagle 115 gr FMJ",
+  "Caliber": "9×19",
+  "WeightGr": 115,
+  "Mps": 359.7,
+  "Bc": 0.155,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "ae9-124",
+  "Title": "Federal American Eagle 124 gr FMJ",
+  "Caliber": "9×19",
+  "WeightGr": 124,
+  "Mps": 350.5,
+  "Bc": 0.15,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "ae9-147",
+  "Title": "Federal American Eagle 147 gr FMJ",
+  "Caliber": "9×19",
+  "WeightGr": 147,
+  "Mps": 304.8,
+  "Bc": 0.206,
+  "Unverified": [
+   "bc"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "ae45-230",
+  "Title": "Federal American Eagle 230 gr FMJ",
+  "Caliber": ".45 ACP",
+  "WeightGr": 230,
+  "Mps": 271.3,
+  "Bc": 0.19,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "ae40-180",
+  "Title": "Federal American Eagle 180 gr FMJ",
+  "Caliber": ".40 S&W",
+  "WeightGr": 180,
+  "Mps": 304.8,
+  "Bc": 0.17,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "ae10-180",
+  "Title": "Federal American Eagle 180 gr FMJ",
+  "Caliber": "10mm Auto",
+  "WeightGr": 180,
+  "Mps": 313.9,
+  "Bc": 0.17,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "sb-mak-95",
+  "Title": "Sellier & Bellot 95 gr FMJ",
+  "Caliber": "9×18",
+  "WeightGr": 95,
+  "Mps": 310,
+  "Bc": 0.115,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-40",
+  "Title": "CCI Standard Velocity 40 gr",
+  "Caliber": ".22 LR",
+  "WeightGr": 40,
+  "Mps": 326,
+  "Bc": 0.12,
+  "Unverified": [
+   "mps",
+   "bc"
+  ],
+  "Unknown": []
+ }
+]

@@ -2536,3 +2536,26 @@ body[data-area="range"] .stage-panel p {
     height: 56vh;
   }
 }
+.hunt-ink {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  cursor: crosshair;
+  touch-action: none;
+}
+.hunt-bar span {
+  min-width: min(46vw, 420px);
+}
+.hunt-card {
+  position: fixed;
+  z-index: 45;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100vw - 32px));
+  translate: -50% -50%;
+}
+.hunt-bar [hidden] {
+  display: none;
+}

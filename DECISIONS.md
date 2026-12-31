@@ -24,3 +24,7 @@
 - **Empty pistol figures stay empty.** The simulation then uses the barrel length plus 45 mm as sight radius and 24 N as pull, and the page still says the figure was not found.
 - **A night device replaces the picture, not the scope.** Reticle, clicks and zero stay those of the day scope, so a player's data holds after dark.
 - **Thermal shows no ink.** The paper gets a heat pad, as on real night ranges.
+- **Hunting follows no country's law** and shows blood. The owner decided both.
+- **The hunt waits for the player, not the clock.** A bedded animal pushed too early runs again; waiting thirty minutes is one key.
+- **Unreal comes later, so rules stay apart from pictures.** Ballistics, gear, senses, anatomy and wounds import no drawing code. The three.js picture will be rebuilt there, not carried over.
+- **Unknown figures stay marked in Unreal.** A table cannot hold "nothing", so the cell is zero and its name stands in the row's Unknown list.

@@ -1,0 +1,719 @@
+[
+ {
+  "Name": "aftactical-s44",
+  "Title": "S44 .223 / 5.56",
+  "Brand": "AFTactical",
+  "WeightOz": 12.7,
+  "LengthIn": 8.46,
+  "WeightG": 360,
+  "LengthCm": 21.5,
+  "DiameterCm": 4.5,
+  "Thread": "1/2x28 UNEF",
+  "Mount": "direct thread",
+  "Baffles": 6,
+  "Chambers": 7,
+  "BaffleAdjustable": true,
+  "FullAutoRated": false,
+  "PriceUah": 4900,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.45,
+  "Verified": true,
+  "Source": "aftactic.com AFTactical S44 .223 page: Angry Fish Tactical, Kyiv. Direct thread 1/2x28 UNEF, replaces the flash hider, no quick-detach and no 2-in-1 muzzle device. 21.5 cm long, 4.5 cm diameter, 6 separators, 360 g. Fully disassemblable. Standard config is 7 chambers: thread chamber, reinforced first baffle, and 5 interchangeable baffles. Baffle count is user-adjustable and changes length and suppression. Aluminium-magnesium body with ceramic coating. Rated for semi-auto single shots and short strings, not full-auto bursts. Price 4900 UAH. The maker does not publish dB reduction, POI shift, or velocity change. Those three are approximate: a small POI shift and a slight velocity gain typical of a direct-thread .223 can. Re-check zero after mounting or removing it. Length and weight lost per removed baffle are also approximate.",
+  "MadeInUkraine": true,
+  "Calibers": [
+   ".223 Rem / 5.56"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "Db",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "silencerco-omega300",
+  "Title": "Omega 300 DT",
+  "Brand": "SilencerCo",
+  "WeightOz": 12.6,
+  "LengthIn": 6.98,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 8,
+  "PoiShiftMoa": 0.6,
+  "Verified": true,
+  "Source": "silencerco.com Omega 300 DT: 12.6 oz, 6.98 in. Velocity change and POI shift are approximate; SilencerCo does not publish one shift for every host.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "surefire-rc2",
+  "Title": "SOCOM556-RC2",
+  "Brand": "SureFire",
+  "WeightOz": 17,
+  "LengthIn": 6.4,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": true,
+  "Source": "surefire.com SOCOM556-RC2: 17.0 oz, 6.4 in. Velocity and POI shift approximate.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 134.7,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 1329,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db..308 Win",
+   "Db.6.5 Creedmoor",
+   "Db..300 Win Mag",
+   "Db..338 Lapua",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "deadair-sandman-s",
+  "Title": "Sandman-S",
+  "Brand": "Dead Air",
+  "WeightOz": 17.7,
+  "LengthIn": 6.8,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 7,
+  "PoiShiftMoa": 0.7,
+  "Verified": true,
+  "Source": "deadairsilencers.com Sandman-S: 17.7 oz, 6.8 in. Velocity and POI shift approximate.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 999,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "huxwrx-flow556",
+  "Title": "Flow 556 Ti",
+  "Brand": "HUXWRX",
+  "WeightOz": 11.4,
+  "LengthIn": 6.8,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 4,
+  "PoiShiftMoa": 0.35,
+  "Verified": true,
+  "Source": "huxwrx.com Flow 556 Ti: 11.4 oz, 6.8 in. Velocity and POI shift approximate.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "tbac-ultra7",
+  "Title": "ULTRA 7 Gen2",
+  "Brand": "Thunder Beast",
+  "WeightOz": 8,
+  "LengthIn": 7,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 5,
+  "PoiShiftMoa": 0.4,
+  "Verified": true,
+  "Source": "thunderbeastarms.com ULTRA 7 Gen2: 7 in, 8.0 oz with CB mount. Velocity and POI shift approximate.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 139,
+   "6.5 Creedmoor": 137,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db..223 Rem / 5.56",
+   "Db..300 Win Mag",
+   "Db..338 Lapua",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "silencerco-omega36m",
+  "Title": "Omega 36M, long",
+  "Brand": "SilencerCo",
+  "WeightOz": 12.5,
+  "LengthIn": 6.85,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 4,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": true,
+  "Source": "silencerco.com: 6.85 in, 12.5 oz.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag",
+   ".338 Lapua"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 130.6,
+   ".308 Win": 136.9,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 139.5,
+   ".338 Lapua": 141.4
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db.6.5 Creedmoor",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "silencerco-hybrid46m",
+  "Title": "Hybrid 46M, long",
+  "Brand": "SilencerCo",
+  "WeightOz": 14.9,
+  "LengthIn": 7.72,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": true,
+  "Source": "silencerco.com: 7.72 in, 14.9 oz.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag",
+   ".338 Lapua"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 128.9,
+   ".308 Win": 134,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 137.2,
+   ".338 Lapua": 140.1
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db.6.5 Creedmoor",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "surefire-762rc2",
+  "Title": "SOCOM762-RC2",
+  "Brand": "SureFire",
+  "WeightOz": 19.5,
+  "LengthIn": 8.4,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": false,
+  "Source": "Pages list 19.5 and 21 oz.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "weightOz",
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 1599,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "tbac-ultra9",
+  "Title": "ULTRA 9 Gen2",
+  "Brand": "Thunder Beast",
+  "WeightOz": 10,
+  "LengthIn": 9,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 0,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": true,
+  "Source": "135 dB at the muzzle and 123 dB at the ear, .30 calibre.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 135,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "DiameterCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db..223 Rem / 5.56",
+   "Db.6.5 Creedmoor",
+   "Db..300 Win Mag",
+   "Db..338 Lapua",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "deadair-nomad30",
+  "Title": "Nomad-30",
+  "Brand": "Dead Air",
+  "WeightOz": 14.5,
+  "LengthIn": 6.5,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 4.4,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": true,
+  "Source": "deadairsilencers.com: 6.5 in, 14.5 oz.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 949,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "ReductionDb"
+  ]
+ },
+ {
+  "Name": "hausken-jd224",
+  "Title": "JD224 XTRM",
+  "Brand": "Hausken",
+  "WeightOz": 12.7,
+  "LengthIn": 8.8,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 5,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": false,
+  "Source": "The maker gives a 34 dB reduction.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "calibers",
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 34,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ase-sl7i",
+  "Title": "SL7i",
+  "Brand": "Ase Utra",
+  "WeightOz": 16,
+  "LengthIn": 5.7,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 4.5,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": false,
+  "Source": "The maker gives 30 to 33 dB. The length is what it adds to the barrel. Weight is from users.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "weightOz",
+   "calibers",
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 31.5,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sig-slx762",
+  "Title": "SLX762-QD",
+  "Brand": "SIG Sauer",
+  "WeightOz": 19.4,
+  "LengthIn": 7.4,
+  "WeightG": 0,
+  "LengthCm": 0,
+  "DiameterCm": 4.2,
+  "Thread": "",
+  "Mount": "",
+  "Baffles": 0,
+  "Chambers": 0,
+  "BaffleAdjustable": false,
+  "FullAutoRated": false,
+  "PriceUah": 0,
+  "VelocityDeltaMps": 6,
+  "PoiShiftMoa": 0.5,
+  "Verified": false,
+  "Source": "No published dB.",
+  "MadeInUkraine": false,
+  "Calibers": [
+   ".223 Rem / 5.56",
+   "6.5 Creedmoor",
+   ".308 Win",
+   ".300 Win Mag"
+  ],
+  "Unverified": [
+   "calibers",
+   "velocityDeltaMps",
+   "poiShiftMoa"
+  ],
+  "Db": {
+   ".223 Rem / 5.56": 0,
+   ".308 Win": 0,
+   "6.5 Creedmoor": 0,
+   ".300 Win Mag": 0,
+   ".338 Lapua": 0
+  },
+  "PriceUsd": 0,
+  "ReductionDb": 0,
+  "Unknown": [
+   "WeightG",
+   "LengthCm",
+   "Baffles",
+   "Chambers",
+   "PriceUah",
+   "Db",
+   "PriceUsd",
+   "ReductionDb"
+  ]
+ }
+]

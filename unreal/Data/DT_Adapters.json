@@ -1,0 +1,37 @@
+[
+ {
+  "Name": "harris-pra",
+  "Title": "PRA Picatinny adapter",
+  "Brand": "Harris",
+  "Attach": "Picatinny",
+  "WeightOz": 2,
+  "Verified": true,
+  "Source": "harrisbipods.com PRA: Picatinny clamp, 2 oz.",
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "harris-kmba",
+  "Title": "KMBA KeyMod adapter",
+  "Brand": "Harris",
+  "Attach": "KeyMod",
+  "WeightOz": 1.2,
+  "Verified": true,
+  "Source": "harrisbipods.com KMBA: KeyMod, 1.2 oz.",
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "harris-mlba",
+  "Title": "MLBA M-LOK adapter",
+  "Brand": "Harris",
+  "Attach": "M-LOK",
+  "WeightOz": 0,
+  "Verified": false,
+  "Source": "harrisbipods.com lists the MLBA M-LOK adapter. Weight was not on the adapter index page, so weight is approximate.",
+  "Unverified": [
+   "weightOz"
+  ],
+  "Unknown": []
+ }
+]

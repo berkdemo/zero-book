@@ -551,7 +551,7 @@ export class RangeWorld {
       this.rifle.rotation.set(this.aimPitch, -this.aimYaw, (-this.aimCantDeg * Math.PI) / 180, "YXZ");
       this.rifle.position.z = -0.14 + this.body.recoil * 0.022;
     }
-    const scoped = !this.watching && !this.scouting && !this.view.laneView && this.view.scoped !== false;
+    const scoped = this.scouting ? Boolean(this.scouting.scoped) : !this.watching && !this.view.laneView && this.view.scoped !== false;
     this.syncLife();
     if (this.life) {
       const dt = Math.min(0.1, Math.max(0, t - this.lastTick));
@@ -683,11 +683,19 @@ export class RangeWorld {
 
   /** Point the glass camera where the rifle points. */
   private placeScope(): THREE.PerspectiveCamera {
-    this.scope.fov = this.fovDeg();
+    this.scope.fov = this.scouting?.mag ? scopeFovDeg(100, this.view.paperH, this.scouting.mag) : this.fovDeg();
     this.scope.aspect = 1;
     this.scope.near = 0.6;
     this.scope.far = 6000;
     this.scope.updateProjectionMatrix();
+    if (this.scouting) {
+      const { at, yaw, pitch } = this.scouting;
+      this.scope.position.copy(this.stage.worldToLocal(at.clone()));
+      this.scope.quaternion.copy(this.stage.quaternion).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
+      this.lamp.position.copy(this.scope.position);
+      this.lamp.target.position.copy(this.scope.position).add(new THREE.Vector3(0, 0, -50).applyQuaternion(this.scope.quaternion));
+      return this.scope;
+    }
     // Ahead of the rifle so the glass looks down the lane, not through the receiver.
     this.scope.position.set(this.view.eyeOffsetM, this.scopeY(), -SCOPE_AHEAD_M);
     this.lamp.position.set(this.view.eyeOffsetM, this.scopeY() - 0.12, -SCOPE_AHEAD_M);
@@ -707,7 +715,19 @@ export class RangeWorld {
   }
 
   /** The free camera over the valley: place and direction. */
-  scouting: { at: THREE.Vector3; yaw: number; pitch: number } | null = null;
+  scouting: { at: THREE.Vector3; yaw: number; pitch: number; scoped?: boolean; mag?: number; focusM?: number } | null = null;
+
+  private onHeat: ((hot: boolean) => void) | null = null;
+  /** Something that lives in the valley for a while, and how it shows in a thermal picture. */
+  enterLive(group: THREE.Object3D, heat: (hot: boolean) => void): void {
+    this.scene.add(group);
+    this.onHeat = heat;
+  }
+
+  leaveLive(group: THREE.Object3D): void {
+    group.removeFromParent();
+    this.onHeat = null;
+  }
 
   startScout(): void {
     const { x, y, z } = this.stage.position;
@@ -818,7 +838,7 @@ export class RangeWorld {
     }
     this.scope.updateMatrixWorld();
     this.listPlants(LAYER.glass, this.scope, rtSize);
-    this.shadows?.fit("glass", this.scope, this.view.distanceM, this.glassPace());
+    this.shadows?.fit("glass", this.scope, this.scouting?.focusM ?? this.view.distanceM, this.glassPace());
     const device = this.view.timeOfDay === "night" ? this.view.night?.device ?? null : null;
     const tick = performance.now();
     // The sensor has its own frame rate. Between two of its pictures the old one stays.
@@ -833,7 +853,7 @@ export class RangeWorld {
     }
     const s = this.sensor;
     s.uSensor.value = device ? (device.kind === "digital" ? 1 : this.view.night?.black ? 3 : 2) : 0;
-    s.uRows.value = device ? rowsShown(device, this.view.mag) : 1;
+    s.uRows.value = device ? rowsShown(device, this.scouting?.mag ?? this.view.mag) : 1;
     s.uFrame.value = Math.floor((tick / 1000) * (device?.hz ?? 30)) % 997;
     if (fog instanceof THREE.Fog) {
       fog.near = fogNear;
@@ -933,6 +953,7 @@ export class RangeWorld {
       // The illuminator runs out where the maker says a man is no longer noticed.
       fog.far = thermal ? 6000 : (device.detectM ?? 500) * 1.15;
     }
+    if (thermal) this.onHeat?.(true);
     if (thermal) this.env?.setHeat(true);
     else this.env?.setLight(Math.max(0.05, 0.8 * (1 - this.view.distanceM / ((device.detectM ?? 500) * 1.15))));
     return () => {
@@ -944,6 +965,7 @@ export class RangeWorld {
         fog.near = was.near;
         fog.far = was.far;
       }
+      if (thermal) this.onHeat?.(false);
       if (thermal) this.env?.setHeat(false);
       this.lightPaper();
     };

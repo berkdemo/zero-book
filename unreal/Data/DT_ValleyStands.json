@@ -1,0 +1,58 @@
+[
+ {
+  "Name": "hut",
+  "Title": {
+   "Tr": "Kulübe, tezgâh",
+   "En": "Hut, bench"
+  },
+  "Position": "bench",
+  "Location": {
+   "X": -6000,
+   "Y": 4000,
+   "Z": 1932.72
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge",
+  "Title": {
+   "Tr": "Sırt, yüzüstü",
+   "En": "Ridge, prone"
+  },
+  "Position": "prone",
+  "Location": {
+   "X": 6000,
+   "Y": -64000,
+   "Z": 5134.64
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock",
+  "Title": {
+   "Tr": "Kaya, destekli",
+   "En": "Rock, supported"
+  },
+  "Position": "barricade",
+  "Location": {
+   "X": 18000,
+   "Y": 56000,
+   "Z": 2912.81
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass",
+  "Title": {
+   "Tr": "Uzun ot, diz üstü",
+   "En": "Tall grass, kneeling"
+  },
+  "Position": "kneeling",
+  "Location": {
+   "X": 42000,
+   "Y": -12000,
+   "Z": 1655.12
+  },
+  "Unknown": []
+ }
+]

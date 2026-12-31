@@ -1,0 +1,439 @@
+[
+ {
+  "Name": "glock-17",
+  "Title": "Glock 17 Gen5",
+  "Caliber": "9×19",
+  "BarrelMm": 114,
+  "WeightG": 630,
+  "PullN": 26,
+  "SightRadiusMm": 0,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": [
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "glock-19",
+  "Title": "Glock 19 Gen5",
+  "Caliber": "9×19",
+  "BarrelMm": 102,
+  "WeightG": 610,
+  "PullN": 26,
+  "SightRadiusMm": 153,
+  "Capacity": 15,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "glock-34",
+  "Title": "Glock 34 Gen5",
+  "Caliber": "9×19",
+  "BarrelMm": 135,
+  "WeightG": 665,
+  "PullN": 24,
+  "SightRadiusMm": 191,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "glock-45",
+  "Title": "Glock 45",
+  "Caliber": "9×19",
+  "BarrelMm": 102,
+  "WeightG": 616,
+  "PullN": 26,
+  "SightRadiusMm": 153,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "sig-p320-x5",
+  "Title": "SIG P320 X-Five Legion",
+  "Caliber": "9×19",
+  "BarrelMm": 127,
+  "WeightG": 1233,
+  "PullN": 0,
+  "SightRadiusMm": 173,
+  "Capacity": 17,
+  "WithMagazine": true,
+  "Unverified": [
+   "weightG",
+   "sightRadiusMm",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN"
+  ]
+ },
+ {
+  "Name": "sig-p320-xten",
+  "Title": "SIG P320-XTEN",
+  "Caliber": "10mm Auto",
+  "BarrelMm": 127,
+  "WeightG": 936,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 15,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "sig-p226",
+  "Title": "SIG P226-X Legion",
+  "Caliber": "9×19",
+  "BarrelMm": 112,
+  "WeightG": 995,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 18,
+  "WithMagazine": true,
+  "Unverified": [],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "sig-p365",
+  "Title": "SIG P365",
+  "Caliber": "9×19",
+  "BarrelMm": 79,
+  "WeightG": 505,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 10,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "cz-75-sp01",
+  "Title": "CZ 75 SP-01",
+  "Caliber": "9×19",
+  "BarrelMm": 117,
+  "WeightG": 1165,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 19,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "cz-shadow-2",
+  "Title": "CZ Shadow 2",
+  "Caliber": "9×19",
+  "BarrelMm": 124,
+  "WeightG": 1318,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "cz-p10c",
+  "Title": "CZ P-10 C",
+  "Caliber": "9×19",
+  "BarrelMm": 102,
+  "WeightG": 737,
+  "PullN": 20,
+  "SightRadiusMm": 155,
+  "Capacity": 15,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "pullN",
+   "sightRadiusMm",
+   "capacity"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "hk-vp9",
+  "Title": "HK VP9",
+  "Caliber": "9×19",
+  "BarrelMm": 104,
+  "WeightG": 753,
+  "PullN": 24,
+  "SightRadiusMm": 162,
+  "Capacity": 17,
+  "WithMagazine": true,
+  "Unverified": [
+   "weightG"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "hk-usp9",
+  "Title": "HK USP 9",
+  "Caliber": "9×19",
+  "BarrelMm": 108,
+  "WeightG": 770,
+  "PullN": 20,
+  "SightRadiusMm": 158,
+  "Capacity": 15,
+  "WithMagazine": true,
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "beretta-92fs",
+  "Title": "Beretta 92FS / M9",
+  "Caliber": "9×19",
+  "BarrelMm": 125,
+  "WeightG": 945,
+  "PullN": 0,
+  "SightRadiusMm": 155,
+  "Capacity": 15,
+  "WithMagazine": false,
+  "Unverified": [
+   "weightG"
+  ],
+  "Unknown": [
+   "PullN"
+  ]
+ },
+ {
+  "Name": "sw-mp9-m2",
+  "Title": "S&W M&P9 M2.0",
+  "Caliber": "9×19",
+  "BarrelMm": 108,
+  "WeightG": 700,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [
+   "weightG"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "walther-pdp",
+  "Title": "Walther PDP Full Size 4.5\"",
+  "Caliber": "9×19",
+  "BarrelMm": 114,
+  "WeightG": 720,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 18,
+  "WithMagazine": false,
+  "Unverified": [
+   "weightG"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "walther-q5-sf",
+  "Title": "Walther Q5 Match SF",
+  "Caliber": "9×19",
+  "BarrelMm": 127,
+  "WeightG": 1179,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 15,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "springfield-1911",
+  "Title": "Springfield 1911 Mil-Spec",
+  "Caliber": ".45 ACP",
+  "BarrelMm": 127,
+  "WeightG": 1106,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 7,
+  "WithMagazine": false,
+  "Unverified": [
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "colt-competition",
+  "Title": "Colt Competition Government (Series 70)",
+  "Caliber": ".45 ACP",
+  "BarrelMm": 127,
+  "WeightG": 1021,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 8,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "canik-tp9sf",
+  "Title": "Canik TP9SF",
+  "Caliber": "9×19",
+  "BarrelMm": 113,
+  "WeightG": 807,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 18,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "canik-mete-sft",
+  "Title": "Canik METE SFT",
+  "Caliber": "9×19",
+  "BarrelMm": 113.5,
+  "WeightG": 789,
+  "PullN": 15.8,
+  "SightRadiusMm": 0,
+  "Capacity": 18,
+  "WithMagazine": false,
+  "Unverified": [
+   "pullN"
+  ],
+  "Unknown": [
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "sarsilmaz-sar9",
+  "Title": "Sarsılmaz SAR9",
+  "Caliber": "9×19",
+  "BarrelMm": 113,
+  "WeightG": 790,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 17,
+  "WithMagazine": false,
+  "Unverified": [],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "fort-17",
+  "Title": "Форт-17",
+  "Caliber": "9×18",
+  "BarrelMm": 95,
+  "WeightG": 700,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 12,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "fort-14",
+  "Title": "Форт-14ТП",
+  "Caliber": "9×18",
+  "BarrelMm": 135,
+  "WeightG": 920,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 14,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ },
+ {
+  "Name": "ruger-mark4",
+  "Title": "Ruger Mark IV Target",
+  "Caliber": ".22 LR",
+  "BarrelMm": 140,
+  "WeightG": 1213,
+  "PullN": 0,
+  "SightRadiusMm": 0,
+  "Capacity": 10,
+  "WithMagazine": false,
+  "Unverified": [
+   "barrelMm",
+   "weightG",
+   "capacity"
+  ],
+  "Unknown": [
+   "PullN",
+   "SightRadiusMm"
+  ]
+ }
+]

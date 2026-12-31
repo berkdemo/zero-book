@@ -1,0 +1,388 @@
+[
+ {
+  "Name": "slow-10",
+  "Title": {
+   "Tr": "Yavaş atış, 10 mermi",
+   "En": "Slow fire, 10 rounds"
+  },
+  "Brief": {
+   "Tr": "10 metre, süre yok. Her atıştan sonra nişanı yeniden kur.",
+   "En": "10 metres, no clock. Build the sight picture again after every shot."
+  },
+  "Faces": [
+   {
+    "Kind": "bullseye",
+    "DistanceM": 10,
+    "X": 0,
+    "Y": 0,
+    "W": 0.5,
+    "H": 0.5,
+    "Need": 10,
+    "Stop": false
+   }
+  ],
+  "ParS": 0,
+  "Rounds": 10,
+  "Basis": {
+   "Tr": "",
+   "En": ""
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 0,
+  "Unknown": [
+   "ParS",
+   "Basis",
+   "ReloadAfter",
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "bull-25",
+  "Title": {
+   "Tr": "Bullseye, 25 m",
+   "En": "Bullseye, 25 m"
+  },
+  "Brief": {
+   "Tr": "On mermi, en çok 100 puan.",
+   "En": "Ten rounds, 100 points at best."
+  },
+  "Faces": [
+   {
+    "Kind": "bullseye",
+    "DistanceM": 25,
+    "X": 0,
+    "Y": 0,
+    "W": 0.5,
+    "H": 0.5,
+    "Need": 10,
+    "Stop": false
+   }
+  ],
+  "ParS": 0,
+  "Rounds": 10,
+  "Basis": {
+   "Tr": "Halkalar ISSF 25 m hassas atış hedefi: 10 halkası 5 cm, her halka 5 cm daha geniş.",
+   "En": "Rings of the ISSF 25 m precision target: the 10 is 5 cm, each ring adds 5 cm."
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 0,
+  "Unknown": [
+   "ParS",
+   "ReloadAfter",
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "bill",
+  "Title": {
+   "Tr": "Bill Drill",
+   "En": "Bill Drill"
+  },
+  "Brief": {
+   "Tr": "7 yarda, altı mermi, tek hedef. Kabzayı ve görüşü sınar.",
+   "En": "7 yards, six rounds, one target. It tests grip and vision."
+  },
+  "Faces": [
+   {
+    "Kind": "action",
+    "DistanceM": 6.4008,
+    "X": 0,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 6,
+    "Stop": false
+   }
+  ],
+  "ParS": 3,
+  "Rounds": 6,
+  "Basis": {
+   "Tr": "Kaynaklar 2 ile 3,5 saniye arasında süre veriyor. Buradaki 3 saniye ortası.",
+   "En": "Sources give anything from 2 to 3.5 seconds. The 3 here is the middle."
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 0,
+  "Unknown": [
+   "ReloadAfter",
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "el-pres",
+  "Title": {
+   "Tr": "El Presidente",
+   "En": "El Presidente"
+  },
+  "Brief": {
+   "Tr": "10 yarda, üç hedef. Her birine iki, şarjör değiştir, yine ikişer.",
+   "En": "10 yards, three targets. Two each, reload, two each again."
+  },
+  "Faces": [
+   {
+    "Kind": "action",
+    "DistanceM": 9.144,
+    "X": -1.4,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 4,
+    "Stop": false
+   },
+   {
+    "Kind": "action",
+    "DistanceM": 9.144,
+    "X": 0,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 4,
+    "Stop": false
+   },
+   {
+    "Kind": "action",
+    "DistanceM": 9.144,
+    "X": 1.4,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 4,
+    "Stop": false
+   }
+  ],
+  "ParS": 10,
+  "Rounds": 12,
+  "Basis": {
+   "Tr": "USPSA CM 99-11, 12 mermi, 10 saniye. Dönüş hareketi yok.",
+   "En": "USPSA CM 99-11, 12 rounds, 10 seconds. Without the turn."
+  },
+  "ReloadAfter": 6,
+  "MoveAfter": 0,
+  "Unknown": [
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "five-to-go",
+  "Title": {
+   "Tr": "Five To Go",
+   "En": "Five To Go"
+  },
+  "Brief": {
+   "Tr": "Dört 25 cm çelik gittikçe uzaklaşır. Sarı direkli çelik en son.",
+   "En": "Four 10 in plates step away from you. The stop plate comes last."
+  },
+  "Faces": [
+   {
+    "Kind": "plate",
+    "DistanceM": 9.144,
+    "X": -1.2,
+    "Y": 0,
+    "W": 0.254,
+    "H": 0.254,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 10.9728,
+    "X": 0.2,
+    "Y": 0,
+    "W": 0.254,
+    "H": 0.254,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 13.716,
+    "X": 1.6,
+    "Y": 0,
+    "W": 0.254,
+    "H": 0.254,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 16.4592,
+    "X": 3.2,
+    "Y": 0,
+    "W": 0.254,
+    "H": 0.254,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 6.4008,
+    "X": -1.9,
+    "Y": 0,
+    "W": 0.30479999999999996,
+    "H": 0.30479999999999996,
+    "Need": 1,
+    "Stop": true
+   }
+  ],
+  "ParS": 8,
+  "Rounds": 5,
+  "Basis": {
+   "Tr": "Steel Challenge mesafeleri: 10, 12, 15, 18 ve durdurma 7 yarda. Yan aralıklar bizim.",
+   "En": "Steel Challenge distances: 10, 12, 15, 18 and the stop at 7 yards. The side spacing is ours."
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 0,
+  "Unknown": [
+   "ReloadAfter",
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "smoke-hope",
+  "Title": {
+   "Tr": "Smoke & Hope",
+   "En": "Smoke & Hope"
+  },
+  "Brief": {
+   "Tr": "Dört büyük yakın çelik, sonra uzaktaki yuvarlak. Hız burada.",
+   "En": "Four big close plates, then the round one behind. This is speed."
+  },
+  "Faces": [
+   {
+    "Kind": "square",
+    "DistanceM": 6.4008,
+    "X": -2.4,
+    "Y": 0,
+    "W": 0.4572,
+    "H": 0.6095999999999999,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "square",
+    "DistanceM": 6.4008,
+    "X": 2.4,
+    "Y": 0,
+    "W": 0.4572,
+    "H": 0.6095999999999999,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "square",
+    "DistanceM": 8.2296,
+    "X": -1.3,
+    "Y": 0,
+    "W": 0.4572,
+    "H": 0.6095999999999999,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "square",
+    "DistanceM": 8.2296,
+    "X": 1.3,
+    "Y": 0,
+    "W": 0.4572,
+    "H": 0.6095999999999999,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 12.8016,
+    "X": 0,
+    "Y": 0,
+    "W": 0.30479999999999996,
+    "H": 0.30479999999999996,
+    "Need": 1,
+    "Stop": true
+   }
+  ],
+  "ParS": 6,
+  "Rounds": 5,
+  "Basis": {
+   "Tr": "Plakalar 18×24 inç, 7 ve 9 yarda, durdurma 14 yarda. Kaynaklar uzak plaka için 9 ve 10 yarda diyor.",
+   "En": "Plates 18×24 in at 7 and 9 yards, stop at 14. Sources differ on 9 or 10 yards for the far pair."
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 0,
+  "Unknown": [
+   "ReloadAfter",
+   "MoveAfter"
+  ]
+ },
+ {
+  "Name": "short-stage",
+  "Title": {
+   "Tr": "Kısa etap, iki yer",
+   "En": "Short stage, two places"
+  },
+  "Brief": {
+   "Tr": "İki hedefe ikişer mermi, yer değiştir, iki çelik ve bir hedef daha.",
+   "En": "Two each on two targets, change place, two plates and one more target."
+  },
+  "Faces": [
+   {
+    "Kind": "action",
+    "DistanceM": 8,
+    "X": -1.2,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 2,
+    "Stop": false
+   },
+   {
+    "Kind": "action",
+    "DistanceM": 11,
+    "X": 0.4,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 2,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 11.8872,
+    "X": 1.5,
+    "Y": 0,
+    "W": 0.2032,
+    "H": 0.2032,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "plate",
+    "DistanceM": 11.8872,
+    "X": 2.1,
+    "Y": 0,
+    "W": 0.2032,
+    "H": 0.2032,
+    "Need": 1,
+    "Stop": false
+   },
+   {
+    "Kind": "action",
+    "DistanceM": 6,
+    "X": -2.2,
+    "Y": 0,
+    "W": 0.46,
+    "H": 0.76,
+    "Need": 2,
+    "Stop": false
+   }
+  ],
+  "ParS": 14,
+  "Rounds": 8,
+  "Basis": {
+   "Tr": "Bizim kurduğumuz IPSC tarzı bir etap.",
+   "En": "An IPSC-style stage of our own."
+  },
+  "ReloadAfter": 0,
+  "MoveAfter": 4,
+  "Unknown": [
+   "ReloadAfter"
+  ]
+ }
+]

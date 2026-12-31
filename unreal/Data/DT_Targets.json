@@ -1,0 +1,627 @@
+[
+ {
+  "Name": "mishen4",
+  "Title": {
+   "Tr": "Мішень №4 V (kulüp hedefi)",
+   "En": "Мішень №4 V (club target)"
+  },
+  "WidthM": 0.42,
+  "HeightM": 0.594,
+  "GridM": 0.01,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.1
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.2
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.30000000000000004
+   },
+   {
+    "Value": 7,
+    "DiameterM": 0.4
+   },
+   {
+    "Value": 6,
+    "DiameterM": 0.5
+   }
+  ],
+  "FaceDistanceM": 100,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "bull",
+  "Title": {
+   "Tr": "Yuvarlak hedef, 50 cm",
+   "En": "Round bullseye, 50 cm"
+  },
+  "WidthM": 0.5,
+  "HeightM": 0.5,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.1
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.2
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.30000000000000004
+   },
+   {
+    "Value": 7,
+    "DiameterM": 0.4
+   },
+   {
+    "Value": 6,
+    "DiameterM": 0.5
+   }
+  ],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "ipscSteel",
+  "Title": {
+   "Tr": "Çelik siluet, 30 × 50 cm",
+   "En": "Steel silhouette, 30 × 50 cm"
+  },
+  "WidthM": 0.3,
+  "HeightM": 0.6,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "grid",
+  "Title": {
+   "Tr": "1 in kareli sıfır kâğıdı",
+   "En": "1 in grid zeroing paper"
+  },
+  "WidthM": 0.2159,
+  "HeightM": 0.2794,
+  "GridM": 0.0254,
+  "Kind": "paper",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "zero",
+  "Title": {
+   "Tr": "100 m sıfır hedefi, 26 cm",
+   "En": "100 m zero target, 26 cm"
+  },
+  "WidthM": 0.26,
+  "HeightM": 0.26,
+  "GridM": 0.01,
+  "Kind": "paper",
+  "Rings": [],
+  "FaceDistanceM": 100,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "issf50",
+  "Title": {
+   "Tr": "ISSF 50 m tüfek hedefi",
+   "En": "ISSF 50 m rifle target"
+  },
+  "WidthM": 0.25,
+  "HeightM": 0.25,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.0104
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.0264
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.0424
+   },
+   {
+    "Value": 7,
+    "DiameterM": 0.0584
+   },
+   {
+    "Value": 6,
+    "DiameterM": 0.07440000000000001
+   },
+   {
+    "Value": 5,
+    "DiameterM": 0.09040000000000001
+   },
+   {
+    "Value": 4,
+    "DiameterM": 0.10640000000000001
+   },
+   {
+    "Value": 3,
+    "DiameterM": 0.12240000000000001
+   },
+   {
+    "Value": 2,
+    "DiameterM": 0.1384
+   },
+   {
+    "Value": 1,
+    "DiameterM": 0.1544
+   }
+  ],
+  "FaceDistanceM": 50,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "nra",
+  "Title": {
+   "Tr": "NRA tipi nişan kâğıdı",
+   "En": "NRA-style bull target"
+  },
+  "WidthM": 0.3556,
+  "HeightM": 0.3556,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "nraSr1",
+  "Title": {
+   "Tr": "NRA SR-1, 100 yd",
+   "En": "NRA SR-1, 100 yd"
+  },
+  "WidthM": 0.5334,
+  "HeightM": 0.5334,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.08509
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.16129
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.23748999999999998
+   },
+   {
+    "Value": 7,
+    "DiameterM": 0.31368999999999997
+   },
+   {
+    "Value": 6,
+    "DiameterM": 0.38988999999999996
+   },
+   {
+    "Value": 5,
+    "DiameterM": 0.46609
+   }
+  ],
+  "FaceDistanceM": 91.44,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "ipsc",
+  "Title": {
+   "Tr": "IPSC karton, 45 × 57 cm",
+   "En": "IPSC cardboard, 45 × 57 cm"
+  },
+  "WidthM": 0.45,
+  "HeightM": 0.57,
+  "GridM": 0,
+  "Kind": "silhouette",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "steel",
+  "Title": {
+   "Tr": "Çelik gong, 32 cm",
+   "En": "Steel gong, 32 cm"
+  },
+  "WidthM": 0.32,
+  "HeightM": 0.32,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "gong60",
+  "Title": {
+   "Tr": "Çelik gong, 60 cm",
+   "En": "Steel gong, 60 cm"
+  },
+  "WidthM": 0.6,
+  "HeightM": 0.6,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "plate100",
+  "Title": {
+   "Tr": "Çelik levha, 1 × 1 m",
+   "En": "Steel plate, 1 × 1 m"
+  },
+  "WidthM": 1,
+  "HeightM": 1,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "plate200",
+  "Title": {
+   "Tr": "Çelik levha, 2 × 2 m",
+   "En": "Steel plate, 2 × 2 m"
+  },
+  "WidthM": 2,
+  "HeightM": 2,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": false,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc1",
+  "Title": {
+   "Tr": "Çelik daire, 2,5 cm (1 in)",
+   "En": "Steel circle, 1 in"
+  },
+  "WidthM": 0.0254,
+  "HeightM": 0.0254,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc1h",
+  "Title": {
+   "Tr": "Çelik daire, 3,8 cm (1,5 in)",
+   "En": "Steel circle, 1.5 in"
+  },
+  "WidthM": 0.038099999999999995,
+  "HeightM": 0.038099999999999995,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc2",
+  "Title": {
+   "Tr": "Çelik daire, 5,1 cm (2 in)",
+   "En": "Steel circle, 2 in"
+  },
+  "WidthM": 0.0508,
+  "HeightM": 0.0508,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc3",
+  "Title": {
+   "Tr": "Çelik daire, 7,6 cm (3 in)",
+   "En": "Steel circle, 3 in"
+  },
+  "WidthM": 0.07619999999999999,
+  "HeightM": 0.07619999999999999,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc6",
+  "Title": {
+   "Tr": "Çelik daire, 15,2 cm (6 in)",
+   "En": "Steel circle, 6 in"
+  },
+  "WidthM": 0.15239999999999998,
+  "HeightM": 0.15239999999999998,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc8",
+  "Title": {
+   "Tr": "Çelik daire, 20,3 cm (8 in)",
+   "En": "Steel circle, 8 in"
+  },
+  "WidthM": 0.2032,
+  "HeightM": 0.2032,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "disc10",
+  "Title": {
+   "Tr": "Çelik daire, 25,4 cm (10 in)",
+   "En": "Steel circle, 10 in"
+  },
+  "WidthM": 0.254,
+  "HeightM": 0.254,
+  "GridM": 0,
+  "Kind": "steel",
+  "Rings": [],
+  "FaceDistanceM": 0,
+  "Round": true,
+  "XRingM": 0,
+  "BlackM": 0,
+  "Unknown": [
+   "GridM",
+   "FaceDistanceM",
+   "XRingM",
+   "BlackM"
+  ]
+ },
+ {
+  "Name": "mr1fc",
+  "Title": {
+   "Tr": "F-Class, 600 yarda (MR-1FC)",
+   "En": "F-Class, 600 yards (MR-1FC)"
+  },
+  "WidthM": 1.8288,
+  "HeightM": 1.8288,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.15239999999999998
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.30479999999999996
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.4572
+   },
+   {
+    "Value": 7,
+    "DiameterM": 0.6095999999999999
+   },
+   {
+    "Value": 6,
+    "DiameterM": 0.9144
+   },
+   {
+    "Value": 5,
+    "DiameterM": 1.2191999999999998
+   }
+  ],
+  "FaceDistanceM": 548.64,
+  "Round": false,
+  "XRingM": 0.07619999999999999,
+  "BlackM": 0.9144,
+  "Unknown": [
+   "GridM"
+  ]
+ },
+ {
+  "Name": "lrfc",
+  "Title": {
+   "Tr": "F-Class, 1000 yarda (LR-FC)",
+   "En": "F-Class, 1000 yards (LR-FC)"
+  },
+  "WidthM": 1.8288,
+  "HeightM": 1.8288,
+  "GridM": 0,
+  "Kind": "paper",
+  "Rings": [
+   {
+    "Value": 10,
+    "DiameterM": 0.254
+   },
+   {
+    "Value": 9,
+    "DiameterM": 0.508
+   },
+   {
+    "Value": 8,
+    "DiameterM": 0.762
+   },
+   {
+    "Value": 7,
+    "DiameterM": 1.1176
+   },
+   {
+    "Value": 6,
+    "DiameterM": 1.524
+   }
+  ],
+  "FaceDistanceM": 914.4,
+  "Round": false,
+  "XRingM": 0.127,
+  "BlackM": 1.1176,
+  "Unknown": [
+   "GridM"
+  ]
+ }
+]

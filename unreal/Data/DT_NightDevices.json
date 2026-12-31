@@ -1,0 +1,112 @@
+[
+ {
+  "Name": "digex-c50",
+  "Title": "Pulsar Digex C50",
+  "Kind": "digital",
+  "Sensor": [
+   1928,
+   1088
+  ],
+  "PitchUm": 0,
+  "FocalMm": 50,
+  "Mag": [
+   3.5,
+   14
+  ],
+  "DetectM": 550,
+  "Hz": 0,
+  "Unverified": [],
+  "Unknown": [
+   "PitchUm",
+   "Hz"
+  ]
+ },
+ {
+  "Name": "thermion-xp50",
+  "Title": "Pulsar Thermion 2 LRF XP50 Pro",
+  "Kind": "thermal",
+  "Sensor": [
+   640,
+   480
+  ],
+  "PitchUm": 17,
+  "FocalMm": 50,
+  "Mag": [
+   2,
+   16
+  ],
+  "DetectM": 1800,
+  "Hz": 50,
+  "Unverified": [
+   "detectM"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "thor4-640",
+  "Title": "ATN ThOR 4 640 1.5-15x",
+  "Kind": "thermal",
+  "Sensor": [
+   640,
+   480
+  ],
+  "PitchUm": 0,
+  "FocalMm": 25,
+  "Mag": [
+   1.5,
+   15
+  ],
+  "DetectM": 1050,
+  "Hz": 60,
+  "Unverified": [
+   "detectM",
+   "hz"
+  ],
+  "Unknown": [
+   "PitchUm"
+  ]
+ },
+ {
+  "Name": "tube-th50",
+  "Title": "InfiRay Tube TH50 V2",
+  "Kind": "thermal",
+  "Sensor": [
+   640,
+   512
+  ],
+  "PitchUm": 12,
+  "FocalMm": 50,
+  "Mag": [
+   3.5,
+   14
+  ],
+  "DetectM": 2600,
+  "Hz": 0,
+  "Unverified": [
+   "detectM",
+   "pitchUm"
+  ],
+  "Unknown": [
+   "Hz"
+  ]
+ },
+ {
+  "Name": "stellar-sq50",
+  "Title": "Hikmicro Stellar SQ50 2.0",
+  "Kind": "thermal",
+  "Sensor": [
+   640,
+   512
+  ],
+  "PitchUm": 12,
+  "FocalMm": 50,
+  "Mag": [
+   3.3,
+   26.4
+  ],
+  "DetectM": 2600,
+  "Hz": 50,
+  "Unverified": [],
+  "Unknown": []
+ }
+]

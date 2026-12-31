@@ -1,0 +1,1594 @@
+[
+ {
+  "Name": "lmt-mars-l",
+  "Url": "https://lmtdefense.com/product/mars-l-5-56-piston/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bcm-recce16",
+  "Url": "https://www.bravocompanymfg.com/bcm-recce16-mcmr.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight 6.1 lb is from a retailer page, not from BCM.",
+  "Unknown": []
+ },
+ {
+  "Name": "sw-mp15-sport3",
+  "Url": "https://assets.contentstack.io/v3/assets/bltb61dcb3c40854cd9/bltbc39c83c4f7b124f/65ddf8de37599961bf70adad/13807_mp15_Sport3_specsheet.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hk-mr556-a4",
+  "Url": "https://shootingillustrated.com/content/first-look-heckler-koch-mr-a4-rifles",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "The HK page does not open for this build. Figures come from the press announcement.",
+  "Unknown": []
+ },
+ {
+  "Name": "iwi-x95",
+  "Url": "https://iwi.us/firearms/tavor-x95/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "steyr-aug-a3",
+  "Url": "https://www.gunbuyer.com/steyr-556-aug-a3-m1-grn-nato-w-steaugm1grnnatoext-d.html",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "No Steyr page opened. All figures come from retailers.",
+  "Unknown": []
+ },
+ {
+  "Name": "dd5-v4",
+  "Url": "https://danieldefense.com/dd5-v4-762x51mm.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Retailers disagree on the twist: 1:11 and 1:10.",
+  "Unknown": []
+ },
+ {
+  "Name": "lmt-mws",
+  "Url": "https://lmtdefense.com/product/mars-h-7-62-piston-mlkmws16ps-mars/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-716i",
+  "Url": "https://www.sigsauer.com/sig716-tread.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "8.5 lb includes the magazine.",
+  "Unknown": []
+ },
+ {
+  "Name": "kac-sr25",
+  "Url": "https://www.knightarmco.com/wp-content/uploads/2021/05/KAC-2020-Catalog.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "2020 catalogue.",
+  "Unknown": []
+ },
+ {
+  "Name": "tikka-t3x-hunter",
+  "Url": "https://www.sako.global/rifle/t3x-hunter",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sako-s20",
+  "Url": "https://www.sako.global/rifle/sako-s20-precision",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Sako also lists 3.9 kg for one version.",
+  "Unknown": []
+ },
+ {
+  "Name": "sako-90-hunter",
+  "Url": "https://www.sako.global/rifle/sako-90-hunter",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The 90 replaced the 85 on the Sako site. Sako lists 3.2 to 3.3 kg.",
+  "Unknown": []
+ },
+ {
+  "Name": "win-m70-fw",
+  "Url": "https://www.winchesterguns.com/products/rifles/model-70/model-70-featherweight.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "browning-xbolt2",
+  "Url": "https://www.browning.com/products/firearms/rifles/x-bolt-2/xbolt-2-hunter.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mauser-m18",
+  "Url": "https://www.mauser.com/en/MAUSER-18-Standard/80112498",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Twist 1:11 is from a retailer and other pages disagree.",
+  "Unknown": []
+ },
+ {
+  "Name": "blaser-r8",
+  "Url": "https://www.blaser.de/media/f7/2f/61/1773092177/BLA_Kaliberuebersicht_Caliber_Overview_2026_DE_EN_R8-69af3d678d9c8.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Barrel and twist from the Blaser calibre table. Weight from a retailer.",
+  "Unknown": []
+ },
+ {
+  "Name": "cz-600-range",
+  "Url": "https://sportsmanguncentre.co.uk/blog/post/cz-600-range-review",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "Figures come from a review, not from CZ.",
+  "Unknown": []
+ },
+ {
+  "Name": "tikka-tac-a1",
+  "Url": "https://www.sako.global/rifle/t3x-tact-a1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-premier-elite",
+  "Url": "https://www.bergara.online/en/wp-content/uploads/sites/5/2026/05/2026-Bergara-Catalog_V12.1_.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sako-trg22",
+  "Url": "https://www.sako.global/rifle/sako-trg-2242-a1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sako-trg42",
+  "Url": "https://www.sako.global/rifle/sako-trg-2242-a1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ai-atx",
+  "Url": "https://www.accuracyinternational.com/at-xmil",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight with brake and empty magazine.",
+  "Unknown": []
+ },
+ {
+  "Name": "ai-axmc",
+  "Url": "https://cdn.shopify.com/s/files/1/0358/7913/files/AXMC_UK_ROW_Datasheet.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "dt-srs-a2",
+  "Url": "https://EuroOptic.com/Desert-Tech-SRS-A2-Rifle-Kit.aspx",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "Dealer page with the Desert Tech table.",
+  "Unknown": []
+ },
+ {
+  "Name": "dt-hti",
+  "Url": "https://www.dark-storm.com/rifles/rifles/desert-tech-rifles/desert-tech-hti-.50-bmg-rifle-black/",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "Dealers list 19.9 to 20.05 lb.",
+  "Unknown": []
+ },
+ {
+  "Name": "mpa-pmr",
+  "Url": "https://masterpiecearms.com/shop/mpa-ba-pmr-pro-rifle-ii/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The twist was not found on any page. 1:8 is the usual twist for the calibre, not an MPA figure.",
+  "Unknown": []
+ },
+ {
+  "Name": "christensen-mpr",
+  "Url": "https://christensenarms.com/lessons/mpr-intro",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight from retailers.",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-tac",
+  "Url": "https://savagearms.com/firearms/sku/57939",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Listed as out of production.",
+  "Unknown": []
+ },
+ {
+  "Name": "rem-700-varmint",
+  "Url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps-varmint",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Remington pages disagree: twist 1:12 or 1:10, weight 7.6 to 8.5 lb.",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mrad",
+  "Url": "https://barrett.net/products/firearms/mrad-standard/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m82a1",
+  "Url": "https://barrett.net/products/firearms/model-82a1/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m99",
+  "Url": "https://barrett.net/products/firearms/model-99/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mcmillan-tac50",
+  "Url": "https://mcmillanfirearms.com/product/uncategorized/tac-50c/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mcmillan-tac338",
+  "Url": "https://mcmillanfirearms.com/product/uncategorized/tac-338/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "cz-457-mtr",
+  "Url": "https://www.gun-tests.com/rifles/cz-usa-cz-457-varmint-mtr-02345-22-lr/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "Barrel length measured by Gun Tests, not a CZ figure.",
+  "Unknown": []
+ },
+ {
+  "Name": "tikka-t1x",
+  "Url": "https://www.sako.global/rifle/t1x-mtr",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14r",
+  "Url": "https://www.bergara.online/en/wp-content/uploads/sites/5/2026/05/2026-Bergara-Catalog_V12.1_.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "zbroyar-z10",
+  "Url": "https://en.wikipedia.org/wiki/Zbroyar_Z-10",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "The Zbroyar site does not open for this build. Barrel, length and weight are from an encyclopedia page. Twist was not found; 1:10 is the usual twist for the calibre, not a Zbroyar figure.",
+  "Unknown": []
+ },
+ {
+  "Name": "saint-223",
+  "Url": "https://www.springfield-armory.com/saint-series/saint-ar-15-rifles/saint-556-m-lok-ar-15-rifle/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ddm4-v7",
+  "Url": "https://danieldefense.com/ddm4-v7.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-american-308",
+  "Url": "https://ruger.com/products/ruger-american-rifle-gen-ii-standard/specSheets/46902.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "tikka-t3x-308",
+  "Url": "https://www.sako.global/rifle/t3x-lite",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14-hmr",
+  "Url": "https://www.bergara.online/us/rifles/b14/hmr-rifle/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "remington-700-sps",
+  "Url": "https://www.remarms.com/rifles/bolt-action/model-700/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "aero-m4e1",
+  "Url": "https://ammosight.com/rifles/5-56x45mm-nato/aero-precision-m4e1-5-56-nato",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "colt-le6920",
+  "Url": "https://www.sportsmansoutdoorsuperstore.com/products2.cfm/ID/13880",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-m400-tread",
+  "Url": "https://www.sigsauer.com/m400-tread.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-ar556",
+  "Url": "https://ruger.com/products/ar556/specSheets/8500.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ddm4-v7-pro",
+  "Url": "https://danieldefense.com/ddm4-v7-pro.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "saint-victor-308",
+  "Url": "https://www.springfield-armory.com/ar-series/saint-victor-ar-15-rifles/saint-victor-308-ar-10-rifle-v2/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "aero-m5",
+  "Url": "https://aeroprecisionusa.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-sfar",
+  "Url": "https://ruger.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-hunter",
+  "Url": "https://savagearms.com/firearms/sku/57039",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14-hunter",
+  "Url": "https://www.bergara.online/us/rifles/b14/hunter-rifle/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-precision-65",
+  "Url": "https://ruger.com/products/precisionRifle/specSheets/18095.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-elite-300",
+  "Url": "https://savagearms.com/firearms/sku/57705",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ai-axsr-338",
+  "Url": "https://www.accuracyinternational.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m107a1",
+  "Url": "https://www.silencershop.com/barrett-m107a1.html",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-1022",
+  "Url": "https://ruger.com/products/1022Carbine/specSheets/1103.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-crossfire2-3-9",
+  "Url": "https://vortexoptics.com/vortex-crossfire-ii-3-9x40-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-dbt-4-16",
+  "Url": "https://vortexoptics.com/vortex-diamondback-tactical-4-16x44-ffp-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-dbt-4-16-mrad",
+  "Url": "https://vortexoptics.com/vortex-diamondback-tactical-4-16x44-ffp-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-se-1-8",
+  "Url": "https://vortexoptics.com/vortex-strike-eagle-1-8x24-ar-bdc2-moa-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-se-1-8-ffp",
+  "Url": "https://vortexoptics.com/strike-eagle-1-8x24-ffp-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-pst2-5-25-ffp",
+  "Url": "https://vortexoptics.com/viper-pst-gen-2-5-25x50-ffp.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-pst2-5-25-ffp-mrad",
+  "Url": "https://vortexoptics.com/viper-pst-gen-2-5-25x50-ffp.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-pst2-5-25-sfp",
+  "Url": "https://vortexoptics.com/viper-pst-gen-ii-5-25x50-ebr-4-moa.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-venom-5-25",
+  "Url": "https://vortexoptics.com/venom-5-25x56-ffp-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor3-6-36",
+  "Url": "https://vortexoptics.com/razor-hd-gen-iii-6-36x56.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor3-6-36-moa",
+  "Url": "https://vortexoptics.com/razor-hd-gen-iii-6-36x56.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor2-1-6",
+  "Url": "https://vortexoptics.com/vortex-razor-hd-gen-ii-1-6x24-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor3-1-10",
+  "Url": "https://vortexoptics.com/vortex-razor-hd-gen-iii-1-10x24-riflescope.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Vortex sells the 1-10x as Gen III; there is no Gen II 1-10x.",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-shv-4-14",
+  "Url": "https://www.nightforceoptics.com/riflescopes/shv/shv-4-14x56",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-nx8-1-8",
+  "Url": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-1-8x24-f1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-nx8-4-32",
+  "Url": "https://www.nightforceoptics.com/riflescopes/nx8/nx8-4-32x50-f1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-nxs-5-22",
+  "Url": "https://www.nightforceoptics.com/riflescopes/nxs/nxs-55-22x56",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The MOAR marks are true at 22x, from the Nightforce reticle sheet.",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-atacr-7-35",
+  "Url": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-7-35x56-f1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "nf-atacr-1-8",
+  "Url": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-1-8x24-f1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-whiskey5-3-15",
+  "Url": "https://www.sigsauer.com/whiskey5-3-15x52-mm.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Travel and turn are from the 3-15x52. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-tango4-6-24",
+  "Url": "https://www.sigsauer.com/tango4-6-24x50-mm.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Pages list 52 to 60 MOA of travel. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-tango6t-1-6",
+  "Url": "https://www.sigsauer.com/tango6t-1-6x24-mm.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The 0.2 MRAD click is from retailers of the SOT61234. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-msr-1-6",
+  "Url": "https://www.primaryarms.com/sig-sauer-tango6-msr-1-6x24mm-rifle-scope-illuminated-bdc6-reticle",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-msr-1-10",
+  "Url": "https://www.sportoptics.com/sig-sauer-tango-msr-1-10-28-bdc-rifle-scope-sotm11000.html",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "vector-forester-1-5",
+  "Url": "https://www.vectoroptics.com/rifle-scopes/Forester-1-5x24SFP-GenII-Riflescope-SCOC-03II.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "vector-orion-3-18",
+  "Url": "https://www.vectoroptics.com/rifle-scopes/Orion-Pro-MAX-3-18x50-HD-SFP-Rifle-Scope-SCOL-57.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "There is no 4-20x Orion Pro Max on the Vector site. This is the closest model. No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "vector-veyron-6-24",
+  "Url": "https://www.vectoroptics.com/rifle-scopes/Veyron-GenII-6-24x44-HD-CTR-FFP-Rifle-Scope-SCFF-74.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "Unknown": []
+ },
+ {
+  "Name": "vector-continental-5-30",
+  "Url": "https://www.vectoroptics.com/rifle-scopes/34mm-Continental-x6-5-30x56-VCT-FFP-Riflescope-SCFF-30.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vector-tauron-5-30",
+  "Url": "https://www.vectoroptics.com/rifle-scopes/Tauron-5-30x56-GenII-Rifle-Scope-SCFF-66.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The maker spells the Taurus line Tauron.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-whiskey3-2-7",
+  "Url": "https://www.sigsauer.com/whiskey3-2-7x32-mm.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "club-quarter",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-strike-eagle",
+  "Url": "https://vortexoptics.com/vortex-strike-eagle-1-6x24-ar-bdc3.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "trijicon-credo",
+  "Url": "https://www.bhphotovideo.com/c/product/1545646-REG/trijicon_cr624_c_2900015_1_6x24_credo_second_focal.html",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "primary-slx",
+  "Url": "https://www.primaryarms.com/primary-arms-slx-1-6x24mm-sfp-rifle-scope-gen-4-illuminated-acss-nova-fiber-wire-reticle",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "leupold-mark5",
+  "Url": "https://www.leupold.com/mark-5hd-5-25x56-m5c3-ffp-tmr-riflescope",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "nightforce-atacr",
+  "Url": "https://www.nightforceoptics.com/riflescopes/atacr/atacr-5-25x56-f1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "zeiss-conquest",
+  "Url": "https://www.zeiss.com/photonics-and-optics/us/hunting/products/riflescopes/conquest-v4.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "silencerco-omega36m",
+  "Url": "https://silencerco.com/shop/omega-36m/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "silencerco-hybrid46m",
+  "Url": "https://silencerco.com/shop/hybrid-46m/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "surefire-762rc2",
+  "Url": "https://surefire.com/socom762-rc2",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Pages list 19.5 and 21 oz.",
+  "Unknown": []
+ },
+ {
+  "Name": "tbac-ultra9",
+  "Url": "https://www.thefirearmblog.com/blog/2020/11/17/tbac-gen2-ultra-suppressors/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "135 dB at the muzzle and 123 dB at the ear, .30 calibre.",
+  "Unknown": []
+ },
+ {
+  "Name": "deadair-nomad30",
+  "Url": "https://deadairsilencers.com/silencers/nomad-30/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hausken-jd224",
+  "Url": "https://www.hausken-silencers.com/Resources/Public/user_upload/Downloads/Update_23/JAKT_EN.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The maker gives a 34 dB reduction.",
+  "Unknown": []
+ },
+ {
+  "Name": "ase-sl7i",
+  "Url": "https://www.aseutra.fi/tuote/s-series-sl7i/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The maker gives 30 to 33 dB. The length is what it adds to the barrel. Weight is from users.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-slx762",
+  "Url": "https://www.silencercentral.com/products/sig-sauer-slx762-qd",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "No published dB.",
+  "Unknown": []
+ },
+ {
+  "Name": "aftactical-s44",
+  "Url": "https://aftactic.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "AFTactical publishes no dB figure for the S44.",
+  "Unknown": []
+ },
+ {
+  "Name": "silencerco-omega300",
+  "Url": "https://silencerco.com/shop/omega-300/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "surefire-rc2",
+  "Url": "https://www.surefire.com/socom556-rc2/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "134.7 dB is M855 at the ear from a 16 in barrel.",
+  "Unknown": []
+ },
+ {
+  "Name": "deadair-sandman-s",
+  "Url": "https://deadairsilencers.com/silencers/sandman-s/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "huxwrx-flow556",
+  "Url": "https://huxwrx.com/flow-556-ti",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "tbac-ultra7",
+  "Url": "https://thunderbeastarms.com/products/ultra-7",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "139 dB at the muzzle, M118LR from a 20 in barrel. 137 dB for the 6.5 mm version.",
+  "Unknown": []
+ },
+ {
+  "Name": "holosun-le321",
+  "Url": "https://www.holosun.com/products/le321-rd",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Retailers list 9.5 oz, this row 8.5 oz.",
+  "Unknown": []
+ },
+ {
+  "Name": "steiner-dbal",
+  "Url": "https://www.steiner-optics.com/products/dbal-a3",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "crimson-trace",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "The maker page for the CMR-205 is gone.",
+  "Unknown": []
+ },
+ {
+  "Name": "wilcox-raid",
+  "Url": "https://wilcoxind.com/products/combat-systems/laser-aiming-devices/product_combat_raid-xe",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mount-low",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic mount, approximate height.",
+  "Unknown": []
+ },
+ {
+  "Name": "mount-ar",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic mount, approximate height.",
+  "Unknown": []
+ },
+ {
+  "Name": "mount-20moa",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic mount, approximate height.",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-mag933",
+  "Url": "https://magpul.com/magpul-bipod-m-lok.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-s-brm",
+  "Url": "https://www.harrisbipods.com/product/s-brm-bipod/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-s-brm-mlok",
+  "Url": "https://www.harrisbipods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-s-brm-pqd",
+  "Url": "https://www.harrisbipods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "atlas-bt10",
+  "Url": "https://accu-shot.com/shop/atlas-bipods/v8-atlas-bipods/bt10-v8-atlas-bipod/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "accu-tac-br4",
+  "Url": "https://accu-tac.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mdt-ckye-double",
+  "Url": "https://mdttac.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "spartan-javelin-lite",
+  "Url": "https://javelinbipod.com/products/javelin-lite",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "twovets-recon-v2",
+  "Url": "https://www.twovetstripods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "leofoto-ls284c",
+  "Url": "https://www.leofoto.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armageddon-game-changer",
+  "Url": "https://www.armageddongear.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "wiebad-mini-fortune",
+  "Url": "https://wiebadgear.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "shooting-sticks",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-pra",
+  "Url": "https://www.harrisbipods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-kmba",
+  "Url": "https://www.harrisbipods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "harris-mlba",
+  "Url": "https://www.harrisbipods.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-bubble-1in",
+  "Url": "https://vortexoptics.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "Retailers list other weights.",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-lopro-1in",
+  "Url": "https://vortexoptics.com/",
+  "Kind": "site",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sts-223-55",
+  "Url": "",
+  "Kind": "owner",
+  "Checked": "2026-12-31",
+  "Note": "Read from the owner's ammunition box.",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ae223",
+  "Url": "https://www.federalpremium.com/rifle/american-eagle/american-eagle-rifle/11-AE223.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "223-62-fmj",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic load.",
+  "Unknown": []
+ },
+ {
+  "Name": "223-77-otm",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic load.",
+  "Unknown": []
+ },
+ {
+  "Name": "match-308-175",
+  "Url": "",
+  "Kind": "none",
+  "Checked": "2026-12-31",
+  "Note": "Generic load.",
+  "Unknown": []
+ },
+ {
+  "Name": "m855-556-62",
+  "Url": "https://targetsportsusa.com/federal-american-eagle-556mm-nato-ammo-62-grain-green-tip-fmj-150-round-pack-xm855bk150-p-4334.aspx",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "3020 fps for Federal XM855. The BC was not found and is the usual G1 .304.",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm223m3-77",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM223M3.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-223-73",
+  "Url": "https://www.hornady.com/ammunition/rifle/223-rem-73-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Hornady loads the .223 ELD Match with 73 gr; there is no 77 gr version.",
+  "Unknown": []
+ },
+ {
+  "Name": "sierra-175-g1",
+  "Url": "https://sierrabullets.com/product/30-cal-7-62mm-175-gr-hpbt-matchking",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308m-168",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM308M.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308m2-175",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM308M2.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-65-140",
+  "Url": "https://www.hornady.com/ammunition/rifle/6-5-creedmoor-140-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-200",
+  "Url": "https://www.hornady.com/ammunition/rifle/300-win-mag-200-gr-eld-x-precision-hunter",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "berger-300-215",
+  "Url": "https://bergerbullets.com/product/300-winchester-magnum-215gr-hybrid-target/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "lapua-338-250",
+  "Url": "https://www.lapua.com/product/338-lapua-mag-tactical-target-cartridge-scenar-162g-250gr-4318017/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "The product page gives 890 m/s. A catalogue line and retailers give 905 m/s.",
+  "Unknown": []
+ },
+ {
+  "Name": "berger-338-300",
+  "Url": "https://bergerbullets.com/product/338-lapua-magnum-300gr-lapua-scenar/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-50-750",
+  "Url": "https://www.hornady.com/ammunition/rifle/50-bmg-750-gr-a-tip-match",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-50-750-amax",
+  "Url": "https://www.brownells.com/ammunition/rifle-ammunition/50-bmg-750gr-a-max-10box/",
+  "Kind": "retailer",
+  "Checked": "2026-12-31",
+  "Note": "Hornady now sells the A-Tip in its place.",
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-sv",
+  "Url": "https://www.cci-ammunition.com/rimfire/cci/standard-velocity/6-35.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "glock-17",
+  "Url": "https://us.glock.com/en/Pistols/G17-Gen5-FS-US",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "glock-19",
+  "Url": "https://eu.glock.com/en/products/pistols/g19-gen5",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "glock-34",
+  "Url": "https://us.glock.com/en/pistols/g34-gen5-mos-fs",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Sight radius from Glock's EU page of the MOS version.",
+  "Unknown": []
+ },
+ {
+  "Name": "glock-45",
+  "Url": "https://us.glock.com/en/pistols/g45",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-p320-x5",
+  "Url": "https://shootingillustrated.com/content/new-for-2019-sig-sauer-p320-x-five-legion",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-p320-xten",
+  "Url": "https://www.handgunhero.com/compare/sig-sauer-p320-xten",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-p226",
+  "Url": "https://www.sigsauer.com/p226x-legion.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight is for the 10-round model.",
+  "Unknown": []
+ },
+ {
+  "Name": "sig-p365",
+  "Url": "https://www.outdoorlife.com/guns/sig-sauer-p365-review/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "cz-75-sp01",
+  "Url": "https://gunsamerica.com/cz-75-sp-01",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "cz-shadow-2",
+  "Url": "https://www.handgunsmag.com/editorial/review-cz-usa-shadow-2/330551",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "cz-p10c",
+  "Url": "https://www.guns.com/news/reviews/why-is-the-cz-p-10-c-a-great-carry-gun",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "hk-vp9",
+  "Url": "https://www.manualsdir.com/manuals/678583/hecklerkoch-vp9.html?page=5",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Sight radius and pull from the user manual, weight from an encyclopedia.",
+  "Unknown": []
+ },
+ {
+  "Name": "hk-usp9",
+  "Url": "https://www.scribd.com/document/525542566/225938738-HK-Sport-Catalog-1",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "HK catalogue table. Pull is single action; double action is 50 N.",
+  "Unknown": []
+ },
+ {
+  "Name": "beretta-92fs",
+  "Url": "https://issuu.com/berettausa/docs/beretta_2015_product_guide/7",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sw-mp9-m2",
+  "Url": "https://assets.contentstack.io/v3/assets/bltb61dcb3c40854cd9/blt6888ffeb2c01107b/63b1e30a770fe14a534753c2/11521.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight from a dealer listing.",
+  "Unknown": []
+ },
+ {
+  "Name": "walther-pdp",
+  "Url": "https://waltherarms.com/?p=32581",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight from a comparison site.",
+  "Unknown": []
+ },
+ {
+  "Name": "walther-q5-sf",
+  "Url": "https://www.handgunhero.com/compare/walther-pdp-full-size-4-5-vs-walther-q5-match-sf",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "springfield-1911",
+  "Url": "https://www.springfield-armory.com/1911-series-handguns/1911-mil-spec-handguns/1911-mil-spec-45-acp-handgun-stainless",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Weight and capacity from dealer listings.",
+  "Unknown": []
+ },
+ {
+  "Name": "colt-competition",
+  "Url": "https://www.shootingsportsretailer.com/stories/review-colt-competition-government-model-series-70-trigger",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "canik-tp9sf",
+  "Url": "https://www.canik.com/global/products/tp9sf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "canik-mete-sft",
+  "Url": "https://www.canik.com/global/products/mete-sft",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Trigger pull measured by Athlon Outdoors.",
+  "Unknown": []
+ },
+ {
+  "Name": "sarsilmaz-sar9",
+  "Url": "https://www.sarsilmaz.com/en/campaigns/sar9-black/9",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "fort-17",
+  "Url": "https://modernfirearms.net/en/handguns/handguns-en/ukraine-semi-automatic-pistols/fort-17-eng/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "fort-14",
+  "Url": "https://modernfirearms.net/en/handguns/handguns-en/ukraine-semi-automatic-pistols/fort-14-eng/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-mark4",
+  "Url": "https://www.primaryarms.com/ruger-mark-iv-target-22-lr-single-action-semi-auto-pistol-5-5-bull-barrel-blue",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No official page was reached for the fields marked unverified.",
+  "Unknown": []
+ },
+ {
+  "Name": "ae9-115",
+  "Url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=1000",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ae9-124",
+  "Url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=95",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "One of Federal's American Eagle 9 mm pages; velocity also on dealer pages.",
+  "Unknown": []
+ },
+ {
+  "Name": "ae9-147",
+  "Url": "https://www.ammunitiontogo.com/50rds-9mm-federal-american-eagle-147gr-fmj-ammo",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "BC from a dealer's table.",
+  "Unknown": []
+ },
+ {
+  "Name": "ae45-230",
+  "Url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=88",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ae40-180",
+  "Url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=84",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ae10-180",
+  "Url": "https://le.vistaoutdoor.com/ammunition/federal/handgun/details.aspx?id=67",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sb-mak-95",
+  "Url": "https://www.sellierbellot.us/products/pistol-and-revolver-ammunition/pistol-and-revolver-cartridges/pdf/277/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-40",
+  "Url": "https://www.cci-ammunition.com/rimfire/cci/standard-velocity/6-35.html",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Rifle-barrel velocity; a pistol barrel is slower.",
+  "Unknown": []
+ },
+ {
+  "Name": "rmr",
+  "Url": "https://cdn.shopify.com/s/files/1/0904/0556/8801/files/trijicon-rmr-specification-sheet.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "sro",
+  "Url": "https://www.opticsplanet.com/howto/best-trijicon-red-dot-sights-for-pistols.html",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "507c",
+  "Url": "https://www.pewpewtactical.com/best-pistol-red-dot-sight",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "509t",
+  "Url": "https://holosun.com/index/product/detail/id/117",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "acro",
+  "Url": "https://gunmagwarehouse.com/blog/aimpoint-acro-vs-holosun-509t/",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "digex-c50",
+  "Url": "https://pulsarvision.com/products/night-vision-riflescopes/digex/",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "550 m with the 850 nm illuminator, 500 m with 940 nm.",
+  "Unknown": []
+ },
+ {
+  "Name": "thermion-xp50",
+  "Url": "https://pulsar-nv.com/glo/support/manuals/2966/thermion-2-lrf-pro-specifications/s1486",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Detection range from dealer listings.",
+  "Unknown": []
+ },
+ {
+  "Name": "thor4-640",
+  "Url": "https://www.adorama.com/atnst4642a.html",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "Sources disagree on the detection range.",
+  "Unknown": []
+ },
+ {
+  "Name": "tube-th50",
+  "Url": "https://www.tacticalscope.co.uk/infiray-tube-th50-v2-3-5-14x-640x512-12um-25mk-thermal-weapon-rifle-scope.html",
+  "Kind": "press",
+  "Checked": "2026-12-31",
+  "Note": "No maker page was reached.",
+  "Unknown": []
+ },
+ {
+  "Name": "stellar-sq50",
+  "Url": "https://webassets.hikmicrotech.com/global/asset/0f2de149b5ad468680d94be012762d88.pdf",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "protac-hlx",
+  "Url": "https://www.streamlight.com/products/detail/protac-rail-mount-hl-x",
+  "Kind": "maker",
+  "Checked": "2026-12-31",
+  "Note": "Older dealer pages say 27,600 candela and 332 m.",
+  "Unknown": []
+ }
+]

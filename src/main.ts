@@ -53,6 +53,8 @@ import {
 import { cleanSheet } from "./cleanDesk";
 import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
+import { BUILDS, type Species } from "./hunt/anatomy";
+import { startHunt } from "./hunt/view";
 import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
@@ -67,13 +69,13 @@ import {
   type ShooterState,
 } from "./game/shooter";
 import { loadState, saveState } from "./game/storage";
-import { holdMoa, windValue, type WindState } from "./game/wind";
+import { holdMoa, windComponents, windValue, type WindState } from "./game/wind";
 import { coachLine } from "./i18n/coach";
 import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard, dopeCardPdf } from "./dope/card";
 import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, RANGE_MAPS, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, playClick, playSignal, playDryFire, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playShot, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -2213,6 +2215,40 @@ function markerRows(): HTMLElement[] {
   ];
 }
 
+/** The valley, the rifle and the load as they are, with one animal somewhere ahead. */
+function beginHunt(species: Species): void {
+  const target = openTarget();
+  if (!world || !target) return;
+  sheet = null;
+  render();
+  const stand = standById(target.stand);
+  const heading = headingOf(target) * (Math.PI / 180);
+  const { crossMps, headMps } = windComponents(wind);
+  startHunt(world, {
+    lang: lang(),
+    species,
+    start: { x: stand.x, z: stand.z },
+    wind: { x: Math.cos(heading) * crossMps - Math.sin(heading) * headMps, z: Math.sin(heading) * crossMps + Math.cos(heading) * headMps },
+    mag: { min: rifle.profile.magMin, max: rifle.profile.magMax },
+    night: hourNow() === "night",
+    rounds: 5,
+    impact: (rangeM, cross, head) => {
+      const at = impactFromZero({ ...solverShot(), windMps: { x: -head, y: 0, z: cross } }, rangeM);
+      return { upM: at.yM, rightM: at.zM, timeS: at.timeS };
+    },
+    shot: (rangeM, timeS, hit) =>
+      hit
+        ? playThud(rangeM)
+        : playShot({
+            suppressed: Boolean(rifle.profile.suppressorPoiMoa), blastDb: rifle.profile.blastDb, caliber: rifle.profile.caliber, manualAction: rifle.profile.manualAction,
+            distanceM: rangeM, timeOfFlightS: timeS, speedOfSoundMps: speedOfSound(currentAir()), muzzleVelocityMps: rifle.profile.muzzleVelocityMps, impact: "none",
+          }),
+    empty: () => playMagInsert(),
+    again: () => beginHunt(species),
+    done: () => render(),
+  });
+}
+
 function mapSheet(): HTMLElement[] {
   const target = openTarget();
   if (!target) return [];
@@ -2234,7 +2270,9 @@ function mapSheet(): HTMLElement[] {
     render();
     if (world) bindScout(world, lang(), () => render());
   });
-  return [map, note, stands, scout];
+  const hunts = el("div", "row");
+  for (const id of ["roe", "stag", "boar"] as const) hunts.append(btn(`${word("Av", "Hunt")}: ${BUILDS[id].name[lang()]}`, () => beginHunt(id), "quiet"));
+  return [map, note, stands, scout, hunts];
 }
 
 function airSheet(): HTMLElement[] {

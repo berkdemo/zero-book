@@ -1,0 +1,1277 @@
+[
+ {
+  "Name": "sig-whiskey3-2-7",
+  "Title": "Whiskey3 2-7x32",
+  "Brand": "SIG Sauer",
+  "MagMin": 2,
+  "MagMax": 7,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [
+   0.5,
+   0.25
+  ],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "Quadplex",
+   "BDC-1 Quadplex",
+   "Hellfire Quadplex"
+  ],
+  "TravelMoa": 90,
+  "MoaPerRev": 12,
+  "Capped": true,
+  "ZeroStop": false,
+  "TrackingError": 0.03,
+  "Verified": true,
+  "Source": "Click value is 1/2 MOA. SIG SKU titles SOW32201 and SOW32202 say 0.5 MOA Adj. Optics-Trade lists 14 mm per 100 m, which is 1/2 MOA, and 12 MOA per rotation, which is 24 clicks at 1/2 MOA. Turrets are capped, multi-turn, with no zero stop. Travel 90 MOA. 2-7x, 32 mm, 1 in tube, second focal plane. Parallax fixed at 100 yd, no side focus. Eye relief about 3.6 in. FOV 47.1 ft at 2x and 13.8 ft at 7x per 100 yd. The 0.25 MOA choice is only a spare setting if a different turret is later confirmed.",
+  "TubeMm": 25.4,
+  "WeightOz": 14.8,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "club-quarter",
+  "Title": "1-6x24, 1/4 MOA",
+  "Brand": "Club",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 50,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 0,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.02,
+  "Verified": false,
+  "Source": "Spare club optic. Not the owner default. Not a factory model.",
+  "TubeMm": 30,
+  "WeightOz": 0,
+  "Unverified": [
+   "clickValue",
+   "magMin",
+   "magMax",
+   "parallaxYd",
+   "tubeMm",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "TravelMoa",
+   "MoaPerRev",
+   "WeightOz",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-strike-eagle",
+  "Title": "Strike Eagle 1-6x24",
+  "Brand": "Vortex",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 140,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.04,
+  "Verified": true,
+  "Source": "vortexoptics.com Strike Eagle 1-6x24: 1-6x, SFP, 1/2 MOA clicks, parallax fixed at 100 yd. Tracking error 4% is approximate, not a Vortex published figure.",
+  "TubeMm": 30,
+  "WeightOz": 18.5,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 499.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "trijicon-credo",
+  "Title": "Credo 1-6x24 SFP",
+  "Brand": "Trijicon",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.02,
+  "Verified": false,
+  "Source": "trijicon.com CR624-C-2900015: 1-6x24, SFP, 1/4 MOA per click. Parallax is not adjustable; 100 yd is approximate. Tracking error approximate.",
+  "TubeMm": 30,
+  "WeightOz": 18.9,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "primary-slx",
+  "Title": "SLx 1-6x24 SFP Gen IV",
+  "Brand": "Primary Arms",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 0,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.05,
+  "Verified": false,
+  "Source": "primaryarms.com SLx 1-6x24 Gen IV manual: 1-6x, SFP, 0.1 MIL clicks. Fixed parallax distance approximate. Tracking error approximate.",
+  "TubeMm": 30,
+  "WeightOz": 17.9,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "TravelMoa",
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "leupold-mark5",
+  "Title": "Mark 5HD 5-25x56",
+  "Brand": "Leupold",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 50,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 120,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.01,
+  "Verified": true,
+  "Source": "leupold.com Mark 5HD 5-25x56: 5-25x, FFP, 1/4 MOA clicks, minimum parallax 50 yd. Tracking error approximate.",
+  "TubeMm": 35,
+  "WeightOz": 30,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "nightforce-atacr",
+  "Title": "ATACR 5-25x56 F1",
+  "Brand": "Nightforce",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 45,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MIL-XT",
+   "MIL-C"
+  ],
+  "TravelMoa": 35,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.005,
+  "Verified": true,
+  "Source": "nightforceoptics.com ATACR 5-25x56 F1: 5-25x, first focal plane, 0.1 MRAD clicks, parallax 45 yd to infinity. Tracking error approximate.",
+  "TubeMm": 34,
+  "WeightOz": 37.6,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "zeiss-conquest",
+  "Title": "Conquest V4 4-16x44",
+  "Brand": "Zeiss",
+  "MagMin": 4,
+  "MagMax": 16,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 0,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0.015,
+  "Verified": true,
+  "Source": "zeiss.com Conquest V4 4-16x44: 4-16x, second focal plane, 1/4 MOA clicks, parallax 9.1 m to infinity. Tracking error approximate.",
+  "TubeMm": 30,
+  "WeightOz": 0,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "TravelMoa",
+   "MoaPerRev",
+   "WeightOz",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-crossfire2-3-9",
+  "Title": "Crossfire II 3-9x40",
+  "Brand": "Vortex",
+  "MagMin": 3,
+  "MagMax": 9,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "V-Plex MOA",
+   "Dead-Hold BDC MOA"
+  ],
+  "TravelMoa": 60,
+  "MoaPerRev": 15,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 3-9x, SFP, 0.25 MOA per click.",
+  "TubeMm": 25.4,
+  "WeightOz": 14.8,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 189.99,
+  "WindageMoa": 60,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-dbt-4-16",
+  "Title": "Diamondback Tactical 4-16x44 FFP",
+  "Brand": "Vortex",
+  "MagMin": 4,
+  "MagMax": 16,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 20,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-2C MOA"
+  ],
+  "TravelMoa": 85,
+  "MoaPerRev": 15,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 4-16x, FFP, 0.25 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 23.1,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 579.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-dbt-4-16-mrad",
+  "Title": "Diamondback Tactical 4-16x44 FFP MRAD",
+  "Brand": "Vortex",
+  "MagMin": 4,
+  "MagMax": 16,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 20,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-2C MRAD"
+  ],
+  "TravelMoa": 25,
+  "MoaPerRev": 6,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 4-16x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 30,
+  "WeightOz": 23.1,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 579.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-se-1-8",
+  "Title": "Strike Eagle 1-8x24 SFP",
+  "Brand": "Vortex",
+  "MagMin": 1,
+  "MagMax": 8,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "AR-BDC2 MOA"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 44,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 1-8x, SFP, 0.5 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 16.5,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 499.99,
+  "WindageMoa": 100,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-se-1-8-ffp",
+  "Title": "Strike Eagle 1-8x24 FFP",
+  "Brand": "Vortex",
+  "MagMin": 1,
+  "MagMax": 8,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 125,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "EBR-8 MOA"
+  ],
+  "TravelMoa": 145,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 1-8x, FFP, 0.25 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 23.9,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 699.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-pst2-5-25-ffp",
+  "Title": "Viper PST Gen II 5-25x50 FFP",
+  "Brand": "Vortex",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 25,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-7C MOA"
+  ],
+  "TravelMoa": 70,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 31.2,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 1499.99,
+  "WindageMoa": 35,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-pst2-5-25-ffp-mrad",
+  "Title": "Viper PST Gen II 5-25x50 FFP MRAD",
+  "Brand": "Vortex",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 25,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-7C MRAD"
+  ],
+  "TravelMoa": 20,
+  "MoaPerRev": 10,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 5-25x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 30,
+  "WeightOz": 31.2,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 1499.99,
+  "WindageMoa": 10,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-pst2-5-25-sfp",
+  "Title": "Viper PST Gen II 5-25x50 SFP",
+  "Brand": "Vortex",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 25,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-4 MOA"
+  ],
+  "TravelMoa": 70,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 5-25x, SFP, 0.25 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 31.2,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 1349.99,
+  "WindageMoa": 35,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-venom-5-25",
+  "Title": "Venom 5-25x56 FFP",
+  "Brand": "Vortex",
+  "MagMin": 5,
+  "MagMax": 25,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 15,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-7C MOA"
+  ],
+  "TravelMoa": 85,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
+  "TubeMm": 34,
+  "WeightOz": 35,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 699.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-razor3-6-36",
+  "Title": "Razor HD Gen III 6-36x56 FFP",
+  "Brand": "Vortex",
+  "MagMin": 6,
+  "MagMax": 36,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-7D MRAD"
+  ],
+  "TravelMoa": 36.1,
+  "MoaPerRev": 10,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 6-36x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 34,
+  "WeightOz": 45.1,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 4799.99,
+  "WindageMoa": 15.5,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor3-6-36-moa",
+  "Title": "Razor HD Gen III 6-36x56 FFP MOA",
+  "Brand": "Vortex",
+  "MagMin": 6,
+  "MagMax": 36,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "EBR-7D MOA"
+  ],
+  "TravelMoa": 120,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 6-36x, FFP, 0.25 MOA per click.",
+  "TubeMm": 34,
+  "WeightOz": 45.1,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 4799.99,
+  "WindageMoa": 52.5,
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor2-1-6",
+  "Title": "Razor HD Gen II 1-6x24 SFP",
+  "Brand": "Vortex",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "VMR-2 MOA"
+  ],
+  "TravelMoa": 150,
+  "MoaPerRev": 50,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "vortexoptics.com: 1-6x, SFP, 0.5 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 21.5,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 1999.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vortex-razor3-1-10",
+  "Title": "Razor HD Gen III 1-10x24 FFP",
+  "Brand": "Vortex",
+  "MagMin": 1,
+  "MagMax": 10,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 150,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "EBR-9 MRAD"
+  ],
+  "TravelMoa": 30,
+  "MoaPerRev": 10,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "Vortex sells the 1-10x as Gen III; there is no Gen II 1-10x.",
+  "TubeMm": 34,
+  "WeightOz": 21.5,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 3999.99,
+  "WindageMoa": 0,
+  "Unknown": [
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "nf-shv-4-14",
+  "Title": "SHV 4-14x56 SFP",
+  "Brand": "Nightforce",
+  "MagMin": 4,
+  "MagMax": 14,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 25,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MOAR"
+  ],
+  "TravelMoa": 90,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "nightforceoptics.com: 4-14x, SFP, 0.25 MOA per click.",
+  "TubeMm": 30,
+  "WeightOz": 26.9,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 70,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "nf-nx8-1-8",
+  "Title": "NX8 1-8x24 F1",
+  "Brand": "Nightforce",
+  "MagMin": 1,
+  "MagMax": 8,
+  "Unit": "MRAD",
+  "ClickValue": 0.2,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 137,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "FC-DMx"
+  ],
+  "TravelMoa": 29,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "nightforceoptics.com: 1-8x, FFP, 0.2 MRAD per click.",
+  "TubeMm": 30,
+  "WeightOz": 17.6,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "nf-nx8-4-32",
+  "Title": "NX8 4-32x50 F1",
+  "Brand": "Nightforce",
+  "MagMin": 4,
+  "MagMax": 32,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 11,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MIL-XT",
+   "MIL-C"
+  ],
+  "TravelMoa": 26,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "nightforceoptics.com: 4-32x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 30,
+  "WeightOz": 28.6,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 20,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "nf-nxs-5-22",
+  "Title": "NXS 5.5-22x56 SFP",
+  "Brand": "Nightforce",
+  "MagMin": 5.5,
+  "MagMax": 22,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 50,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MOAR"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "The MOAR marks are true at 22x, from the Nightforce reticle sheet.",
+  "TubeMm": 30,
+  "WeightOz": 32,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 60,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "nf-atacr-7-35",
+  "Title": "ATACR 7-35x56 F1",
+  "Brand": "Nightforce",
+  "MagMin": 7,
+  "MagMax": 35,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 11,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MIL-XT",
+   "MIL-C"
+  ],
+  "TravelMoa": 29,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "nightforceoptics.com: 7-35x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 34,
+  "WeightOz": 39.3,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 17,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "nf-atacr-1-8",
+  "Title": "ATACR 1-8x24 F1",
+  "Brand": "Nightforce",
+  "MagMin": 1,
+  "MagMax": 8,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 125,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "FC-DMx"
+  ],
+  "TravelMoa": 30,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "nightforceoptics.com: 1-8x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 34,
+  "WeightOz": 21,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 30,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sig-whiskey5-3-15",
+  "Title": "Whiskey5 3-15x44 SFP",
+  "Brand": "SIG Sauer",
+  "MagMin": 3,
+  "MagMax": 15,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 72,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "Travel and turn are from the 3-15x52. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 21.7,
+  "Unverified": [
+   "travelMoa",
+   "moaPerRev",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "sig-tango4-6-24",
+  "Title": "Tango4 6-24x50 FFP",
+  "Brand": "SIG Sauer",
+  "MagMin": 6,
+  "MagMax": 24,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 50,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 60,
+  "MoaPerRev": 25,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "Pages list 52 to 60 MOA of travel. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 26.9,
+  "Unverified": [
+   "travelMoa",
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "sig-tango6t-1-6",
+  "Title": "Tango6T 1-6x24 FFP",
+  "Brand": "SIG Sauer",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MRAD",
+  "ClickValue": 0.2,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 164,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 31,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "The 0.2 MRAD click is from retailers of the SOT61234. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 22.1,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "sig-msr-1-6",
+  "Title": "Tango-MSR 1-6x24 SFP",
+  "Brand": "SIG Sauer",
+  "MagMin": 1,
+  "MagMax": 6,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 44,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 18.5,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "sig-msr-1-10",
+  "Title": "Tango-MSR 1-10x28 SFP",
+  "Brand": "SIG Sauer",
+  "MagMin": 1,
+  "MagMax": 10,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 44,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
+  "TubeMm": 34,
+  "WeightOz": 20.4,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 100,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "vector-forester-1-5",
+  "Title": "Forester 1-5x24 SFP Gen II",
+  "Brand": "Vector Optics",
+  "MagMin": 1,
+  "MagMax": 5,
+  "Unit": "MOA",
+  "ClickValue": 0.5,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 100,
+  "ParallaxFixed": true,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 60,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 15,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vector-orion-3-18",
+  "Title": "Orion Pro Max 3-18x50 SFP",
+  "Brand": "Vector Optics",
+  "MagMin": 3,
+  "MagMax": 18,
+  "Unit": "MOA",
+  "ClickValue": 0.25,
+  "ClickChoices": [],
+  "FocalPlane": "SFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 100,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": true,
+  "Source": "There is no 4-20x Orion Pro Max on the Vector site. This is the closest model. No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 0,
+  "Unverified": [
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "WeightOz",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vector-veyron-6-24",
+  "Title": "Veyron 6-24x44 FFP Gen II",
+  "Brand": "Vector Optics",
+  "MagMin": 6,
+  "MagMax": 24,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "Scale cross"
+  ],
+  "TravelMoa": 25,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
+  "TubeMm": 30,
+  "WeightOz": 23.1,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vector-continental-5-30",
+  "Title": "Continental 5-30x56 FFP",
+  "Brand": "Vector Optics",
+  "MagMin": 5,
+  "MagMax": 30,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "VCT-34FFP"
+  ],
+  "TravelMoa": 30,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": true,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "vectoroptics.com: 5-30x, FFP, 0.1 MRAD per click.",
+  "TubeMm": 34,
+  "WeightOz": 28.6,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ },
+ {
+  "Name": "vector-tauron-5-30",
+  "Title": "Tauron 5-30x56 FFP Gen II",
+  "Brand": "Vector Optics",
+  "MagMin": 5,
+  "MagMax": 30,
+  "Unit": "MRAD",
+  "ClickValue": 0.1,
+  "ClickChoices": [],
+  "FocalPlane": "FFP",
+  "ParallaxYd": 10,
+  "ParallaxFixed": false,
+  "Reticles": [
+   "MPX1"
+  ],
+  "TravelMoa": 17.5,
+  "MoaPerRev": 0,
+  "Capped": false,
+  "ZeroStop": false,
+  "TrackingError": 0,
+  "Verified": false,
+  "Source": "The maker spells the Taurus line Tauron.",
+  "TubeMm": 30,
+  "WeightOz": 32.6,
+  "Unverified": [
+   "parallaxYd",
+   "trackingError"
+  ],
+  "PriceUsd": 0,
+  "WindageMoa": 0,
+  "Unknown": [
+   "MoaPerRev",
+   "PriceUsd",
+   "WindageMoa"
+  ]
+ }
+]

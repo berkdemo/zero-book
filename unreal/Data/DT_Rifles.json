@@ -1,0 +1,1608 @@
+[
+ {
+  "Name": "saint-223",
+  "Title": "Saint 5.56 M-Lok",
+  "Brand": "Springfield Armory",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 8,
+  "WeightLb": 6.7,
+  "SightHeightIn": 2.756,
+  "AmmoId": "sts-223-55",
+  "Verified": true,
+  "Source": "springfield-armory.com Saint 5.56 spec sheet: 16 in CMV, 1:8. Weight 6 lb 11 oz on the BCM furniture sheet. Sight height 7.0 cm matches the STS box table line of sight, inside the owner's 6.5-7 cm setup. The reference photo was not measured.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 35.5,
+  "Thread": "1/2x28",
+  "Unverified": [],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ddm4-v7",
+  "Title": "DDM4 V7",
+  "Brand": "Daniel Defense",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 7,
+  "WeightLb": 6.2,
+  "SightHeightIn": 2.6,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "danieldefense.com DDM4 V7: 16 in barrel, 1:7 twist, 6.2 lb. Sight height approximate.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ruger-american-308",
+  "Title": "American Rifle Generation II .308",
+  "Brand": "Ruger",
+  "Caliber": ".308 Win",
+  "BarrelIn": 20,
+  "TwistIn": 10,
+  "WeightLb": 6.4,
+  "SightHeightIn": 1.8,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "ruger.com American Rifle Gen II model 46902: .308 Win, 20 in barrel, 1:10 twist, 6.4 lb. Sight height approximate.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "tikka-t3x-308",
+  "Title": "T3x Lite .308 Win",
+  "Brand": "Tikka",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22.4,
+  "TwistIn": 10,
+  "WeightLb": 6.4,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "tikka.fi T3x Lite JRTXE316: .308 Win, 22.4 in barrel, 1:10 twist, 6.4 lb. Sight height approximate.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "bergara-b14-hmr",
+  "Title": "B-14 HMR .308 Win",
+  "Brand": "Bergara",
+  "Caliber": ".308 Win",
+  "BarrelIn": 20,
+  "TwistIn": 10,
+  "WeightLb": 9.5,
+  "SightHeightIn": 1.8,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "bergara.online US B-14 HMR B14S351C: .308 Win, 20 in barrel, 1:10 twist, 9.5 lb. Sight height approximate.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "remington-700-sps",
+  "Title": "Model 700 SPS .308",
+  "Brand": "Remington",
+  "Caliber": ".308 Win",
+  "BarrelIn": 24,
+  "TwistIn": 10,
+  "WeightLb": 7.25,
+  "SightHeightIn": 1.6,
+  "AmmoId": "match-308-175",
+  "Verified": false,
+  "Source": "Approximate for this build. A Remington catalog lists 700 SPS .308 order 27359 as a 24 in barrel, 1:10 twist, about 7.25 lb. Confirm on a current Remington rifle page before treating the row as current.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "barrelIn",
+   "twistIn",
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "aero-m4e1",
+  "Title": "M4E1",
+  "Brand": "Aero Precision",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 7,
+  "WeightLb": 6.51,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "aeroprecisionusa.com M4E1 complete rifle: 16 in 5.56, 1:7 twist, 6.51 lb. Sight height approximate.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "colt-le6920",
+  "Title": "LE6920",
+  "Brand": "Colt",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16.1,
+  "TwistIn": 7,
+  "WeightLb": 6.95,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": false,
+  "Source": "16.1 in, 1:7. Colt does not list the LE6920 weight; retailers give 6.9 to 6.95 lb.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 35.5,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sig-m400-tread",
+  "Title": "M400 TREAD",
+  "Brand": "SIG Sauer",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 8,
+  "WeightLb": 7,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "SIG M400 TREAD operator manual: 16 in, 1:8, 7 lb. Sight height approximate.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ruger-ar556",
+  "Title": "AR-556",
+  "Brand": "Ruger",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16.1,
+  "TwistIn": 8,
+  "WeightLb": 6.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "ruger.com AR-556 model 8500: 16.10 in, 1:8, 6.5 lb.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ddm4-v7-pro",
+  "Title": "DDM4 V7 Pro",
+  "Brand": "Daniel Defense",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 18,
+  "TwistIn": 7,
+  "WeightLb": 7.4,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "danieldefense.com DDM4 V7 Pro: 18 in S2W barrel, 1:7 twist, 7.40 lb. Sight height approximate.",
+  "Category": "spr",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "saint-victor-308",
+  "Title": "Saint Victor .308",
+  "Brand": "Springfield Armory",
+  "Caliber": ".308 Win",
+  "BarrelIn": 16,
+  "TwistIn": 10,
+  "WeightLb": 7.69,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "springfield-armory.com Saint Victor .308 STV916308B-V2-B5: 16 in, 1:10, 7 lb 11 oz. Sight height approximate.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 1649,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn"
+  ]
+ },
+ {
+  "Name": "aero-m5",
+  "Title": "M5 .308",
+  "Brand": "Aero Precision",
+  "Caliber": ".308 Win",
+  "BarrelIn": 20,
+  "TwistIn": 10,
+  "WeightLb": 10.8,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": false,
+  "Source": "Aero Precision pages confirm 20 in .308 barrels and 1:10 twist. Complete-rifle weight near 10.8 lb is from retailer pages, so weight is approximate.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ruger-sfar",
+  "Title": "SFAR .308",
+  "Brand": "Ruger",
+  "Caliber": ".308 Win",
+  "BarrelIn": 16,
+  "TwistIn": 10,
+  "WeightLb": 6.8,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": false,
+  "Source": "ruger.com news 2022-09-06: SFAR model 5610, 16 in .308, 6.8 lb. Twist 1:10 was not on that news page, so twist is approximate.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "twistIn",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "savage-110-hunter",
+  "Title": "110 Hunter .308",
+  "Brand": "Savage",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22,
+  "TwistIn": 10,
+  "WeightLb": 7.25,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "savagearms.com 110 Hunter: .308, 22 in, 1:10, 7.25 lb. Some SKU pages note the model out of production. Sight height approximate.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 879,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn"
+  ]
+ },
+ {
+  "Name": "bergara-b14-hunter",
+  "Title": "B-14 Hunter .308",
+  "Brand": "Bergara",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22,
+  "TwistIn": 10,
+  "WeightLb": 7.1,
+  "SightHeightIn": 1.7,
+  "AmmoId": "match-308-175",
+  "Verified": true,
+  "Source": "bergara.online US B-14 Hunter B14S101C: .308, 22 in, 1:10, 7.1 lb. An international page lists 1:12; this row uses the US page.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ruger-precision-65",
+  "Title": "Precision Rifle 6.5 Creedmoor",
+  "Brand": "Ruger",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 24,
+  "TwistIn": 8,
+  "WeightLb": 12.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "ruger.com Precision Rifle 18095: 6.5 Creedmoor, 24 in, 1:8, 12.5 lb. Sight height approximate.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "savage-110-elite-300",
+  "Title": "110 Elite Precision .300 WM",
+  "Brand": "Savage",
+  "Caliber": ".300 Win Mag",
+  "BarrelIn": 30,
+  "TwistIn": 10,
+  "WeightLb": 14.95,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-300-200",
+  "Verified": true,
+  "Source": "savagearms.com 110 Elite Precision .300 WM SKU 57705: 30 in, 1:10, 14.95 lb. An international SKU lists 1:9.25; this row uses the North American 1:10.",
+  "Category": "magnum",
+  "Action": "bolt",
+  "Stock": "chassis",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 2639,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn"
+  ]
+ },
+ {
+  "Name": "ai-axsr-338",
+  "Title": "AXSR .338 Lapua",
+  "Brand": "Accuracy International",
+  "Caliber": ".338 Lapua",
+  "BarrelIn": 27,
+  "TwistIn": 9.35,
+  "WeightLb": 16.29,
+  "SightHeightIn": 1.7,
+  "AmmoId": "lapua-338-250",
+  "Verified": true,
+  "Source": "accuracyinternational.com AXSR: .338 LM, 27 in, 1:9.35, 7.39 kg with brake and empty magazine. Sight height approximate.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 49.8,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "barrett-m107a1",
+  "Title": "M107A1",
+  "Brand": "Barrett",
+  "Caliber": ".50 BMG",
+  "BarrelIn": 29,
+  "TwistIn": 15,
+  "WeightLb": 28.7,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-50-750",
+  "Verified": true,
+  "Source": "barrett.net M107A1: 29 in barrel, 1:15 twist, 28.7 lb. Sight height approximate.",
+  "Category": "extreme",
+  "Action": "semi",
+  "Stock": "fixed",
+  "OalIn": 57,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ruger-1022",
+  "Title": "10/22 Carbine",
+  "Brand": "Ruger",
+  "Caliber": ".22 LR",
+  "BarrelIn": 18.5,
+  "TwistIn": 16,
+  "WeightLb": 4.9,
+  "SightHeightIn": 1.7,
+  "AmmoId": "cci-22-sv",
+  "Verified": true,
+  "Source": "ruger.com 10/22 Carbine model 1103: .22 LR, 18.50 in, 1:16, 4.9 lb. Sight height approximate.",
+  "Category": "rimfire",
+  "Action": "semi",
+  "Stock": "fixed",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "lmt-mars-l",
+  "Title": "MARS-L 5.56 Piston",
+  "Brand": "LMT",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 7,
+  "WeightLb": 7.4,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "lmtdefense.com: 16 in, 1:7, 7.4 lb.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "bcm-recce16",
+  "Title": "RECCE-16 MCMR",
+  "Brand": "BCM",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 7,
+  "WeightLb": 6.1,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": false,
+  "Source": "Weight 6.1 lb is from a retailer page, not from BCM.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sw-mp15-sport3",
+  "Title": "M&P15 Sport III",
+  "Brand": "Smith & Wesson",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 8,
+  "WeightLb": 6.52,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "assets.contentstack.io: 16 in, 1:8, 6.52 lb.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "hk-mr556-a4",
+  "Title": "MR556 A4",
+  "Brand": "Heckler & Koch",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16.5,
+  "TwistIn": 7,
+  "WeightLb": 7.69,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "The HK page does not open for this build. Figures come from the press announcement.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 36.5,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "iwi-x95",
+  "Title": "Tavor X95",
+  "Brand": "IWI",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16.5,
+  "TwistIn": 7,
+  "WeightLb": 7.9,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": true,
+  "Source": "iwi.us: 16.5 in, 1:7, 7.9 lb.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "bullpup",
+  "OalIn": 26.1,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "steyr-aug-a3",
+  "Title": "AUG A3 M1",
+  "Brand": "Steyr",
+  "Caliber": ".223 Rem / 5.56",
+  "BarrelIn": 16,
+  "TwistIn": 9,
+  "WeightLb": 7.7,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-ae223",
+  "Verified": false,
+  "Source": "No Steyr page opened. All figures come from retailers.",
+  "Category": "carbine",
+  "Action": "semi",
+  "Stock": "bullpup",
+  "OalIn": 28.15,
+  "Thread": "",
+  "Unverified": [
+   "twistIn",
+   "weightLb",
+   "barrelIn",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "dd5-v4",
+  "Title": "DD5 V4",
+  "Brand": "Daniel Defense",
+  "Caliber": ".308 Win",
+  "BarrelIn": 18,
+  "TwistIn": 11,
+  "WeightLb": 8.6,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "Retailers disagree on the twist: 1:11 and 1:10.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "twistIn",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "lmt-mws",
+  "Title": "MARS-H MWS",
+  "Brand": "LMT",
+  "Caliber": ".308 Win",
+  "BarrelIn": 16,
+  "TwistIn": 10,
+  "WeightLb": 9.47,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "lmtdefense.com: 16 in, 1:10, 9.47 lb.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 38,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sig-716i",
+  "Title": "716i TREAD",
+  "Brand": "SIG Sauer",
+  "Caliber": ".308 Win",
+  "BarrelIn": 16,
+  "TwistIn": 10,
+  "WeightLb": 8.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "8.5 lb includes the magazine.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "kac-sr25",
+  "Title": "SR-25 E2 ACC",
+  "Brand": "Knight's Armament",
+  "Caliber": ".308 Win",
+  "BarrelIn": 16,
+  "TwistIn": 10,
+  "WeightLb": 8.4,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "2020 catalogue.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "tikka-t3x-hunter",
+  "Title": "T3x Hunter",
+  "Brand": "Tikka",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22.4,
+  "TwistIn": 10,
+  "WeightLb": 6.61,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "sako.global: 22.4 in, 1:10, 6.61 lb.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "wood",
+  "OalIn": 42.6,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sako-s20",
+  "Title": "S20 Precision",
+  "Brand": "Sako",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 24,
+  "TwistIn": 8,
+  "WeightLb": 9.26,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "Sako also lists 3.9 kg for one version.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 44.4,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sako-90-hunter",
+  "Title": "90 Hunter",
+  "Brand": "Sako",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22.4,
+  "TwistIn": 10,
+  "WeightLb": 7.05,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "The 90 replaced the 85 on the Sako site. Sako lists 3.2 to 3.3 kg.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "wood",
+  "OalIn": 42.2,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "win-m70-fw",
+  "Title": "Model 70 Featherweight",
+  "Brand": "Winchester",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22,
+  "TwistIn": 12,
+  "WeightLb": 6.75,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "winchesterguns.com: 22 in, 1:12, 6.75 lb.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "wood",
+  "OalIn": 42.25,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 1369.99,
+  "MadeInUkraine": false,
+  "Unknown": []
+ },
+ {
+  "Name": "browning-xbolt2",
+  "Title": "X-Bolt 2 Hunter",
+  "Brand": "Browning",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 22,
+  "TwistIn": 8,
+  "WeightLb": 6.88,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "browning.com: 22 in, 1:8, 6.88 lb.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "wood",
+  "OalIn": 42,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 1249.99,
+  "MadeInUkraine": false,
+  "Unknown": []
+ },
+ {
+  "Name": "mauser-m18",
+  "Title": "M18 Standard",
+  "Brand": "Mauser",
+  "Caliber": ".308 Win",
+  "BarrelIn": 22,
+  "TwistIn": 11,
+  "WeightLb": 6.39,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "Twist 1:11 is from a retailer and other pages disagree.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "twistIn",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "blaser-r8",
+  "Title": "R8 Professional 2.0",
+  "Brand": "Blaser",
+  "Caliber": ".308 Win",
+  "BarrelIn": 20.5,
+  "TwistIn": 11,
+  "WeightLb": 6.89,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "Barrel and twist from the Blaser calibre table. Weight from a retailer.",
+  "Category": "hunting",
+  "Action": "straight-pull",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "cz-600-range",
+  "Title": "600 Range",
+  "Brand": "CZ",
+  "Caliber": ".308 Win",
+  "BarrelIn": 24,
+  "TwistIn": 10,
+  "WeightLb": 10.25,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "Figures come from a review, not from CZ.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "laminate",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "tikka-tac-a1",
+  "Title": "T3x TAC A1",
+  "Brand": "Tikka",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 24,
+  "TwistIn": 8,
+  "WeightLb": 10.36,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "sako.global: 24 in, 1:8, 10.36 lb.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 44.5,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "bergara-premier-elite",
+  "Title": "Premier Elite",
+  "Brand": "Bergara",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 26,
+  "TwistIn": 8,
+  "WeightLb": 14.1,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "bergara.online: 26 in, 1:8, 14.1 lb.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "chassis",
+  "OalIn": 45.3,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sako-trg22",
+  "Title": "TRG 22 A1",
+  "Brand": "Sako",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 26,
+  "TwistIn": 8,
+  "WeightLb": 12.79,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "sako.global: 26 in, 1:8, 12.79 lb.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 45.4,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "sako-trg42",
+  "Title": "TRG 42 A1",
+  "Brand": "Sako",
+  "Caliber": ".338 Lapua",
+  "BarrelIn": 27.2,
+  "TwistIn": 10,
+  "WeightLb": 13.01,
+  "SightHeightIn": 1.7,
+  "AmmoId": "berger-338-300",
+  "Verified": true,
+  "Source": "sako.global: 27.2 in, 1:10, 13.01 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 47.4,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ai-atx",
+  "Title": "AT-X MIL",
+  "Brand": "Accuracy International",
+  "Caliber": ".308 Win",
+  "BarrelIn": 24,
+  "TwistIn": 10,
+  "WeightLb": 14.42,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": true,
+  "Source": "Weight with brake and empty magazine.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 48.3,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "ai-axmc",
+  "Title": "AXMC",
+  "Brand": "Accuracy International",
+  "Caliber": ".338 Lapua",
+  "BarrelIn": 27,
+  "TwistIn": 9.35,
+  "WeightLb": 16.31,
+  "SightHeightIn": 1.7,
+  "AmmoId": "berger-338-300",
+  "Verified": true,
+  "Source": "cdn.shopify.com: 27 in, 1:9.35, 16.31 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "dt-srs-a2",
+  "Title": "SRS A2",
+  "Brand": "Desert Tech",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 26,
+  "TwistIn": 8,
+  "WeightLb": 9.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "Dealer page with the Desert Tech table.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "bullpup",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "dt-hti",
+  "Title": "HTI",
+  "Brand": "Desert Tech",
+  "Caliber": ".50 BMG",
+  "BarrelIn": 29,
+  "TwistIn": 15,
+  "WeightLb": 20.05,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-50-750-amax",
+  "Verified": false,
+  "Source": "Dealers list 19.9 to 20.05 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "bullpup",
+  "OalIn": 45.4,
+  "Thread": "",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "mpa-pmr",
+  "Title": "BA PMR Pro II",
+  "Brand": "MasterPiece Arms",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 26,
+  "TwistIn": 8,
+  "WeightLb": 12.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": false,
+  "Source": "The twist was not found on any page. 1:8 is the usual twist for the calibre, not an MPA figure.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "chassis",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "twistIn",
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "christensen-mpr",
+  "Title": "MPR",
+  "Brand": "Christensen Arms",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 24,
+  "TwistIn": 8,
+  "WeightLb": 6.9,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": false,
+  "Source": "Weight from retailers.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 0,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "savage-110-tac",
+  "Title": "110 Carbon Tactical",
+  "Brand": "Savage",
+  "Caliber": "6.5 Creedmoor",
+  "BarrelIn": 22,
+  "TwistIn": 8,
+  "WeightLb": 7.65,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-65-140",
+  "Verified": true,
+  "Source": "Listed as out of production.",
+  "Category": "precision",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 42,
+  "Thread": "5/8x24",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 1779,
+  "MadeInUkraine": false,
+  "Unknown": []
+ },
+ {
+  "Name": "rem-700-varmint",
+  "Title": "Model 700 SPS Varmint",
+  "Brand": "Remington",
+  "Caliber": ".308 Win",
+  "BarrelIn": 26,
+  "TwistIn": 12,
+  "WeightLb": 8.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "Remington pages disagree: twist 1:12 or 1:10, weight 7.6 to 8.5 lb.",
+  "Category": "hunting",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 46.5,
+  "Thread": "",
+  "Unverified": [
+   "twistIn",
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "barrett-mrad",
+  "Title": "MRAD",
+  "Brand": "Barrett",
+  "Caliber": ".338 Lapua",
+  "BarrelIn": 26,
+  "TwistIn": 9.4,
+  "WeightLb": 14.5,
+  "SightHeightIn": 1.7,
+  "AmmoId": "berger-338-300",
+  "Verified": true,
+  "Source": "barrett.net: 26 in, 1:9.4, 14.5 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "folding chassis",
+  "OalIn": 49.4,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "barrett-m82a1",
+  "Title": "M82A1",
+  "Brand": "Barrett",
+  "Caliber": ".50 BMG",
+  "BarrelIn": 29,
+  "TwistIn": 15,
+  "WeightLb": 32.7,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-50-750-amax",
+  "Verified": true,
+  "Source": "barrett.net: 29 in, 1:15, 32.7 lb.",
+  "Category": "extreme",
+  "Action": "semi",
+  "Stock": "fixed",
+  "OalIn": 57,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "barrett-m99",
+  "Title": "M99",
+  "Brand": "Barrett",
+  "Caliber": ".50 BMG",
+  "BarrelIn": 29,
+  "TwistIn": 15,
+  "WeightLb": 23,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-50-750-amax",
+  "Verified": true,
+  "Source": "barrett.net: 29 in, 1:15, 23 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "bullpup",
+  "OalIn": 47,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "mcmillan-tac50",
+  "Title": "TAC-50C",
+  "Brand": "McMillan",
+  "Caliber": ".50 BMG",
+  "BarrelIn": 29,
+  "TwistIn": 15,
+  "WeightLb": 29,
+  "SightHeightIn": 1.7,
+  "AmmoId": "hornady-50-750-amax",
+  "Verified": true,
+  "Source": "mcmillanfirearms.com: 29 in, 1:15, 29 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "chassis",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "mcmillan-tac338",
+  "Title": "TAC-338",
+  "Brand": "McMillan",
+  "Caliber": ".338 Lapua",
+  "BarrelIn": 27,
+  "TwistIn": 9.35,
+  "WeightLb": 13,
+  "SightHeightIn": 1.7,
+  "AmmoId": "berger-338-300",
+  "Verified": true,
+  "Source": "mcmillanfirearms.com: 27 in, 1:9.35, 13 lb.",
+  "Category": "extreme",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "cz-457-mtr",
+  "Title": "457 Varmint MTR",
+  "Brand": "CZ",
+  "Caliber": ".22 LR",
+  "BarrelIn": 18,
+  "TwistIn": 16,
+  "WeightLb": 7.4,
+  "SightHeightIn": 1.7,
+  "AmmoId": "cci-22-sv",
+  "Verified": false,
+  "Source": "Barrel length measured by Gun Tests, not a CZ figure.",
+  "Category": "rimfire",
+  "Action": "bolt",
+  "Stock": "wood",
+  "OalIn": 0,
+  "Thread": "",
+  "Unverified": [
+   "barrelIn",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "OalIn",
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "tikka-t1x",
+  "Title": "T1x MTR",
+  "Brand": "Tikka",
+  "Caliber": ".22 LR",
+  "BarrelIn": 22,
+  "TwistIn": 16.5,
+  "WeightLb": 7.28,
+  "SightHeightIn": 1.7,
+  "AmmoId": "cci-22-sv",
+  "Verified": true,
+  "Source": "sako.global: 22 in, 1:16.5, 7.28 lb.",
+  "Category": "rimfire",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 37.8,
+  "Thread": "",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "bergara-b14r",
+  "Title": "B-14R Steel",
+  "Brand": "Bergara",
+  "Caliber": ".22 LR",
+  "BarrelIn": 18,
+  "TwistIn": 16,
+  "WeightLb": 9.2,
+  "SightHeightIn": 1.7,
+  "AmmoId": "cci-22-sv",
+  "Verified": true,
+  "Source": "bergara.online: 18 in, 1:16, 9.2 lb.",
+  "Category": "rimfire",
+  "Action": "bolt",
+  "Stock": "synthetic",
+  "OalIn": 37.8,
+  "Thread": "1/2x28",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": false,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "zbroyar-z10",
+  "Title": "Z-10",
+  "Brand": "Zbroyar",
+  "Caliber": ".308 Win",
+  "BarrelIn": 24,
+  "TwistIn": 10,
+  "WeightLb": 12.13,
+  "SightHeightIn": 1.7,
+  "AmmoId": "federal-gm308m-168",
+  "Verified": false,
+  "Source": "The Zbroyar site does not open for this build. Barrel, length and weight are from an encyclopedia page. Twist was not found; 1:10 is the usual twist for the calibre, not a Zbroyar figure.",
+  "Category": "battle",
+  "Action": "semi",
+  "Stock": "collapsible",
+  "OalIn": 44.9,
+  "Thread": "",
+  "Unverified": [
+   "barrelIn",
+   "twistIn",
+   "weightLb",
+   "sightHeightIn"
+  ],
+  "PriceUsd": 0,
+  "MadeInUkraine": true,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ }
+]

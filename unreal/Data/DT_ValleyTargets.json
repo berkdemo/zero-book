@@ -1,0 +1,548 @@
+[
+ {
+  "Name": "hut-150",
+  "Stand": "hut",
+  "Kind": "mishen4",
+  "RangeM": 150.7,
+  "SlopeDeg": -5.6,
+  "Location": {
+   "X": 9000,
+   "Y": 4000,
+   "Z": 470.53
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-200",
+  "Stand": "hut",
+  "Kind": "ipscSteel",
+  "RangeM": 200.6,
+  "SlopeDeg": -4.5,
+  "Location": {
+   "X": 13750,
+   "Y": 7130,
+   "Z": 360.1
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-250",
+  "Stand": "hut",
+  "Kind": "mishen4",
+  "RangeM": 250.6,
+  "SlopeDeg": -4.1,
+  "Location": {
+   "X": 17780,
+   "Y": 11730,
+   "Z": 153.78
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-300",
+  "Stand": "hut",
+  "Kind": "mishen4",
+  "RangeM": 300.3,
+  "SlopeDeg": -2.7,
+  "Location": {
+   "X": 23630,
+   "Y": -690,
+   "Z": 524.47
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-350",
+  "Stand": "hut",
+  "Kind": "mishen4",
+  "RangeM": 350.5,
+  "SlopeDeg": -2.9,
+  "Location": {
+   "X": 25190,
+   "Y": 19890,
+   "Z": 148.17
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-400",
+  "Stand": "hut",
+  "Kind": "ipscSteel",
+  "RangeM": 400.1,
+  "SlopeDeg": -1.5,
+  "Location": {
+   "X": 32040,
+   "Y": -8360,
+   "Z": 927.04
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-450",
+  "Stand": "hut",
+  "Kind": "mishen4",
+  "RangeM": 450,
+  "SlopeDeg": -0.5,
+  "Location": {
+   "X": 34100,
+   "Y": -16430,
+   "Z": 1580.58
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-500",
+  "Stand": "hut",
+  "Kind": "ipscSteel",
+  "RangeM": 500.3,
+  "SlopeDeg": -1.9,
+  "Location": {
+   "X": 43850,
+   "Y": 80,
+   "Z": 302.81
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-600",
+  "Stand": "hut",
+  "Kind": "gong60",
+  "RangeM": 600.2,
+  "SlopeDeg": -1.5,
+  "Location": {
+   "X": 52340,
+   "Y": 18010,
+   "Z": 343
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-800",
+  "Stand": "hut",
+  "Kind": "gong60",
+  "RangeM": 800,
+  "SlopeDeg": 0.6,
+  "Location": {
+   "X": 61090,
+   "Y": 47570,
+   "Z": 2797.79
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-1000",
+  "Stand": "hut",
+  "Kind": "gong60",
+  "RangeM": 1000.2,
+  "SlopeDeg": -1,
+  "Location": {
+   "X": 91130,
+   "Y": -19770,
+   "Z": 172.55
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hut-1500",
+  "Stand": "hut",
+  "Kind": "plate100",
+  "RangeM": 1500,
+  "SlopeDeg": -0.4,
+  "Location": {
+   "X": 143540,
+   "Y": 15770,
+   "Z": 812.79
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-500",
+  "Stand": "ridge",
+  "Kind": "gong60",
+  "RangeM": 501.2,
+  "SlopeDeg": -3.9,
+  "Location": {
+   "X": 34320,
+   "Y": -22790,
+   "Z": 1624.8
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-600",
+  "Stand": "ridge",
+  "Kind": "ipscSteel",
+  "RangeM": 601.3,
+  "SlopeDeg": -3.7,
+  "Location": {
+   "X": 58980,
+   "Y": -35830,
+   "Z": 1190.41
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-700",
+  "Stand": "ridge",
+  "Kind": "gong60",
+  "RangeM": 700.6,
+  "SlopeDeg": -2.4,
+  "Location": {
+   "X": 72190,
+   "Y": -41210,
+   "Z": 2115.21
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-900",
+  "Stand": "ridge",
+  "Kind": "gong60",
+  "RangeM": 901.4,
+  "SlopeDeg": -3.2,
+  "Location": {
+   "X": 77880,
+   "Y": -9840,
+   "Z": 108.01
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-1200",
+  "Stand": "ridge",
+  "Kind": "plate100",
+  "RangeM": 1200,
+  "SlopeDeg": -0.5,
+  "Location": {
+   "X": 124520,
+   "Y": -45230,
+   "Z": 4028.05
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-1600",
+  "Stand": "ridge",
+  "Kind": "plate100",
+  "RangeM": 1600,
+  "SlopeDeg": -0.2,
+  "Location": {
+   "X": 73620,
+   "Y": 81010,
+   "Z": 4627.44
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-2000",
+  "Stand": "ridge",
+  "Kind": "plate100",
+  "RangeM": 2000.5,
+  "SlopeDeg": -1.2,
+  "Location": {
+   "X": 190100,
+   "Y": 14150,
+   "Z": 725.35
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-2500",
+  "Stand": "ridge",
+  "Kind": "plate200",
+  "RangeM": 2500.4,
+  "SlopeDeg": 1,
+  "Location": {
+   "X": 177300,
+   "Y": 118090,
+   "Z": 9428.96
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "ridge-3000",
+  "Stand": "ridge",
+  "Kind": "plate200",
+  "RangeM": 3002.8,
+  "SlopeDeg": 2.5,
+  "Location": {
+   "X": 195810,
+   "Y": 168320,
+   "Z": 18144.37
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-150",
+  "Stand": "rock",
+  "Kind": "mishen4",
+  "RangeM": 151,
+  "SlopeDeg": -6.6,
+  "Location": {
+   "X": 31910,
+   "Y": 50380,
+   "Z": 1204.36
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-250",
+  "Stand": "rock",
+  "Kind": "mishen4",
+  "RangeM": 250.5,
+  "SlopeDeg": -3.6,
+  "Location": {
+   "X": 39430,
+   "Y": 43120,
+   "Z": 1335.05
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-350",
+  "Stand": "rock",
+  "Kind": "ipscSteel",
+  "RangeM": 350.4,
+  "SlopeDeg": -2.8,
+  "Location": {
+   "X": 44810,
+   "Y": 33500,
+   "Z": 1187.86
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-450",
+  "Stand": "rock",
+  "Kind": "mishen4",
+  "RangeM": 450.7,
+  "SlopeDeg": -3.1,
+  "Location": {
+   "X": 47520,
+   "Y": 22040,
+   "Z": 478.22
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-550",
+  "Stand": "rock",
+  "Kind": "ipscSteel",
+  "RangeM": 550,
+  "SlopeDeg": 0,
+  "Location": {
+   "X": 72560,
+   "Y": 49060,
+   "Z": 2968.21
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-650",
+  "Stand": "rock",
+  "Kind": "gong60",
+  "RangeM": 650.5,
+  "SlopeDeg": -2.2,
+  "Location": {
+   "X": 70750,
+   "Y": 18020,
+   "Z": 399.98
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-850",
+  "Stand": "rock",
+  "Kind": "gong60",
+  "RangeM": 850.4,
+  "SlopeDeg": -1.7,
+  "Location": {
+   "X": 65840,
+   "Y": -14260,
+   "Z": 382.9
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-1100",
+  "Stand": "rock",
+  "Kind": "gong60",
+  "RangeM": 1100.3,
+  "SlopeDeg": -1.3,
+  "Location": {
+   "X": 114900,
+   "Y": 3930,
+   "Z": 462.15
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-1400",
+  "Stand": "rock",
+  "Kind": "plate100",
+  "RangeM": 1400,
+  "SlopeDeg": 0.2,
+  "Location": {
+   "X": 117860,
+   "Y": -42130,
+   "Z": 3392.65
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-1800",
+  "Stand": "rock",
+  "Kind": "plate100",
+  "RangeM": 1800.1,
+  "SlopeDeg": -0.4,
+  "Location": {
+   "X": 181790,
+   "Y": -18640,
+   "Z": 1564.28
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rock-2200",
+  "Stand": "rock",
+  "Kind": "plate200",
+  "RangeM": 2202.5,
+  "SlopeDeg": 2.8,
+  "Location": {
+   "X": 151930,
+   "Y": -118540,
+   "Z": 13499.19
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-100",
+  "Stand": "grass",
+  "Kind": "mishen4",
+  "RangeM": 100.4,
+  "SlopeDeg": -4.8,
+  "Location": {
+   "X": 51960,
+   "Y": -11130,
+   "Z": 812.16
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-130",
+  "Stand": "grass",
+  "Kind": "mishen4",
+  "RangeM": 130.4,
+  "SlopeDeg": -4.3,
+  "Location": {
+   "X": 54610,
+   "Y": -8860,
+   "Z": 668.24
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-180",
+  "Stand": "grass",
+  "Kind": "ipscSteel",
+  "RangeM": 180.3,
+  "SlopeDeg": -3,
+  "Location": {
+   "X": 59620,
+   "Y": -15670,
+   "Z": 701.27
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-240",
+  "Stand": "grass",
+  "Kind": "mishen4",
+  "RangeM": 240.4,
+  "SlopeDeg": -3.2,
+  "Location": {
+   "X": 64090,
+   "Y": -2620,
+   "Z": 324.7
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-300",
+  "Stand": "grass",
+  "Kind": "mishen4",
+  "RangeM": 300.4,
+  "SlopeDeg": -3.1,
+  "Location": {
+   "X": 71950,
+   "Y": -13700,
+   "Z": 39.65
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-380",
+  "Stand": "grass",
+  "Kind": "mishen4",
+  "RangeM": 380.3,
+  "SlopeDeg": -2.3,
+  "Location": {
+   "X": 76910,
+   "Y": -27000,
+   "Z": 127.86
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-460",
+  "Stand": "grass",
+  "Kind": "ipscSteel",
+  "RangeM": 460.2,
+  "SlopeDeg": -1.6,
+  "Location": {
+   "X": 80800,
+   "Y": 12720,
+   "Z": 342.8
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-560",
+  "Stand": "grass",
+  "Kind": "gong60",
+  "RangeM": 560.3,
+  "SlopeDeg": 1.8,
+  "Location": {
+   "X": 84900,
+   "Y": -48000,
+   "Z": 3416.25
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-750",
+  "Stand": "grass",
+  "Kind": "gong60",
+  "RangeM": 750.1,
+  "SlopeDeg": -0.9,
+  "Location": {
+   "X": 115970,
+   "Y": 380,
+   "Z": 476.23
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "grass-1000",
+  "Stand": "grass",
+  "Kind": "gong60",
+  "RangeM": 1000.1,
+  "SlopeDeg": 0.9,
+  "Location": {
+   "X": 113020,
+   "Y": 58400,
+   "Z": 3275.01
+  },
+  "Unknown": []
+ }
+]

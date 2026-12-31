@@ -1,0 +1,64 @@
+[
+ {
+  "Name": "mount-low",
+  "Title": "Low rings, 1.5 in",
+  "Brand": "Generic",
+  "SightHeightIn": 1.5,
+  "Verified": false,
+  "Source": "Approximate optical centre height. Replace with a named mount when the owner picks one.",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "TubeMm": [
+   25.4,
+   30,
+   34,
+   35
+  ],
+  "CantMoa": 0,
+  "Unknown": [
+   "CantMoa"
+  ]
+ },
+ {
+  "Name": "mount-ar",
+  "Title": "High rings, 7.0 cm",
+  "Brand": "Generic",
+  "SightHeightIn": 2.756,
+  "Verified": false,
+  "Source": "Approximate. The STS box table uses a 7.0 cm line-of-sight sight height. That sits inside the owner's 6.5-7 cm request. 2.756 in is 7.0 cm. The reference photo was not in this workspace, so this was not measured from the image.",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "TubeMm": [
+   25.4,
+   30,
+   34,
+   35
+  ],
+  "CantMoa": 0,
+  "Unknown": [
+   "CantMoa"
+  ]
+ },
+ {
+  "Name": "mount-20moa",
+  "Title": "20 MOA base, 7.0 cm",
+  "Brand": "Generic",
+  "SightHeightIn": 2.756,
+  "Verified": false,
+  "Source": "Approximate teaching base. A 20 MOA cant tips the scope so more upward turret travel remains for long range. Not a named commercial mount.",
+  "Unverified": [
+   "sightHeightIn",
+   "cantMoa"
+  ],
+  "TubeMm": [
+   25.4,
+   30,
+   34,
+   35
+  ],
+  "CantMoa": 20,
+  "Unknown": []
+ }
+]

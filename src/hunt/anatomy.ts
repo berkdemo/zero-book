@@ -78,7 +78,7 @@ export const BUILDS: Record<Species, Build> = {
       { a: [0.065, 1.13, 0.54], b: [0.06, 1.24, 0.56], r: [0.01, 0.004] },
       { a: [0.065, 1.13, 0.54], b: [0.07, 1.18, 0.6], r: [0.008, 0.003] },
     ],
-    { back: "#7d5433", belly: "#a88560", legs: "#8a6544", rump: "#e4d8c0", nose: "#1d1815" },
+    { back: "#6a5039", belly: "#94806a", legs: "#735a44", rump: "#e4d8c0", nose: "#1d1815" },
     { tr: "Karaca", en: "Roe deer" },
     14,
   ),

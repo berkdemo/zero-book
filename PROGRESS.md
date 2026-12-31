@@ -91,4 +91,7 @@ The 3D rifle on the bench and on the gear page is always the Saint-style carbine
 
 | F4 | done | Night with moon phases (from the date or chosen), stars, a lamp by its published candela, one digital and four thermal devices with sensor rows, refresh rate and detection range. Pixels on target decide what can be told apart. Refresh rate of two devices and four ranges are unverified and say so. |
 
-Open: F3, F9, F10, F11.
+| F3 | done | Hunting on the open valley in first person: hoof prints, scent, sight and hearing, three animals with bones and organs, blood by wound type, bedding and pushing. No law rules and with blood, as the owner asked. Reach and wound distances are approximate. |
+| UE | started | `npm run export:unreal`: 20 data tables, row structs, height map and a C++ solver that matches ours within 0.005 cm. The plugin has not been compiled in Unreal yet. See docs/UNREAL.md. |
+
+Open: F9, F10, F11.

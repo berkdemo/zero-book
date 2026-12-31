@@ -58,6 +58,8 @@ export class Hunt {
   private grazing = true;
   private toRun = 0;
   private sinceDrop = 0;
+  private pool = 0;
+  private pooled = 0;
 
   constructor(setup: { species: Species; land: Land; me: { x: number; z: number }; it: { x: number; z: number }; wind: { x: number; z: number }; seed: number }) {
     this.species = setup.species;
@@ -165,6 +167,14 @@ export class Hunt {
       it.speed *= Math.exp(-dt * 2.4);
       this.step(dt, it.speed < 0.05 ? 0 : it.speed);
       it.fall = Math.min(1, it.fall + dt / 0.7);
+      // It keeps bleeding where it lies.
+      if (this.pool < 9 && it.speed === 0) {
+        this.pool += dt * 3;
+        if (Math.floor(this.pool) > this.pooled) {
+          this.pooled++;
+          this.drop(0.1 + this.pooled * 0.018);
+        }
+      }
       it.graze = Math.max(0, it.graze - dt);
       return;
     }
@@ -182,7 +192,7 @@ export class Hunt {
         this.sinceDrop += went;
         if (this.sinceDrop > w.gapM) {
           this.sinceDrop = 0;
-          this.drop(w.blood === "bright" ? 0.045 : 0.028);
+          this.drop(w.blood === "bright" ? 0.055 : 0.032);
         }
         if (this.ranM > this.toRun) this.state = "bedded";
       } else if (gap > 420 || this.ranM > 420) {

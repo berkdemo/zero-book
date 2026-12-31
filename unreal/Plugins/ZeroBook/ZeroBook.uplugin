@@ -1,0 +1,10 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Zero Book",
+	"Description": "Ballistics, gear and hunting data of Zero Book.",
+	"Category": "Gameplay",
+	"CanContainContent": true,
+	"Modules": [{ "Name": "ZeroBook", "Type": "Runtime", "LoadingPhase": "Default" }]
+}

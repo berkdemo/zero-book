@@ -1,0 +1,52 @@
+[
+ {
+  "Name": "irons",
+  "Title": "Gez-arpacık / Iron sights",
+  "DotMoa": 0,
+  "WindowMm": [],
+  "Unknown": [
+   "DotMoa"
+  ]
+ },
+ {
+  "Name": "rmr",
+  "Title": "Trijicon RMR Type 2",
+  "DotMoa": 3.25,
+  "WindowMm": [],
+  "Unknown": []
+ },
+ {
+  "Name": "sro",
+  "Title": "Trijicon SRO",
+  "DotMoa": 2.5,
+  "WindowMm": [],
+  "Unknown": []
+ },
+ {
+  "Name": "507c",
+  "Title": "Holosun 507C X2",
+  "DotMoa": 2,
+  "WindowMm": [],
+  "Unknown": []
+ },
+ {
+  "Name": "509t",
+  "Title": "Holosun 509T X2",
+  "DotMoa": 2,
+  "WindowMm": [
+   22.9,
+   16.8
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "acro",
+  "Title": "Aimpoint ACRO P-2",
+  "DotMoa": 3.5,
+  "WindowMm": [
+   16,
+   16
+  ],
+  "Unknown": []
+ }
+]

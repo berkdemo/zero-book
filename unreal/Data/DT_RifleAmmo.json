@@ -1,0 +1,317 @@
+[
+ {
+  "Name": "sts-223-55",
+  "Title": "STS .223 Rem FMJ-BT 55 gr",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 55,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 940,
+  "Bc": 0.243,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "Owner STS box label: .223 Rem, FMJ-BT, 55 gr (3.56 g), BC 0.243 G1. Maker table: 16 in / 40.5 cm barrel, 20 °C, 1013 hPa, 50% RH, 100 m zero, 7.0 cm sight height, muzzle velocity 940 m/s.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ae223",
+  "Title": "Federal American Eagle .223 55 gr FMJ",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 55,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 987.6,
+  "Bc": 0.269,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com AE223: 55 gr FMJ, 3240 fps, BC .269. Federal does not name the test barrel on that page, so a 16 in Saint will usually read slower on a chronograph.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "223-62-fmj",
+  "Title": ".223 / 5.56 62 gr FMJ",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 62,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 890,
+  "Bc": 0.304,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "Typical 16 in 62 gr FMJ, ~2920 fps, G1 ~0.304",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [
+   "muzzleVelocityMps",
+   "bc"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "223-77-otm",
+  "Title": ".223 / 5.56 77 gr OTM",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 77,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 807.7,
+  "Bc": 0.19,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "Typical 16 in 77 gr match, ~2650 fps, G7 ~0.190",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [
+   "muzzleVelocityMps",
+   "bc"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "match-308-175",
+  "Title": ".308 Win 175 gr match",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 175,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 790,
+  "Bc": 0.243,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "Typical published match load, G7 near Sierra 175. Velocity is approximate.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [
+   "muzzleVelocityMps",
+   "bc"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sierra-175-g1",
+  "Title": "Sierra 175 gr MatchKing, G1",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 175,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 807.7,
+  "Bc": 0.505,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "sierrabullets.com catalog: 175 gr HPBT MatchKing #2275, G1 BC .505. 2650 fps is Sierra .308 load data from a 24 in test barrel, not a factory-ammo velocity.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-65-140",
+  "Title": "Hornady 6.5 Creedmoor 140 gr ELD Match",
+  "Caliber": "6.5 Creedmoor",
+  "BulletWeightGr": 140,
+  "DiameterIn": 0.264,
+  "MuzzleVelocityMps": 826,
+  "Bc": 0.326,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com 6.5 Creedmoor 140 gr ELD Match: 2710 fps from a 24 in test barrel, G1 0.646, G7 0.326.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-200",
+  "Title": "Hornady .300 Win Mag 200 gr ELD-X",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 200,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 871.7,
+  "Bc": 0.301,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com 300 Win Mag 200 gr ELD-X Precision Hunter: 2860 fps from a 24 in test barrel, G1 0.597, G7 0.301. A 30 in barrel will usually read faster.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "lapua-338-250",
+  "Title": "Lapua .338 Lapua Magnum 250 gr Scenar",
+  "Caliber": ".338 Lapua",
+  "BulletWeightGr": 250,
+  "DiameterIn": 0.338,
+  "MuzzleVelocityMps": 905,
+  "Bc": 0.322,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "Lapua 2026 catalog, 4318017: 250 gr Scenar, 905 m/s, G1 0.648, G7 0.322. The tactical catalog trajectory table uses a 27 in test barrel and lists 890 m/s in one metric table and 2920 fps in the imperial table. This row uses the catalog line 905 m/s.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-50-750",
+  "Title": "Hornady .50 BMG 750 gr A-Tip Match",
+  "Caliber": ".50 BMG",
+  "BulletWeightGr": 750,
+  "DiameterIn": 0.51,
+  "MuzzleVelocityMps": 858,
+  "Bc": 1.05,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "hornady.com 50 BMG 750 gr A-Tip Match: 2815 fps from a 36 in test barrel, G1 1.050. A shorter barrel will usually read slower.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-sv",
+  "Title": "CCI Standard Velocity .22 LR 40 gr",
+  "Caliber": ".22 LR",
+  "BulletWeightGr": 40,
+  "DiameterIn": 0.223,
+  "MuzzleVelocityMps": 326.1,
+  "Bc": 0.12,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "cci-ammunition.com Standard Velocity .22 LR: 40 gr, 1070 fps, BC .120. CCI does not label the BC as G1 or G7; this row models it as G1.",
+   "Date": "2026-12-30"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "m855-556-62",
+  "Title": "5.56 NATO M855 62 gr",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 62,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 920.5,
+  "Bc": 0.304,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "Federal XM855 green tip: 62 gr, 3020 fps, retailer page. The BC was not found on a maker page; .304 G1 is the usual figure.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [
+   "bc"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm223m3-77",
+  "Title": "Federal Gold Medal .223 77 gr Sierra MatchKing",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 77,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 829.1,
+  "Bc": 0.188,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "federalpremium.com GM223M3: 77 gr Sierra MatchKing, 2720 fps, G1 .372, G7 .188.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-223-73",
+  "Title": "Hornady .223 73 gr ELD Match",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 73,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 850.4,
+  "Bc": 0.2,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com 223 Rem 73 gr ELD Match: 2790 fps from a 24 in test barrel, G1 .398, G7 .200.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308m-168",
+  "Title": "Federal Gold Medal .308 168 gr Sierra MatchKing",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 168,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 807.7,
+  "Bc": 0.224,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "federalpremium.com GM308M: 168 gr Sierra MatchKing, 2650 fps, G1 .462, G7 .224.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308m2-175",
+  "Title": "Federal Gold Medal .308 175 gr Sierra MatchKing",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 175,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.25,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "federalpremium.com GM308M2: 175 gr Sierra MatchKing, 2600 fps, G1 .505, G7 .250.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "berger-300-215",
+  "Title": "Berger .300 Win Mag 215 gr Hybrid Target",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 215,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 879.7,
+  "Bc": 0.354,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "bergerbullets.com 300 Winchester Magnum 215 gr Hybrid Target: 2886 fps, G1 .691, G7 .354.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "berger-338-300",
+  "Title": "Berger .338 Lapua Magnum 300 gr Lapua Scenar",
+  "Caliber": ".338 Lapua",
+  "BulletWeightGr": 300,
+  "DiameterIn": 0.338,
+  "MuzzleVelocityMps": 826,
+  "Bc": 0.368,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "bergerbullets.com 338 Lapua Magnum 300 gr Lapua Scenar: 2710 fps, G1 .736, G7 .368.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-50-750-amax",
+  "Title": "Hornady .50 BMG 750 gr A-MAX",
+  "Caliber": ".50 BMG",
+  "BulletWeightGr": 750,
+  "DiameterIn": 0.51,
+  "MuzzleVelocityMps": 859.5,
+  "Bc": 1.05,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "Hornady 8270, dealer page: 750 gr A-MAX, 2820 fps from a 36 in test barrel, G1 1.050. Hornady now sells the A-Tip in its place.",
+   "Date": "2026-12-31"
+  },
+  "Unverified": [],
+  "Unknown": []
+ }
+]

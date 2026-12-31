@@ -9,3 +9,6 @@ dist-page
 desktop/web
 desktop/out
 desktop/build/icon.icns
+
+# Height map for Unreal, written by npm run export:unreal
+unreal/Generated/

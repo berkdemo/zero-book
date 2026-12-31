@@ -1,0 +1,62 @@
+[
+ {
+  "Name": "holosun-le321",
+  "Title": "LE321-RD",
+  "Brand": "Holosun",
+  "ClickMoa": 0.5,
+  "WeightOz": 8.5,
+  "HeightIn": 1.4,
+  "Verified": false,
+  "Source": "holosun.com LE321-RD: 0.5 MOA clicks, 8.5 oz. Height above bore depends on the mount and is approximate.",
+  "Unverified": [
+   "weightOz",
+   "heightIn"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "steiner-dbal",
+  "Title": "DBAL-A3",
+  "Brand": "Steiner",
+  "ClickMoa": 1.03,
+  "WeightOz": 7.7,
+  "HeightIn": 1.5,
+  "Verified": true,
+  "Source": "steiner-optics.com DBAL-A3: 7.7 ± 0.4 oz with battery, cover, mount and remote. Manual: each click moves the point 0.75 cm at 25 m, about 1.03 MOA. Height above bore is approximate.",
+  "Unverified": [
+   "heightIn"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "crimson-trace",
+  "Title": "CMR-205 Rail Master Pro",
+  "Brand": "Crimson Trace",
+  "ClickMoa": 1,
+  "WeightOz": 4.1,
+  "HeightIn": 1.2,
+  "Verified": false,
+  "Source": "crimsontrace.com CMR-205: 5 mW Class 3R, windage and elevation adjustable, factory sighted at 50 ft. Weight and click size are not on that page, so those two fields are approximate.",
+  "Unverified": [
+   "weightOz",
+   "clickMoa",
+   "heightIn"
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "wilcox-raid",
+  "Title": "RAID Xe",
+  "Brand": "Wilcox",
+  "ClickMoa": 0.5,
+  "WeightOz": 6.88,
+  "HeightIn": 1.6,
+  "Verified": false,
+  "Source": "wilcoxind.com RAID Xe catalog: weight with battery under 6.88 oz, boresight retention under 0.5 mrad. Click size and height above bore are approximate.",
+  "Unverified": [
+   "clickMoa",
+   "heightIn"
+  ],
+  "Unknown": []
+ }
+]
