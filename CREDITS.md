@@ -36,3 +36,18 @@ Ground, dirt, gravel, plank and hessian textures, the club sky (Kloofendal partl
 ## Marks
 
 Brand names identify the owner’s equipment in this private trainer. They are not an endorsement, and trademark licensing needs a review before any US commercial launch.
+
+## People
+
+| Used for | Source | Licence |
+| --- | --- | --- |
+| Shooter, neighbours, range officer (`people/*.glb`: Male_Adult_05, 07, 14, 17, Delivery_Male_01) and their idle, talk and walk clips (`people/moves.glb`) | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), web conversion by [ch-bas/rocketbox-threejs](https://ch-bas.github.io/rocketbox-threejs/) | MIT, Copyright (c) 2020 Microsoft. The notice ships next to the models as `people/LICENSE-ROCKETBOX.md`. |
+
+Caps, ear protection and glasses are modelled in `src/render/people.ts`. The firing pose, breathing, recoil and
+trigger finger are computed there from points on the rifle; no firing animation was downloaded.
+
+## Range props
+
+Pickup, SUV, estate car, cooler, ammo can, duffel bag, tripod, picnic table, bin, folding chair, cone, crate and
+tackle box (`props/*.glb`) come from [tevy.dev](https://tevy.dev/models), CC0. Spotting scopes, rifle cases, brass,
+stools, mats and shade cloths are modelled in `src/render/rangeLife.ts` and `src/render/rangeEnv.ts`.

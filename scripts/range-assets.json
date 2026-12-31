@@ -1,5 +1,5 @@
 {
-  "note": "CC0 range media. Sources: polyhaven.com, ambientcg.com, tevy.dev, freesound.org. See CREDITS.md.",
+  "note": "CC0 range media, plus MIT people from Microsoft Rocketbox. Sources: polyhaven.com, ambientcg.com, tevy.dev, freesound.org, ch-bas.github.io/rocketbox-threejs. See CREDITS.md.",
   "files": [
     {
       "path": "tex/grass_ground_diff.jpg",
@@ -323,6 +323,106 @@
       "path": "snd/meadow_birds.mp3",
       "url": "https://cdn.freesound.org/previews/729/729234_4175983-hq.mp3",
       "sha256": "037aad26c504b40f889f04fff95d3c54da181d68f713cf3108d60f5c9d83eabe"
+    },
+    {
+      "path": "people/shooter.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/Male_Adult_07.mid.glb",
+      "sha256": "fea541d04fd4d62a656fc49ba9b88aa8f254dbbffc85af888fa9a7b932246ca3"
+    },
+    {
+      "path": "people/man_vest.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/Male_Adult_05.low.glb",
+      "sha256": "c13bc86866fa955f0b6bef97e79ee72ccd52051427861be7b6bd1ab9f870e067"
+    },
+    {
+      "path": "people/man_beanie.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/Delivery_Male_01.low.glb",
+      "sha256": "bc8e178943c71c9f4bb7e70f48e19990e88eae487962a01fe5dc04aab86980d1"
+    },
+    {
+      "path": "people/man_hood.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/Male_Adult_17.low.glb",
+      "sha256": "2f23fb07d598a0959b736794b997f581980f754cbe83c44d1bef6998a5b4acf9"
+    },
+    {
+      "path": "people/man_officer.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/Male_Adult_14.low.glb",
+      "sha256": "989ec72ee7b50118eeb7ac36f8dc16fbc578af26c756d76fd137ed62a721bf90"
+    },
+    {
+      "path": "people/moves.glb",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/animations/rocketbox-anims-male.glb",
+      "sha256": "a561be52345e83d78f624c2ddc633feffb0c569a84cb0c4675c9666564dca887"
+    },
+    {
+      "path": "people/LICENSE-ROCKETBOX.md",
+      "url": "https://ch-bas.github.io/rocketbox-threejs/LICENSE-ROCKETBOX.md",
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523"
+    },
+    {
+      "path": "props/pickup-truck.glb",
+      "url": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
+      "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5"
+    },
+    {
+      "path": "props/suv.glb",
+      "url": "https://tevy.dev/models/suv/v1/lod1.glb",
+      "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc"
+    },
+    {
+      "path": "props/estate-car.glb",
+      "url": "https://tevy.dev/models/estate-car/v1/lod1.glb",
+      "sha256": "d6ed2916ac9b4cbeff9876a5d1f94401a21a9f37f096372ae88b505260fe3fb2"
+    },
+    {
+      "path": "props/cooler-box.glb",
+      "url": "https://tevy.dev/models/cooler-box/v1/lod1.glb",
+      "sha256": "6f71ae833f2add53faefd2c152c630469ef750967e239961d8266932cbba8846"
+    },
+    {
+      "path": "props/ammo-can.glb",
+      "url": "https://tevy.dev/models/ammo-can/v1/lod1.glb",
+      "sha256": "2e13037db73e8ee506582927c8b8d7baed37a4059d2f7c722f712b9714747413"
+    },
+    {
+      "path": "props/cash-duffel-bag.glb",
+      "url": "https://tevy.dev/models/cash-duffel-bag/v1/lod1.glb",
+      "sha256": "3f796b9fc7d2b3e9ba1767396fa42e67c4c29f473f7c7d14e0e2c5ac0d4ace22"
+    },
+    {
+      "path": "props/camera-tripod.glb",
+      "url": "https://tevy.dev/models/camera-tripod/v1/lod1.glb",
+      "sha256": "986953c8d77d4a37e5f3d6c111ed38b74fb928ac79d36fad725fde83523a6ce3"
+    },
+    {
+      "path": "props/picnic-table.glb",
+      "url": "https://tevy.dev/models/picnic-table/v1/lod1.glb",
+      "sha256": "112dee4533e99302da547bb64464404c6c06492b9df87f7bb84f0801705d0036"
+    },
+    {
+      "path": "props/waste-bin.glb",
+      "url": "https://tevy.dev/models/waste-bin/v1/lod1.glb",
+      "sha256": "8c566fe09159cf280c5757427d521e8a0a3f0a5a72e4b9a841696990381c925f"
+    },
+    {
+      "path": "props/red-folding-bistro-chair.glb",
+      "url": "https://tevy.dev/models/red-folding-bistro-chair/v1/lod1.glb",
+      "sha256": "ea81e15054cf94517ca26614163d6dec0c23509010c4c30ae8d628182ef102ac"
+    },
+    {
+      "path": "props/traffic-cone.glb",
+      "url": "https://tevy.dev/models/traffic-cone/v1/lod1.glb",
+      "sha256": "d1080ab6cf6c0bf6eca1c59480cff0849c1b0458b5dcc0454daecfcebb4c8a79"
+    },
+    {
+      "path": "props/pine-supply-crate.glb",
+      "url": "https://tevy.dev/models/pine-supply-crate/v1/lod1.glb",
+      "sha256": "e81f01cb4fc04c239f56e01f629007b37a477f328c78f6d408bf05e5c5892719"
+    },
+    {
+      "path": "props/two-tone-tackle-box.glb",
+      "url": "https://tevy.dev/models/two-tone-tackle-box/v1/lod1.glb",
+      "sha256": "117bb0b897dd4d11f786b9bb7801d5e9558f2f25706f32fc44a8ba567e310dfc"
     }
   ]
 }

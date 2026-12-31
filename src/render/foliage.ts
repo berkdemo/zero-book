@@ -334,6 +334,8 @@ export class Foliage {
 
   /** Grass keeps off the firing pad and the dirt lanes, and is mown short beside the bullet path. */
   private grass(rnd: () => number, x: number, z: number, size: number): Spot | null {
+    // The gravel car park stays clear too.
+    if (z > 6.2 && z < 16.5 && x > -16 && x < 18) return null;
     const { lanesX } = this.opt;
     if (Math.abs(x) < 10.6 && z > -2.4 && z < 5.4) return null;
     const reach = size * 0.75;

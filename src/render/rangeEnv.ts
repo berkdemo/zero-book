@@ -16,6 +16,7 @@ import {
 export interface EnvHandles {
   root: THREE.Group;
   active: THREE.Group;
+  ownBench: THREE.Group;
   paper: THREE.Mesh;
   steel: THREE.Group;
   /** Swinging part of the gong. Splash marks hang on it. */
@@ -33,7 +34,7 @@ export interface EnvHandles {
   dispose: () => void;
 }
 
-const LANE = 3.2;
+export const LANE = 3.2;
 const BERM_OFFSET_M = 16;
 /** Height of every aim point above the ground at the target. */
 export const AIM_Y = 1.2;
@@ -138,7 +139,10 @@ export function groundHeight(x: number, z: number): number {
     (0.2 + 0.16 * Math.sin(z * 0.015 + 0.5) + 0.1 * Math.cos(x * 0.028 - z * 0.01) + (1 - corridor) * 0.85);
   // Near shoulders the bench camera can see, kept off the bullet line.
   const nearRoll = smoothstep(14, 30, ax) * (1.7 + 0.65 * Math.sin(z * 0.036 + x * 0.03) + 0.24 * Math.sin(z * 0.09));
-  return Math.max(0, lane + bank + shoulder + hills + ridge + swell + skyline + horizon + farRidge + meadow + pasture + nearRoll);
+  // The firing point and the car park behind it were graded flat. A few centimetres down, so the gravel sits on top.
+  const off = Math.max(smoothstep(2, 8, ahead), smoothstep(16, 27, z), smoothstep(18, 27, ax));
+  const hill = lane + bank + shoulder + hills + ridge + swell + skyline + horizon + farRidge + meadow + pasture + nearRoll;
+  return Math.max(0, hill) * off - 0.03 * (1 - off);
 }
 
 function steppedAxis(min: number, max: number, stepFor: (value: number) => number): number[] {
@@ -275,13 +279,20 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     dirt.transparent = true;
     dirt.depthWrite = false;
     // Drape the path on the rolls. A flat strip sat under the corridor and vanished.
-    root.add(drapedStrip(dry ? 1.45 : 1.15, -laneLen + 20, 18, lane * LANE, dirt));
+    root.add(drapedStrip(dry ? 1.45 : 1.15, -laneLen + 20, -1.6, lane * LANE, dirt));
   }
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(20, 6.2), pbr("gravel_concrete_03", 8, "#d5d0c6", 3));
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(0, 0.02, 1.4);
   pad.receiveShadow = true;
   root.add(pad);
+
+  // Car park behind the line, on the same gravel.
+  const park = new THREE.Mesh(new THREE.PlaneGeometry(33, 9.5), pbr("gravel_concrete_03", 13, "#bdb6a8", 4));
+  park.rotation.x = -Math.PI / 2;
+  park.position.set(1, 0.015, 11.2);
+  park.receiveShadow = true;
+  root.add(park);
 
   const timber = pbr("wood_planks", 1.4, "#c4a574");
   const timberDark = pbr("wood_planks", 1.4, "#6e5336");
@@ -329,24 +340,44 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
 
+  if (dry) {
+    // Shade cloth over the ranch line, on slim posts.
+    const cloth = new THREE.MeshStandardMaterial({ color: "#c9b78f", roughness: 0.95, side: THREE.DoubleSide });
+    for (const sx of [-6.4, 0, 6.4]) {
+      const sail = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.7, 12, 6), cloth);
+      const pos = sail.geometry.getAttribute("position");
+      for (let i = 0; i < pos.count; i++) pos.setZ(i, -0.16 * Math.cos((pos.getX(i) / 6.2) * Math.PI) * Math.cos((pos.getY(i) / 3.7) * Math.PI));
+      sail.geometry.computeVertexNormals();
+      sail.rotation.x = -Math.PI / 2 - 0.05;
+      sail.position.set(sx, 2.86, 1.75);
+      sail.castShadow = true;
+      sail.receiveShadow = true;
+      root.add(sail);
+    }
+    for (const x of [-9.5, -3.2 - 1.6, 1.6 + 3.2, 9.5]) {
+      root.add(box(0.07, 2.9, 0.07, timberDark, x, 1.45, 3.6), box(0.07, 2.8, 0.07, timberDark, x, 1.4, -0.1));
+    }
+  }
+
+  /** Lane 3, the player's. Hidden when shooting prone. */
+  const ownBench = new THREE.Group();
+  root.add(ownBench);
   for (let lane = -2; lane <= 2; lane++) {
     const x = lane * LANE;
-    // Lane 3 is long enough for the carbine, bipod, and rear bag to rest on the boards.
-    const depth = lane === 0 ? 1.55 : 0.72;
-    const benchZ = lane === 0 ? 0.42 : 0.85;
-    root.add(box(1.7, 0.08, depth, timber, x, 0.78, benchZ));
-    const legZ0 = benchZ - depth / 2 + 0.1;
-    const legZ1 = benchZ + depth / 2 - 0.1;
-    root.add(box(0.08, 0.74, 0.08, timberDark, x - 0.72, 0.37, legZ0));
-    root.add(box(0.08, 0.74, 0.08, timberDark, x + 0.72, 0.37, legZ0));
-    root.add(box(0.08, 0.74, 0.08, timberDark, x - 0.72, 0.37, legZ1));
-    root.add(box(0.08, 0.74, 0.08, timberDark, x + 0.72, 0.37, legZ1));
+    const bench = lane === 0 ? ownBench : root;
+    // L-shaped shooting bench: the rifle lies on the front boards, the firing elbow rests on the right wing.
+    bench.add(box(1.7, 0.08, 0.86, timber, x, 0.78, 0.07));
+    bench.add(box(0.62, 0.08, 0.56, timber, x + 0.54, 0.78, 0.78));
+    const legZ0 = -0.26;
+    for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.3, 0.98], [0.78, 0.98]]) {
+      bench.add(box(0.08, 0.74, 0.08, timberDark, x + lx, 0.37, lz));
+    }
     const plate = new THREE.Mesh(
       new THREE.PlaneGeometry(0.28, 0.18),
       new THREE.MeshStandardMaterial({ map: labelTexture(String(lane + 3), "#efe4cc", "#1c1914", 128, 80), roughness: 0.7 }),
     );
     plate.position.set(x, 0.62, legZ0 - 0.02);
-    root.add(plate);
+    bench.add(plate);
   }
 
   // Bench kit on lane 3.
@@ -355,35 +386,21 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const bagRough = photo("hessian_230_rough.jpg", 1.6, false);
   const bag = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#cbb892", roughness: 0.92, metalness: 0 });
   const bagDark = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#b39a72", roughness: 0.94, metalness: 0 });
+  const pillow = pillowGeometry();
   const sandbag = (material: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), material);
+    const mesh = new THREE.Mesh(pillow, material);
     mesh.scale.set(sx, sy, sz);
     mesh.position.set(x, y, z);
     mesh.rotation.y = x * 0.8;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    root.add(mesh);
+    (Math.abs(x) < 1 ? ownBench : root).add(mesh);
   };
+  // Rear bag under the stock on every bench. The player's own bag moves with him, see rangeLife.ts.
+  for (const lane of [-2, -1, 1, 2]) sandbag(bagDark, lane * LANE, 0.915, 0.47, 0.07, 0.1, 0.075);
   // Bags sit on the far side of the bench so the left camera keeps the bipod and suppressor clear.
-  sandbag(bag, 0.42, 0.875, 0.48, 0.16, 0.052, 0.11);
-  sandbag(bagDark, 0.58, 0.872, 0.62, 0.14, 0.048, 0.1);
-  sandbag(bag, 0.28, 0.868, 0.7, 0.13, 0.046, 0.095);
-  const can = new THREE.MeshStandardMaterial({ color: "#3d4634", roughness: 0.42, metalness: 0.4 });
-  const canLid = new THREE.MeshStandardMaterial({ color: "#2b3228", roughness: 0.36, metalness: 0.48 });
-  // Far side of the bench from the left camera so the can does not hide the bipod.
-  root.add(box(0.28, 0.15, 0.17, can, 0.64, 0.895, 0.78));
-  root.add(box(0.29, 0.022, 0.18, canLid, 0.64, 0.98, 0.78));
-  root.add(box(0.07, 0.018, 0.028, canLid, 0.64, 1.0, 0.78));
-  // Spotting scope on a tripod, just off the shooting elbow.
-  root.add(box(0.03, 1.05, 0.03, steelMat, 1.55, 0.55, 0.15, false));
-  root.add(box(0.03, 0.7, 0.03, steelMat, 1.68, 0.38, 0.38, false));
-  root.add(box(0.03, 0.7, 0.03, steelMat, 1.42, 0.38, 0.38, false));
-  const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.32, 10), steelMat);
-  spot.rotation.x = Math.PI / 2;
-  spot.position.set(1.55, 1.12, 0.02);
-  spot.castShadow = true;
-  root.add(spot);
-
+  sandbag(bag, 0.62, 0.872, 0.1, 0.16, 0.052, 0.11);
+  sandbag(bagDark, 0.6, 0.94, 0.1, 0.13, 0.04, 0.1);
   // Red range flag at the line.
   root.add(box(0.06, 3.4, 0.06, timberDark, -8.4, 1.7, 0.2));
   const redFlag = new THREE.Mesh(
@@ -568,6 +585,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const handles: EnvHandles = {
     root,
     active,
+    ownBench,
     paper,
     steel,
     plate,
@@ -736,6 +754,21 @@ function drapedStrip(
   geo.computeVertexNormals();
   // It lies 3 cm over the ground, too close for the shadow map to tell them apart. It would only show stripes.
   return new THREE.Mesh(geo, material);
+}
+
+/** A filled bag, 2 units across: flat faces, soft edges, pinched seams. */
+export function pillowGeometry(): THREE.BufferGeometry {
+  const pillow = new THREE.BoxGeometry(2, 2, 2, 14, 8, 14);
+  const p = pillow.getAttribute("position");
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = (Math.abs(v.x) ** 5 + Math.abs(v.y) ** 3 + Math.abs(v.z) ** 5) ** (1 / 4);
+    const puff = 1 - 0.32 * Math.max(Math.abs(v.x), Math.abs(v.z)) ** 6;
+    p.setXYZ(i, v.x / k, (v.y / k) * puff, v.z / k);
+  }
+  pillow.computeVertexNormals();
+  return pillow;
 }
 
 /** Height of the backstop at a local point. The shooter stands toward +Z. */

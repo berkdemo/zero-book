@@ -132,6 +132,8 @@ let replaying = false;
 let replayT = 0;
 let hudHidden = false;
 let laneView = false;
+/** Bench camera level with the shooter, one press of V after the first. */
+let sideView = false;
 /** False when looking over the scope with the bare eye. */
 let scopedIn = true;
 let aim: AimState = freshAim();
@@ -348,6 +350,7 @@ function startLesson(id: string): void {
   resetAim();
   armRangeAudio();
   playMagInsert();
+  window.setTimeout(() => world?.startReload(), 300);
   render();
 }
 
@@ -359,6 +362,7 @@ function startSandbox(): void {
   applyMapWind();
   armRangeAudio();
   playMagInsert();
+  window.setTimeout(() => world?.startReload(), 300);
   const map = mapById(state.mapId);
   session = {
     kind: "sandbox",
@@ -553,6 +557,7 @@ function breakShot(quality: number): void {
   lastBreakAt = nowMs;
   shot.aimM = aimM;
   session.shots.push(shot);
+  world?.shotFired();
   if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
   replaying = true;
@@ -674,6 +679,16 @@ function dropTrigger(): void {
   shooter.trigger = 0;
   shooter.holding = false;
   heldKeys.clear();
+}
+
+/** Scope, bench from the front, bench from the side, scope again. */
+function cycleView(): void {
+  if (!laneView) sideView = false;
+  else if (!sideView) {
+    sideView = true;
+    return;
+  }
+  laneView = !laneView;
 }
 
 function toggleScope(on = !scopedIn): void {
@@ -1437,8 +1452,8 @@ function rangePage(): HTMLElement {
   });
   distPick.append(distRead, distSelect, distSlide);
   bar.append(distPick);
-  const viewBtn = btn(laneView ? t("scopeView") : t("laneView"), () => {
-    laneView = !laneView;
+  const viewBtn = btn(!laneView ? t("laneView") : sideView ? t("scopeView") : lang() === "tr" ? "Yandan bak" : "Side view", () => {
+    cycleView();
     render();
   }, "quiet");
   viewBtn.title = t("laneHint");
@@ -2416,6 +2431,8 @@ function syncRange(): void {
     paperKind: kind,
     eyeOffsetM,
     laneView,
+    sideView,
+    position: shooter.position,
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : mirageMoa(state.timeOfDay),
     timeOfDay: state.timeOfDay,
@@ -3559,7 +3576,7 @@ window.addEventListener("keydown", (e) => {
     render();
   }
   if (e.key === "v" || e.key === "V") {
-    laneView = !laneView;
+    cycleView();
     render();
   }
 });

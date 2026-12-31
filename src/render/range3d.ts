@@ -4,13 +4,16 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { mapById, type MapId } from "../data/maps";
-import { AIM_Y, buildRange, isSteel, type EnvHandles } from "./rangeEnv";
+import { AIM_Y, buildRange, groundHeight, isSteel, type EnvHandles } from "./rangeEnv";
+import type { Position } from "../data/schema";
+import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
+import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
 import { paintLearningReticle, paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
-import { BIPOD_HEAD, BORE_ABOVE_FEET_M, loadRifleModel } from "./rifleModel";
+import { BIPOD_HEAD, loadRifleModel } from "./rifleModel";
 import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre } from "./fov";
 
 export interface RangeShot {
@@ -35,6 +38,9 @@ export interface RangeView {
   paperKind: PaperKind;
   eyeOffsetM: number;
   laneView: boolean;
+  position?: Position;
+  /** Second bench camera: level with the shooter, from his left. */
+  sideView?: boolean;
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
   /** Heat shimmer in the glass, MOA. */
@@ -59,6 +65,11 @@ export class RangeWorld {
   private aimYaw = 0;
   private aimPitch = 0;
   private aimCantDeg = 0;
+  private life: RangeLife | null = null;
+  private lifeKey = "";
+  private body: BodyState = { ...STILL };
+  private reloadAt = -9;
+  private lastTick = 0;
   private marks: Record<"hole" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> | null = null;
   private hdriFor: MapId | null = null;
   private scopeTarget: THREE.WebGLRenderTarget | null = null;
@@ -134,6 +145,40 @@ export class RangeWorld {
     this.aimCantDeg = cantDeg;
   }
 
+  /** Breath, breath hold and trigger of the player's body. Called every frame. */
+  setBody(state: Pick<BodyState, "breath" | "holding" | "trigger">): void {
+    Object.assign(this.body, state);
+  }
+
+  /** Recoil goes through the body, which rocks back and returns. */
+  shotFired(): void {
+    this.body.recoil = 1;
+  }
+
+  startReload(): void {
+    this.reloadAt = performance.now() / 1000;
+  }
+
+  /** People and props need the rifle and the map, whichever arrives last. */
+  private syncLife(): void {
+    if (!this.models || !this.rifle || !this.env || !this.mapId) return;
+    const crowd = (this.view.quality ?? "high") !== "low";
+    const prone = this.view.position === "prone";
+    const key = `${this.mapId}/${crowd}/${prone}`;
+    if (key === this.lifeKey) return;
+    this.lifeKey = key;
+    this.life?.dispose();
+    this.life?.group.removeFromParent();
+    // Lying down, the bench goes away and the rifle stands on the mat.
+    this.rifle.position.y = RIFLE_ON_BENCH_Y - (prone ? 0.77 : 0);
+    this.env.ownBench.visible = !prone;
+    const { x, y, z } = this.rifle.rotation;
+    this.rifle.rotation.set(0, 0, 0);
+    this.life = new RangeLife(this.models, this.rifle, groundHeight, crowd, prone);
+    this.rifle.rotation.set(x, y, z);
+    this.scene.add(this.life.group);
+  }
+
   /** Eye to target plane. The reticle, the hole and the aim point all use this length. */
   eyeToTargetM(): number {
     return this.view.distanceM - SCOPE_AHEAD_M;
@@ -173,15 +218,27 @@ export class RangeWorld {
     if (this.rifle) {
       this.rifle.visible = true;
       this.rifle.rotation.set(this.aimPitch, -this.aimYaw, (-this.aimCantDeg * Math.PI) / 180, "YXZ");
+      this.rifle.position.z = -0.14 + this.body.recoil * 0.022;
     }
+    const scoped = !this.view.laneView && this.view.scoped !== false;
+    this.syncLife();
+    if (this.life) {
+      const dt = Math.min(0.1, Math.max(0, t - this.lastTick));
+      this.body.recoil *= Math.exp(-dt * 7);
+      const reload = performance.now() / 1000 - this.reloadAt;
+      this.body.reload = reload < 1.8 ? reload / 1.8 : 0;
+      this.life.showPlayer(!scoped);
+      this.life.tick(dt, t, this.body);
+    }
+    this.lastTick = t;
 
-    this.wide.fov = this.view.laneView ? 34 : 52;
+    this.wide.fov = this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
     const sun = this.scene.getObjectByName("sun") as THREE.DirectionalLight | undefined;
     if (sun) {
       // Keep the shadow map on the bench or the paper. A 240 m frustum made every shadow a smear.
-      const focusZ = this.view.laneView ? -6 : -this.view.distanceM;
+      const focusZ = this.view.laneView ? 1 : -this.view.distanceM;
       const span = this.view.laneView ? 16 : 22;
       sun.target.position.set(0, 0.5, focusZ);
       sun.target.updateMatrixWorld();
@@ -194,11 +251,18 @@ export class RangeWorld {
       sun.shadow.camera.updateProjectionMatrix();
     }
     if (this.view.laneView) {
-      // Left three-quarter, close enough that the stock, bipod, scope, and suppressor all stay readable.
-      this.wide.position.set(-1.42, 1.42, 0.86);
-      this.wide.lookAt(0, 1.02, -0.04);
+      if (this.view.sideView) {
+        // Level with the shooter. Recoil, breath and trigger finger read best from here.
+        const drop = this.view.position === "prone" ? 0.7 : 0;
+        this.wide.position.set(-2.15, 1.25 - drop, 0.2);
+        this.wide.lookAt(0, 0.95 - drop, 0.3 + drop * 0.6);
+      } else {
+        // From ahead of the line, looking back: the shooter, the neighbours and the car park.
+        this.wide.position.set(-1.75, 1.75, -2.35);
+        this.wide.lookAt(0.55, 0.85, 1.1);
+      }
     } else {
-      this.wide.position.set(0.12, 1.58, 2.55);
+      this.wide.position.set(0.12, this.view.position === "prone" ? 0.95 : 1.58, 2.55);
       // The head turns with the rifle, so the view around the tube follows the aim.
       const reach = this.view.distanceM + 2.55;
       this.wide.lookAt(
@@ -255,6 +319,7 @@ export class RangeWorld {
   }
 
   dispose(): void {
+    this.life?.dispose();
     this.env?.dispose();
     this.scopeTarget?.dispose();
     this.renderer?.dispose();
@@ -279,6 +344,8 @@ export class RangeWorld {
       this.scopeTarget.texture.magFilter = THREE.LinearFilter;
     }
     if (this.rifle) this.rifle.visible = false;
+    // The glass looks downrange from ahead of the line, so nobody on it can be in the picture.
+    if (this.life) this.life.group.visible = false;
     // The magnified lane sees hundreds of metres of pasture. Wide-view haze would bleach that band.
     const fog = this.scene.fog;
     const fogNear = fog instanceof THREE.Fog ? fog.near : 0;
@@ -296,6 +363,7 @@ export class RangeWorld {
       fog.far = fogFar;
     }
     if (this.rifle) this.rifle.visible = true;
+    if (this.life) this.life.group.visible = true;
 
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
@@ -397,6 +465,7 @@ export class RangeWorld {
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
     this.env.setDistance(this.view.distanceM, isSteel(this.view.paperKind));
     this.syncFog(this.view.distanceM);
+    this.lifeKey = "";
     if (keepRifle) {
       this.rifle = keepRifle;
       this.scene.add(keepRifle);
@@ -439,7 +508,7 @@ export class RangeWorld {
         // The rifle swings about the bipod head. Bench boards top out at 0.82 m.
         const pivot = new THREE.Group();
         model.position.copy(BIPOD_HEAD).negate();
-        pivot.position.set(0, 0.82 + BORE_ABOVE_FEET_M + BIPOD_HEAD.y, -0.14);
+        pivot.position.set(0, RIFLE_ON_BENCH_Y, -0.14);
         pivot.add(model);
         this.rifle = pivot;
         this.scene.add(pivot);
