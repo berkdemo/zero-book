@@ -33,8 +33,6 @@ const KICK_MOA: Record<Position, number> = {
   barricade: 86,
 };
 
-/** Share of the kick the rifle does not come back from. The player has to re-acquire it. */
-const KICK_LEFT_OVER = 0.3;
 const SPRING = 9;
 
 export interface AimState {
@@ -50,6 +48,8 @@ export interface AimState {
   kickVelYaw: number;
   kickVelPitch: number;
   time: number;
+  /** After a shot the rifle settles upright on its rest. The player's own lean ends this. */
+  levelling: boolean;
 }
 
 export interface AimLimits {
@@ -72,6 +72,7 @@ export function freshAim(yaw = 0, pitch = 0): AimState {
     kickVelYaw: 0,
     kickVelPitch: 0,
     time: 0,
+    levelling: false,
   };
 }
 
@@ -125,6 +126,7 @@ export function moveAim(a: AimState, dYaw: number, dPitch: number, lim: AimLimit
 }
 
 export function leanAim(a: AimState, dDeg: number, lim: AimLimits): void {
+  if (dDeg) a.levelling = false;
   a.cantDeg += dDeg;
   clampAim(a, lim);
 }
@@ -172,6 +174,14 @@ export function tickAim(a: AimState, s: ShooterState, support: number, dt: numbe
   a.swayYaw = (driftX + tremorX) * size + pulse * 0.35;
   a.swayPitch = (driftY + tremorY) * size + breath + pulse;
 
+  if (a.levelling) {
+    a.cantDeg *= Math.exp(-dt * 6);
+    if (Math.abs(a.cantDeg) < 0.05) {
+      a.cantDeg = 0;
+      a.levelling = false;
+    }
+  }
+
   // Critically damped return from recoil, in small steps so a slow frame cannot blow it up.
   for (let left = dt; left > 0; left -= 0.01) {
     const h = Math.min(0.01, left);
@@ -187,12 +197,12 @@ export interface KickContext {
   support: number;
   suppressed: boolean;
   bipodLoaded: boolean;
-  /** 0–1. Reduced-motion players still have to re-acquire, without the big jump. */
+  /** 0–1. Reduced-motion players get a small jump. */
   jump?: number;
 }
 
-/** Throw the view. Most of it springs back; the rest moves the hold. */
-export function kickAim(a: AimState, ctx: KickContext, lim: AimLimits, rng: () => number = Math.random): void {
+/** Throw the view. It springs back to where the player held, and the rifle settles level. */
+export function kickAim(a: AimState, ctx: KickContext, rng: () => number = Math.random): void {
   const steadied = 0.55 + 0.45 * Math.min(1.4, ctx.support);
   const peak =
     KICK_MOA[ctx.position] * steadied * (ctx.suppressed ? 0.72 : 1) * (ctx.bipodLoaded ? 0.85 : 1.1) * (0.85 + rng() * 0.3) * MOA;
@@ -200,7 +210,7 @@ export function kickAim(a: AimState, ctx: KickContext, lim: AimLimits, rng: () =
   const jump = ctx.jump ?? 1;
   a.kickVelPitch += peak * SPRING * Math.E * jump;
   a.kickVelYaw += side * SPRING * Math.E * jump;
-  moveAim(a, side * KICK_LEFT_OVER, peak * KICK_LEFT_OVER, lim);
+  a.levelling = true;
 }
 
 /** A fresh target is near the glass but not under the cross. The player brings it in. */

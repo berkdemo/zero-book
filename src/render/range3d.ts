@@ -30,7 +30,7 @@ export type QualityPreset = "low" | "medium" | "high" | "ultra";
 
 /** msaa 0 means the plain path: no glow, contact shade, focus or grade. */
 const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number }> = {
-  low: { pixels: 1, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
+  low: { pixels: 0.75, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
   medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 0, msaa: 2 },
   high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4 },
   ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8 },
@@ -42,6 +42,13 @@ const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: nu
   morning: { sun: "#ffdcb0", power: 1.7, fill: 0.5, sky: 1, exposure: 0.95 },
   midday: { sun: "#fff1d6", power: 1.95, fill: 0.52, sky: 1.02, exposure: 0.95 },
   evening: { sun: "#ffb070", power: 1.45, fill: 0.34, sky: 0.55, exposure: 0.95 },
+};
+
+/** Files asked for and files here, over every loader. */
+const traffic = { done: 0, total: 0 };
+THREE.DefaultLoadingManager.onStart = THREE.DefaultLoadingManager.onProgress = (_url, done, total) => {
+  traffic.done = done;
+  traffic.total = total;
 };
 
 interface SkyInfo {
@@ -144,6 +151,8 @@ export class RangeWorld {
   private frames: number[] = [];
   private lastFrame = 0;
   private fps = 0;
+  private counted = 0;
+  private countFrom = performance.now();
   private scopeTarget: THREE.WebGLRenderTarget | null = null;
   private scopeBlit = new THREE.Scene();
   private scopeBlitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
@@ -426,10 +435,12 @@ export class RangeWorld {
       this.body.recoil *= Math.exp(-dt * 7);
       const reload = performance.now() / 1000 - this.reloadAt;
       this.body.reload = reload < 1.8 ? reload / 1.8 : 0;
-      this.life.showPlayer(!scoped);
+      this.life.showPlayer(scoped ? "none" : this.view.laneView || this.watching ? "body" : "hands");
       this.life.tick(dt, t, this.body);
     }
     this.lastTick = t;
+    // Drawing behind the loading screen only slows the downloads down. The first ready frame builds the shaders unseen.
+    if (!this.progress().ready) return;
 
     this.wide.fov = this.watching ? 46 : this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
@@ -447,12 +458,16 @@ export class RangeWorld {
         this.wide.lookAt(0.55, 0.85, 1.1);
       }
     } else {
-      this.wide.position.set(0.12, this.view.position === "prone" ? 0.95 : 1.58, 2.55);
+      // Bare eye: head up over the stock, own hands and rifle in front. In the glass this view only shows around the tube.
+      const z = scoped ? 2.55 : 0.74;
+      const y = scoped ? 1.58 : 1.43;
+      this.wide.position.set(scoped ? 0.12 : 0.03, y - (this.view.position === "prone" ? (scoped ? 0.63 : 0.77) : 0), z);
       // The head turns with the rifle, so the view around the tube follows the aim.
-      const reach = this.view.distanceM + 2.55;
+      const reach = this.view.distanceM + z;
       this.wide.lookAt(
         Math.tan(this.aimYaw) * reach,
-        this.env.active.position.y + AIM_Y + Math.tan(this.aimPitch) * reach,
+        // The bare eye looks a little lower, so the rifle stays in the picture.
+        this.env.active.position.y + AIM_Y + Math.tan(this.aimPitch - (scoped ? 0 : 0.14)) * reach,
         -this.view.distanceM,
       );
     }
@@ -535,7 +550,7 @@ export class RangeWorld {
         stencilBuffer: false,
         // Tone mapping happens at the blit, so the picture needs its highlights until then.
         type: THREE.HalfFloatType,
-        samples: 4,
+        samples: this.view.quality === "low" ? 0 : 4,
       });
       this.scopeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
       this.scopeTarget.texture.minFilter = THREE.LinearFilter;
@@ -642,20 +657,27 @@ export class RangeWorld {
   private keepPace(now: number): void {
     const dt = now - this.lastFrame;
     this.lastFrame = now;
+    if (now - this.countFrom > 500) {
+      // A hidden tab stops drawing. That gap is not the machine's speed.
+      if (dt < 2000) this.fps = (this.counted * 1000) / (now - this.countFrom);
+      this.countFrom = now;
+      this.counted = 0;
+    }
+    this.counted += 1;
     if (dt > 250) return;
     this.frames.push(dt);
     if (this.frames.length < 90) return;
     const mean = this.frames.reduce((a, b) => a + b, 0) / this.frames.length;
     this.frames.length = 0;
-    this.fps = 1000 / mean;
-    const next = this.fps < 50 ? this.resolution * 0.88 : this.fps > 58.5 ? this.resolution * 1.06 : this.resolution;
+    const rate = 1000 / mean;
+    const next = rate < 50 ? this.resolution * 0.88 : rate > 58.5 ? this.resolution * 1.06 : this.resolution;
     const clamped = Math.min(1, Math.max(0.6, next));
     if (Math.abs(clamped - this.resolution) < 0.02) return;
     this.resolution = clamped;
     this.setResolution();
   }
 
-  /** Frames per second over the last 90 frames, and the share of the preset's resolution in use. */
+  /** Frames per second over the last half second, and the share of the preset's resolution in use. */
   pace(): { fps: number; resolution: number } {
     return { fps: this.fps, resolution: this.resolution };
   }
@@ -757,7 +779,24 @@ export class RangeWorld {
     this.hills?.setLight(from, color, power, this.air);
   }
 
-  private loadRifle(): void {
+  private rifleFailed = false;
+  private openedAt = performance.now();
+  private ready = false;
+  private share = 0;
+  /** Share of the range that has arrived, and whether it can be shown without parts popping in. */
+  progress(): { share: number; ready: boolean } {
+    const { done, total } = traffic;
+    if (!this.ready) {
+      const people = this.rifleFailed || Boolean(this.life?.settled);
+      // A dead connection must not lock the player out for ever.
+      this.ready = (people && done >= total && this.scene.environment !== null) || performance.now() - this.openedAt > 60000;
+    }
+    // More files join the queue as the first ones arrive. The bar never runs backwards.
+    this.share = Math.max(this.share, Math.min(0.99, done / Math.max(total, 90)));
+    return { share: this.ready ? 1 : this.share, ready: this.ready };
+  }
+
+  private loadRifle(again = true): void {
     if (!this.models) return;
     loadRifleModel(this.models)
       .then((model) => {
@@ -769,7 +808,12 @@ export class RangeWorld {
         this.rifle = pivot;
         this.scene.add(pivot);
       })
-      .catch((err) => console.warn("The rifle model did not load. Run npm run assets.", err));
+      .catch((err) => {
+        // One dropped download must not leave the bench without a rifle.
+        if (again) return this.loadRifle(false);
+        this.rifleFailed = true;
+        console.warn("The rifle model did not load. Run npm run assets.", err);
+      });
   }
 
   /** Keep the pasture behind the paper green. Haze belongs on the far ridge, not in the glass. */

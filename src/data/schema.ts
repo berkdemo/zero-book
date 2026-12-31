@@ -104,6 +104,18 @@ export interface DopeEntry {
 export type Language = "tr" | "en";
 export type Position = "bench" | "prone" | "sitting" | "kneeling" | "standing" | "barricade";
 
+export interface LastRange {
+  mapId: string;
+  /** Turret clicks only mean something on the gear they were set on. */
+  gear: string;
+  distanceM: number;
+  mag: number;
+  elevClicks: number;
+  windClicks: number;
+  windMps: number;
+  windClock: number;
+}
+
 export interface SavedState {
   version: 2;
   language: Language;
@@ -117,6 +129,8 @@ export interface SavedState {
   safetyAck: boolean;
   clickValueAck: boolean;
   position: Position;
+  /** Where free practice was left: the lane, the glass and the turrets. */
+  lastRange: LastRange | null;
   bipod: boolean;
   rearBag: boolean;
   sling: boolean;
@@ -149,7 +163,6 @@ export interface SavedState {
   };
   timeOfDay: "morning" | "midday" | "evening";
   instrumentTier: "cheap" | "good";
-  voiceCoach: boolean;
   earPro: "off" | "passive" | "electronic";
   /** Master volume, 0 to 1. */
   volume: number;

@@ -201,6 +201,6 @@ describe("click math and turret directions", () => {
       "100 yd",
       "tr",
     );
-    expect(tr.line).toMatch(/UP 8, LEFT 3 çevir/);
+    expect(tr.line).toMatch(/8 tık YUKARI, 3 tık SOLA çevir/);
   });
 });

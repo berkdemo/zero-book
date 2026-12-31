@@ -223,7 +223,7 @@ export class Foliage {
     const { dry, quality } = this.opt;
     const live = () => !this.disposed;
     const rnd = seeded(dry ? 11 : 29);
-    const thin = quality === "low" ? 0.35 : quality === "medium" ? 0.65 : 1;
+    const thin = quality === "low" ? 0.14 : quality === "medium" ? 0.65 : 1;
 
     const close: Spot[] = [];
     const field: Spot[] = [];

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { freshState } from "./storage";
 import { blastGain, impactDelayS, neighbourGain } from "./audio";
 
 describe("impact timing", () => {
@@ -19,9 +18,5 @@ describe("levels", () => {
     expect(neighbourGain(".308", 3.2)).toBeLessThan(blastGain(false));
     expect(neighbourGain(".308", 90)).toBeLessThan(neighbourGain(".308", 3.2) / 5);
     expect(neighbourGain(".22lr", 3.2)).toBeLessThan(neighbourGain(".308", 3.2) / 5);
-  });
-
-  it("keeps the voice coach silent until it is asked for", () => {
-    expect(freshState().voiceCoach).toBe(false);
   });
 });

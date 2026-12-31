@@ -72,7 +72,7 @@ export function paintLessonVisual(
 
   if (kind === "direction") {
     ctx.fillStyle = "#1c1914";
-    ctx.fillText(lang === "tr" ? "UP: vuruş yukarı" : "UP: hit moves up", 16, 36);
+    ctx.fillText(lang === "tr" ? "Yukarı: vuruş yukarı gider" : "UP: hit moves up", 16, 36);
     ctx.fillText(lang === "tr" ? "R: vuruş sağa" : "R: hit moves right", 16, 64);
     ctx.fillText(lang === "tr" ? "Sağdaki vuruş için sola çevir" : "Hit on the right: turn left", 16, 96);
     return;

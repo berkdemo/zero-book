@@ -66,23 +66,25 @@ describe("free aim", () => {
     expect(stickRate(0.08, 5, 1)).toBe(0);
   });
 
-  it("kicks up on the shot and does not come all the way back", () => {
-    const a = freshAim();
+  it("kicks up on the shot, returns to the hold and settles level", () => {
+    const a = freshAim(3 * MOA, -2 * MOA);
+    a.cantDeg = 9;
     const s = freshShooter("bench");
-    kickAim(a, { position: "bench", support: 0.43, suppressed: true, bipodLoaded: true }, aimLimits("bench", load), mid);
+    kickAim(a, { position: "bench", support: 0.43, suppressed: true, bipodLoaded: true }, mid);
     let peak = 0;
     for (let t = 0; t < 2; t += 1 / 60) {
       tickAim(a, s, 0, 1 / 60);
       peak = Math.max(peak, aimPitch(a));
     }
-    expect(peak / MOA).toBeGreaterThan(25);
-    expect(aimPitch(a) / MOA).toBeGreaterThan(4);
-    expect(aimPitch(a)).toBeLessThan(peak * 0.5);
+    expect(peak / MOA).toBeGreaterThan(18);
+    expect(aimPitch(a) / MOA).toBeCloseTo(-2, 1);
+    expect(aimYaw(a) / MOA).toBeCloseTo(3, 1);
+    expect(a.cantDeg).toBe(0);
   });
 
   it("survives a slow frame", () => {
     const a = freshAim();
-    kickAim(a, { position: "standing", support: 1, suppressed: false, bipodLoaded: false }, aimLimits("standing", load), mid);
+    kickAim(a, { position: "standing", support: 1, suppressed: false, bipodLoaded: false }, mid);
     for (let i = 0; i < 40; i++) tickAim(a, freshShooter("standing"), 1, 0.05);
     expect(Math.abs(a.kickPitch / MOA)).toBeLessThan(1);
   });

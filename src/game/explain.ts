@@ -1,3 +1,4 @@
+import { dialWords } from "../ballistics/clicks";
 import { clickSizeM, formatLengthM, formatRangeM, offsetToMoa, type UnitSystem } from "../ballistics/units";
 import { onFace, type TargetPaper } from "../data/targets";
 import { groupCentre, turretError } from "./dispersion";
@@ -43,11 +44,7 @@ function clicksFor(offsetM: number, input: ExplainInput): number {
 }
 
 function dialPhrase(elevClicks: number, windClicks: number, tr: boolean): string {
-  const parts: string[] = [];
-  if (elevClicks !== 0) parts.push(`${elevClicks > 0 ? "UP" : "DOWN"} ${Math.abs(elevClicks)}`);
-  if (windClicks !== 0) parts.push(`${windClicks > 0 ? "RIGHT" : "LEFT"} ${Math.abs(windClicks)}`);
-  if (!parts.length) return tr ? "kuleye dokunma, merkezde" : "hold, the centre is on the mark";
-  return tr ? `${parts.join(", ")} çevir` : `dial ${parts.join(", ")}`;
+  return dialWords(elevClicks, windClicks, tr ? "tr" : "en") ?? (tr ? "kuleye dokunma, merkezde" : "hold, the centre is on the mark");
 }
 
 function side(valueM: number, units: UnitSystem, pos: string, neg: string, tr: boolean): string {
@@ -98,12 +95,12 @@ function whyLow(input: ExplainInput, yM: number): string {
   }
   if (yM < -0.01) {
     return tr
-      ? "Alçak vuruş: nişan merkezi kâğıdın üstünde kalmış, ya da yükseklik kulesi bu mesafe için eksik. Grup merkezi alçaktaysa UP çevir. Tek atışsa henüz çevirme."
+      ? "Alçak vuruş: nişan merkezi kâğıdın üstünde kalmış, ya da yükseklik kulesi bu mesafe için eksik. Grup merkezi alçaktaysa YUKARI çevir. Tek atışsa henüz çevirme."
       : "A low hit means the aim sat above the mark, or the elevation turret is short for this distance. If the group centre is low, dial UP. On a single shot, do not dial yet.";
   }
   if (yM > 0.01) {
     return tr
-      ? "Yüksek vuruş: sıfır bu mesafeden kısaysa mermi hâlâ nişan hattının üstündedir, ya da yükseklik fazla çevrilmiştir. Grup merkezi yüksekse DOWN çevir."
+      ? "Yüksek vuruş: sıfır bu mesafeden kısaysa mermi hâlâ nişan hattının üstündedir, ya da yükseklik fazla çevrilmiştir. Grup merkezi yüksekse AŞAĞI çevir."
       : "A high hit means the zero is shorter than this lane, so the bullet is still above the line of sight, or elevation was dialed too far. If the group centre is high, dial DOWN.";
   }
   return tr
@@ -118,7 +115,7 @@ function whySide(input: ExplainInput, xM: number): string {
   }
   const dir = xM < 0 ? (tr ? "sol" : "left") : tr ? "sağ" : "right";
   return tr
-    ? `Vuruş ${dir} tarafta. Grup merkezi ${dir} ise yan kuleyi merkeze doğru çevir: sağdaysa LEFT, soldaysa RIGHT. Rüzgâr da aynı yöne itebilir; önce bayrağa bak.`
+    ? `Vuruş ${dir} tarafta. Grup merkezi ${dir} ise yan kuleyi merkeze doğru çevir: sağdaysa SOLA, soldaysa SAĞA. Rüzgâr da aynı yöne itebilir; önce bayrağa bak.`
     : `The hit is on the ${dir}. If the group centre is ${dir}, dial the windage turret back toward centre: RIGHT if the group is left, LEFT if it is right. Wind can push the same way; read the flag first.`;
 }
 

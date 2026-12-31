@@ -57,6 +57,8 @@ export class RangeLife {
   private walkers: Person[] = [];
   private officer: { person: Person; dir: 1 | -1; pause: number } | null = null;
   private gone = false;
+  /** True once every person and prop is in place, or has failed to load. */
+  settled = false;
 
   constructor(
     private loader: GLTFLoader,
@@ -67,9 +69,8 @@ export class RangeLife {
   ) {
     this.still();
     const fail = (err: unknown) => console.warn("People or props did not load. Run npm run assets.", err);
-    this.seatPlayer().catch(fail);
-    this.placeProps().catch(fail);
-    if (crowd) this.fillLine().catch(fail);
+    const parts = [this.seatPlayer(), this.placeProps(), ...(crowd ? [this.fillLine()] : [])];
+    void Promise.all(parts.map((part) => part.catch(fail))).then(() => (this.settled = true));
   }
 
   dispose(): void {
@@ -78,8 +79,9 @@ export class RangeLife {
   }
 
   /** The player's own body is not drawn while looking through the scope: the camera is that man. */
-  showPlayer(on: boolean): void {
-    for (const part of this.selfParts) part.visible = on;
+  showPlayer(view: "none" | "hands" | "body"): void {
+    for (const part of this.selfParts) part.visible = view !== "none";
+    if (this.self) this.self.headless = view === "hands";
   }
 
   tick(dt: number, time: number, own: BodyState): void {
@@ -234,12 +236,16 @@ export class RangeLife {
     this.officer = { person, dir: -1, pause: 0 };
   }
 
+  /** Spotting scopes wait for their tripods, so none hangs in the air. */
+  private onTripods: THREE.Object3D[] = [];
+
   private async placeProps(): Promise<void> {
     await Promise.all(
       Object.entries(PLACED).map(async ([file, spots]) => {
         const { scene } = await this.loader.loadAsync(`${PROPS}${file}.glb`);
         if (this.prone) spots = spots.filter(([x, , , y]) => !(y && Math.abs(x) < 1));
         if (this.gone) return;
+        if (file === "camera-tripod") this.group.add(...this.onTripods);
         scene.updateMatrixWorld(true);
         const lift = new THREE.Box3().setFromObject(scene).min.y;
         scene.traverse((node) => {
@@ -307,7 +313,7 @@ export class RangeLife {
       spot.add(body, bell, lens, eye);
       spot.rotation.x = -Math.PI / 2;
       spot.position.set(x, 1.4, z - 0.02);
-      this.group.add(spot);
+      this.onTripods.push(spot);
     }
 
     // Hard rifle cases behind the benches.

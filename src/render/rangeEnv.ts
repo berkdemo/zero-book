@@ -366,10 +366,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     const x = lane * LANE;
     const bench = lane === 0 ? ownBench : root;
     // L-shaped shooting bench: the rifle lies on the front boards, the firing elbow rests on the right wing.
-    bench.add(box(1.7, 0.08, 0.86, timber, x, 0.78, 0.07));
-    bench.add(box(0.62, 0.08, 0.56, timber, x + 0.54, 0.78, 0.78));
+    bench.add(box(1.7, 0.08, 0.84, timber, x, 0.78, 0.06));
+    bench.add(box(0.5, 0.08, 0.56, timber, x + 0.6, 0.78, 0.76));
     const legZ0 = -0.26;
-    for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.3, 0.98], [0.78, 0.98]]) {
+    for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.41, 0.98], [0.78, 0.98]]) {
       bench.add(box(0.08, 0.74, 0.08, timberDark, x + lx, 0.37, lz));
     }
     const plate = new THREE.Mesh(

@@ -193,9 +193,10 @@ function basis(forward: THREE.Vector3, up: THREE.Vector3, out: THREE.Matrix4): T
 /** Points on the rifle, in the frame of its pivot (muzzle toward -Z). Measured on the carbine model. */
 const RIFLE = {
   butt: new THREE.Vector3(0, 0.0, 0.66),
-  eye: new THREE.Vector3(0, 0.094, 0.492),
+  eye: new THREE.Vector3(0, 0.094, 0.512),
   gripWrist: new THREE.Vector3(0.032, -0.05, 0.462),
-  bagWrist: new THREE.Vector3(-0.1, -0.13, 0.56),
+  /** Left side of the handguard, behind the bipod. The arm is nearly straight here. */
+  guardWrist: new THREE.Vector3(-0.056, -0.03, 0.212),
   magWrist: new THREE.Vector3(-0.06, -0.24, 0.31),
 };
 
@@ -261,7 +262,7 @@ export class Shooter {
     const shoulder = this.person.at("R UpperArm", out);
     const neck = this.person.at("Neck", v5);
     const y = shoulder.y;
-    out.lerp(neck, 0.5);
+    out.lerp(neck, 0.62);
     out.y = y + 0.028;
     out.z -= this.prone ? 0.05 : 0.085;
     return out;
@@ -281,13 +282,17 @@ export class Shooter {
       }
       return;
     }
-    this.person.turnAbout("Spine", right.clone(), -0.26);
-    this.person.turnAbout("Spine1", right.clone(), -0.14);
-    this.person.turnAbout("Spine2", right.clone(), -0.1);
+    this.person.turnAbout("Spine", right.clone(), -0.52);
+    this.person.turnAbout("Spine1", right.clone(), -0.12);
+    this.person.turnAbout("Spine2", right.clone(), -0.06);
   }
+
+  /** In the player's own eyes the head is not drawn. Hands and arms stay. */
+  headless = false;
 
   update(state: BodyState): void {
     const { person, rifle } = this;
+    person.bone("Head").scale.setScalar(1);
     rifle.updateWorldMatrix(true, false);
     person.rest();
     this.lean();
@@ -314,10 +319,23 @@ export class Shooter {
     eye.y += state.recoil * 0.006;
     this.face(dir(0, 0, -1), -0.2);
     // The collarbones hang off the neck in this skeleton. Bend the neck without dragging the shoulders along.
-    const collar = (["L Clavicle", "R Clavicle"] as const).map((name) => ({ bone: person.bone(name), was: person.bone(name).getWorldQuaternion(new THREE.Quaternion()) }));
-    person.reachWith(["Neck"], (out) => this.eye(out), eye, 0.5, 5);
-    for (const { bone, was } of collar) person.turn(bone, was.multiply(bone.getWorldQuaternion(new THREE.Quaternion()).invert()));
-    this.face(dir(0, 0, -1), -0.2);
+    const collar = (["L Clavicle", "R Clavicle"] as const).map((name) => ({ bone: person.bone(name), was: person.bone(name).getWorldQuaternion(new THREE.Quaternion()), at: person.at(name, V()) }));
+    // Turning the head level again moves the eye, so the neck is corrected for that a few times.
+    const goal = eye.clone();
+    for (let i = 0; i < 4; i++) {
+      person.reachWith(["Neck"], (out) => this.eye(out), goal, 0.6, 4);
+      this.face(dir(0, 0, -1), -0.2);
+      goal.add(eye).sub(this.eye(v2));
+    }
+    // Heads come forward onto the stock, further than this skeleton's neck bends. The last few centimetres are a stretch.
+    const neck = person.bone("Neck");
+    const short = eye.clone().sub(this.eye(v2)).clampLength(0, 0.065);
+    neck.position.copy(neck.parent!.worldToLocal(person.at("Neck", v3).add(short)));
+    neck.updateWorldMatrix(false, true);
+    for (const { bone, was, at } of collar) {
+      bone.position.copy(bone.parent!.worldToLocal(at.clone()));
+      person.turn(bone, was.clone().multiply(bone.getWorldQuaternion(new THREE.Quaternion()).invert()));
+    }
 
     person.limb("R UpperArm", "R Forearm", "R Hand", on(RIFLE.gripWrist), v1.set(0.75, -1, 0.35).clone());
     person.hand("R", dir(-0.12, -0.28, -1), dir(-0.1, 1, -0.3));
@@ -327,15 +345,16 @@ export class Shooter {
     person.curl("R", 1, [0.12 + press * 0.42, 0.1 + press * 0.65, 0.08 + press * 0.3]);
     person.curl("R", 0, [0.1, 0.2, 0.25]);
 
-    // The left hand squeezes the rear bag, which stays on the bench at one height; bag and hand follow the stock sideways.
-    const left = on(RIFLE.bagWrist);
-    left.y = RIFLE.bagWrist.y + rifle.getWorldPosition(v2).y;
+    // The left hand holds the handguard and leaves it only for a magazine change.
+    const left = on(RIFLE.guardWrist);
     const grab = Math.sin(Math.PI * Math.min(1, Math.max(0, state.reload ?? 0)));
     left.lerp(on(RIFLE.magWrist), Math.min(1, grab * 1.6));
-    person.limb("L UpperArm", "L Forearm", "L Hand", left, v1.set(-0.9, -0.8, -0.1).clone());
-    person.hand("L", dir(0.62, -0.05, -0.75), dir(0.1, 1, 0));
-    for (const finger of [1, 2, 3, 4]) person.curl("L", finger, [0.35, 0.6, 0.4]);
+    person.limb("L UpperArm", "L Forearm", "L Hand", left, v1.set(-0.5, -1, 0).clone());
+    person.hand("L", dir(0.14, -0.06, -1), dir(-0.15, 1, 0));
+    for (const finger of [1, 2, 3, 4]) person.curl("L", finger, [0.55, 0.8, 0.5]);
+    person.curl("L", 0, [0.1, 0.15, 0.2]);
 
+    if (this.headless) person.bone("Head").scale.setScalar(0.01);
     if (this.prone) return;
     // Boots flat on the ground, knees forward.
     for (const side of ["L", "R"] as const) {

@@ -210,9 +210,9 @@ export const LESSONS: LessonDef[] = [
   {
     id: "turret-dir",
     number: 20,
-    title: { tr: "UP ve R ne yapar", en: "What UP and R do" },
+    title: { tr: "UP ve R işaretleri ne yapar", en: "What UP and R do" },
     summary: {
-      tr: "Ok, vuruşu o yöne taşır. Alçak vuruşta UP, sağ vuruşta sola.",
+      tr: "Ok, vuruşu o yöne taşır. UP yukarı, R sağ demektir. Alçak vuruşta yukarı, sağ vuruşta sola çevir.",
       en: "The arrow moves the hit that way. Low hit, dial UP. Hit on the right, dial left.",
     },
     distanceM: 50,

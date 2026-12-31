@@ -20,9 +20,9 @@ export function loadState(): SavedState {
       // Saves from before lane targets carry the old defaults: the grid paper and a talking coach.
       targetId: parsed.laneTargets ? parsed.targetId : "mishen4",
       laneTargets: parsed.laneTargets ?? {},
-      voiceCoach: Boolean(parsed.laneTargets) && parsed.voiceCoach === true,
       earPro: parsed.earPro === "passive" || parsed.earPro === "electronic" ? parsed.earPro : "off",
       clickValueAck: Boolean(parsed.clickValueAck),
+      lastRange: Number.isFinite(parsed.lastRange?.distanceM) ? parsed.lastRange : null,
       volume: Number.isFinite(parsed.volume) ? parsed.volume : 0.8,
       colorblind: Boolean(parsed.colorblind),
       reticleStyle: parsed.reticleStyle === "factory" ? "factory" : "scale",
@@ -88,7 +88,6 @@ export function freshState(): SavedState {
     loadout: defaultLoadout(),
     timeOfDay: "midday",
     instrumentTier: "good",
-    voiceCoach: false,
     earPro: "electronic",
     volume: 0.8,
     colorblind: false,
@@ -103,6 +102,7 @@ export function freshState(): SavedState {
     turretNotebook: null,
     profile: profileFromLoadout(defaultLoadout()),
     zeroDistanceM: null,
+    lastRange: null,
     lessonsDone: [],
     dope: [],
   };

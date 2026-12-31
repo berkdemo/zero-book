@@ -51,13 +51,13 @@ export function clickLogLine(elevClicks: number, windClicks: number, lang: "tr" 
     elevClicks === 0
       ? ""
       : lang === "tr"
-        ? `${Math.abs(elevClicks)} ${elevClicks > 0 ? "yukarı" : "aşağı"}`
+        ? `${Math.abs(elevClicks)} tık ${elevClicks > 0 ? "yukarı" : "aşağı"}`
         : `${Math.abs(elevClicks)} ${elevClicks > 0 ? "up" : "down"}`;
   const wind =
     windClicks === 0
       ? ""
       : lang === "tr"
-        ? `${Math.abs(windClicks)} ${windClicks > 0 ? "sağ" : "sol"}`
+        ? `${Math.abs(windClicks)} tık ${windClicks > 0 ? "sağ" : "sol"}`
         : `${Math.abs(windClicks)} ${windClicks > 0 ? "right" : "left"}`;
   const body = [elev, wind].filter(Boolean).join(lang === "tr" ? ", " : ", ");
   return lang === "tr" ? `Sıfırdan: ${body}. Bunu deftere yaz.` : `From zero: ${body}. Write this in the book.`;

@@ -362,6 +362,27 @@ function startLesson(id: string): void {
   render();
 }
 
+function gearKey(): string {
+  const { name, scopeName, ammoId, suppressorPoiMoa } = rifle.profile;
+  return [name, scopeName, ammoId, suppressorPoiMoa ?? 0, rifle.zeroDistanceM ?? 0].join("|");
+}
+
+/** Free practice starts where it was left, on any later visit. */
+function rememberRange(): void {
+  if (session?.kind !== "sandbox") return;
+  state.lastRange = {
+    mapId: state.mapId,
+    gear: gearKey(),
+    distanceM: session.distanceM,
+    mag: rifle.mag,
+    elevClicks: rifle.elevClicks,
+    windClicks: rifle.windClicks,
+    windMps: wind.speedMps,
+    windClock: wind.clock,
+  };
+  persist();
+}
+
 function startSandbox(): void {
   rifle = freshRifle(state.profile, state.zeroDistanceM);
   shooter = freshShooter(state.position);
@@ -372,11 +393,19 @@ function startSandbox(): void {
   playMagInsert();
   window.setTimeout(() => world?.startReload(), 300);
   const map = mapById(state.mapId);
+  const left = state.lastRange?.mapId === map.id ? state.lastRange : null;
+  if (left) wind = { speedMps: left.windMps, clock: left.windClock };
+  if (left) rifle.mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, left.mag));
+  if (left && left.gear === gearKey()) {
+    applyDial(rifle, left.elevClicks, left.windClicks);
+    settleTurret(rifle);
+  }
   session = {
     kind: "sandbox",
     step: 0,
-    distanceM:
-      !state.zeroDistanceM && map.distancesM.includes(25)
+    distanceM: left && map.distancesM.includes(left.distanceM)
+      ? left.distanceM
+      : !state.zeroDistanceM && map.distancesM.includes(25)
         ? 25
         : map.distancesM.includes(100)
           ? 100
@@ -628,7 +657,6 @@ function breakShot(quality: number): void {
       bipodLoaded: state.loadout.bipodLoaded,
       jump: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.15 : 1,
     },
-    currentLimits(),
   );
   syncRange();
   window.setTimeout(() => {
@@ -639,7 +667,6 @@ function breakShot(quality: number): void {
   window.setTimeout(() => {
     if (session !== played) return;
     world?.landed(shot, flight, onSteel ? "steel" : onPaper ? "paper" : "miss");
-    speakCoach(played.message);
     shotUi.show(record);
     render();
     paintHitCard();
@@ -659,9 +686,7 @@ function currentLimits() {
 }
 
 function resetAim(): void {
-  const lean = aim.cantDeg;
   aim = startOffTarget(scopeFovDeg(session?.distanceM ?? 100, paperSize().h, rifle.mag), currentLimits());
-  aim.cantDeg = session?.kind === "sandbox" ? lean : 0;
 }
 
 /** Current picture angle and its size on screen. Sensitivity follows both. */
@@ -694,7 +719,7 @@ async function lockAim(): Promise<void> {
 }
 
 function pressTrigger(): void {
-  if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching) return;
+  if (!session || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
   replay = emptyReplay();
   beginPress(shooter);
 }
@@ -885,24 +910,17 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
   refreshTurretReadouts();
 }
 
+/** "YUKARI 12 · 0 tur". The lost-turn lesson shows only what the ring itself shows. */
+function dialReadout(clicks: number, plus: string, minus: string): string {
+  const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
+  if (session?.lessonId === "turret-turns" && session.step < 4) return `${repeatingMark(clicks, per)}`;
+  return `${clicks > 0 ? `${plus} ` : clicks < 0 ? `${minus} ` : ""}${Math.abs(clicks)} · ${Math.floor(Math.abs(clicks) / per)} ${word("tur", "turn")}`;
+}
+
 function refreshTurretReadouts(): void {
   const reads = document.querySelectorAll<HTMLButtonElement>(".drum .readout");
-  if (reads[0]) {
-    const v = rifle.elevClicks;
-    const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
-    const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-    reads[0].textContent = hideTurns
-      ? `${repeatingMark(v, per)}`
-      : `${v > 0 ? "UP" : v < 0 ? "DOWN" : "0"} ${Math.abs(v)} · ${Math.floor(Math.abs(v) / per)} ${lang() === "tr" ? "tur" : "turn"}`;
-  }
-  if (reads[1]) {
-    const v = rifle.windClicks;
-    const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
-    const per = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-    reads[1].textContent = hideTurns
-      ? `${repeatingMark(v, per)}`
-      : `${v > 0 ? "R" : v < 0 ? "L" : "0"} ${Math.abs(v)} · ${Math.floor(Math.abs(v) / per)} ${lang() === "tr" ? "tur" : "turn"}`;
-  }
+  if (reads[0]) reads[0].textContent = dialReadout(rifle.elevClicks, word("YUKARI", "UP"), word("AŞAĞI", "DOWN"));
+  if (reads[1]) reads[1].textContent = dialReadout(rifle.windClicks, word("SAĞ", "RIGHT"), word("SOL", "LEFT"));
   const cap = document.querySelector(".turret .note");
   if (cap) cap.textContent = capLine();
   const log = document.querySelector(".click-log");
@@ -923,6 +941,7 @@ function setDistance(m: number): void {
   session.marker = null;
   rifle.parallaxM = rifle.profile.parallaxFixedM ?? m;
   resetAim();
+  rememberRange();
   syncRange();
   render();
 }
@@ -1368,7 +1387,7 @@ function rangePage(): HTMLElement {
   }
   if (session?.lessonId === "scope" && session.step === 5) {
     const quiz = el("div", "quiz");
-    quiz.append(btn("UP", () => answerQuiz("up")), btn("DOWN", () => answerQuiz("down"), "quiet"));
+    quiz.append(btn(word("YUKARI", "UP"), () => answerQuiz("up")), btn(word("AŞAĞI", "DOWN"), () => answerQuiz("down"), "quiet"));
     coach.append(quiz);
   }
   if (session?.lessonId === "turret-dir") coach.append(directionDrill());
@@ -1702,7 +1721,7 @@ function directionDrill(): HTMLElement {
   const prompt = el("p", "note");
   if (dirAnswered === 0) {
     prompt.textContent = lang() === "tr" ? "Grup alçak. Hangi yöne çevirirsin?" : "The group is low. Which way do you turn?";
-    box.append(prompt, btn("UP", () => answerDirection("up")), btn("DOWN", () => answerDirection("down"), "quiet"));
+    box.append(prompt, btn(word("YUKARI", "UP"), () => answerDirection("up")), btn(word("AŞAĞI", "DOWN"), () => answerDirection("down"), "quiet"));
   } else if (dirAnswered === 1) {
     prompt.textContent = lang() === "tr" ? "Grup sağda. Hangi yöne çevirirsin?" : "The group is on the right. Which way do you turn?";
     box.append(prompt, btn("R", () => answerDirection("r"), "quiet"), btn(lang() === "tr" ? "Sola" : "Left", () => answerDirection("left")));
@@ -1717,12 +1736,12 @@ function answerDirection(ans: string): void {
   if (!session) return;
   if (dirAnswered === 0 && ans === "up") {
     dirAnswered = 1;
-    session.detail = lang() === "tr" ? "Doğru. Alçak vuruşta UP." : "Right. A low hit needs UP.";
+    session.detail = lang() === "tr" ? "Doğru. Alçak vuruşta yukarı çevrilir." : "Right. A low hit needs UP.";
   } else if (dirAnswered === 1 && ans === "left") {
     dirAnswered = 2;
     session.detail = lang() === "tr" ? "Doğru. Sağdaki vuruş için R’nin tersine, sola." : "Right. A hit on the right needs left, the opposite of R.";
   } else {
-    session.detail = lang() === "tr" ? "Ok, vuruşun gideceği yönü söyler. Alçaksa UP. Sağdaysa sola." : "The arrow says where the hit will move. Low needs UP. Right needs left.";
+    session.detail = lang() === "tr" ? "Ok, vuruşun gideceği yönü söyler. Alçaksa yukarı, sağdaysa sola." : "The arrow says where the hit will move. Low needs UP. Right needs left.";
   }
   render();
 }
@@ -2374,17 +2393,12 @@ function drum(axis: "elev" | "wind"): HTMLElement {
   read.type = "button";
   read.className = "readout";
   const value = axis === "elev" ? rifle.elevClicks : rifle.windClicks;
-  const dir = axis === "elev" ? (value > 0 ? "UP" : value < 0 ? "DOWN" : "0") : value > 0 ? "R" : value < 0 ? "L" : "0";
-  const perRev = clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12);
-  const hideTurns = session?.lessonId === "turret-turns" && session.step < 4;
-  read.textContent = hideTurns
-    ? `${repeatingMark(value, perRev)}`
-    : `${dir} ${Math.abs(value)} · ${Math.floor(Math.abs(value) / perRev)} ${lang() === "tr" ? "tur" : "turn"}`;
+  read.textContent = axis === "elev" ? dialReadout(value, word("YUKARI", "UP"), word("AŞAĞI", "DOWN")) : dialReadout(value, word("SAĞ", "RIGHT"), word("SOL", "LEFT"));
   const step = axis === "elev" ? (d: number) => applyTypedOrDelta(d, 0) : (d: number) => applyTypedOrDelta(0, d);
   bindHold(minus, () => step(-1));
   bindHold(plus, () => step(1));
   read.addEventListener("click", () => {
-    const typed = window.prompt(lang() === "tr" ? "Klik yaz. + UP veya + R." : "Type clicks. + is UP or RIGHT.", String(value));
+    const typed = window.prompt(lang() === "tr" ? "Tık sayısını yaz. Artı yukarı ya da sağ, eksi aşağı ya da sol." : "Type clicks. + is UP or RIGHT.", String(value));
     if (typed == null) return;
     const n = Number(typed);
     if (!Number.isFinite(n)) return;
@@ -2577,12 +2591,12 @@ function supportToggles(): HTMLElement {
   for (const key of ["bipod", "rearBag", "sling"] as const) {
     const label = key === "bipod" ? t("bipod") : key === "rearBag" ? t("bag") : t("sling");
     box.append(
-      btn(`${label}${state[key] ? " ✓" : ""}`, () => {
-        state[key] = !state[key];
-        if (key === "bipod") state.loadout = { ...state.loadout, bipodId: state.bipod ? state.loadout.bipodId ?? "magpul-mag933" : null };
+      switchRow(label, state[key], (on) => {
+        state[key] = on;
+        if (key === "bipod") state.loadout = { ...state.loadout, bipodId: on ? state.loadout.bipodId ?? "magpul-mag933" : null };
         persist();
         render();
-      }, state[key] ? "" : "quiet"),
+      }),
     );
   }
   return box;
@@ -3171,168 +3185,76 @@ function ballisticCard(): HTMLElement {
 function settingsPage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("settings")}</h1>`;
-  const card = el("div", "card grid");
+  const tr = lang() === "tr";
+  const set = (change: () => void) => () => {
+    change();
+    applyDisplay();
+    persist();
+    render();
+  };
+  const group = (title: string, ...rows: HTMLElement[]) => {
+    const box = el("section", "card settings-group");
+    const h = document.createElement("h2");
+    h.textContent = title;
+    box.append(h, ...rows);
+    return box;
+  };
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer") =>
+    switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
+  const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
+    const input = document.createElement("input");
+    Object.assign(input, { type: "range", min: String(min), max: String(max), step: String(step), value: String(value) });
+    const read = document.createElement("output");
+    read.textContent = show(value);
+    input.addEventListener("input", () => {
+      change(Number(input.value));
+      read.textContent = show(Number(input.value));
+      persist();
+    });
+    const lab = el("label", "setting-row");
+    lab.append(document.createTextNode(label), input, read);
+    return lab;
+  };
+  const price = document.createElement("input");
+  Object.assign(price, { type: "number", min: "0", step: "0.1", value: String(state.pricePerRound || "") });
+  const saved = document.createElement("output");
+  const showSaved = () => (saved.textContent = state.pricePerRound ? `${tr ? "Tasarruf" : "Saved"} ${(state.roundsFired * state.pricePerRound).toFixed(0)}` : "");
+  price.addEventListener("input", () => {
+    state.pricePerRound = Math.max(0, Number(price.value) || 0);
+    showSaved();
+    persist();
+  });
+  showSaved();
+  const priceRow = el("label", "setting-row");
+  priceRow.append(document.createTextNode(tr ? "Bir merminin fiyatı" : "Price of one round"), price, saved);
+  const card = el("div", "settings");
   card.append(
-    btn(state.language === "tr" ? "Türkçe" : "English", () => {
-      state.language = state.language === "tr" ? "en" : "tr";
-      setLanguage(state.language);
-      persist();
-      render();
-    }),
-    btn(
-      state.earPro === "off"
-        ? lang() === "tr"
-          ? "Kulaklık yok"
-          : "No ear protection"
-        : state.earPro === "passive"
-          ? lang() === "tr"
-            ? "Pasif kulaklık"
-            : "Passive ear protection"
-          : lang() === "tr"
-            ? "Elektronik kulaklık"
-            : "Electronic ear protection",
-      () => {
-        state.earPro = state.earPro === "off" ? "passive" : state.earPro === "passive" ? "electronic" : "off";
-        persist();
-        render();
-      },
-      "quiet",
+    group(
+      tr ? "Genel" : "General",
+      choiceRow(tr ? "Dil" : "Language", [["tr", "Türkçe"], ["en", "English"]], state.language, (v) => set(() => setLanguage((state.language = v as "tr" | "en")))()),
+      choiceRow(tr ? "Birim" : "Units", [["metric", t("unitsMetric")], ["us", t("unitsUs")]], state.units, (v) => set(() => (state.units = v as "metric" | "us"))()),
+      flip(tr ? "Büyük yazı" : "Large text", "largeText"),
+      flip(tr ? "Koyu mod" : "Dark mode", "dark"),
+      flip(tr ? "Renk körü paleti" : "Colour-safe palette", "colorblind"),
+      priceRow,
     ),
-    btn(`${lang() === "tr" ? "Ses" : "Volume"}: ${Math.round(state.volume * 100)}%`, () => {
-      state.volume = state.volume >= 1 ? 0 : Number(Math.min(1, state.volume + 0.2).toFixed(1));
-      persist();
-      render();
-    }, "quiet"),
-    btn(
-      lang() === "tr"
-        ? `Birim: ${state.units === "metric" ? t("unitsMetric") : t("unitsUs")}`
-        : `Units: ${state.units === "metric" ? t("unitsMetric") : t("unitsUs")}`,
-      () => {
-        state.units = state.units === "metric" ? "us" : "metric";
-        persist();
-        render();
-      },
-      "quiet",
+    group(
+      tr ? "Atış" : "Shooting",
+      choiceRow(t("position"), (["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((id) => [id, t(id)]), state.position, (v) => set(() => (shooter.position = state.position = v as typeof state.position))()),
+      choiceRow(tr ? "Baskın göz" : "Dominant eye", [["right", t("eyeRight")], ["left", t("eyeLeft")]], state.dominantEye, (v) => set(() => (state.dominantEye = v as "right" | "left"))()),
+      flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
+      slide(t("sensitivity"), 0.4, 2, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
+      choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
+      flip(tr ? "Mermi izi" : "Tracer", "tracer"),
+      choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
     ),
-    pressed(
-      btn(state.guided ? t("guided") : lang() === "tr" ? "Rehberli mod kapalı" : "Guided mode off", () => {
-        state.guided = !state.guided;
-        persist();
-        render();
-      }, "quiet"),
-      state.guided,
-    ),
-    btn(`${t("position")}: ${t(state.position)}`, () => {
-      const order = ["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const;
-      state.position = order[(order.indexOf(state.position) + 1) % order.length];
-      shooter.position = state.position;
-      persist();
-      render();
-    }, "quiet"),
-    pressed(
-      btn(state.leftHanded ? "Solak: açık" : t("leftHand"), () => {
-        state.leftHanded = !state.leftHanded;
-        persist();
-        render();
-      }, "quiet"),
-      state.leftHanded,
-    ),
-    pressed(
-      btn(state.colorblind ? (lang() === "tr" ? "Renk körü paleti açık" : "Colour-safe palette on") : lang() === "tr" ? "Renk körü paleti" : "Colour-safe palette", () => {
-        state.colorblind = !state.colorblind;
-        applyDisplay();
-        persist();
-        render();
-      }, "quiet"),
-      state.colorblind,
-    ),
-    pressed(
-      btn(state.dark ? (lang() === "tr" ? "Koyu mod" : "Dark mode") : lang() === "tr" ? "Gündüz modu" : "Daylight mode", () => {
-        state.dark = !state.dark;
-        applyDisplay();
-        persist();
-        render();
-      }, "quiet"),
-      state.dark,
-    ),
-    pressed(
-      btn(state.largeText ? (lang() === "tr" ? "Büyük yazı açık" : "Large text on") : lang() === "tr" ? "Büyük yazı" : "Large text", () => {
-        state.largeText = !state.largeText;
-        applyDisplay();
-        persist();
-        render();
-      }, "quiet"),
-      state.largeText,
-    ),
-    btn(`${lang() === "tr" ? "Baskın göz" : "Dominant eye"}: ${state.dominantEye === "right" ? t("eyeRight") : t("eyeLeft")}`, () => {
-      state.dominantEye = state.dominantEye === "right" ? "left" : "right";
-      persist();
-      render();
-    }, "quiet"),
-    btn(
-      state.pricePerRound
-        ? lang() === "tr"
-          ? `Mermi tasarrufu: ${(state.roundsFired * state.pricePerRound).toFixed(0)}`
-          : `Ammo saved: ${(state.roundsFired * state.pricePerRound).toFixed(0)}`
-        : lang() === "tr"
-          ? "Mermi fiyatını yaz"
-          : "Enter price per round",
-      () => {
-        const typed = window.prompt(lang() === "tr" ? "Bir merminin gerçek fiyatı" : "Real price of one round", String(state.pricePerRound || ""));
-        const n = Number(typed);
-        if (Number.isFinite(n) && n >= 0) state.pricePerRound = n;
-        persist();
-        render();
-      },
-      "quiet",
-    ),
-    btn(`${lang() === "tr" ? "Görüntü" : "Picture"}: ${PICTURE[state.quality][lang() === "tr" ? 0 : 1]}`, () => {
-      const order = ["low", "medium", "high", "ultra"] as const;
-      state.quality = order[(order.indexOf(state.quality) + 1) % order.length];
-      persist();
-      render();
-    }, "quiet"),
-    pressed(
-      btn(lang() === "tr" ? "Kare hızı (FPS)" : "Frame rate (FPS)", () => {
-        state.showFps = !state.showFps;
-        persist();
-        render();
-      }, "quiet"),
-      Boolean(state.showFps),
-    ),
-    reticleToggle(),
-    tracerToggle(),
-    btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
-      state.sensitivity = state.sensitivity >= 1.4 ? 0.7 : Number((state.sensitivity + 0.3).toFixed(1));
-      persist();
-      render();
-    }, "quiet"),
-    pressed(
-      btn(
-        state.voiceCoach
-          ? lang() === "tr"
-            ? "Sesli koç açık"
-            : "Voice coach on"
-          : lang() === "tr"
-            ? "Sesli koç kapalı"
-            : "Voice coach off",
-        () => {
-          state.voiceCoach = !state.voiceCoach;
-          persist();
-          render();
-        },
-        "quiet",
-      ),
-      state.voiceCoach,
-    ),
-    btn(
-      `${lang() === "tr" ? "Alet" : "Instruments"}: ${state.instrumentTier === "cheap" ? (lang() === "tr" ? "ucuz" : "cheap") : lang() === "tr" ? "iyi" : "good"}`,
-      () => {
-        state.instrumentTier = state.instrumentTier === "cheap" ? "good" : "cheap";
-        persist();
-        render();
-      },
-      "quiet",
+    group(
+      tr ? "Görüntü ve ses" : "Picture and sound",
+      choiceRow(tr ? "Görüntü" : "Picture", (["low", "medium", "high", "ultra"] as const).map((q) => [q, PICTURE[q][tr ? 0 : 1]]), state.quality, (v) => set(() => (state.quality = v as typeof state.quality))()),
+      flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
+      slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, (v) => `%${Math.round(v * 100)}`, (v) => (state.volume = v)),
+      earProSelect(),
+      flip(t("guided"), "guided"),
     ),
   );
   page.append(card);
@@ -3372,37 +3294,53 @@ function earProSelect(): HTMLElement {
     armRangeAudio();
     persist();
   });
-  return labeled(tr ? "Kulaklık" : "Ear protection", select);
+  const row = el("label", "setting-row");
+  row.append(document.createTextNode(tr ? "Kulaklık" : "Ear protection"), select);
+  return row;
 }
 
-function reticleToggle(): HTMLButtonElement {
-  const tr = lang() === "tr";
-  const name = state.reticleStyle === "scale" ? (tr ? "sayılı MOA" : "numbered MOA") : tr ? "dürbünün kendi artısı" : "as etched in the scope";
-  return btn(`${tr ? "Artı" : "Reticle"}: ${name}`, () => {
-    state.reticleStyle = state.reticleStyle === "scale" ? "factory" : "scale";
+const RETICLES: Record<"tr" | "en", [string, string][]> = {
+  tr: [["scale", "sayılı MOA"], ["factory", "dürbünün kendi artısı"]],
+  en: [["scale", "numbered MOA"], ["factory", "as etched in the scope"]],
+};
+
+function word(tr: string, en: string): string {
+  return lang() === "tr" ? tr : en;
+}
+
+function switchRow(label: string, on: boolean, change: (on: boolean) => void): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "setting-row switch";
+  b.setAttribute("role", "switch");
+  b.setAttribute("aria-checked", String(on));
+  b.innerHTML = `<span>${label}</span><i></i><em>${on ? (lang() === "tr" ? "açık" : "on") : lang() === "tr" ? "kapalı" : "off"}</em>`;
+  b.addEventListener("click", () => change(!on));
+  return b;
+}
+
+function choiceRow(label: string, options: [string, string][], value: string, change: (value: string) => void): HTMLElement {
+  const row = el("label", "setting-row");
+  const select = document.createElement("select");
+  for (const [id, name] of options) select.add(new Option(name, id, false, id === value));
+  select.addEventListener("change", () => change(select.value));
+  row.append(document.createTextNode(label), select);
+  return row;
+}
+
+function reticleToggle(): HTMLElement {
+  return choiceRow(lang() === "tr" ? "Artı" : "Reticle", RETICLES[lang()], state.reticleStyle, (v) => {
+    state.reticleStyle = v as "scale" | "factory";
+    persist();
+  });
+}
+
+function tracerToggle(): HTMLElement {
+  return switchRow(lang() === "tr" ? "Mermi izi" : "Tracer", state.tracer, (on) => {
+    state.tracer = on;
     persist();
     render();
-  }, "quiet");
-}
-
-function tracerToggle(): HTMLButtonElement {
-  const tr = lang() === "tr";
-  return pressed(
-    btn(`${tr ? "Mermi izi" : "Tracer"}: ${state.tracer ? (tr ? "açık" : "on") : tr ? "kapalı" : "off"}`, () => {
-      state.tracer = !state.tracer;
-      persist();
-      render();
-    }, "quiet"),
-    state.tracer,
-  );
-}
-
-function speakCoach(text: string): void {
-  if (!state.voiceCoach || !text || !window.speechSynthesis) return;
-  const line = new SpeechSynthesisUtterance(text);
-  line.lang = lang() === "tr" ? "tr-TR" : "en-US";
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(line);
+  });
 }
 
 function mountLessonCan(): void {
@@ -3559,11 +3497,6 @@ function labeled(label: string, control: HTMLElement): HTMLElement {
   return lab;
 }
 
-function pressed(button: HTMLButtonElement, on: boolean): HTMLButtonElement {
-  button.setAttribute("aria-pressed", on ? "true" : "false");
-  return button;
-}
-
 function btn(label: string, onClick: () => void, kind = ""): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
@@ -3603,12 +3536,39 @@ function showPace(): void {
   fpsBadge.hidden = !on;
   if (!on) return;
   const { fps, resolution } = world!.pace();
-  const text = fps ? `${Math.round(fps)} FPS${resolution < 0.99 ? ` · %${Math.round(resolution * 100)}` : ""}` : "… FPS";
+  const text = fps ? `${Math.round(fps)} FPS${resolution < 0.99 ? ` · ${lang() === "tr" ? "çözünürlük" : "resolution"} %${Math.round(resolution * 100)}` : ""}` : "";
+  fpsBadge.hidden = !text;
   if (fpsBadge.textContent !== text) fpsBadge.textContent = text;
+}
+
+const loadingScreen = document.createElement("div");
+loadingScreen.className = "loading-screen";
+loadingScreen.hidden = true;
+loadingScreen.setAttribute("role", "status");
+loadingScreen.innerHTML = "<div><strong></strong><div class='loading-bar'><span></span></div><em></em></div>";
+document.body.append(loadingScreen);
+
+function rangeLoading(): boolean {
+  return Boolean(world && session && !world.progress().ready);
+}
+
+/** Covers the range until the rifle, the shooter and the bench are all there. */
+function paintLoading(): void {
+  const on = rangeLoading();
+  if (loadingScreen.hidden === on) {
+    loadingScreen.hidden = !on;
+    document.body.classList.toggle("loading", on);
+  }
+  if (!on) return;
+  const share = Math.round(world!.progress().share * 100);
+  loadingScreen.querySelector("strong")!.textContent = lang() === "tr" ? "Poligon hazırlanıyor" : "Setting up the range";
+  loadingScreen.querySelector("em")!.textContent = `%${share}`;
+  loadingScreen.querySelector("span")!.style.width = `${share}%`;
 }
 
 function frame(now: number): void {
   showPace();
+  paintLoading();
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   tickShooter(shooter, dt, now);
@@ -3675,7 +3635,12 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
+window.addEventListener("pagehide", rememberRange);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberRange();
+});
 window.addEventListener("hashchange", () => {
+  rememberRange();
   shotUi.reset();
   if (aimLocked()) document.exitPointerLock();
   scopedIn = true;
@@ -3745,7 +3710,11 @@ window.addEventListener("blur", dropTrigger);
 applyDisplay();
 render();
 requestAnimationFrame(frame);
-if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+// Inside another page, such as a claude.ai artifact, the host serves no worker file and the request only fails.
+const ownPage = window.self === window.top;
+if (!ownPage) {
+  // Nothing to register.
+} else if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
   navigator.serviceWorker.register("./sw.js").catch(() => undefined);
 } else if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => undefined);

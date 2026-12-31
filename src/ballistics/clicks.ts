@@ -29,6 +29,19 @@ export interface Correction {
   line: string;
 }
 
+/** "5 tık AŞAĞI, 4 tık SAĞA çevir". Null when there is nothing to turn. */
+export function dialWords(up: number, right: number, lang: "tr" | "en"): string | null {
+  const parts: string[] = [];
+  if (lang === "tr") {
+    if (up) parts.push(`${Math.abs(up)} tık ${up > 0 ? "YUKARI" : "AŞAĞI"}`);
+    if (right) parts.push(`${Math.abs(right)} tık ${right > 0 ? "SAĞA" : "SOLA"}`);
+    return parts.length ? `${parts.join(", ")} çevir` : null;
+  }
+  if (up) parts.push(`${up > 0 ? "UP" : "DOWN"} ${Math.abs(up)}`);
+  if (right) parts.push(`${right > 0 ? "RIGHT" : "LEFT"} ${Math.abs(right)}`);
+  return parts.length ? `dial ${parts.join(", ")}` : null;
+}
+
 function roundClicks(n: number): number {
   return Math.round(n);
 }
@@ -71,16 +84,7 @@ export function correctionForGroup(
         ? `${formatLengthInches(xIn, units)} ${lang === "tr" ? "sağ" : "right"}`
         : `${formatLengthInches(Math.abs(xIn), units)} ${lang === "tr" ? "sol" : "left"}`;
 
-  const parts: string[] = [];
-  if (elevationClicks !== 0) parts.push(`${elevationDir} ${Math.abs(elevationClicks)}`);
-  if (windageClicks !== 0) parts.push(`${windageDir} ${Math.abs(windageClicks)}`);
-  const dial = parts.length
-    ? lang === "tr"
-      ? `${parts.join(", ")} çevir`
-      : `dial ${parts.join(", ")}`
-    : lang === "tr"
-      ? "dokunma, grup nişanda"
-      : "hold — the group is on the mark";
+  const dial = dialWords(elevationClicks, windageClicks, lang) ?? (lang === "tr" ? "dokunma, grup nişanda" : "hold — the group is on the mark");
 
   const ang =
     scope.unit === "MOA"
