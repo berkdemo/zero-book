@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { groupStats } from "./dispersion";
 import { freshState } from "./storage";
 import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, logGroup, skillOf, spreadTrend, streak, windTrend, type GroupLog } from "./growth";
 import { windTest, WIND_LESSONS } from "../data/windSchool";
@@ -13,6 +14,15 @@ describe("progress", () => {
     const [g] = logGroup([], [{ xM: at(1), yM: 0 }, { xM: at(3), yM: 0 }], 100, 2, new Date("2026-12-31"));
     expect(g).toMatchObject({ date: "2026-12-31", spreadMoa: 2, offXMoa: 2, offYMoa: 0, crossMps: 2 });
     expect(logGroup([], [{ xM: 0, yM: 0 }], 100, 0, new Date())).toEqual([]);
+  });
+
+  it("measures a group by hand", () => {
+    const s = groupStats([{ xM: 0, yM: 0 }, { xM: 0.03, yM: 0 }, { xM: 0, yM: 0.03 }]);
+    expect(s.spreadM).toBeCloseTo(Math.SQRT2 * 0.03, 9);
+    // From the centre (1, 1) cm: √2, √5 and √5 cm.
+    expect(s.radiusM).toBeCloseTo((Math.SQRT2 + 2 * Math.sqrt(5)) / 300, 9);
+    expect(s.sdXM).toBeCloseTo(0.01732, 5);
+    expect(groupStats([{ xM: 0, yM: 0 }, { xM: 1, yM: 0 }]).sdYM).toBeNull();
   });
 
   it("shows a change only when there is enough to compare", () => {

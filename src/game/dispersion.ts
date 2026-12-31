@@ -61,6 +61,18 @@ export function extremeSpreadM(shots: { xM: number; yM: number }[]): number {
   return max;
 }
 
+/** Size of a group three ways. The deviations need three shots before they say anything. */
+export function groupStats(shots: { xM: number; yM: number }[]): { spreadM: number; radiusM: number; sdXM: number | null; sdYM: number | null } {
+  const c = groupCentre(shots);
+  const sd = (k: "xM" | "yM") => (shots.length < 3 ? null : Math.sqrt(shots.reduce((n, s) => n + (s[k] - c[k]) ** 2, 0) / (shots.length - 1)));
+  return {
+    spreadM: extremeSpreadM(shots),
+    radiusM: shots.reduce((n, s) => n + Math.hypot(s.xM - c.xM, s.yM - c.yM), 0) / Math.max(1, shots.length),
+    sdXM: sd("xM"),
+    sdYM: sd("yM"),
+  };
+}
+
 /** The same numbers for the same seed, so a shot can be worked out again. */
 export function seeded(seed: number): () => number {
   let s = Math.max(1, Math.floor(seed) % 2147483647);

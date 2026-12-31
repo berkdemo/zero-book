@@ -2827,3 +2827,31 @@ body[data-area="home"] { overflow: hidden auto; }
   .title-page { flex-direction: column; align-items: stretch; }
   .title-left, .title-side { width: 100%; }
 }
+
+.dope-book .group-entry textarea {
+  min-height: 0;
+  padding: 4px 0;
+  display: block;
+  width: 100%;
+  margin: var(--space-2) 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(90, 70, 40, 0.35);
+  resize: vertical;
+}
+
+.group-entry.gone > :not(button) {
+  opacity: 0.35;
+}
+
+.dope-book .dope-entry .hand,
+.dope-book .dope-entry .quiet {
+  color: var(--ink);
+}
+
+.dope-book .dope-entry .quiet {
+  background: none;
+  border-color: rgba(90, 70, 40, 0.45);
+}

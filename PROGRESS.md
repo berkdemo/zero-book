@@ -238,4 +238,6 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | Tasks | State | Note |
 |---|---|---|
 | 400, 401, 403, 405, 406, 408, 415–419, 421, 422, 425, 428, 432, 433, 439–441, 452–454, 462, 466 | already there, not rechecked against the wording | Hit card, tracer, replay, paper, photo import. |
+| 426, 427, 448, 450, 451 | done | Mean radius and deviation on the group card, a 1600 × 1200 picture, and every finished group in the logbook with a note that can be changed or removed (`e2e/groups.cjs`). |
+| 436, 437 | already there, not rechecked against the wording | `src/game/analysis.ts`. |
 | the rest | not marked yet | |

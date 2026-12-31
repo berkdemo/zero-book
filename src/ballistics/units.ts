@@ -100,9 +100,15 @@ function plainFixed(value: number, digits: number): string {
   return (Object.is(rounded, -0) ? 0 : rounded).toFixed(digits);
 }
 
+/** The decimal mark on screen. The language sets it. */
+let mark = ".";
+export function setDecimalMark(m: "." | ","): void {
+  mark = m;
+}
+
 export function formatLengthM(metres: number, units: UnitSystem, digits = 1): string {
-  if (units === "metric") return `${plainFixed(metres * 100, digits)} cm`;
-  return `${plainFixed(metersToInches(metres), digits)} in`;
+  if (units === "metric") return `${plainFixed(metres * 100, digits).replace(".", mark)} cm`;
+  return `${plainFixed(metersToInches(metres), digits).replace(".", mark)} in`;
 }
 
 export function laneMetricLabel(yd: number): string {

@@ -58,6 +58,7 @@ export class ShotUi {
 
   /** A new session starts without the old shot. */
   reset(): void {
+    this.inset.hidden = true;
     this.close();
     this.hide();
     this.last = null;

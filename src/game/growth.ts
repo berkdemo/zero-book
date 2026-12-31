@@ -1,7 +1,7 @@
 /** How the player grows: every finished group, the daily course, the first skill check, and what has been earned. Plain rules. */
 import { STAGES, type StageSpec } from "../data/stages";
 import type { SavedState } from "../data/schema";
-import { extremeSpreadM } from "./dispersion";
+import { extremeSpreadM, groupStats } from "./dispersion";
 
 export interface GroupLog {
   date: string;
@@ -13,18 +13,25 @@ export interface GroupLog {
   offYMoa: number;
   /** Crosswind while it was shot, m/s. */
   crossMps: number;
+  /** Groups from before these were kept have none of them. */
+  radiusMoa?: number;
+  map?: string;
+  kit?: string;
+  tempC?: number;
+  note?: string;
 }
 
 export const moaAt = (m: number, rangeM: number): number => (Math.atan2(m, rangeM) * 10800) / Math.PI;
 const KEEP = 400;
 
-export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date): GroupLog[] {
+export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date, about: Pick<GroupLog, "map" | "kit" | "tempC"> = {}): GroupLog[] {
   if (shots.length < 2) return log;
   const mean = (k: "xM" | "yM") => shots.reduce((s, p) => s + p[k], 0) / shots.length;
   const round = (v: number) => Math.round(v * 100) / 100;
   const entry = {
     date: date.toISOString().slice(0, 10), rangeM, shots: shots.length, spreadMoa: round(moaAt(extremeSpreadM(shots), rangeM)),
     offXMoa: round(moaAt(mean("xM"), rangeM)), offYMoa: round(moaAt(mean("yM"), rangeM)), crossMps: round(crossMps),
+    radiusMoa: round(moaAt(groupStats(shots).radiusM, rangeM)), ...about,
   };
   return [...log, entry].slice(-KEEP);
 }

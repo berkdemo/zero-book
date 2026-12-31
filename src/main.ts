@@ -21,7 +21,9 @@ import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
 import { barrelHaze, chrono, cleanBarrel, coolBarrel, freshBarrel, velocitySdMps, walkMoa, type BarrelState } from "./game/barrel";
-import { extremeSpreadM, gauss, groupCentre, seeded, turretError } from "./game/dispersion";
+import { extremeSpreadM, groupStats, gauss, groupCentre, seeded, turretError } from "./game/dispersion";
+import { groupBook } from "./groupBook";
+import { paintGroupSheet } from "./render/groupSheet";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
   applyDial,
@@ -1002,7 +1004,7 @@ function breakShot(quality: number): void {
   }
   if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
   if (session.kind === "sandbox" && session.shots.length === state.groupSize) {
-    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date());
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC) });
     persist();
   }
   if (splitS > 0) {
@@ -3284,6 +3286,31 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
   }
 }
 
+const loadLine = (): string => `${rifle.profile.caliber} ${rifle.profile.bulletWeightGr} gr`;
+
+function kitLine(): string {
+  return `${rifle.profile.name} · ${loadLine()}`;
+}
+
+/** The group with its numbers as one picture. */
+async function saveGroupPicture(): Promise<void> {
+  if (!session?.shots.length) return;
+  const { shots, distanceM } = session;
+  const size = groupStats(shots);
+  const off = shots.filter((s) => !onFace(activeTarget(), s.xM, s.yM)).length;
+  const both = (m: number) => `${formatLengthM(m, state.units)} · ${num(offsetToMoa(m, distanceM), 2, lang())} MOA`;
+  const rows: [string, string][] = [[word("Mesafe", "Distance"), rangeLabel(distanceM)], [word("Atış", "Shots"), `${shots.length}${off ? word(` · ${off} tanesi kâğıt dışı`, ` · ${off} off the paper`) : ""}`]];
+  if (shots.length > 1) rows.push([word("Grup açıklığı", "Group size"), both(size.spreadM)], [word("Ortalama yarıçap", "Mean radius"), both(size.radiusM)]);
+  if (size.sdXM !== null && size.sdYM !== null) rows.push([word("Sapma, yatay / dikey", "Deviation, across / up"), `${formatLengthM(size.sdXM, state.units)} / ${formatLengthM(size.sdYM, state.units)}`]);
+  rows.push([word("Tüfek", "Rifle"), rifle.profile.name], [word("Mermi", "Load"), loadLine()]);
+  await document.fonts.load('700 56px "Source Sans 3"', "ğışŞ");
+  const sheet = paintGroupSheet({
+    target: activeTarget(), holeRadiusM: (rifle.profile.diameterIn * 0.0254) / 2, shots, centre: groupCentre(shots), title: rangeMap().name[lang()], rows,
+    foot: `Zero Book · ${new Date().toLocaleDateString(lang() === "tr" ? "tr-TR" : "en-GB")}`,
+  });
+  sheet.toBlob((blob) => blob && saveFile(blob, "zero-book-group.png"), "image/png");
+}
+
 function groupCard(): HTMLElement {
   const box = el("article", "group-card");
   const canvas = document.createElement("canvas");
@@ -3303,8 +3330,12 @@ function groupCard(): HTMLElement {
   box.append(text);
   if (session && session.shots.length >= 2 && centre) {
     const line = document.createElement("p");
-    line.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""} · ${clockHour(centre.xM, centre.yM)}`;
+    line.textContent = `${formatLengthM(size, state.units)} · ${num(moa, 2, lang())} MOA${moa < 1 ? " · sub-MOA" : ""} · ${clockHour(centre.xM, centre.yM)}`;
     box.append(line);
+    const more = groupStats(session.shots);
+    const parts = [word(`Ortalama yarıçap ${formatLengthM(more.radiusM, state.units)}`, `Mean radius ${formatLengthM(more.radiusM, state.units)}`)];
+    if (more.sdXM !== null && more.sdYM !== null) parts.push(word(`sapma yatay ${formatLengthM(more.sdXM, state.units)}, dikey ${formatLengthM(more.sdYM, state.units)}`, `deviation across ${formatLengthM(more.sdXM, state.units)}, up ${formatLengthM(more.sdYM, state.units)}`));
+    box.append(Object.assign(el("p", "muted group-stats"), { textContent: parts.join(", ") }));
     const v = chrono(session.shots.flatMap((s) => s.speedMps ?? []));
     if (v) {
       const speed = document.createElement("p");
@@ -3323,12 +3354,7 @@ function groupCard(): HTMLElement {
     box.append(ghost);
   }
   box.append(
-    btn(lang() === "tr" ? "Grubu resim kaydet" : "Save group picture", () => {
-      const link = document.createElement("a");
-      link.download = "zero-book-group.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }, "quiet"),
+    btn(lang() === "tr" ? "Grubu resim kaydet" : "Save group picture", () => void saveGroupPicture(), "quiet"),
   );
   return box;
 }
@@ -3779,6 +3805,7 @@ function dopePage(): HTMLElement {
   );
   book.append(actions);
   book.append(turretNotebookCard());
+  book.append(groupBook({ lang: lang(), log: () => state.growth.groups, range: rangeLabel, save: (log) => ((state.growth.groups = log), persist()) }));
   if (!state.dope.length) {
     book.append(Object.assign(el("p", "hand"), { textContent: t("noDope") }));
     page.append(book);

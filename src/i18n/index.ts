@@ -1,3 +1,4 @@
+import { setDecimalMark } from "../ballistics/units";
 import { loc } from "./locale";
 import type { Language } from "../data/schema";
 import { en, type CopyKey } from "./en";
@@ -6,6 +7,7 @@ import { tr } from "./tr";
 let lang: Language = "tr";
 
 export function setLanguage(next: Language): void {
+  setDecimalMark(next === "tr" ? "," : ".");
   lang = next;
 }
 
