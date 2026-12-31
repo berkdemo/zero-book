@@ -101,15 +101,7 @@ export function titleScreen(host: TitleHost): HTMLElement {
   const maps = el("div", "title-maps");
   maps.setAttribute("role", "group");
   maps.setAttribute("aria-label", w("Poligon", "Range"));
-  for (const m of RANGE_MAPS.filter((x) => x.status !== "planned")) {
-    const b = btn(m.name[host.lang()], () => {
-      state.mapId = m.id as SavedState["mapId"];
-      host.persist();
-      go("/sandbox");
-    }, "quiet");
-    b.title = m.blurb[host.lang()];
-    maps.append(b);
-  }
+  maps.append(btn(`${place} · ${w("poligon değiştir", "change range")}`, () => go("/maps"), "quiet"));
 
   const side = el("section", "title-side");
   const line = (name: string, value: string) => {

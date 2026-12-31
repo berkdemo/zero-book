@@ -19,6 +19,8 @@ Publish status at handoff time: the app is **not live**. `publish-app` proposed 
 - `server/` holds the API (accounts, saves, boards, clubs, duels, counts, test payments). It is **not online**. See `server/README.md`.
 - `docs/ACCURACY.md` compares the solver with ten published loads. `docs/legal/`, `docs/PARTNERS.md` and `landing/` are drafts.
 - `PROGRESS.md` holds every list. The 1546-task backlog is marked for Phase 0 only.
+- Eleven ranges are open (`#/maps`). `src/data/lands.ts` describes the ground of each one, `src/render/tunnelEnv.ts` builds the indoor line, `e2e/maps.cjs` fires on all of them, `e2e/pictures.cjs` takes their pictures.
+- Challenge codes (`src/game/challenge.ts`), rifle colours (`src/data/finishes.ts`), units for each reading (`src/game/readouts.ts`), litter (`src/render/litter.ts`), clouds and river mist (`clouds.ts`, `snow.ts`), and recorded range sounds (`CREDITS.md`) came with the backlog.
 - The range campaign is not built. Its old "later" line is gone from the title; `src/data/campaigns.ts` is unused.
 - Next: finish marking Phase 0, then Phase 1 onward. Unreal and animation wait for the owner.
 

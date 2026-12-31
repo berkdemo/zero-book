@@ -1,6 +1,7 @@
 /** Wooded hills all around the range, paler with distance the way real air makes them. */
 
 import * as THREE from "three";
+import type { Land } from "../data/lands";
 
 const NOISE = /* glsl */ `
 float zbHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
@@ -38,10 +39,9 @@ export class Hills {
     uMeadow: { value: new THREE.Color() },
   };
 
-  constructor(dry: boolean, valley = false) {
-    this.uniforms.uWoods.value.set(dry ? "#4d5a34" : "#34512b");
-    this.uniforms.uMeadow.value.set(dry ? "#a59a62" : "#7d9250");
-    const k = dry ? 0.62 : 1;
+  constructor([woods, meadow, k]: Land["hills"], valley = false) {
+    this.uniforms.uWoods.value.set(woods);
+    this.uniforms.uMeadow.value.set(meadow);
     const ridges: Ridge[] = valley ? [
       { radius: 2150, depth: 700, height: 420, air: 0.42, seed: 2.3 },
       { radius: 3100, depth: 900, height: 620, air: 0.6, seed: 5.9 },

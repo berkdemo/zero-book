@@ -1,6 +1,7 @@
 /** Meadow floor: two grass photos and bare earth, mixed by height so one grows into the other and no tile repeats. */
 
 import * as THREE from "three";
+import type { Land } from "../data/lands";
 
 export interface GroundMaps {
   lawn: THREE.Texture;
@@ -9,7 +10,7 @@ export interface GroundMaps {
   earth: THREE.Texture;
 }
 
-export function meadowMaterial(maps: GroundMaps, dry: boolean): THREE.MeshStandardMaterial {
+export function meadowMaterial(maps: GroundMaps, land: Pick<Land, "lawn" | "worn" | "wear">): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0, envMapIntensity: 0.25, vertexColors: true });
   const uniforms = {
     tLawn: { value: maps.lawn },
@@ -17,9 +18,9 @@ export function meadowMaterial(maps: GroundMaps, dry: boolean): THREE.MeshStanda
     tWornNormal: { value: maps.wornNormal },
     tEarth: { value: maps.earth },
     // Tints bring each photo to the colour of the grass models that stand on it.
-    uLawnTint: { value: dry ? new THREE.Color(0.92, 0.84, 0.72) : new THREE.Color(0.72, 0.8, 0.66) },
-    uWornTint: { value: dry ? new THREE.Color(0.66, 0.6, 0.36) : new THREE.Color(0.43, 0.52, 0.3) },
-    uWear: { value: dry ? 0.12 : -0.04 },
+    uLawnTint: { value: new THREE.Color(...land.lawn) },
+    uWornTint: { value: new THREE.Color(...land.worn) },
+    uWear: { value: land.wear },
   };
   // Out of sight inside the shader. Named here so a map change can take them off the card.
   material.userData.textures = [maps.lawn, maps.worn, maps.wornNormal, maps.earth];

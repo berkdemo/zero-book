@@ -8,6 +8,7 @@ import {
 } from "../data/valley";
 import { IPSC_OUTLINE, targetById } from "../data/targets";
 import { DETAIL, loadLevels, patchiness, seeded, STEPS, swayPlants, type FoliageQuality } from "./foliage";
+import { landOf } from "../data/lands";
 import { meadowMaterial } from "./ground";
 import { bakeImpostor } from "./impostor";
 import { Planting, type PlantLists, type PlantPart } from "./plants";
@@ -466,7 +467,7 @@ export function buildValley(loader: GLTFLoader, renderer: THREE.WebGLRenderer, q
       wornNormal: photo("worn_grass_nor_gl.jpg", 1, false),
       earth: photo("dry_ground_rocks_diff.jpg", 1, true),
     },
-    false,
+    landOf("club"),
   );
   if (quality === "high" || quality === "ultra") groundMat.defines = { ...groundMat.defines, GROUND_NORMALS: 1 };
   // The near ground first. The far slopes follow a few milliseconds at a time.

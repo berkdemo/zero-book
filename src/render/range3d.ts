@@ -5,8 +5,10 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { landOf } from "../data/lands";
 import { mapById, type MapId } from "../data/maps";
 import { buildRange, type EnvHandles } from "./rangeEnv";
+import { buildTunnel, TUNNEL } from "./tunnelEnv";
 import { buildValley } from "./valleyEnv";
 import { restDrop, STANDS, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
 import { AIM_Y, isSteel } from "./targetStand";
@@ -576,7 +578,7 @@ export class RangeWorld {
     this.env.ownBench.visible = !prone;
     const { x, y, z } = this.rifle.rotation;
     this.rifle.rotation.set(0, 0, 0);
-    this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums));
+    this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums), this.mapId === "tunnel" ? TUNNEL.halfM : undefined);
     this.rifle.rotation.set(x, y, z);
     this.stage.add(this.life.group);
   }
@@ -737,7 +739,7 @@ export class RangeWorld {
     }
 
     // Only falling weather needs it, and models keep arriving while the map opens.
-    if (this.env && (this.view.weather === "snow" || this.view.weather === "rain" || (this.view.valley && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
+    if (this.env && (landOf(this.view.mapId).snow || this.view.weather === "snow" || this.view.weather === "rain" || (this.view.valley && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
       this.taught = traffic.done;
       takeWeather(this.env.root);
     }
@@ -846,9 +848,12 @@ export class RangeWorld {
     const step = new THREE.Vector3(right, up, -ahead).multiplyScalar(metres).applyEuler(new THREE.Euler(s.pitch, s.yaw, 0, "YXZ"));
     s.at.add(step);
     if (!this.view.valley) {
-      s.at.x = Math.min(60, Math.max(-60, s.at.x));
-      s.at.z = Math.min(20, Math.max(-this.view.distanceM - 60, s.at.z));
-      s.at.y = Math.min(40, Math.max(0.15, s.at.y));
+      // Walls and a ceiling in the tunnel, the land itself outside.
+      const inside = this.mapId === "tunnel";
+      const side = inside ? TUNNEL.halfM - 0.4 : 60;
+      s.at.x = Math.min(side, Math.max(-side, s.at.x));
+      s.at.z = inside ? Math.min(TUNNEL.backM - 0.4, Math.max(1 - TUNNEL.endM, s.at.z)) : Math.min(20, Math.max(-this.view.distanceM - 60, s.at.z));
+      s.at.y = Math.min(inside ? TUNNEL.heightM - 0.25 : 40, Math.max((this.env?.ground(s.at.x, s.at.z) ?? 0) + 0.15, s.at.y));
       return;
     }
     s.at.x = Math.min(VALLEY.east - 60, Math.max(VALLEY.west + 60, s.at.x));
@@ -1202,7 +1207,7 @@ export class RangeWorld {
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
-    this.hills = new Hills(map.ground === "dry-grass", valley);
+    this.hills = new Hills(landOf(map.id).hills, valley);
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
@@ -1211,7 +1216,7 @@ export class RangeWorld {
     this.buildShadows();
     this.env?.dispose();
     const quality = this.view.quality ?? "high";
-    this.env = valley ? buildValley(this.models, this.renderer!, quality) : buildRange(map, this.models, quality);
+    this.env = valley ? buildValley(this.models, this.renderer!, quality) : map.id === "tunnel" ? buildTunnel(map) : buildRange(map, this.models, quality);
     this.listed.clear();
     this.taught = -1;
     this.ready = false;
@@ -1262,7 +1267,9 @@ export class RangeWorld {
   private lightSun(): void {
     if (!this.renderer) return;
     const map = mapById(this.view.mapId);
-    const tod = this.view.timeOfDay ?? "midday";
+    // Under the lamps it is always the same hour.
+    const inside = map.id === "tunnel";
+    const tod = inside ? "midday" : this.view.timeOfDay ?? "midday";
     const day = DAY[tod];
     this.renderer.toneMappingExposure = map.exposure * day.exposure * 2 ** (this.view.exposureEv ?? 0);
     // The map says from which side the sun comes. The photo says how high it stands.
@@ -1273,7 +1280,7 @@ export class RangeWorld {
     const weather = this.view.weather ?? "clear";
     // Cloud and mist take the sun away and spread its light over the whole sky.
     const veil = { clear: 1, overcast: 0.34, fog: 0.22, rain: 0.3, snow: 0.32 }[weather];
-    setCover(weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? LINE_ROOF : NO_ROOF);
+    setCover(landOf(map.id).snow ? "snow" : weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? LINE_ROOF : NO_ROOF);
     const moon = tod === "night" ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
     const power = map.sunIntensity * day.power * veil * moon;
     for (const [light, full] of this.roomLights) light.intensity = tod === "night" ? full * 0.05 : full;
@@ -1313,7 +1320,17 @@ export class RangeWorld {
     }
     this.hills?.setLight(from, color, power, this.air);
     // The far ridges are painted, so mist cannot thicken over them. In closed air they are out of sight.
-    if (this.hills) this.hills.group.visible = veil === 1;
+    if (this.hills) this.hills.group.visible = veil === 1 && !inside;
+    if (!inside) return;
+    // No window: the lamps on the ceiling are all the light there is.
+    this.shadows?.setSun(new THREE.Vector3(0.25, 1, 0.5), new THREE.Color("#ffe9c8"), 0.5);
+    if (this.plainSun) this.plainSun.intensity = 0.4;
+    this.scene.environmentIntensity = 0.42;
+    if (this.roomLights.length) this.roomLights[0][0].intensity = 1.7;
+    this.air.setRGB(0.09, 0.087, 0.078);
+    this.scene.background = this.air.clone();
+    this.clouds.show(false, this.air);
+    if (this.scene.fog) this.scene.fog.color.copy(this.air);
   }
 
   /** The wind at the shooter as a push over the land, m/s. */

@@ -5,6 +5,7 @@
 import { expect, it } from "vitest";
 import { LESSONS } from "../data/lessons";
 import { RANGE_MAPS } from "../data/maps";
+import { LANDS } from "../data/lands";
 import { ICAO_SEA_LEVEL } from "./atmosphere";
 import { impactFromZero, type ZeroedShot } from "./solver";
 import { spinDriftM } from "./spin";
@@ -46,6 +47,7 @@ const files: Record<string, () => unknown> = {
   "shot-vectors.json": shotVectors,
   "lessons.json": () => LESSONS,
   "maps.json": () => RANGE_MAPS,
+  "lands.json": () => LANDS,
 };
 
 for (const [name, make] of Object.entries(files)) {

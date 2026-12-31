@@ -27,6 +27,7 @@ jobs:
           - routes layout monkey
           - scenes
           - sequence hunt night valley club
+          - maps
           - speed soak
     steps:
       - uses: actions/checkout@v4

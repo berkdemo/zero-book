@@ -66,6 +66,7 @@ import { monthlyCourse, rivalSpec } from "./game/challenge";
 import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
+import { mapPicture, mapsPage } from "./mapsDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
@@ -158,6 +159,7 @@ type Route =
   | { name: "pistol" }
   | { name: "together" }
   | { name: "progress" }
+  | { name: "maps" }
   | { name: "wind" }
   | { name: "account" }
   | { name: "pro" }
@@ -292,7 +294,7 @@ function parseHash(): Route {
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
-  if (h === "together" || h === "progress" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
+  if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
   if (h && h !== "home" && h !== "account" && h !== "pro") return { name: "missing" };
   return { name: "home" };
@@ -316,7 +318,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "maps" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -427,7 +429,11 @@ function hourNow(): SavedState["timeOfDay"] {
   return session?.stage?.spec.timeOfDay ?? state.timeOfDay;
 }
 
+/** In the tunnel there is no weather, no wind and no boiling air. */
+const indoors = () => rangeMap().id === "tunnel";
+
 function weatherNow(): Weather {
+  if (indoors()) return "clear";
   return session?.stage?.spec.weather ?? (session?.kind === "sandbox" || openTarget() ? state.weather : "clear");
 }
 
@@ -438,6 +444,7 @@ function windNow(): WindZones {
   // On a stage the wind follows the stage clock, so every attempt and every shooter gets the same one.
   if (run) return windZones(wind, run.spec.gust, run.spec.seed, elapsedS(run, performance.now()));
   const zones = windZones(wind, session?.kind === "sandbox" ? rangeMap().gust : 0, windSeed, performance.now() / 1000);
+  if (indoors()) return zones.map((z) => ({ ...z, speedMps: 0 })) as WindZones;
   const target = openTarget();
   return target ? valleyWind(zones, target, coverOf(target)) : zones;
 }
@@ -455,7 +462,10 @@ function currentAir(): Atmosphere {
 
 /** No sun on the ground, no boiling air over it. */
 function airMirage(): number {
-  return weatherNow() === "clear" ? mirageMoa(hourNow()) : 0;
+  if (weatherNow() !== "clear" || indoors()) return 0;
+  // Cold ground hardly boils. A desert at noon boils far more than a meadow.
+  const place = currentAir().temperatureC < 5 ? 0.35 : 1 + Math.max(0, rangeMap().heatHaze - 0.55) * 2.4;
+  return mirageMoa(hourNow()) * place;
 }
 
 function currentEarth(): Earth | undefined {
@@ -1611,6 +1621,16 @@ function drawPage(): void {
     app.append(page);
   }
   else if (route.name === "progress") app.append(growthPage(growthHost()));
+  else if (route.name === "maps") {
+    app.append(mapsPage({
+      lang, units: () => state.units, now: () => state.mapId,
+      pick: (id) => {
+        state.mapId = id;
+        persist();
+        go("/sandbox");
+      },
+    }));
+  }
   else if (route.name === "wind") app.append(windPage(growthHost()));
   else if (route.name === "account") app.append(accountPage(accountHost()));
   else if (route.name === "pro") app.append(proPage(accountHost()));
@@ -2780,8 +2800,8 @@ function airSheet(): HTMLElement[] {
       render();
     });
   return [
-    ...(session?.kind === "sandbox" ? [weatherRow()] : []),
-    ...(free ? [...(weatherNow() === "snow" ? [] : [seasonRow()]), ...blow, ...own] : []),
+    ...(session?.kind === "sandbox" && !indoors() ? [weatherRow()] : []),
+    ...(free ? [...(weatherNow() === "snow" || indoors() || map.id === "snow" ? [] : [seasonRow()]), ...(indoors() ? [] : blow), ...own] : []),
     facts,
     toggle(word("Dönme kayması", "Spin drift"), "spinDrift"),
     note("Dönen mermi uçarken yavaşça sağa kayar. 300 m’de birkaç santim, 800 m’de kat kat fazla.", "A spinning bullet slowly walks right. A few centimetres at 300 m, many times that at 800 m."),
@@ -3006,7 +3026,7 @@ function pauseSheet(): HTMLElement[] {
     }, "quiet"),
     btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
     btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
-    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
+    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
@@ -5139,6 +5159,7 @@ function paintLoading(): void {
   const on = rangeLoading();
   if (loadingScreen.hidden === on) {
     loadingScreen.hidden = !on;
+    if (on) loadingScreen.style.backgroundImage = `linear-gradient(rgba(12, 14, 16, 0.55), rgba(12, 14, 16, 0.55)), url("${mapPicture(rangeMap().id)}")`;
     if (!on) tellMissing();
     document.body.classList.toggle("loading", on);
   }

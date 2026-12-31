@@ -73,6 +73,8 @@ export class RangeLife {
     private alone = false,
     /** Runs body sums with the firing point at the origin, wherever it lies on the land. */
     private atBench: (sums: () => void) => void = (sums) => sums(),
+    /** Half the width people and things may use. A tunnel has no room for five lanes and a car park. */
+    private halfM = 20,
   ) {
     this.prone = pose === "prone";
     if (alone) {
@@ -125,7 +127,7 @@ export class RangeLife {
       if (o.pause <= 0) o.person.play("walk");
     } else {
       root.position.x += o.dir * dt * 1.15;
-      if (root.position.x * o.dir > 8) {
+      if (root.position.x * o.dir > Math.min(8, this.halfM - 0.9)) {
         o.dir = o.dir === 1 ? -1 : 1;
         o.pause = 5 + Math.random() * 6;
         o.person.play("idle_look_around");
@@ -196,9 +198,10 @@ export class RangeLife {
   }
 
   private async fillLine(): Promise<void> {
+    const lanes = LINE.filter((s) => Math.abs(s.lane * LANE) + 1 < this.halfM);
     const glow = new THREE.SpriteMaterial({ color: "#ffd9a0", transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, map: flashTexture() });
     await Promise.all(
-      LINE.map(async (spot, i) => {
+      lanes.map(async (spot, i) => {
         const person = await Person.load(this.loader, spot.id);
         if (this.gone) return;
         headGear(person, { cap: spot.cap, muffs: spot.muffs, glasses: true });
@@ -221,7 +224,7 @@ export class RangeLife {
     if (this.gone) return;
     // The gun that is heard is the gun that moves.
     setFiringLine(
-      LINE.map((s) => ({ calibre: s.calibre, x: s.lane * LANE })),
+      lanes.map((s) => ({ calibre: s.calibre, x: s.lane * LANE })),
       (shot) => {
         const who = this.line.find((n) => Math.abs(n.x - shot.x) < 0.1);
         if (who) who.state.recoil = 1;
@@ -264,6 +267,8 @@ export class RangeLife {
       Object.entries(PLACED).map(async ([file, spots]) => {
         const { scene } = await this.loader.loadAsync(`${PROPS}${file}.glb`);
         if (this.prone) spots = spots.filter(([x, , , y]) => !(y && Math.abs(x) < 1));
+        if (this.halfM < 20) spots = spots.filter(([x, z]) => Math.abs(x) < this.halfM - 0.5 && z < 5.4);
+        if (!spots.length) return;
         if (this.gone) return;
         if (file === "camera-tripod") this.group.add(...this.onTripods);
         scene.updateMatrixWorld(true);

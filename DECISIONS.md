@@ -92,3 +92,12 @@
 - **Each reading has its own unit** (temperature, wind, pressure, bullet speed) on top of metric or US; rules always work in SI.
 - **Mastery counts different things done**, not hours. Certificates name what was met.
 - **A link to something gone says so** and offers the way on, instead of falling back to the title.
+
+## Ranges
+
+- **One ground, many places.** Nine ranges share the terrain and differ by a page of data (`src/data/lands.ts`): plants, stones, tints, hills, lanes. A new range costs no code, and Unreal can read the same page.
+- **The place changes the shot, not only the picture**: altitude, temperature, wind and mirage come from the map. Desert air at noon opens groups 1.6 times as much, frost a third as much. These factors are approximate.
+- **The middle lanes are graded** past 40 m. At a kilometre the tops of the swells came within 5 cm of the line of sight.
+- **Ranges are named after regions**, not after real clubs, and claim no real address.
+- **The owner's own range stays hidden** until there are photographs of it.
+- **The size of the first download was put on record again**: 11% more in code since the last time, from challenges, pistols, sounds and ranges. The Mac app has it on disk.

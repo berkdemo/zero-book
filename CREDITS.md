@@ -63,3 +63,7 @@ trigger finger are computed there from points on the rifle; no firing animation 
 Pickup, SUV, estate car, cooler, ammo can, duffel bag, tripod, picnic table, bin, folding chair, cone, crate and
 tackle box (`props/*.glb`) come from [tevy.dev](https://tevy.dev/models), CC0. Spotting scopes, rifle cases, brass,
 stools, mats and shade cloths are modelled in `src/render/rangeLife.ts` and `src/render/rangeEnv.ts`.
+
+Norway spruce, young spruce, European beech, snowy spruce and pine, snowy boulder, saguaro, prickly pear, barrel cactus,
+agave, thornbush, thatching grass, bracken, fallen log and tree stump (`models/*.glb`): tevy.dev, CC0. The pictures of the
+ranges in `public/range/maps` are taken in the game.

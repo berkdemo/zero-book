@@ -2,12 +2,13 @@
 
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { Land } from "../data/lands";
 import { Planting, thinCards, type PlantPart, type ShadeBox, type Sight } from "./plants";
 
 export type FoliageQuality = "low" | "medium" | "high" | "ultra";
 
 export interface FoliageOptions {
-  dry: boolean;
+  land: Land;
   quality: FoliageQuality;
   /** Dirt lanes to keep bare, metres from the centre line. */
   lanesX: number[];
@@ -81,15 +82,22 @@ function growPlant(material: THREE.Material, grass: boolean, leaf: boolean): voi
 
 const modelCache = new Map<string, Promise<PlantPart[]>>();
 
+/** Colour of turned leaves over the leaf photo. The maple brings its own red ones, far too red for a whole wood. */
+const AUTUMN: Record<string, [number, number, number]> = { "sugar-maple": [0.62, 1.75, 1.2], "european-beech": [2.3, 1.1, 0.4], "silver-birch": [2.6, 1.5, 0.3], "hazel-shrub": [1.8, 1.1, 0.4] };
+
+/** `name@autumn_1` takes the turned leaves out of the same file, or colours the green ones. */
 function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
-  const url = `./__cursor/assets/range/models/${name}.glb`;
-  let hit = modelCache.get(url);
+  const autumn = name.includes("@autumn");
+  const url = `./__cursor/assets/range/models/${name.replace("@autumn", "")}.glb`;
+  let hit = modelCache.get(name);
   if (!hit) {
     hit = loader.loadAsync(url).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
       const parts: PlantPart[] = [];
+      let turned = false;
+      gltf.scene.traverse((node) => (turned ||= autumn && /autumn/.test(node.name)));
       gltf.scene.traverse((node) => {
-        if (!(node instanceof THREE.Mesh) || /autumn/.test(node.name)) return;
+        if (!(node instanceof THREE.Mesh) || (turned ? /leaves/.test(node.name) && !/autumn/.test(node.name) : /autumn/.test(node.name))) return;
         const material = node.material as THREE.MeshStandardMaterial;
         if (material.alphaTest > 0) {
           material.side = THREE.DoubleSide;
@@ -97,6 +105,7 @@ function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
           material.alphaTest = 0.22;
           material.alphaToCoverage = true;
         }
+        if (autumn && material.side === THREE.DoubleSide) material.color.multiply(new THREE.Color(...(AUTUMN[name.split("@")[0]] ?? [1, 1, 1])));
         material.envMapIntensity = 0.55;
         if (node.geometry.getAttribute("_wind")) growPlant(material, /grass|tuss/.test(name), material.side === THREE.DoubleSide);
         // The files are quantised, so the node transform stays a matrix instead of being baked into the vertices.
@@ -104,8 +113,8 @@ function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
       });
       return parts;
     });
-    hit.catch(() => modelCache.delete(url));
-    modelCache.set(url, hit);
+    hit.catch(() => modelCache.delete(name));
+    modelCache.set(name, hit);
   }
   return hit;
 }
@@ -135,7 +144,9 @@ export const DETAIL: Record<FoliageQuality, number> = { low: 0.4, medium: 0.7, h
 export async function loadLevels(loader: GLTFLoader, name: string, far: boolean): Promise<PlantPart[][]> {
   const [near, middle] = await Promise.all([loadModel(loader, `${name}_1`), far ? loadModel(loader, `${name}_2`) : []]);
   if (!far) return [near];
-  if (/boulder/.test(name)) return [near, middle];
+  // A column of cactus stands as tall as a tree and is seen from as far, but has no leaves to thin out.
+  if (/saguaro/.test(name)) return [near, middle, middle];
+  if (/boulder|cactus|agave|log|stump|bank/.test(name)) return [near, middle];
   return [near, middle, thinned(name, middle)];
 }
 
@@ -213,15 +224,15 @@ export class Foliage {
     const build = ++this.targetBuild;
     const rnd = seeded(77 + distanceM);
     const live = () => !this.disposed && build === this.targetBuild;
-    const { groundHeight, bermHeight, bermOffsetM } = this.opt;
+    const { groundHeight, bermHeight, bermOffsetM, land } = this.opt;
 
-    if (distanceM > 130) {
+    if (distanceM > 130 && land.patch) {
       const field: Spot[] = [];
       this.grid(rnd, -18, 18, -distanceM - 60, -distanceM + 26, 2.2, (x, z) => {
         const spot = this.grass(rnd, x, z, 1.05);
         if (spot) field.push(spot);
       });
-      this.plant(this.byTarget, "meadow-grass-patch", field, live);
+      this.plant(this.byTarget, land.patch, field, live);
     }
 
     const bank: Spot[] = [];
@@ -232,7 +243,7 @@ export class Foliage {
       if (y < groundHeight(x, bankZ + z)) return;
       bank.push({ ...this.spot(rnd, x, bankZ + z, 0.8 + rnd() * 0.3), y: y - 0.05, tall: 0.6 });
     });
-    this.plant(this.byTarget, "meadow-grass-patch", bank, live);
+    if (land.patch) this.plant(this.byTarget, land.patch, bank, live);
 
     // The skyline behind the paper. Trees stand well past the backstop so the target stays in open light.
     const crowns: Spot[][] = [[], [], []];
@@ -246,21 +257,18 @@ export class Foliage {
       const x = -21 + i * 3.7 + (rnd() - 0.5) * 2.4;
       crowns[Math.floor(rnd() * 2.4)].push(this.spot(rnd, x, -distanceM - 150 - rnd() * 70, 0.55 + rnd() * 0.4));
     }
-    const names = this.treeNames();
+    const names = land.trees;
     this.plant(this.byTarget, names[0], crowns[0], live);
     this.plant(this.byTarget, names[1], crowns[1], live);
-    this.plant(this.byTarget, "hazel-shrub", crowns[2], live);
-  }
-
-  private treeNames(): [string, string, string] {
-    return this.opt.dry ? ["olive-tree", "juniper-shrub", "plane-tree"] : ["sugar-maple", "silver-birch", "plane-tree"];
+    this.plant(this.byTarget, names[3], crowns[2], live);
   }
 
   private plantRange(): void {
-    const { dry, quality } = this.opt;
+    const { land, quality } = this.opt;
     const live = () => !this.disposed;
-    const rnd = seeded(dry ? 11 : 29);
-    const thin = quality === "low" ? 0.14 : quality === "medium" ? 0.65 : 1;
+    const rnd = seeded(land.seed);
+    const share = quality === "low" ? 0.14 : quality === "medium" ? 0.65 : 1;
+    const thin = share * land.cover;
 
     const field: Spot[] = [];
     this.grid(rnd, -24, 24, -32, 9, 1.75, (x, z) => {
@@ -283,7 +291,7 @@ export class Foliage {
       const spot = this.grass(rnd, x, z, 2.3);
       if (spot) field.push(spot);
     });
-    this.plant(this.fixed, "meadow-grass-patch", field, live);
+    if (land.patch) this.plant(this.fixed, land.patch, field, live);
 
     // Loose tufts break up the even height of the patches.
     const tufts: Spot[] = [];
@@ -295,34 +303,34 @@ export class Foliage {
       if (!spot) continue;
       spot.tall = Math.abs(x) < 3.4 ? 0.55 : 1;
       // The green clump's far model is a dark card. The meadow patches already cover that ground.
-      if (dry || Math.hypot(x, z) < 16) tufts.push(spot);
+      if (land.tuft !== "grass-clump" || Math.hypot(x, z) < 16) tufts.push(spot);
     }
-    this.plant(this.fixed, dry ? "grazed-grass-tussock" : "grass-clump", tufts, live, dry);
+    if (land.tuft) this.plant(this.fixed, land.tuft, tufts, live, land.tuft !== "grass-clump");
 
     // Trees gather in groups on the flanks. Nothing stands in the lane at any distance.
-    const names = this.treeNames();
+    const names = land.trees;
     const trees: Spot[][] = [[], [], [], []];
     const tree = (x: number, z: number, big = 1) => {
       const pick = rnd();
       const kind = pick < 0.38 ? 0 : pick < 0.68 ? 1 : pick < 0.78 ? 2 : 3;
-      const scale = (kind === 2 ? 0.45 : kind === 1 && dry ? 1.25 : dry ? 0.95 : 0.6) * (0.8 + rnd() * 0.5) * big;
+      const scale = land.sizes[kind] * (0.8 + rnd() * 0.5) * big;
       trees[kind].push(this.spot(rnd, x, z, scale));
     };
     this.grid(rnd, -210, 210, -430, 30, 15, (x, z) => {
       const ax = Math.abs(x);
-      if (ax < 23 || rnd() > thin + 0.2) return;
-      if (patchiness(x, z, 31) > 0.62 - Math.min(0.2, ax / 900)) tree(x, z);
+      if (ax < land.clearM || rnd() > share + 0.2) return;
+      if (patchiness(x, z, 31) > 1 - land.woods - Math.min(0.2, ax / 900)) tree(x, z);
     });
-    this.grid(rnd, -330, 330, dry ? -2400 : -1000, -430, 54, (x, z) => {
-      if (Math.abs(x) < 34 || patchiness(x, z, 70) < 0.5) return;
+    this.grid(rnd, -330, 330, -land.woodsToM, -430, 54, (x, z) => {
+      if (Math.abs(x) < 34 || patchiness(x, z, 70) < 0.88 - land.woods) return;
       tree(x, z, 1.35);
       if (rnd() < 0.5) tree(x + 9, z - 6, 1.2);
     });
-    if (!dry) for (let x = -90; x <= 90; x += 7) tree(x + rnd() * 5, -470 - rnd() * 50, 1.4);
-    [...names, "hazel-shrub"].forEach((name, i) => this.plant(this.fixed, name, trees[i], live));
+    if (land.backRow) for (let x = -90; x <= 90; x += 7) tree(x + rnd() * 5, -470 - rnd() * 50, 1.4);
+    names.forEach((name, i) => this.plant(this.fixed, name, trees[i], live));
 
     const rocks: Spot[][] = [[], [], []];
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < land.boulderCount; i++) {
       const side = rnd() < 0.5 ? -1 : 1;
       const x = side * (5 + rnd() * 34);
       const z = -9 - rnd() ** 1.5 * 330;
@@ -331,7 +339,19 @@ export class Foliage {
       spot.tint.setScalar(0.85 + rnd() * 0.2);
       rocks[i % 3].push(spot);
     }
-    ["limestone-boulder-large", "limestone-boulder-medium", "limestone-boulder-small"].forEach((name, i) => this.plant(this.fixed, name, rocks[i], live));
+    land.boulders.forEach((name, i) => this.plant(this.fixed, name, rocks[i], live));
+
+    for (const { model, count, from, to, size } of land.more) {
+      const spots: Spot[] = [];
+      for (let i = 0; i < count * Math.min(1, share + 0.25); i++) {
+        const x = (rnd() < 0.5 ? -1 : 1) * (from + rnd() ** 1.3 * (to - from));
+        const z = 4 - rnd() ** 1.35 * 330;
+        // Off the slab and the car park.
+        if (Math.abs(x) < 18 && z > -3) continue;
+        spots.push(this.spot(rnd, x, z, size * (0.7 + rnd() * 0.6)));
+      }
+      this.plant(this.fixed, model, spots, live);
+    }
   }
 
   private grid(
@@ -349,11 +369,10 @@ export class Foliage {
   }
 
   private spot(rnd: () => number, x: number, z: number, scale: number): Spot {
-    const { dry, groundHeight } = this.opt;
+    const { land, groundHeight } = this.opt;
     const straw = patchiness(x, z, 13) * 0.7 + rnd() * 0.3;
-    const tint = dry
-      ? new THREE.Color(0.58 + straw * 0.3, 0.62 + straw * 0.14, 0.56 - straw * 0.06)
-      : new THREE.Color(0.54 + straw * 0.17, 0.6 + straw * 0.1, 0.56);
+    const [green, more] = land.tint;
+    const tint = new THREE.Color(green[0] + straw * more[0], green[1] + straw * more[1], green[2] + straw * more[2]);
     return { x, y: groundHeight(x, z) - 0.04, z, turn: rnd() * Math.PI * 2, scale, tall: 1, tint };
   }
 
@@ -378,10 +397,14 @@ export class Foliage {
 
   private plant(parent: THREE.Group, model: string, spots: Spot[], live: () => boolean, far = true): void {
     if (!spots.length) return;
+    // Nothing grows in the sea.
+    if (this.opt.land.seaFromM !== undefined) spots = spots.filter((s) => s.y > -0.3);
+    const tone = this.opt.land.tones?.[model];
+    if (tone) for (const s of spots) s.tint = s.tint.clone().multiply(new THREE.Color(...tone));
     loadLevels(this.loader, model, far)
       .then((levels) => {
         if (!live()) return;
-        const kind = /grass|tuss/.test(model) ? "grass" : /boulder/.test(model) ? "rock" : "tree";
+        const kind = /grass|tuss/.test(model) ? "grass" : /boulder|cactus-large|barrel|agave|log|stump|bank|fern/.test(model) ? "rock" : "tree";
         const turn = new THREE.Quaternion();
         const up = new THREE.Vector3(0, 1, 0);
         const matrices = spots.map((s) =>

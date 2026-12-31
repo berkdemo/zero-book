@@ -486,6 +486,166 @@
       "path": "snd/step_snow4.mp3",
       "url": "https://cdn.jsdelivr.net/npm/game-sound-effects@0.2.6/public/sounds/impact-sounds/footstep_snow_004.mp3",
       "sha256": "be40aaa9b3396562451640037f6f240fe6bb0d897b27ac1ee60e9e942f1c3059"
+    },
+    {
+      "path": "models/thatching-grass-tussock_1.glb",
+      "url": "https://tevy.dev/models/thatching-grass-tussock/v1/lod1.glb",
+      "sha256": "332ee754f03c132645cd0fc8797b600772b1a82e33d0bddebbb2cb2c8e91f909"
+    },
+    {
+      "path": "models/thatching-grass-tussock_2.glb",
+      "url": "https://tevy.dev/models/thatching-grass-tussock/v1/lod2.glb",
+      "sha256": "4f8c61cf7281c7d08d3c85b77a3db50bae9e1724df13b24185aa82209c2e5331"
+    },
+    {
+      "path": "models/spreading-thornbush_1.glb",
+      "url": "https://tevy.dev/models/spreading-thornbush/v1/lod1.glb",
+      "sha256": "5db7f5a9e12dcee652ade266178c195502448505ce48f9de3b1bb5cbb11110aa"
+    },
+    {
+      "path": "models/spreading-thornbush_2.glb",
+      "url": "https://tevy.dev/models/spreading-thornbush/v1/lod2.glb",
+      "sha256": "4802200ca7754d4d50d38f0071b965b02fc7a6a816e906c38810a97ae8f6fb8c"
+    },
+    {
+      "path": "models/european-beech_1.glb",
+      "url": "https://tevy.dev/models/european-beech/v1/lod1.glb",
+      "sha256": "20be1b2801f72cebeb3d5b91a5b275e7645de54d160771e881ea9061b8e726c3"
+    },
+    {
+      "path": "models/european-beech_2.glb",
+      "url": "https://tevy.dev/models/european-beech/v1/lod2.glb",
+      "sha256": "f52e44fc1de7bcd31c1eb6a2cdcd509e5fae18d7ab2162f89d1bdbe17eac5f00"
+    },
+    {
+      "path": "models/bracken-fern_1.glb",
+      "url": "https://tevy.dev/models/bracken-fern/v1/lod1.glb",
+      "sha256": "497f322c0f6f2eb661646a94a6043aa9af17723b73a0b783faadcc85b5266a8e"
+    },
+    {
+      "path": "models/bracken-fern_2.glb",
+      "url": "https://tevy.dev/models/bracken-fern/v1/lod2.glb",
+      "sha256": "8651e319cf6cb009497d9696ba53b49addf828d998f65a23f5ecc93d6e35eadf"
+    },
+    {
+      "path": "models/fallen-log_1.glb",
+      "url": "https://tevy.dev/models/fallen-log/v1/lod1.glb",
+      "sha256": "00d1219213595eb56af1fe860d635df1cd4a50246338c3099456c322e03e417b"
+    },
+    {
+      "path": "models/fallen-log_2.glb",
+      "url": "https://tevy.dev/models/fallen-log/v1/lod2.glb",
+      "sha256": "e12fededbca8e2ceba1cac11223515592b65d825e4afa08f8f088ae86a2314f0"
+    },
+    {
+      "path": "models/tree-stump_1.glb",
+      "url": "https://tevy.dev/models/tree-stump/v1/lod1.glb",
+      "sha256": "5411cb5a4b7be78626fb3f523cdb119cf08bb0f170daa494671810bbd39a9070"
+    },
+    {
+      "path": "models/tree-stump_2.glb",
+      "url": "https://tevy.dev/models/tree-stump/v1/lod2.glb",
+      "sha256": "9666b06cb93f568c56df49e61bb718e349201c5fa8803d23375335076c9a1cf2"
+    },
+    {
+      "path": "models/saguaro-cactus-giant_1.glb",
+      "url": "https://tevy.dev/models/saguaro-cactus-giant/v1/lod1.glb",
+      "sha256": "e376fb09741bf93d20bc7a9c26b1a3b8b0347341783ccd33c9be0d85d00bfb86"
+    },
+    {
+      "path": "models/saguaro-cactus-giant_2.glb",
+      "url": "https://tevy.dev/models/saguaro-cactus-giant/v1/lod2.glb",
+      "sha256": "504667e7bc823e556bd7044cd7ef527ff8a8f3f36707b4d68a175c6aad0819a1"
+    },
+    {
+      "path": "models/saguaro-cactus-young_1.glb",
+      "url": "https://tevy.dev/models/saguaro-cactus-young/v1/lod1.glb",
+      "sha256": "42a3dbac7dde6e3bee6d804462d70732d3c54b155fbde9fb849dd11943603f08"
+    },
+    {
+      "path": "models/saguaro-cactus-young_2.glb",
+      "url": "https://tevy.dev/models/saguaro-cactus-young/v1/lod2.glb",
+      "sha256": "7d77990a3f94a3c05f62186377b75a6fffed9d937a1491a5f0a3bb7fa04d4683"
+    },
+    {
+      "path": "models/prickly-pear-cactus-large_1.glb",
+      "url": "https://tevy.dev/models/prickly-pear-cactus-large/v1/lod1.glb",
+      "sha256": "e68d74440f37c286fdfec1ab88beb8312845fa006eedb1c4a7441e2f2bf549c7"
+    },
+    {
+      "path": "models/prickly-pear-cactus-large_2.glb",
+      "url": "https://tevy.dev/models/prickly-pear-cactus-large/v1/lod2.glb",
+      "sha256": "83dbab669bc267b926991101edceb74f49b98b404a61bd64036512fad01178f7"
+    },
+    {
+      "path": "models/barrel-cactus_1.glb",
+      "url": "https://tevy.dev/models/barrel-cactus/v1/lod1.glb",
+      "sha256": "0f9da85c7632be279156920ae2a01cacdef35f21ecb85689db1124b279067017"
+    },
+    {
+      "path": "models/barrel-cactus_2.glb",
+      "url": "https://tevy.dev/models/barrel-cactus/v1/lod2.glb",
+      "sha256": "dfce5b47e2d4c48bf2786b1f228231f3f347161198b1de0c644328fd73415326"
+    },
+    {
+      "path": "models/agave-rosette_1.glb",
+      "url": "https://tevy.dev/models/agave-rosette/v1/lod1.glb",
+      "sha256": "cc2a04437165bc072b0b8eb3a544ff8209b163ca6a63ab19a6a831745e526824"
+    },
+    {
+      "path": "models/agave-rosette_2.glb",
+      "url": "https://tevy.dev/models/agave-rosette/v1/lod2.glb",
+      "sha256": "dd26ea1be9b00e93aa931c5296a987e3e761cd4538a966bcfe58e7341617fd91"
+    },
+    {
+      "path": "models/norway-spruce_1.glb",
+      "url": "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+      "sha256": "1a99b9b1d8c5307337c204e4db26cecaf6493e4c2e11f51f6254d822dd1e6d07"
+    },
+    {
+      "path": "models/norway-spruce_2.glb",
+      "url": "https://tevy.dev/models/norway-spruce/v1/lod2.glb",
+      "sha256": "2dbb026f880470e94924e9eb99acba144a7486ecc27908487235a1558b91285f"
+    },
+    {
+      "path": "models/young-spruce_1.glb",
+      "url": "https://tevy.dev/models/young-spruce/v1/lod1.glb",
+      "sha256": "7e8b0f8f9af441d9fae9ac155e4a8c94bb69162c8586704f72a55a063abfc402"
+    },
+    {
+      "path": "models/young-spruce_2.glb",
+      "url": "https://tevy.dev/models/young-spruce/v1/lod2.glb",
+      "sha256": "e5cff7768bc0debd6173bb5363723d64165e5befee041d5eea79127c862ec164"
+    },
+    {
+      "path": "models/snowy-spruce_1.glb",
+      "url": "https://tevy.dev/models/snowy-spruce/v1/lod1.glb",
+      "sha256": "b02867de30578bd8968fe9ecb25ed46f3d08e51592615d6273cce4b04c518931"
+    },
+    {
+      "path": "models/snowy-spruce_2.glb",
+      "url": "https://tevy.dev/models/snowy-spruce/v1/lod2.glb",
+      "sha256": "50bc33c9b08da080a5e3f49a815977a72a427f814afafe7c09bc855adb8cc96f"
+    },
+    {
+      "path": "models/snowy-pine_1.glb",
+      "url": "https://tevy.dev/models/snowy-pine/v1/lod1.glb",
+      "sha256": "7405b5cd96708219d19e1f847e47a11d865ebf3ffb6407258fbc45ed9aac1cab"
+    },
+    {
+      "path": "models/snowy-pine_2.glb",
+      "url": "https://tevy.dev/models/snowy-pine/v1/lod2.glb",
+      "sha256": "26056200e9bf4fde01dcf15926293cf90729b950a71208f1c167875e988fc660"
+    },
+    {
+      "path": "models/snowy-boulder_1.glb",
+      "url": "https://tevy.dev/models/snowy-boulder/v1/lod1.glb",
+      "sha256": "2d6acec9455374f34f0c110123fb8322cc75b560065a7e7e2facf0600eb8ef28"
+    },
+    {
+      "path": "models/snowy-boulder_2.glb",
+      "url": "https://tevy.dev/models/snowy-boulder/v1/lod2.glb",
+      "sha256": "03b3ac8674cc44f5deaeaa67a1b1051e4664ff4399eac98e39defdd0af14e35c"
     }
   ]
 }

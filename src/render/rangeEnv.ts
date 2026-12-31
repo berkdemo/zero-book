@@ -6,6 +6,7 @@ import type { RangeMap } from "../data/maps";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { meadowMaterial } from "./ground";
+import { landOf } from "../data/lands";
 import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
 import type { PlantLists } from "./plants";
@@ -89,8 +90,30 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Flat water with moving light on it. Fog and the picture of the sky give it its distance. */
+function seaPlane(from: number): THREE.Mesh {
+  const waves = photo("worn_grass_nor_gl.jpg", 1, false);
+  const water = new THREE.MeshStandardMaterial({ color: "#123a48", roughness: 0.16, metalness: 0.1, envMapIntensity: 1.1, normalMap: waves, normalScale: new THREE.Vector2(0.5, 0.5) });
+  const clock = { value: 0 };
+  water.onBeforeCompile = (shader) => {
+    shader.uniforms.uSea = clock;
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSea;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSea = (modelMatrix * vec4(position, 1.0)).xz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vSea;\nuniform float uSea;")
+      .replace("#include <normal_fragment_maps>", `{
+        float far = 1.0 - smoothstep(40.0, 420.0, length(vViewPosition));
+        vec2 a = texture2D(normalMap, vSea / 9.0 + vec2(uSea * 0.02, uSea * 0.011)).xy + texture2D(normalMap, vSea.yx / 23.0 - vec2(uSea * 0.012, 0.0)).xy - 1.0;
+        normal = normalize(normal + (viewMatrix * vec4(a.x, 0.0, a.y, 0.0)).xyz * (0.12 + 0.5 * far));
+      }`);
+  };
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(4000, 6000).rotateX(-Math.PI / 2), water);
+  sea.position.set(from - 20 + 2000, -0.75, -1500);
+  sea.onBeforeRender = () => void (clock.value = (performance.now() / 1000) % 3600);
+  return sea;
+}
+
 /** Height of the range floor. The firing corridor stays clear; pasture rolls beside and behind it. */
-export function groundHeight(x: number, z: number): number {
+export function landHeight(x: number, z: number, relief = 1): number {
   const ax = Math.abs(x);
   const ahead = Math.max(0, -z);
   const roll =
@@ -139,7 +162,11 @@ export function groundHeight(x: number, z: number): number {
   // The firing point and the car park behind it were graded flat. A few centimetres down, so the gravel sits on top.
   const off = Math.max(smoothstep(2, 8, ahead), smoothstep(16, 27, z), smoothstep(18, 27, ax));
   const hill = lane + bank + shoulder + hills + ridge + swell + skyline + horizon + farRidge + meadow + pasture + nearRoll;
-  return Math.max(0, hill) * off - 0.03 * (1 - off);
+  // Steeper country rises beside the line, never in it.
+  const steep = 1 + (relief - 1) * smoothstep(24, 90, ax);
+  // Far out the swells of the middle lanes are cut by more than half, or their tops reach into the line of sight at a kilometre.
+  const graded = 1 - 0.72 * (1 - smoothstep(9, 20, ax)) * smoothstep(40, 160, ahead);
+  return Math.max(0, hill) * steep * graded * off - 0.03 * (1 - off);
 }
 
 function steppedAxis(min: number, max: number, stepFor: (value: number) => number): number[] {
@@ -153,7 +180,7 @@ function steppedAxis(min: number, max: number, stepFor: (value: number) => numbe
 }
 
 /** Fine cells beside the lane so a bank can rise without lifting the sight line between coarse vertices. */
-function groundGeometry(width: number, depth: number, zShift: number): THREE.BufferGeometry {
+function groundGeometry(width: number, depth: number, zShift: number, groundHeight: (x: number, z: number) => number): THREE.BufferGeometry {
   const xs = steppedAxis(-width / 2, width / 2, (x) => (Math.abs(x) < 56 ? 1.6 : Math.abs(x) < 180 ? 6 : 22));
   const z0 = zShift - depth / 2;
   const z1 = zShift + depth / 2;
@@ -212,9 +239,57 @@ function mergeStatic(meshes: THREE.Mesh[], material: THREE.Material): THREE.Mesh
   return merged;
 }
 
+/** The L-shaped shooting bench of one lane. Lane 0 is the player's, number 3 on its plate. */
+export function benches(timber: THREE.MeshStandardMaterial, timberDark: THREE.Material, steelMat: THREE.Material): (bench: THREE.Group, lane: number) => void {
+  // Boards of one bench top: each from another part of the log, two tones, a dark joint between, screws at both ends.
+  const timberPale = timber.clone();
+  timberPale.color.set("#b3925f");
+  const boards = (to: THREE.Group, w: number, d: number, count: number, x: number, z: number, seed: number) => {
+    const deep = d / count;
+    for (let i = 0; i < count; i++) {
+      const at = z - d / 2 + (i + 0.5) * deep;
+      const board = box(w, 0.08, deep - 0.004, (i * 5 + seed) % 3 ? timber : timberPale, x, 0.78, at);
+      const uv = board.geometry.getAttribute("uv");
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w * 0.62 + i * 0.37 + seed * 0.21, uv.getY(k) * 0.12 + i * 0.27 + seed * 0.11);
+      to.add(board);
+      for (const side of [-1, 1]) to.add(box(0.009, 0.002, 0.009, steelMat, x + side * (w / 2 - 0.045), 0.8202, at, false));
+    }
+    to.add(box(w - 0.004, 0.06, d - 0.004, timberDark, x, 0.778, z, false));
+  };
+
+  return (bench, lane) => {
+    const x = lane * LANE;
+    // L-shaped shooting bench: the rifle lies on the front boards, the firing elbow rests on the right wing.
+    boards(bench, 1.7, 0.84, 6, x, 0.06, lane + 2);
+    boards(bench, 0.5, 0.56, 4, x + 0.6, 0.76, lane + 9);
+    const legZ0 = -0.26;
+    for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.41, 0.98], [0.78, 0.98]]) {
+      bench.add(box(0.08, 0.74, 0.08, timberDark, x + lx, 0.37, lz));
+      // An angle iron under the top, with two bolt heads.
+      const inward = lz > 0.3 ? -1 : 1;
+      bench.add(box(0.05, 0.11, 0.004, steelMat, x + lx, 0.68, lz + inward * 0.042, false), box(0.05, 0.004, 0.06, steelMat, x + lx, 0.737, lz + inward * 0.07, false));
+      for (const y of [0.65, 0.7]) bench.add(box(0.012, 0.012, 0.006, steelMat, x + lx, y, lz + inward * 0.046, false));
+    }
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.18),
+      new THREE.MeshStandardMaterial({ map: labelTexture(String(lane + 3), "#efe4cc", "#1c1914", 128, 80), roughness: 0.7 }),
+    );
+    plate.position.set(x, 0.62, legZ0 - 0.02);
+    bench.add(plate);
+  };
+}
+
 export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: FoliageQuality): EnvHandles {
   const root = new THREE.Group();
-  const dry = map.ground === "dry-grass";
+  const land = landOf(map.id);
+  const { dry } = land;
+  const shore = land.seaFromM;
+  const groundHeight = (x: number, z: number) => {
+    const y = landHeight(x, z, land.relief);
+    // The beach falls away under the water.
+    return shore === undefined ? y : y + (-3.5 - y) * smoothstep(shore - 18, shore + 26, x);
+  };
+  if (shore !== undefined) root.add(seaPlane(shore));
   const farM = Math.max(...map.distancesM, 300);
 
   const sky = new THREE.Mesh(
@@ -227,7 +302,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
 
   const groundW = 1800;
   const groundD = 4600;
-  const groundGeo = groundGeometry(groundW, groundD, -1600);
+  const groundGeo = groundGeometry(groundW, groundD, -1600, groundHeight);
   const groundMat = meadowMaterial(
     {
       lawn: photo("grass_lawn_diff.jpg", 1, true),
@@ -235,7 +310,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       wornNormal: photo("worn_grass_nor_gl.jpg", 1, false),
       earth: photo("dry_ground_rocks_diff.jpg", 1, true),
     },
-    dry,
+    land,
   );
   if (quality === "high" || quality === "ultra") groundMat.defines = { ...groundMat.defines, GROUND_NORMALS: 1 };
   const ground = new THREE.Mesh(groundGeo, groundMat);
@@ -244,10 +319,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   root.add(ground);
 
   // Worn lanes and the gravel firing pad. The ranch keeps one dirt path; the club keeps five.
-  const laneIds = dry ? [0] : [-2, -1, 0, 1, 2];
+  const laneIds = land.lanes;
   for (const lane of laneIds) {
     const laneLen = farM + 80;
-    const dirt = pbr("dry_ground_rocks", 1, dry ? "#c3cdbc" : "#dcdcd0", 1);
+    const dirt = pbr("dry_ground_rocks", 1, land.laneTint, 1);
     dirt.normalMap = null;
     dirt.roughnessMap = null;
     dirt.envMapIntensity = 0.2;
@@ -256,7 +331,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     dirt.transparent = true;
     dirt.depthWrite = false;
     // Drape the path on the rolls. A flat strip sat under the corridor and vanished.
-    root.add(drapedStrip(dry ? 1.45 : 1.15, -laneLen + 20, -1.6, lane * LANE, dirt));
+    root.add(drapedStrip(land.laneHalfM, -laneLen + 20, -1.6, lane * LANE, dirt, groundHeight));
   }
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(20, 6.2), pbr("gravel_concrete_03", 8, "#d5d0c6", 3));
   pad.rotation.x = -Math.PI / 2;
@@ -317,7 +392,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
 
-  if (dry) {
+  if (dry && !map.coveredLine) {
     // Shade cloth over the ranch line, on slim posts.
     const cloth = new THREE.MeshStandardMaterial({ color: "#c9b78f", roughness: 0.95, side: THREE.DoubleSide });
     for (const sx of [-6.4, 0, 6.4]) {
@@ -336,46 +411,11 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
 
-  // Boards of one bench top: each from another part of the log, two tones, a dark joint between, screws at both ends.
-  const timberPale = timber.clone();
-  timberPale.color.set("#b3925f");
-  const boards = (to: THREE.Group, w: number, d: number, count: number, x: number, z: number, seed: number) => {
-    const deep = d / count;
-    for (let i = 0; i < count; i++) {
-      const at = z - d / 2 + (i + 0.5) * deep;
-      const board = box(w, 0.08, deep - 0.004, (i * 5 + seed) % 3 ? timber : timberPale, x, 0.78, at);
-      const uv = board.geometry.getAttribute("uv");
-      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w * 0.62 + i * 0.37 + seed * 0.21, uv.getY(k) * 0.12 + i * 0.27 + seed * 0.11);
-      to.add(board);
-      for (const side of [-1, 1]) to.add(box(0.009, 0.002, 0.009, steelMat, x + side * (w / 2 - 0.045), 0.8202, at, false));
-    }
-    to.add(box(w - 0.004, 0.06, d - 0.004, timberDark, x, 0.778, z, false));
-  };
-
   /** Lane 3, the player's. Hidden when shooting prone. */
   const ownBench = new THREE.Group();
   root.add(ownBench);
-  for (let lane = -2; lane <= 2; lane++) {
-    const x = lane * LANE;
-    const bench = lane === 0 ? ownBench : root;
-    // L-shaped shooting bench: the rifle lies on the front boards, the firing elbow rests on the right wing.
-    boards(bench, 1.7, 0.84, 6, x, 0.06, lane + 2);
-    boards(bench, 0.5, 0.56, 4, x + 0.6, 0.76, lane + 9);
-    const legZ0 = -0.26;
-    for (const [lx, lz] of [[-0.72, legZ0], [0.72, legZ0], [-0.72, 0.4], [0.41, 0.98], [0.78, 0.98]]) {
-      bench.add(box(0.08, 0.74, 0.08, timberDark, x + lx, 0.37, lz));
-      // An angle iron under the top, with two bolt heads.
-      const inward = lz > 0.3 ? -1 : 1;
-      bench.add(box(0.05, 0.11, 0.004, steelMat, x + lx, 0.68, lz + inward * 0.042, false), box(0.05, 0.004, 0.06, steelMat, x + lx, 0.737, lz + inward * 0.07, false));
-      for (const y of [0.65, 0.7]) bench.add(box(0.012, 0.012, 0.006, steelMat, x + lx, y, lz + inward * 0.046, false));
-    }
-    const plate = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.28, 0.18),
-      new THREE.MeshStandardMaterial({ map: labelTexture(String(lane + 3), "#efe4cc", "#1c1914", 128, 80), roughness: 0.7 }),
-    );
-    plate.position.set(x, 0.62, legZ0 - 0.02);
-    bench.add(plate);
-  }
+  const makeBench = benches(timber, timberDark, steelMat);
+  for (let lane = -2; lane <= 2; lane++) makeBench(lane === 0 ? ownBench : root, lane);
 
   // Bench kit on lane 3.
   const bagMap = photo("hessian_230_diff.jpg", 1.6, true);
@@ -450,7 +490,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const standBack = mergeStatic(sideBack, cardboard);
   standWood.castShadow = standBack.castShadow = true;
   root.add(standWood, standBack);
-  if (quality !== "low") root.add(buildLitter({ medium: 700, high: 1400, ultra: 2200 }[quality], laneIds.map((lane) => lane * LANE), map.distancesM, groundHeight, dry));
+  if (quality !== "low" && !land.snow) root.add(buildLitter({ medium: 700, high: 1400, ultra: 2200 }[quality], [-2, 0, 2].map((lane) => lane * LANE), map.distancesM, groundHeight, dry));
   sideFaces.forEach((faces, i) => {
     if (faces.length) root.add(mergeStatic(faces, new THREE.MeshStandardMaterial({ map: paperTexture("mishen4", i === 1), roughness: 0.8 })));
   });
@@ -463,7 +503,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   root.add(berm);
 
   const foliage = new Foliage(root, plantLoader, {
-    dry,
+    land,
     quality,
     lanesX: laneIds.map((lane) => lane * LANE),
     groundHeight,
@@ -559,6 +599,7 @@ function drapedStrip(
   z1: number,
   xCenter: number,
   material: THREE.Material,
+  groundHeight: (x: number, z: number) => number,
 ): THREE.Mesh {
   const zs = steppedAxis(z0, z1, () => 2.4);
   const positions: number[] = [];

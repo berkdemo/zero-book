@@ -302,9 +302,39 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 676 | not done | There are no pictures of Ballastic here that may be used, so there is no comparison and no claim. |
 | 635, 639, 662, 673, 674, 680, 681, 683 | done | Bench tops are boards of two tones with joints, screws and angle irons. Stones, twigs and dry leaves lie in clumps by the line and round the stands (`src/render/litter.ts`). The lanes were stretched four to one and took no shadow: both fixed, every stand throws one. The sheet darkens the cardboard at its edge. Looked at close up on the club range. |
 | 657, 686, 687 | already there | A shot lights nothing but itself; three.js widens roughness by the bend of the surface; the glass is clean. |
-| 684, 685 | not done | The indoor line is not open. |
+| 684, 685 | part | The tunnel is open: lamps glow and light pools on the floor. No dust in the beams. |
 | 648–650, 654 | waits | A Saint of its own, moving bolt and magazine: with the Unreal models and the animation talk. |
 | the rest | not marked yet | |
+
+### Phase 9
+
+| Tasks | State | Note |
+|---|---|---|
+| 691, 720 | done | `src/data/maps.ts` holds distances, light, air, wind and heading; `src/data/lands.ts` holds ground, plants, stones and hills as plain data for any engine. |
+| 692, 730, 754, 756 | done | `src/data/lands.test.ts` walks the line of sight from bench and mat to every target of every map; `e2e/maps.cjs` does it again on the loaded range and fires. |
+| 693 | done | Eleven ranges open. Only the owner's own is hidden, it waits for his photographs. |
+| 694, 695, 698, 701, 703, 705, 742, 744 | part | The club has five numbered benches, roof, posts, table and litter. Six lanes, a shed, a rack, a prone field, drains and a clubhouse are not built. |
+| 696, 697, 699, 700, 702, 704, 706, 707, 741 | already there | Checked by `e2e/club.cjs` and `e2e/maps.cjs`. |
+| 708 | done | Wyoming high plains, 100–1200 m at 1850 m, 6 m/s. |
+| 709, 746 | done | Arizona, 100–800 m: saguaro, prickly pear, barrel cactus, agave, bleached stone; mirage opens groups 1.6 times as much as on grass at noon. No dry creek bed. |
+| 710, 745 | part | Appalachian clearing in October, 50–300 m. No winter branches. |
+| 711 | done as the valley | Uphill and downhill targets with real slopes are in the open valley. |
+| 712 | part | Carpathian meadow with Norway spruce, 100–600 m. Mist only on the valley's river. |
+| 713 | done as the club | Covered concrete line, fields, the default kit, latitude 50° N. |
+| 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 (boats) is left out. |
+| 716 | done | Snowy range at 1650 m and −5 °C, always white. Breath is not drawn. |
+| 717 | done | Concrete tunnel, 25, 50 and 100 m: no wind, no mirage, no weather. 750 (moving rails) is not built. |
+| 718, 719, 751 | part | Plates, gongs and the stages with props run on the Texas ranch. No field of their own. |
+| 721 | done | Winter air on every outdoor map; a test fires the same shot in both on five maps. |
+| 722 | done | See 666. Nothing falls in the tunnel. |
+| 723, 752 | done | "Poligonlar": a picture taken in the game, distances, altitude, noon air and wind. The same picture lies behind the loading bar (`e2e/pictures.cjs` takes them again). |
+| 724 | not done | The campaign is not built. |
+| 725 | valley only | Several firing points with their own targets. |
+| 726, 727, 729 | done | Мішень №4 V on wooden stands, middle 1.2 m above the ground on every map; `e2e/maps.cjs` measures it. |
+| 731 | done | The free camera stays within reach of the line and above the ground. |
+| 732, 733 | already there | Birds in the sound and the valley's animals; flags, plants and cloud move. |
+| 738, 739 | done | `e2e/maps.cjs n/4`, with `SHOT=dir` for pictures. |
+| 728, 734–737, 740, 743, 747, 748, 753, 755 | open | |
 
 ### Phase 13
 

@@ -1,3 +1,4 @@
+import type { MapId } from "./maps";
 import type { Readouts } from "../game/readouts";
 import type { Weather } from "../game/valley";
 import type { AudioLevels } from "../game/audio";
@@ -180,7 +181,7 @@ export interface SavedState {
   targetId: TargetId;
   /** The player's own face for a lane, keyed by its distance in metres. */
   laneTargets: Record<string, TargetId>;
-  mapId: "club" | "texas" | "valley";
+  mapId: MapId;
   /** Firing position and target last used in the open valley. */
   valley: { stand: "hut" | "ridge" | "rock" | "grass"; target: string } | null;
   weather: Weather;

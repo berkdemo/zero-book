@@ -6,13 +6,13 @@ run(async () => {
   const end = Date.now() + minutes * 60000;
   const began = Date.now();
   const seen = [];
-  const maps = ["club", "texas", "valley"];
+  const maps = ["club", "arizona", "valley", "tunnel", "snow"];
   for (let round = 0; Date.now() < end || round < 4; round++) {
     for (const map of maps) {
-      await page.evaluate(() => (location.hash = "#/"));
+      await page.evaluate(() => (location.hash = "#/maps"));
       // Polled, not tied to frames: software drawing can be many frames behind.
-      await page.waitForFunction(() => document.querySelector(".title-maps button"), null, { polling: 200 });
-      await page.evaluate((i) => document.querySelectorAll(".title-maps button")[i].click(), maps.indexOf(map));
+      await page.waitForFunction(() => document.querySelector(".map-card"), null, { polling: 200 });
+      await page.evaluate((id) => document.querySelector(`[data-map=${id}]`).click(), map);
       await page.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 300, timeout: 60000 });
       await page.keyboard.press("Space", { delay: 600 });
       await page.waitForTimeout(700);

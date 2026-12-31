@@ -1,5 +1,6 @@
 import { PRESETS, readoutsFrom } from "./readouts";
 import { readOwn, shelve } from "./kits";
+import { mapById } from "../data/maps";
 import { FULL_LEVELS } from "./audio";
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
 import { desktop } from "../desktop";
@@ -45,7 +46,7 @@ export function loadState(): SavedState {
       ...parsed,
       ownParts,
       kits: (parsed.kits ?? []).filter((k) => k && typeof k.name === "string" && k.load),
-      mapId: parsed.mapId === "texas" || parsed.mapId === "valley" ? parsed.mapId : "club",
+      mapId: mapById(parsed.mapId).id,
       markers: { ...freshState().markers, ...parsed.markers },
       levels: { ...FULL_LEVELS, ...parsed.levels },
       growth: { ...freshState().growth, ...parsed.growth },
