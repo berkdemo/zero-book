@@ -55,7 +55,7 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
     await browser.close();
     process.exit(failed ? 1 : 0);
   };
-  return { page, check, still, shoot, done };
+  return { page, check, still, shoot, done, close: () => browser.close() };
 }
 
 const run = (main) => main().catch((e) => {

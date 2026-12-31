@@ -576,7 +576,7 @@ export function buildValley(loader: GLTFLoader, renderer: THREE.WebGLRenderer, q
       swayPlants(time, wind[0].speedMps, wind[0].clock + (stage.heading * 6) / Math.PI, gust);
       clock = time;
       wildlife.tick(time);
-      target.tick(time);
+      target.tick(time, wind[wind.length - 1].speedMps);
     },
     swing: target.swing,
     groundBehind(from, velocity) {

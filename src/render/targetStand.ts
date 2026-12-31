@@ -42,6 +42,44 @@ export function box(
   return mesh;
 }
 
+/** White paint on a plate that has seen some use: chipped at the rim, grey where bullets broke before. */
+function wornPaint(): THREE.CanvasTexture {
+  const size = 512;
+  const c = Object.assign(document.createElement("canvas"), { width: size, height: size });
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#eceae4";
+  g.fillRect(0, 0, size, size);
+  let seed = 11;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    const [x, y, r] = [next() * size, next() * size, 5 + next() * 9];
+    const spot = g.createRadialGradient(x, y, 1, x, y, r * 2.4);
+    spot.addColorStop(0, "rgba(96, 94, 90, 0.5)");
+    spot.addColorStop(0.35, "rgba(140, 137, 130, 0.35)");
+    spot.addColorStop(1, "rgba(200, 197, 190, 0)");
+    g.fillStyle = spot;
+    g.fillRect(x - 40, y - 40, 80, 80);
+  }
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = next() > 0.6 ? "rgba(112, 88, 66, 0.55)" : "rgba(118, 116, 112, 0.5)";
+    g.beginPath();
+    g.ellipse(next() * size, next() * size, 1 + next() * 3.5, 1 + next() * 2, next() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  // Rain draws a little rust down from where the bolts sit.
+  for (const x of [0.22, 0.78]) {
+    const run = g.createLinearGradient(0, size * 0.1, 0, size * 0.42);
+    run.addColorStop(0, "rgba(134, 92, 58, 0.4)");
+    run.addColorStop(1, "rgba(134, 92, 58, 0)");
+    g.fillStyle = run;
+    g.fillRect(size * x - 4, size * 0.1, 8, size * 0.32);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return map;
+}
+
 export interface TargetHandles {
   active: THREE.Group;
   paper: THREE.Mesh;
@@ -51,7 +89,7 @@ export interface TargetHandles {
   setPaper: (kind: PaperKind, w: number, h: number) => void;
   /** Ground height and distance in front of the shooter. */
   place: (y: number, z: number, steelOn: boolean) => void;
-  tick: (time: number) => void;
+  tick: (time: number, windMps: number) => void;
   swing: (xM: number, yM: number) => void;
   swinging: () => boolean;
   /** The paper is drawn unlit, so the night has to be told to it. 1 is day. */
@@ -71,6 +109,20 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  // Wind bellies the sheet between its staples. Only the light on it moves: the holes stay where they were shot.
+  const air = { uAir: { value: 0 }, uClock: { value: 0 } };
+  paperMat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, air);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uAir, uClock;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        {
+          vec2 q = vMapUv;
+          float held = 16.0 * q.x * (1.0 - q.x) * q.y * (1.0 - q.y);
+          float wave = sin(q.x * 7.0 - uClock * 9.0 + sin(q.y * 4.0 + uClock * 2.3)) + 0.5 * sin(q.y * 9.0 + uClock * 6.1);
+          diffuseColor.rgb *= 1.0 + uAir * wave * (0.25 + 0.75 * held);
+        }`);
+  };
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paperMat);
   paper.position.set(0, AIM_Y, 0.04);
   const boardMat = new THREE.MeshBasicMaterial({ map: cardboardTexture(), color: "#cfcabf", fog: false });
@@ -82,7 +134,7 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
 
   // Painted plate on two chains under a steel cross bar. The whole hanger swings about the bar.
   const steel = new THREE.Group();
-  const paintMat = new THREE.MeshStandardMaterial({ color: "#eceae4", roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide, fog: false });
+  const paintMat = new THREE.MeshStandardMaterial({ map: wornPaint(), roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide, fog: false });
   const hanger = new THREE.Group();
   const plate = new THREE.Group();
   const chains = new THREE.Group();
@@ -119,6 +171,9 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
     else shape.absarc(0, 0, half, 0, Math.PI * 2);
     slab = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false, curveSegments: 32 }), paintMat);
     slab.castShadow = true;
+    // The shape gives its corners in metres. The paint runs once over the whole face.
+    const uv = slab.geometry.getAttribute("uv") as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / face.widthM + 0.5, uv.getY(i) / face.heightM + 0.5);
     plate.add(slab);
     const [cx, top] = kind === "ipscSteel" ? [0.1, AIM_Y + 0.19] : [half * 0.56, AIM_Y + face.heightM * 0.375];
     const link = new THREE.TorusGeometry(0.012, 0.0035, 5, 10);
@@ -132,6 +187,13 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
         row.setMatrixAt(i, turn);
       }
       chains.add(row);
+      // An eye under the bar, and a bolt through the plate with the last link behind its head.
+      const eye = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.005, 6, 14), steelMat);
+      eye.position.set(side * cx, -0.012, 0.032);
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.014, 6), steelMat);
+      bolt.rotation.x = Math.PI / 2;
+      bolt.position.set(side * cx, top - hangY, 0.038);
+      chains.add(eye, bolt);
     }
   };
   buildPlate("steel");
@@ -210,8 +272,11 @@ export function buildTarget(look: { steel: THREE.Material; wood: THREE.Material;
       active.visible = !steelOn;
       steel.visible = steelOn;
     },
-    tick(time) {
+    tick(time, windMps) {
       clock = time;
+      air.uClock.value = time % 1000;
+      // Nothing below a light breeze, five parts in a hundred in a strong one.
+      air.uAir.value = Math.min(0.05, Math.max(0, windMps - 2.5) * 0.009);
       if (swungAt < 0) return;
       const t = time - swungAt;
       // Pendulum of the chain length. It is pushed away from the shooter first and settles in a few seconds.

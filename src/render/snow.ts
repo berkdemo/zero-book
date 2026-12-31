@@ -1,8 +1,12 @@
-/** Falling flakes, the white on everything that faces the sky, the shine of rain, and a closed grey sky. */
+/** Falling flakes, the white on everything that faces the sky, the shine of rain, and mist that lies in the low ground. */
 
 import * as THREE from "three";
 import type { Weather } from "../game/valley";
+import { VALLEY, waterY } from "../data/valley";
 import { windComponents, type WindState } from "../game/wind";
+
+/** The river: its level at the south end and how much it falls for each metre north to south. As in data/valley.ts. */
+const MIST = { level: waterY(VALLEY.south), south: VALLEY.south, fall: 0.0035 };
 
 const FLAKES = 3200;
 const BOX = 18;
@@ -66,12 +70,18 @@ export class Snow {
 }
 
 /** Shared by every surface of the land. uRoof: the covered firing point as x from, x to, z front, z back. */
-const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() } };
+const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() }, uMist: { value: 0 }, uMistColor: { value: new THREE.Color() } };
 
 export function setCover(weather: Weather, roof: [number, number, number, number]): void {
   cover.uSnow.value = weather === "snow" ? 1 : 0;
   cover.uWet.value = weather === "rain" ? 1 : 0;
   cover.uRoof.value.set(...roof);
+}
+
+/** Mist over the river on a clear morning. `air` is the colour of the far air. */
+export function setMist(amount: number, air: THREE.Color): void {
+  cover.uMist.value = amount;
+  cover.uMistColor.value.copy(air);
 }
 
 const covered = new WeakSet<THREE.Material>();
@@ -100,7 +110,7 @@ export function takeWeather(root: THREE.Object3D): void {
             vOpenAt = (modelMatrix * openAt).xyz;
           }`);
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\nuniform float uSnow, uWet;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
+          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\nuniform float uSnow, uWet, uMist;\nuniform vec3 uMistColor;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
           .replace("#include <lights_physical_fragment>", /* glsl */ `
           if (uSnow + uWet > 0.0) {
             float rough = oNoise(vOpenAt.xz * 1.9);
@@ -122,53 +132,19 @@ export function takeWeather(root: THREE.Object3D): void {
             diffuseColor.rgb *= 1.0 - 0.28 * wet;
             roughnessFactor *= 1.0 - 0.42 * wet * smoothstep(0.2, 0.9, up);
           }
-          #include <lights_physical_fragment>`);
+          #include <lights_physical_fragment>`)
+          .replace("#include <fog_fragment>", /* glsl */ `#include <fog_fragment>
+          if (uMist > 0.0) {
+            // It lies on the water and the river falls to the south, so its top does too. Never so thick that a target is lost.
+            float over = vOpenAt.y - (${MIST.level.toFixed(3)} + (${MIST.south.toFixed(1)} - vOpenAt.z) * ${MIST.fall});
+            float away = distance(vOpenAt, cameraPosition);
+            float bank = 0.55 + 0.45 * oNoise(vOpenAt.xz * 0.011);
+            float mist = uMist * bank * exp(-max(0.0, over) / 5.0) * (1.0 - exp(-away / 420.0));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, min(0.62, mist));
+          }`);
       };
       material.customProgramCacheKey = () => `${key()}|open`;
       material.needsUpdate = true;
     }
   });
-}
-
-/** Cloud from edge to edge. The rim is the colour of the far air, so land and sky meet without a line. */
-export function greySky(air: THREE.Color): THREE.DataTexture {
-  const [w, h] = [512, 256];
-  const data = new Uint16Array(w * h * 4);
-  const hash = (x: number, y: number, z: number) => {
-    const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-    return s - Math.floor(s);
-  };
-  const smooth = (t: number) => t * t * (3 - 2 * t);
-  const noise = (x: number, y: number, z: number) => {
-    const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)];
-    const [u, v, t] = [smooth(x - i), smooth(y - j), smooth(z - k)];
-    let out = 0;
-    for (let c = 0; c < 8; c++) {
-      const [a, b, d] = [c & 1, (c >> 1) & 1, c >> 2];
-      out += hash(i + a, j + b, k + d) * (a ? u : 1 - u) * (b ? v : 1 - v) * (d ? t : 1 - t);
-    }
-    return out;
-  };
-  for (let row = 0; row < h; row++) {
-    const up = ((row + 0.5) / h - 0.5) * Math.PI;
-    for (let col = 0; col < w; col++) {
-      const side = ((col + 0.5) / w) * 2 * Math.PI;
-      const height = Math.sin(up);
-      // Looked at from below, a flat layer of cloud draws together towards the horizon.
-      const far = 1 / Math.max(0.16, height);
-      const [x, z] = [Math.cos(up) * Math.cos(side) * far, Math.cos(up) * Math.sin(side) * far];
-      const cloud = noise(x * 1.3, 0, z * 1.3) * 0.55 + noise(x * 2.9, 5, z * 2.9) * 0.3 + noise(x * 6.1, 9, z * 6.1) * 0.15;
-      const share = smooth(Math.min(1, Math.max(0, (height - 0.02) / 0.3)));
-      const tone = 1 + share * ((cloud - 0.5) * 0.75 + 0.1);
-      const at = (row * w + col) * 4;
-      for (let c = 0; c < 3; c++) data[at + c] = THREE.DataUtils.toHalfFloat([air.r, air.g, air.b][c] * tone);
-      data[at + 3] = THREE.DataUtils.toHalfFloat(1);
-    }
-  }
-  const texture = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.minFilter = texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
 }

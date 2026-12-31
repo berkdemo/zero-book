@@ -494,7 +494,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       redFlag.rotation.z = -Math.max(0, 0.9 - speedMps * 0.2) + Math.sin(time * 3) * 0.05 * Math.min(1, speedMps / 3);
       foliage.tick(time, speedMps, from, gust);
       clock = time;
-      target.tick(time);
+      target.tick(time, wind[wind.length - 1].speedMps);
     },
     swing: target.swing,
     groundBehind(from, velocity) {

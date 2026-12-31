@@ -275,11 +275,19 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 672, 688 | done | P saves the view without panels, with the live tone mapping. |
 | 671 | done | "Serbest kamera" in the pause menu: walk, look, zoom, P takes the picture. The rifle waits (`e2e/weather.cjs`). |
 | 666, 667, 668, 679 | done | Weather on every map: clear, overcast, fog, rain, snow. Rain darkens and shines what lies open, snow lies on what faces the sky and stays off the covered line. Temperature and humidity of the solver follow. |
-| 632 | part | Closed cloud is drawn, but it stands still. A clear sky is a photo. |
+| 632 | part | Closed cloud drifts with the wind (`src/render/clouds.ts`). A clear sky is a photo and stands still. |
 | 660, 111 | done | Brass flies out, bounces on the bench or the ground and rolls to rest; 20 cases on Low, 100 above. |
 | 622, 625–627, 629–631, 634, 636, 643, 644, 656, 658, 659, 663 | already there, not rechecked against the wording | Four hours of the day, contact shade, glow, grade, air colour, mixed ground, wind in the plants, muzzle flash and smoke, barrel heat, staples and cardboard. |
 | 677 | already there | `HANDOFF.md`, "What a browser build does not do". |
 | 618 | not done on purpose | WebGPU, see `DECISIONS.md`. |
+| 624 | already there | Two to four shadow slices, `src/render/shadows.ts`. |
+| 637, 638 | already there | Worn lanes and the gravel pad, `rangeEnv.ts`. |
+| 664 | done | Above 2.5 m/s light runs over the sheet between its staples. The sheet itself stays, so a hole is where it was shot. |
+| 665, 682 | done | Plate chipped and rust-streaked; chains hang from eyes under the bar and hold the plate by two bolts. |
+| 669 | done | On a clear morning mist lies on the river in the valley, thickest at the water and gone some ten metres above it. Never above 62%. |
+| 675, 678 | done | Nine fixed scenes kept as 24 x 15 mean colours in `e2e/scenes.json`; `node e2e/scenes.cjs` compares, `--update` keeps new ones. |
+| 689 | done | Dusk scenes of the three ranges looked at: the target reads clearly in each. |
+| 676 | not done | There are no pictures of Ballastic here that may be used, so there is no comparison and no claim. |
 | the rest | not marked yet | |
 
 ### Phase 13

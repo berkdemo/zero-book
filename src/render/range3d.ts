@@ -21,7 +21,8 @@ import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { visibilityM, type Weather } from "../game/valley";
 import { Brass } from "./brass";
 import { Rain } from "./rain";
-import { Snow, greySky, setCover, takeWeather } from "./snow";
+import { Clouds } from "./clouds";
+import { Snow, setCover, setMist, takeWeather } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -228,7 +229,7 @@ export class RangeWorld {
   private brass = new Brass();
   private taught = -1;
   /** Sky and weather of the closed cloud now overhead. */
-  private clouds: { key: string; sky: THREE.DataTexture } | null = null;
+  private clouds = new Clouds();
   private air = new THREE.Color("#a8bccd");
   private plainSun: THREE.DirectionalLight | null = null;
   private hills: Hills | null = null;
@@ -736,12 +737,13 @@ export class RangeWorld {
     }
 
     // Only falling weather needs it, and models keep arriving while the map opens.
-    if (this.env && (this.view.weather === "snow" || this.view.weather === "rain") && this.taught !== traffic.done) {
+    if (this.env && (this.view.weather === "snow" || this.view.weather === "rain" || (this.view.valley && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
       this.taught = traffic.done;
       takeWeather(this.env.root);
     }
     this.rain.tick(this.seconds(), this.view.weather === "rain", this.wide, this.stage, this.wind[0]);
     this.snow.tick(this.seconds(), this.view.weather === "snow", this.wide, this.stage, this.wind[0], h * this.renderer.getPixelRatio());
+    if (this.clouds.mesh.visible) this.clouds.tick(this.seconds(), this.overLand());
     this.fx.tick(this.seconds());
     this.brass.tick(this.seconds(), !this.view.valley || (this.view.position ?? "bench") === "bench" ? BENCH_TOP : null, 0.02);
     this.renderer.setScissorTest(false);
@@ -1204,7 +1206,7 @@ export class RangeWorld {
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
-    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars);
+    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars, this.clouds.mesh);
     this.roomLights = [hemi, rifleKey, benchFill].map((l) => [l, l.intensity]);
     this.buildShadows();
     this.env?.dispose();
@@ -1301,7 +1303,10 @@ export class RangeWorld {
         this.air.setRGB(grey * 0.97, grey, grey * 1.04);
       }
       if (tod === "night") this.air.setRGB(0.006, 0.009, 0.017).multiplyScalar(0.5 + 2 * moon);
-      this.scene.background = tod === "night" || weather === "fog" ? this.air.clone() : veil < 1 ? this.cloudSky(weather) : this.photo;
+      this.scene.background = tod === "night" || weather === "fog" ? this.air.clone() : veil < 1 ? this.air.clone() : this.photo;
+      this.clouds.show(tod !== "night" && veil < 1 && weather !== "fog", this.air);
+      setMist(map.id === "valley" && tod === "morning" && veil === 1 ? 1 : 0, this.air);
+      this.taught = -1;
       if (this.scene.fog) this.scene.fog.color.copy(this.air);
     }
     this.hills?.setLight(from, color, power, this.air);
@@ -1309,13 +1314,10 @@ export class RangeWorld {
     if (this.hills) this.hills.group.visible = veil === 1;
   }
 
-  private cloudSky(weather: Weather): THREE.Texture {
-    const key = `${weather}${this.air.getHexString()}`;
-    if (this.clouds?.key !== key) {
-      this.clouds?.sky.dispose();
-      this.clouds = { key, sky: greySky(this.air) };
-    }
-    return this.clouds.sky;
+  /** The wind at the shooter as a push over the land, m/s. */
+  private overLand(): THREE.Vector3 {
+    const { crossMps, headMps } = windComponents(this.wind[0]);
+    return new THREE.Vector3(crossMps, 0, headMps).applyQuaternion(this.stage.quaternion);
   }
 
   private roomLights: [THREE.Light, number][] = [];
