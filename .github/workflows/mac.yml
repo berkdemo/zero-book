@@ -1,0 +1,62 @@
+# Tests, then the Mac app: builds the .dmg on a Mac, installs it from there, opens it and fires one shot.
+name: Mac app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["src/**", "desktop/**", "scripts/**", "public/**", "index.html", "package*.json", ".github/workflows/mac.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - uses: actions/cache@v4
+        with:
+          path: public/__cursor/assets
+          key: range-${{ hashFiles('scripts/range-assets.json') }}
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build:mac
+      - name: Install from the .dmg and look at the signature
+        run: |
+          ls -lh desktop/out/*.dmg
+          hdiutil attach desktop/out/*.dmg -mountpoint /tmp/zb -nobrowse
+          ls -la /tmp/zb
+          cp -R "/tmp/zb/Zero Book.app" /Applications/
+          hdiutil detach /tmp/zb
+          codesign --verify --deep --strict --verbose=2 "/Applications/Zero Book.app"
+          codesign -dv "/Applications/Zero Book.app" 2>&1
+          du -sh "/Applications/Zero Book.app"
+      - name: Open it and fire one shot
+        run: |
+          mkdir -p smoke
+          "/Applications/Zero Book.app/Contents/MacOS/Zero Book" --smoke="$PWD/smoke/report.json" & pid=$!
+          for i in $(seq 150); do [ -f smoke/report.json ] && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
+          sleep 1; cat smoke/report.json || true
+          cp ~/Library/Logs/ZeroBook/zerobook.log smoke/ && cat smoke/zerobook.log
+          grep -q '"ok": true' smoke/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zero-book-mac
+          path: |
+            desktop/out/*.dmg
+            smoke/*
+          retention-days: 30

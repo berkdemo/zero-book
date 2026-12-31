@@ -3,7 +3,7 @@
 const { chromium } = require("playwright");
 
 const SAVE = {
-  version: 2, profile: {}, language: "tr", units: "metric", clickValueAck: true, mapId: "texas", zeroDistanceM: 100,
+  version: 2, profile: {}, language: "tr", units: "metric", mapId: "texas", zeroDistanceM: 100,
   position: "bench", bipod: true, rearBag: true, sensitivity: 1, lessonsDone: [], dope: [], groupSize: 5, quality: "low",
   laneTargets: {}, tutorialDone: true, skill: "mid",
 };

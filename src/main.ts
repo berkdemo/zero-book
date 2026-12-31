@@ -79,9 +79,11 @@ import { drawTrajectory } from "./render/diagram";
 import { drawFlight, probeFlight } from "./render/flightDiagram";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
 import { advice, length, num } from "./game/hitReport";
+import { desktop } from "./desktop";
+import { frameDue, paceFor, presetFor, trackpadGain } from "./game/pace";
 import { ShotUi } from "./shotUi";
 import { ICONS, RangeHud } from "./rangeHud";
-import { actionFor, CONTROLS, keyFor, keyName, type Action } from "./game/controls";
+import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind, type Action } from "./game/controls";
 import { canFire, freshMagazine, startReload, tickMagazine, type Magazine } from "./game/magazine";
 import { windAlong, windZones, type WindZones } from "./game/windField";
 import { spinDriftM } from "./ballistics/spin";
@@ -174,7 +176,7 @@ let usedRangeM: number | null = null;
 let ranged: { shownM: number; bandM: number } | null = null;
 let magazine: Magazine = freshMagazine();
 let windSeed = Math.random() * 1000;
-let sheet: null | "dope" | "computer" | "setup" | "air" | "help" = null;
+let sheet: null | "dope" | "computer" | "setup" | "air" | "help" | "pause" = null;
 let menuOpen = false;
 const hud = new RangeHud({
   lang: () => lang(),
@@ -649,6 +651,7 @@ function breakShot(quality: number): void {
     },
   );
   magazine.rounds -= 1;
+  rumble();
   state.roundsFired += 1;
   const nowMs = performance.now();
   splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
@@ -752,7 +755,9 @@ function viewScale(): { fovDeg: number; px: number } {
 
 function aimByPixels(dx: number, dy: number): void {
   const { fovDeg, px } = viewScale();
-  const k = radiansPerPixel(fovDeg, px, state.sensitivity);
+  const wide = scopedIn && !laneView ? 1 : state.wideSensitivity;
+  const touch = state.pointer === "trackpad" ? trackpadGain(Math.hypot(dx, dy)) : 1;
+  const k = radiansPerPixel(fovDeg, px, state.sensitivity) * wide * touch;
   moveAim(aim, dx * k, -dy * k, currentLimits());
 }
 
@@ -764,7 +769,13 @@ async function lockAim(): Promise<void> {
   if (aimLocked()) return;
   try {
     // The app root survives HUD redraws. Locking the canvas would drop the lock after every shot.
-    await app.requestPointerLock();
+    // A mouse is read raw. A trackpad keeps the system's own smoothing.
+    try {
+      await app.requestPointerLock({ unadjustedMovement: state.pointer === "mouse" });
+    } catch (err) {
+      if ((err as DOMException).name !== "NotSupportedError") throw err;
+      await app.requestPointerLock();
+    }
     dragAim = false;
   } catch {
     dragAim = true;
@@ -1032,24 +1043,6 @@ function saveZero(): void {
 
 function render(): void {
   applyDisplay();
-  if (!state.clickValueAck) {
-    app.innerHTML = "";
-    const page = el("main", "page");
-    const click = rifle.profile.clickValue;
-    page.innerHTML =
-      lang() === "tr"
-        ? `<h1>Önce tık değeri</h1><p>Bu dürbünde bir tık ${click === 0.5 ? "yarım" : "çeyrek"} MOA. 100 m’de bir tık ${clickTravelAtRange({ unit: rifle.profile.unit, clickValue: click }, 100, state.units)} yürür. Tık değerini yanlış saymak sıfırlamanın en sık hatasıdır. Önce dürbününün bir tık değerini öğren, sonra tıkları say.</p>`
-        : `<h1>Click value first</h1><p>On this scope one click is ${click === 0.5 ? "half" : "a quarter"} MOA. At 100 m one click moves ${clickTravelAtRange({ unit: rifle.profile.unit, clickValue: click }, 100, state.units)}. Miscounting the click value is the most common zeroing struggle. Learn your scope’s click value before you count clicks.</p>`;
-    page.append(
-      btn(lang() === "tr" ? "Tık değerini biliyorum" : "I know the click value", () => {
-        state.clickValueAck = true;
-        persist();
-        render();
-      }),
-    );
-    app.append(page);
-    return;
-  }
   const route = parseHash();
   if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
     startLesson(route.id);
@@ -1707,6 +1700,7 @@ function sheetPanel(): HTMLElement | null {
     setup: word("Dürbün ve hat", "Scope and lane"),
     air: word("Hava ve rüzgâr", "Air and wind"),
     help: word("Tuşlar", "Keys"),
+    pause: word("Duraklatıldı", "Paused"),
   };
   const head = document.createElement("header");
   const title = document.createElement("h2");
@@ -1719,7 +1713,7 @@ function sheetPanel(): HTMLElement | null {
   close.addEventListener("click", () => openSheet(null));
   head.append(title, close);
   const body = el("div", "sheet-body");
-  body.append(...{ dope: dopeSheet, computer: computerSheet, setup: setupSheet, air: airSheet, help: helpSheet }[sheet]());
+  body.append(...{ dope: dopeSheet, computer: computerSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet }[sheet]());
   box.append(head, body);
   return box;
 }
@@ -1903,6 +1897,21 @@ function computerSheet(): HTMLElement[] {
   const note = el("p", "note");
   note.textContent = word("Tıklar sıfırdan sayılır. Mesafeyi önce ölçersen buraya kendisi gelir.", "Clicks count from zero. Range the target first and the distance fills in by itself.");
   return [settingRow(word("Mesafe (m)", "Distance (m)"), input), result, dial, note];
+}
+
+function pauseSheet(): HTMLElement[] {
+  const leave = (path: string) => () => {
+    sheet = null;
+    go(path);
+  };
+  return [
+    btn(word("Devam et", "Continue"), () => {
+      openSheet(null);
+      void lockAim();
+    }),
+    btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
+    btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
+  ];
 }
 
 function helpSheet(): HTMLElement[] {
@@ -2699,9 +2708,15 @@ function bindScope(canvas: HTMLCanvasElement): void {
   canvas.addEventListener("wheel", onAimWheel, { passive: false });
 }
 
+let wheelSum = 0;
 function onAimWheel(e: WheelEvent): void {
   e.preventDefault();
-  if (session && scopedIn && !laneView) setMag(rifle.mag - Math.sign(e.deltaY) * 0.5);
+  if (!session || !scopedIn || laneView) return;
+  // A pinch arrives as a wheel with Ctrl. Fingers send many small steps, a mouse wheel few large ones.
+  wheelSum += e.deltaY * (e.ctrlKey ? 5 : 1);
+  if (Math.abs(wheelSum) < 40) return;
+  setMag(rifle.mag - Math.sign(wheelSum) * 0.5);
+  wheelSum = 0;
 }
 
 /** Held keys: WASD aims, Q and E lean the rifle, Shift holds the breath. */
@@ -3422,7 +3437,7 @@ function settingsPage(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -3466,7 +3481,10 @@ function settingsPage(): HTMLElement {
       choiceRow(t("position"), (["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((id) => [id, t(id)]), state.position, (v) => set(() => (shooter.position = state.position = v as typeof state.position))()),
       choiceRow(tr ? "Baskın göz" : "Dominant eye", [["right", t("eyeRight")], ["left", t("eyeLeft")]], state.dominantEye, (v) => set(() => (state.dominantEye = v as "right" | "left"))()),
       flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
-      slide(t("sensitivity"), 0.4, 2, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
+      choiceRow(tr ? "Nişan aracı" : "Aiming device", [["mouse", tr ? "fare" : "mouse"], ["trackpad", "trackpad"]], state.pointer, (v) => set(() => (state.pointer = v as "mouse" | "trackpad"))()),
+      slide(tr ? "Hassasiyet, dürbünde" : "Sensitivity, scoped", 0.2, 3, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
+      slide(tr ? "Hassasiyet, çıplak gözle" : "Sensitivity, bare eye", 0.2, 3, 0.1, state.wideSensitivity, (v) => num(v, 1, lang()), (v) => (state.wideSensitivity = v)),
+      flip(tr ? "Oyun kolu titreşimi" : "Gamepad rumble", "rumble"),
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
       flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
@@ -3475,12 +3493,16 @@ function settingsPage(): HTMLElement {
     group(
       tr ? "Görüntü ve ses" : "Picture and sound",
       choiceRow(tr ? "Görüntü" : "Picture", (["low", "medium", "high", "ultra"] as const).map((q) => [q, PICTURE[q][tr ? 0 : 1]]), state.quality, (v) => set(() => (state.quality = v as typeof state.quality))()),
+      slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : `%${v}`), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
+      choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
       slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, (v) => `%${Math.round(v * 100)}`, (v) => (state.volume = v)),
       earProSelect(),
       flip(t("guided"), "guided"),
     ),
+    group(tr ? "Tuşlar" : "Keys", ...keyRows()),
   );
+  if (desktop) card.append(group(tr ? "Uygulama" : "App", ...appRows(set)));
   page.append(card);
   const unitsNote = document.createElement("p");
   unitsNote.className = "note";
@@ -3496,6 +3518,65 @@ function settingsPage(): HTMLElement {
       : "This is a training bench. Real shooting follows the range rules.";
   page.append(unitsNote, about);
   return page;
+}
+
+/** One row for each action. A click on the key waits for the next key pressed. */
+function keyRows(): HTMLElement[] {
+  const rows = CONTROLS.map((c) => {
+    const row = el("div", "setting-row key-row");
+    const b = btn(keyName(keyFor(c.id, state.keys), lang()), () => {
+      b.textContent = word("tuşa bas…", "press a key…");
+      const take = (e: KeyboardEvent) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.removeEventListener("keydown", take, true);
+        if (canBind(e.code)) state.keys = rebind(state.keys, c.id, e.code);
+        persist();
+        render();
+      };
+      window.addEventListener("keydown", take, true);
+    }, "quiet");
+    b.setAttribute("aria-label", `${c[lang()]}: ${b.textContent}`);
+    row.append(document.createTextNode(c[lang()]), b);
+    return row;
+  });
+  const reset = btn(word("Hepsini eski haline getir", "Back to the default keys"), () => {
+    state.keys = {};
+    persist();
+    render();
+  }, "quiet");
+  return [...rows, reset];
+}
+
+function appRows(set: (change: () => void) => () => void): HTMLElement[] {
+  const { prefs, version } = desktop!;
+  const vsync = switchRow(word("Dikey eşitleme (V-Sync)", "V-Sync"), prefs.vsync, (on) => {
+    prefs.vsync = on;
+    desktop!.setPrefs(prefs);
+    render();
+  });
+  const note = el("p", "note");
+  note.textContent = word("V-Sync değişikliği oyun yeniden açılınca geçerli olur.", "V-Sync changes when the game opens again.");
+  const about = el("p", "note");
+  about.textContent = `${word("Sürüm", "Version")} ${version}`;
+  return [
+    choiceRow(word("Pencere", "Window"), [["fullscreen", word("tam ekran", "full screen")], ["borderless", word("kenarsız", "borderless")], ["window", word("pencere", "window")]], prefs.mode, (v) => {
+      prefs.mode = v as typeof prefs.mode;
+      desktop!.setPrefs(prefs);
+    }),
+    vsync,
+    note,
+    choiceRow(word("Pil tasarrufu", "Battery saver"), [["auto", word("fiş çekilince", "when unplugged")], ["on", word("hep açık", "always on")], ["off", word("kapalı", "off")]], state.batterySaver, (v) => set(() => (state.batterySaver = v as typeof state.batterySaver))()),
+    choiceRow(word("Tasarrufta en çok kare", "Frame limit while saving"), [["30", "30"], ["60", "60"]], String(state.batteryFps), (v) => set(() => (state.batteryFps = Number(v)))()),
+    btn(word("Bilgisayarı yeniden ölç", "Measure this computer again"), () => {
+      state.quality = "high";
+      state.measured = false;
+      go("/sandbox");
+    }, "quiet"),
+    btn(word("Kayıt klasörünü aç", "Open the log folder"), () => desktop!.openLogs(), "quiet"),
+    btn(word("Oyunu yeniden başlat", "Restart the game"), () => desktop!.relaunch(), "quiet"),
+    about,
+  ];
 }
 
 function earProSelect(): HTMLElement {
@@ -3665,9 +3746,16 @@ function drawTrace(canvas: HTMLCanvasElement): void {
 
 let padHolding = false;
 
+/** Recoil in the hands: a hard kick, then the buzz of the action closing. */
+function rumble(): void {
+  const motor = navigator.getGamepads?.()[0]?.vibrationActuator;
+  if (state.rumble) motor?.playEffect("dual-rumble", { duration: 160, strongMagnitude: 1, weakMagnitude: 0.6 }).catch(() => undefined);
+}
+
 function pollGamepad(dt: number): void {
   const pad = navigator.getGamepads?.()[0];
   if (!pad || !session) return;
+  if (pad.buttons[9]?.pressed && !padPrev[9]) openSheet("pause");
   const pressed = pad.buttons.map((b) => b.pressed);
   const edge = (i: number) => pressed[i] && !padPrev[i];
   if (edge(12)) applyTypedOrDelta(1, 0);
@@ -3771,6 +3859,51 @@ function paintLoading(): void {
   loadingScreen.querySelector("span")!.style.width = `${share}%`;
 }
 
+let onBattery = Boolean(desktop?.onBattery);
+let lastDrawn = 0;
+
+function currentPace() {
+  return paceFor(state, desktop?.displayHz ?? 60, onBattery);
+}
+
+/** Menus need no more than 30 pictures a second, so the fans stay off there. */
+function loop(now: number): void {
+  requestAnimationFrame(loop);
+  const pace = currentPace();
+  if (!frameDue(now, lastDrawn, session ? pace.cap : Math.min(pace.cap || 30, 30))) return;
+  lastDrawn = now;
+  world?.setBudget(pace.target, pace.scale, state.renderScale);
+  frame(now);
+  if (desktop && !state.measured && session && world?.progress().ready) measureMachine();
+}
+
+/** Picks the preset this machine can hold. Runs once, and again from the settings page. */
+function measureMachine(): void {
+  state.measured = true;
+  const ms = world!.measure();
+  // The clock measured a full-resolution "high" picture; saving power is a separate choice on top of it.
+  state.quality = presetFor(ms, Math.min(desktop?.displayHz ?? 60, 60));
+  desktop?.log(`measured ${ms.toFixed(1)} ms a picture, chose ${state.quality} · ${JSON.stringify(world!.report())}`);
+  persist();
+  syncRange();
+}
+
+const debugPanel = document.createElement("pre");
+debugPanel.className = "debug-panel";
+debugPanel.hidden = true;
+document.body.append(debugPanel);
+window.setInterval(() => {
+  const r = debugPanel.hidden ? null : world?.report();
+  if (!r) return;
+  debugPanel.textContent = [
+    `${r.fps} FPS · ${r.frameMs.toFixed(1)} ms`,
+    `${r.backend} · ${r.gpu}`,
+    `${r.width}×${r.height} px · ${state.quality}`,
+    `${r.calls} draw calls · ${r.triangles.toLocaleString("en")} triangles`,
+    `${r.textures} textures · ${r.geometries} geometries · ${r.heapMb} MB heap`,
+  ].join("\n");
+}, 500);
+
 function frame(now: number): void {
   showPace();
   paintLoading();
@@ -3798,7 +3931,7 @@ function frame(now: number): void {
     paintReplay();
     if (replayT > 2.2) replaying = false;
   }
-  if (world) {
+  if (world && session) {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
@@ -3843,7 +3976,6 @@ function frame(now: number): void {
     hud.tick(now);
   }
   paintHud();
-  requestAnimationFrame(frame);
 }
 
 window.addEventListener("pagehide", rememberRange);
@@ -3867,8 +3999,15 @@ window.addEventListener("keydown", (e) => {
   const field = e.target as HTMLElement | null;
   if (field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.key === "Escape") {
+    const watching = shotUi.watching;
     shotUi.close();
     if (sheet) openSheet(null);
+    else if (!watching && session) openSheet("pause");
+    return;
+  }
+  if (e.key === "F3" || (e.code === "KeyD" && e.shiftKey && (e.metaKey || e.ctrlKey))) {
+    e.preventDefault();
+    debugPanel.hidden = !debugPanel.hidden;
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3916,9 +4055,38 @@ window.addEventListener("blur", dropTrigger);
 
 applyDisplay();
 render();
-requestAnimationFrame(frame);
+requestAnimationFrame(loop);
+if (desktop) {
+  document.fonts.ready.then(() => requestAnimationFrame(() => desktop!.titleShown()));
+  (window as unknown as { __zbSave: () => string }).__zbSave = () => JSON.stringify(state);
+  desktop.onEvent((name, value) => {
+    if (name === "battery") onBattery = Boolean(value);
+    if (name === "prefs") {
+      Object.assign(desktop!.prefs, value);
+      if (location.hash === "#/settings") render();
+    }
+    if (name === "update") offerUpdate(String(value));
+    if (name === "command") {
+      if (value === "settings") go("/settings");
+      if (value === "range") go("/sandbox");
+      if (value === "lessons") go("/academy");
+      if (value === "debug") debugPanel.hidden = !debugPanel.hidden;
+      if (value === "pause" && session) openSheet("pause");
+    }
+  });
+}
+
+function offerUpdate(version: string): void {
+  const box = el("div", "update-note");
+  box.append(
+    Object.assign(document.createElement("span"), { textContent: word(`Yeni sürüm hazır: ${version}`, `New version ready: ${version}`) }),
+    btn(word("Yeniden başlat ve kur", "Restart and install"), () => desktop?.installUpdate()),
+    btn(word("Sonra", "Later"), () => box.remove(), "quiet"),
+  );
+  document.body.append(box);
+}
 // Inside another page, such as a claude.ai artifact, the host serves no worker file and the request only fails.
-const ownPage = window.self === window.top;
+const ownPage = window.self === window.top && !desktop;
 if (!ownPage) {
   // Nothing to register.
 } else if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {

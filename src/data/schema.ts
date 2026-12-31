@@ -1,4 +1,5 @@
 import type { Atmosphere } from "../ballistics/atmosphere";
+import type { BatterySaver } from "../game/pace";
 import type { KeyMap } from "../game/controls";
 import type { AirChoice } from "../game/instruments";
 import type { TargetId } from "./targets";
@@ -130,7 +131,6 @@ export interface SavedState {
   dominantEye: "right" | "left";
   sensitivity: number;
   safetyAck: boolean;
-  clickValueAck: boolean;
   position: Position;
   /** Where free practice was left: the lane, the glass and the turrets. */
   lastRange: LastRange | null;
@@ -187,6 +187,17 @@ export interface SavedState {
   quality: "low" | "medium" | "high" | "ultra";
   /** Frames per second in the corner. */
   showFps?: boolean;
+  /** Pixels of the 3D picture as a share of the display's own. 0 leaves it to the preset. */
+  renderScale: number;
+  fpsCap: number;
+  batterySaver: BatterySaver;
+  batteryFps: number;
+  /** Aiming outside the glass, on top of `sensitivity`. */
+  wideSensitivity: number;
+  pointer: "mouse" | "trackpad";
+  rumble: boolean;
+  /** The first start has measured this machine and chosen a preset. */
+  measured: boolean;
   powderTempC: number;
   lotDeltaMps: number;
   pricePerRound: number;

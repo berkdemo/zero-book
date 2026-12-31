@@ -1,11 +1,12 @@
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
+import { desktop } from "../desktop";
 import type { SavedState } from "../data/schema";
 
 const KEY = "zerobook.v2";
 
 export function loadState(): SavedState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = desktop ? desktop.save : localStorage.getItem(KEY);
     if (!raw) return freshState();
     const parsed = JSON.parse(raw) as SavedState;
     if (parsed.version !== 2 || !parsed.profile) return freshState();
@@ -21,7 +22,6 @@ export function loadState(): SavedState {
       targetId: parsed.laneTargets ? parsed.targetId : "mishen4",
       laneTargets: parsed.laneTargets ?? {},
       earPro: parsed.earPro === "passive" || parsed.earPro === "electronic" ? parsed.earPro : "off",
-      clickValueAck: Boolean(parsed.clickValueAck),
       lastRange: Number.isFinite(parsed.lastRange?.distanceM) ? parsed.lastRange : null,
       volume: Number.isFinite(parsed.volume) ? parsed.volume : 0.8,
       colorblind: Boolean(parsed.colorblind),
@@ -43,7 +43,9 @@ export function loadState(): SavedState {
 
 export function saveState(state: SavedState): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const text = JSON.stringify(state);
+    if (desktop) desktop.store(text);
+    else localStorage.setItem(KEY, text);
   } catch {
     // Storage can be blocked or full. The session still plays, it just is not remembered.
   }
@@ -76,7 +78,6 @@ export function freshState(): SavedState {
     dominantEye: "right",
     sensitivity: 1,
     safetyAck: false,
-    clickValueAck: false,
     position: "bench",
     bipod: true,
     rearBag: true,
@@ -93,6 +94,14 @@ export function freshState(): SavedState {
     colorblind: false,
     reticleStyle: "scale",
     reticleGrid: false,
+    renderScale: 0,
+    fpsCap: 0,
+    batterySaver: "auto",
+    batteryFps: 60,
+    wideSensitivity: 1,
+    pointer: "mouse",
+    rumble: true,
+    measured: false,
     keys: {},
     air: {},
     zeroAir: null,

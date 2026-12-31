@@ -193,6 +193,8 @@ export class RangeWorld {
     }
     this.ok = true;
     (window as unknown as { __zb?: RangeWorld }).__zb = this;
+    // One picture takes many passes. The counts cover all of them.
+    this.renderer.info.autoReset = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -446,6 +448,7 @@ export class RangeWorld {
     this.lastTick = t;
     // Drawing behind the loading screen only slows the downloads down. The first ready frame builds the shaders unseen.
     if (!this.progress().ready) return;
+    this.renderer.info.reset();
 
     this.wide.fov = this.watching ? 46 : this.view.laneView ? 40 : 52;
     this.wide.aspect = w / h;
@@ -659,7 +662,60 @@ export class RangeWorld {
 
   private setResolution(): void {
     const cap = QUALITY[this.view.quality ?? "high"].pixels;
-    this.renderer?.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap) * this.resolution);
+    const dpr = window.devicePixelRatio || 1;
+    const own = this.budget.renderScale ? dpr * this.budget.renderScale : Math.min(dpr, cap);
+    this.renderer?.setPixelRatio(own * this.budget.scale * this.resolution);
+  }
+
+  private budget = { target: 60, scale: 1, renderScale: 0 };
+  /** Frame rate to hold, and the pixels to hold it with. */
+  setBudget(target: number, scale: number, renderScale: number): void {
+    const now = this.budget;
+    if (now.target === target && now.scale === scale && now.renderScale === renderScale) return;
+    this.budget = { target, scale, renderScale };
+    this.resolution = 1;
+    this.frames.length = 0;
+    this.setResolution();
+  }
+
+  /** Milliseconds for one finished picture. Reading a pixel back makes the graphics card finish it. */
+  measure(pictures = 20): number {
+    const gl = this.renderer?.getContext();
+    if (!gl || !this.progress().ready) return 0;
+    const times: number[] = [];
+    const pixel = new Uint8Array(4);
+    // A slow machine has shown enough after a second.
+    const until = performance.now() + 1000;
+    for (let i = 0; i < pictures && (i < 2 || performance.now() < until); i++) {
+      const from = performance.now();
+      this.render();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      times.push(performance.now() - from);
+    }
+    this.frames.length = 0;
+    return times.sort((a, b) => a - b)[Math.floor((times.length - 1) / 2)];
+  }
+
+  /** What is drawing, and how hard it works. */
+  report() {
+    const gl = this.renderer?.getContext();
+    const info = this.renderer?.info;
+    if (!gl || !info) return null;
+    const named = gl.getExtension("WEBGL_debug_renderer_info");
+    const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory;
+    return {
+      backend: "WebGL2",
+      gpu: String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
+      fps: Math.round(this.fps),
+      frameMs: this.fps ? 1000 / this.fps : 0,
+      calls: info.render.calls,
+      triangles: info.render.triangles,
+      textures: info.memory.textures,
+      geometries: info.memory.geometries,
+      heapMb: heap ? Math.round(heap.usedJSHeapSize / 1e6) : 0,
+      width: this.renderer!.domElement.width,
+      height: this.renderer!.domElement.height,
+    };
   }
 
   /** Drop pixels before frames. A slow machine gets a softer picture, not a stuttering one. */
@@ -679,7 +735,7 @@ export class RangeWorld {
     const mean = this.frames.reduce((a, b) => a + b, 0) / this.frames.length;
     this.frames.length = 0;
     const rate = 1000 / mean;
-    const next = rate < 50 ? this.resolution * 0.88 : rate > 58.5 ? this.resolution * 1.06 : this.resolution;
+    const next = rate < this.budget.target * 0.83 ? this.resolution * 0.88 : rate > this.budget.target * 0.975 ? this.resolution * 1.06 : this.resolution;
     const clamped = Math.min(1, Math.max(0.6, next));
     if (Math.abs(clamped - this.resolution) < 0.02) return;
     this.resolution = clamped;
@@ -802,7 +858,19 @@ export class RangeWorld {
     }
     // More files join the queue as the first ones arrive. The bar never runs backwards.
     this.share = Math.max(this.share, Math.min(0.99, done / Math.max(total, 90)));
-    return { share: this.ready ? 1 : this.share, ready: this.ready };
+    if (this.ready && !this.built) this.buildShaders();
+    const ready = this.ready && this.built === "done";
+    return { share: ready ? 1 : this.share, ready };
+  }
+
+  private built: false | "busy" | "done" = false;
+  /** Builds every shader behind the loading screen, so the first look around does not stutter. */
+  private buildShaders(): void {
+    this.built = "busy";
+    const done = () => (this.built = "done");
+    this.renderer!.compileAsync(this.scene, this.wide).then(done, done);
+    // A driver that never answers must not hold the range back.
+    window.setTimeout(done, 15000);
   }
 
   private loadRifle(again = true): void {

@@ -6,3 +6,6 @@ dist
 coverage
 public/__cursor/assets
 dist-page
+desktop/web
+desktop/out
+desktop/build/icon.icns

@@ -1,0 +1,17 @@
+{
+  "name": "zerobook",
+  "productName": "Zero Book",
+  "version": "0.1.0",
+  "description": "Rifle zeroing trainer",
+  "author": "Zero Book",
+  "private": true,
+  "main": "main.cjs",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

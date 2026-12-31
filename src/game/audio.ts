@@ -50,6 +50,19 @@ export function dbToGain(db: number): number {
   return Math.pow(10, db / 20);
 }
 
+/** Puts a sound around the head: -1 is hard left, 0 straight ahead, 1 hard right. Loudness is set elsewhere. */
+function placed(ac: BaseAudioContext, side: number): PannerNode {
+  const angle = (Math.max(-1, Math.min(1, side)) * Math.PI) / 2;
+  return new PannerNode(ac, {
+    panningModel: "HRTF",
+    distanceModel: "linear",
+    rolloffFactor: 0,
+    positionX: Math.sin(angle),
+    positionY: 0,
+    positionZ: -Math.cos(angle),
+  });
+}
+
 /** Playback gain of the muzzle blast, the owner's bare .223 being 1. */
 export function blastGain(suppressed: boolean): number {
   return dbToGain((suppressed ? SUPPRESSED_DB : UNSUPPRESSED_DB) - UNSUPPRESSED_DB);
@@ -271,8 +284,7 @@ export class RangeMix {
       filter.frequency.value = Math.min(hz, 20000);
       node = node.connect(filter);
     }
-    const pan = ac.createStereoPanner();
-    pan.pan.value = Math.max(-1, Math.min(1, o.pan ?? 0));
+    const pan = placed(ac, o.pan ?? 0);
     node.connect(gain).connect(pan).connect(bus === "guns" ? this.guns : this.room);
     if (o.tail) {
       const send = ac.createGain();
