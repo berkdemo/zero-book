@@ -8,12 +8,24 @@ const SAVE = {
   laneTargets: {}, tutorialDone: true, skill: "mid",
 };
 
+/** The shared runner has no graphics card and few cores. Waits are stretched there; what is checked stays the same. */
+const SLOW = process.env.CI ? 4 : 1;
+
 /** Opens the app and hands back the page and a check function. Any page error fails the run. */
 async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, acceptDownloads: true });
   const page = await context.newPage();
-  page.setDefaultTimeout(30000);
+  page.setDefaultTimeout(30000 * SLOW);
+  if (SLOW > 1) for (const [name, at] of [["waitForFunction", 2], ["waitForEvent", 1], ["click", 1]]) {
+    const plain = page[name].bind(page);
+    page[name] = (...args) => {
+      if (args[at]?.timeout) args[at] = { ...args[at], timeout: args[at].timeout * SLOW };
+      return plain(...args);
+    };
+  }
+  const again = page.reload.bind(page);
+  page.reload = (o) => again({ waitUntil: "domcontentloaded", ...o });
   let failed = 0;
   const check = (name, ok, seen = "") => {
     if (!ok) failed += 1;

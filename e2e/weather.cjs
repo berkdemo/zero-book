@@ -18,8 +18,6 @@ const bright = (page, x, y, w, h) => page.evaluate(([x, y, w, h]) => {
 
 run(async () => {
   const { page, check, still, shoot, done } = await open("sandbox", { save: { mapId: "club", weather: "snow", quality: "medium" } });
-  page.setDefaultTimeout(8000);
-  await page.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500, timeout: 40000 });
   await still();
   const air = await page.textContent(".wind-open");
   check("snow brings frost, with its minus sign", /^-\d+ °C/.test(air.trim()), air);

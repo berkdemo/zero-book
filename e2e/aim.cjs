@@ -11,7 +11,19 @@ run(async () => {
     const e = new MouseEvent("mousemove", { bubbles: true });
     Object.defineProperties(e, { movementX: { value: dx }, movementY: { value: dy } });
     app.dispatchEvent(e);
-    return new Promise((r) => setTimeout(() => r([w.aimYaw - before[0], w.aimPitch - before[1]]), 60));
+    // Drawing in software, one frame can take a second. Wait until the turn has arrived and settled.
+    return new Promise((r) => {
+      let last = "";
+      const look = () => {
+        const now = [w.aimYaw - before[0], w.aimPitch - before[1]];
+        const same = String(now) === last;
+        last = String(now);
+        if ((same && (now[0] || now[1])) || performance.now() - start > 8000) r(now);
+        else requestAnimationFrame(look);
+      };
+      const start = performance.now();
+      requestAnimationFrame(look);
+    });
   }, [x, y]);
   const plain = await move(300, 0);
   await page.keyboard.down("KeyX");
