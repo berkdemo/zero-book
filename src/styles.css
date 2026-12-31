@@ -2481,3 +2481,15 @@ body[data-area="range"] .stage-panel p {
   padding: 4px 8px;
   font-size: 0.86rem;
 }
+.clean-bore {
+  display: block;
+  width: 100%;
+  height: 130px;
+  cursor: grab;
+  touch-action: none;
+}
+.barrel-c {
+  display: block;
+  color: var(--hud-soft);
+  font-size: 0.78rem;
+}

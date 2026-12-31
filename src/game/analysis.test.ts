@@ -18,8 +18,8 @@ describe("group shape", () => {
 describe("barrel, parallax, support", () => {
   it("cold bore is high of a later shot's extra", () => {
     const b = freshBarrel();
-    const first = barrelEffect(b, 100, 1000);
-    const second = barrelEffect(b, 100, 4000);
+    const first = barrelEffect(b, 100, 1000, { perRoundC: 3.4, walkRad: 0 });
+    const second = barrelEffect(b, 100, 4000, { perRoundC: 3.4, walkRad: 0 });
     expect(first.cold).toBe(true);
     expect(first.yM).toBeGreaterThan(second.yM - 0.02);
   });

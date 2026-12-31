@@ -13,6 +13,8 @@ interface Host {
   air: () => Atmosphere;
   headingDeg: () => number;
   magazine: () => Magazine;
+  /** Steel temperature, for the ammunition card. */
+  barrelC: () => number;
   /** Air left while holding the breath, 0 to 1, and whether it is being held. */
   breath: () => { left: number; holding: boolean };
   trigger: () => number;
@@ -102,7 +104,7 @@ export class RangeHud {
     const { rounds, readyAt } = this.host.magazine();
     const ms = (z: WindState) => num(z.speedMps, 1, lang);
     // One string holds everything the cards show, so they are rebuilt only when something on them changes.
-    const words = [lang, this.folded, ...zones.map(ms), windSentence(zones, lang), air.temperatureC, air.altitudeM, rounds, readyAt !== null].join("|");
+    const words = [lang, this.folded, ...zones.map(ms), windSentence(zones, lang), air.temperatureC, air.altitudeM, rounds, Math.round(this.host.barrelC() / 2), readyAt !== null].join("|");
     if (words === this.words) return;
     this.words = words;
     const [breath, trigger] = this.body.querySelectorAll("label > span");
@@ -119,7 +121,7 @@ export class RangeHud {
     this.wind.querySelector(".dial-slot")!.append(this.dial);
     this.wind.querySelector(".wind-open")!.setAttribute("title", tr ? "Hava ve rüzgâr ayarı" : "Air and wind setup");
     const shells = Array.from({ length: MAGAZINE }, (_, i) => `<i class="shell${i < rounds ? "" : " spent"}"></i>`).join("");
-    this.ammo.innerHTML = `<div class="shells" aria-hidden="true">${shells}</div><span>${readyAt !== null ? (tr ? "dolduruluyor" : "reloading") : `${rounds} / ${MAGAZINE} ${tr ? "mermi" : "rounds"}`}</span>
+    this.ammo.innerHTML = `<div class="shells" aria-hidden="true">${shells}</div><span>${readyAt !== null ? (tr ? "dolduruluyor" : "reloading") : `${rounds} / ${MAGAZINE} ${tr ? "mermi" : "rounds"}`}<small class="barrel-c">${tr ? "namlu" : "barrel"} ${Math.round(this.host.barrelC())} °C</small></span>
       <button type="button" class="round-btn small" ${readyAt !== null || rounds === MAGAZINE ? "disabled" : ""} aria-label="${tr ? "Şarjör değiştir" : "Reload"}" title="${tr ? "Şarjör değiştir" : "Reload"}">${ICONS.reload}</button>`;
     this.ammo.classList.toggle("empty", rounds === 0 && readyAt === null);
   }

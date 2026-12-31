@@ -3,7 +3,7 @@ import { impactFromZero, dialRadians, type Earth, type LoadSpec, type ZeroedShot
 import { spinDriftM } from "../ballistics/spin";
 import { inchesToMeters } from "../ballistics/units";
 import type { RifleProfile } from "../data/schema";
-import { barrelEffect, type BarrelState } from "./barrel";
+import { barrelEffect, buildOf, type BarrelState } from "./barrel";
 import { sampleDispersionM } from "./dispersion";
 import { parallaxShiftM } from "./parallax";
 import { shooterOffsetM, triggerJerkM, type ShooterState } from "./shooter";
@@ -158,7 +158,7 @@ export function fireRound(
   const { bulletWeightGr, diameterIn, twistIn } = rifle.profile;
   const spin = ctx.spinDrift ? spinDriftM({ weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: solved.load.muzzleVelocityMps }, hit.timeS) : 0;
 
-  const barrel = ctx.barrel ? barrelEffect(ctx.barrel, distanceM, ctx.now ?? Date.now()) : null;
+  const barrel = ctx.barrel ? barrelEffect(ctx.barrel, distanceM, ctx.now ?? Date.now(), buildOf(rifle.profile)) : null;
   const rifleDisp = sampleDispersionM(
     distanceM,
     { rifleMoa: 0.28 + (barrel?.extraMoa ?? 0) + (ctx.looseMount ? 1.4 : 0), shooterMoa: 0 },

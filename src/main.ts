@@ -21,8 +21,8 @@ import { LESSONS, lessonById } from "./data/lessons";
 import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
-import { coolBarrel, freshBarrel, type BarrelState } from "./game/barrel";
-import { extremeSpreadM, groupCentre, turretError } from "./game/dispersion";
+import { barrelHaze, chrono, cleanBarrel, coolBarrel, freshBarrel, velocitySdMps, walkMoa, type BarrelState } from "./game/barrel";
+import { extremeSpreadM, gauss, groupCentre, turretError } from "./game/dispersion";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
   applyDial,
@@ -50,7 +50,7 @@ import {
   tickAim,
   type AimState,
 } from "./game/aim";
-import { cleanBarrel } from "./game/barrel";
+import { cleanSheet } from "./cleanDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
   beginPress,
@@ -89,7 +89,7 @@ import { standById, STANDS, targetsOf, type Stand, type ValleyTarget } from "./d
 import { paintMarkers, type MarkerStyle } from "./render/markers";
 import { bindScout, valleyMap } from "./valleyMap";
 import { canFire, freshMagazine, startReload, tickMagazine, type Magazine } from "./game/magazine";
-import { windAlong, windZones, type WindZones } from "./game/windField";
+import { meanCross, windAlong, windZones, type WindZones } from "./game/windField";
 import { spinDriftM } from "./ballistics/spin";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
@@ -125,6 +125,8 @@ interface Shot {
   aimM?: { xM: number; yM: number };
   /** Turret setting at the break. */
   dial?: string;
+  /** What a chronograph at the muzzle would read. */
+  speedMps?: number;
 }
 
 interface Session {
@@ -190,7 +192,7 @@ let usedRangeM: number | null = null;
 let ranged: { shownM: number; bandM: number } | null = null;
 let magazine: Magazine = freshMagazine();
 let windSeed = Math.random() * 1000;
-let sheet: null | "map" | "dope" | "computer" | "setup" | "air" | "help" | "pause" = null;
+let sheet: null | "clean" | "map" | "dope" | "computer" | "setup" | "air" | "help" | "pause" = null;
 let menuOpen = false;
 const hud = new RangeHud({
   lang: () => lang(),
@@ -198,6 +200,7 @@ const hud = new RangeHud({
   air: () => currentAir(),
   headingDeg: () => (openTarget() ? headingOf(openTarget()!) : rangeMap().headingDeg) + (aimYaw(aim) * 180) / Math.PI,
   magazine: () => magazine,
+  barrelC: () => currentAir().temperatureC + barrel.riseC,
   breath: () => ({ left: Math.max(0, 1 - shooter.holdS / HOLD_S), holding: shooter.holding }),
   trigger: () => shooter.trigger,
   reload: () => reload(),
@@ -495,8 +498,7 @@ function startLesson(id: string): void {
     state.loadout = { ...state.loadout, bipodLoaded: false, groundCantDeg: 6, bipodCantDeg: 0, surface: "dirt" };
     shooter = freshShooter("prone");
   } else shooter = freshShooter(state.position);
-  if (id !== "fouling") barrel = freshBarrel();
-  else barrel = freshBarrel();
+  barrel = freshBarrel();
   if (id === "fouling") cleanBarrel(barrel);
   eyeOffsetM = 0;
   session = {
@@ -557,7 +559,7 @@ function rememberRange(): void {
 function startSandbox(): void {
   rifle = freshRifle(state.profile, state.zeroDistanceM);
   shooter = freshShooter(state.position);
-  barrel = freshBarrel();
+  barrel = freshBarrel(state.sinceClean);
   eyeOffsetM = 0;
   applyMapWind();
   armRangeAudio();
@@ -755,6 +757,7 @@ function breakShot(quality: number): void {
   if (!session) return;
   if (session.lessonId === "safety") return;
   const support = currentSupport();
+  const spreadMps = gauss() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
   const { solved, ...fired } = fireRound(
     rifle,
@@ -777,7 +780,7 @@ function breakShot(quality: number): void {
       zeroAtmosphere: lessonBoxAir() ? undefined : state.zeroAir ?? undefined,
       atmosphere: currentAir(),
       mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : airMirage(),
-      velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps,
+      velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps + spreadMps,
       looseMount,
     },
   );
@@ -787,7 +790,8 @@ function breakShot(quality: number): void {
   const nowMs = performance.now();
   splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
   lastBreakAt = nowMs;
-  const shot = { ...fired, aimM, dial: `${rifle.elevClicks}/${rifle.windClicks}` };
+  const shot = { ...fired, aimM, dial: `${rifle.elevClicks}/${rifle.windClicks}`, speedMps: solved.load.muzzleVelocityMps };
+  if (session.kind === "sandbox") state.sinceClean = barrel.dirty;
   session.shots.push(shot);
   if (session.stage) fireShot(session.stage);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
@@ -836,6 +840,10 @@ function breakShot(quality: number): void {
     const note = explainShot(shot.shooterMoa, quality, aimM);
     session.message = note.short;
     session.detail = note.detail;
+  }
+  if (barrel.riseC > 45) {
+    const [hot, walk] = [Math.round(currentAir().temperatureC + barrel.riseC), num(walkMoa(barrel), 1, lang())];
+    session.detail += ` ${word(`Namlu ${hot} °C. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot} °C. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
   if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
   if (splitS > 0) {
@@ -2061,6 +2069,7 @@ function sheetPanel(): HTMLElement | null {
   const box = el("aside", `sheet sheet-${sheet}`);
   box.setAttribute("role", "dialog");
   const titles = {
+    clean: word("Namlu temizliği", "Cleaning the bore"),
     map: word("Vadi haritası", "Valley map"),
     dope: word("Mesafe kartı", "Range card"),
     computer: word("Balistik hesap", "Ballistic computer"),
@@ -2080,7 +2089,7 @@ function sheetPanel(): HTMLElement | null {
   close.addEventListener("click", () => openSheet(null));
   head.append(title, close);
   const body = el("div", "sheet-body");
-  body.append(...{ map: mapSheet, dope: dopeSheet, computer: computerSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet }[sheet]());
+  body.append(...{ clean: boreSheet, map: mapSheet, dope: dopeSheet, computer: computerSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet }[sheet]());
   box.append(head, body);
   return box;
 }
@@ -2113,6 +2122,15 @@ function settingRow(label: string, control: HTMLElement): HTMLElement {
   return row;
 }
 
+function boreSheet(): HTMLElement[] {
+  return cleanSheet(lang(), barrel.dirty, () => {
+    cleanBarrel(barrel);
+    state.sinceClean = 0;
+    persist();
+    if (session) session.message = word("Namlu temiz. İlk bir iki atış başka yere gidebilir. Kuleye dokunma.", "The bore is clean. The first shot or two may print elsewhere. Do not touch the turrets.");
+  });
+}
+
 function setupSheet(): HTMLElement[] {
   const out: HTMLElement[] = [];
   const view = btn(word("Tezgâhı göster", "Show the bench"), () => run("view"), "quiet");
@@ -2138,11 +2156,12 @@ function setupSheet(): HTMLElement[] {
       persist();
     }),
     btn(word("Kutu testi", "Box test"), () => runBoxTest(), "quiet"),
-    btn(word("Namlu temiz", "Bore just cleaned"), () => {
-      cleanBarrel(barrel);
-      session!.message = word("Namlu temiz. İlk bir iki atış başka yere gidebilir. Kuleye dokunma.", "Bore just cleaned. The first shot or two may print elsewhere. Do not touch the turrets.");
-      paintCoach();
+    btn(word("Namlunun soğumasını bekle", "Let the barrel cool"), () => {
+      barrel.riseC = 0;
+      barrel.shots = 0;
+      render();
     }, "quiet"),
+    btn(word("Namluyu temizle", "Clean the bore"), () => openSheet("clean"), "quiet"),
   );
   return out;
 }
@@ -2941,6 +2960,13 @@ function groupCard(): HTMLElement {
     const line = document.createElement("p");
     line.textContent = `${formatLengthM(size, state.units)} · ${moa.toFixed(2)} MOA${moa < 1 ? " · sub-MOA" : ""} · ${clockHour(centre.xM, centre.yM)}`;
     box.append(line);
+    const v = chrono(session.shots.flatMap((s) => s.speedMps ?? []));
+    if (v) {
+      const speed = document.createElement("p");
+      speed.className = "muted";
+      speed.textContent = word(`Kronograf: ort. ${Math.round(v.mean)} m/s, SD ${num(v.sd, 1, "tr")}, ES ${Math.round(v.es)}`, `Chronograph: mean ${Math.round(v.mean)} m/s, SD ${num(v.sd, 1, "en")}, ES ${Math.round(v.es)}`);
+      box.append(speed);
+    }
   }
   if (state.bestGroup) {
     const ghost = document.createElement("p");
@@ -3621,7 +3647,7 @@ function riflePage(): HTMLElement {
   const lot = el("article", "card");
   lot.append(
     btn(lang() === "tr" ? "Yeni kutu aç" : "Open a new lot", () => {
-      state.lotDeltaMps = state.lotDeltaMps === 0 ? 6 : 0;
+      state.lotDeltaMps = Math.round(Math.max(-14, Math.min(14, gauss() * 6)));
       persist();
       render();
     }, "quiet"),
@@ -3633,8 +3659,8 @@ function riflePage(): HTMLElement {
         ? "Kutu hızı değişmedi. Yeni parti hızı biraz kaydırabilir; üç atışla bak."
         : "Box speed is unchanged. A new lot can move speed a little; check with three shots."
       : lang() === "tr"
-        ? `Yeni parti, hız farkı yaklaşık ${state.lotDeltaMps.toFixed(0)} m/s. Üç atışla kontrol et.`
-        : `New lot, speed change about ${state.lotDeltaMps.toFixed(0)} m/s. Check with three shots.`;
+        ? `Yeni parti, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
+        : `New lot, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
   lot.append(lotNote);
   page.append(fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
   return page;
@@ -4339,6 +4365,7 @@ function frame(now: number): void {
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
     world.setWind(windNow());
+    world.setBarrelHaze(barrelHaze(barrel, meanCross(windNow())));
     world.render();
     shotUi.tick();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");

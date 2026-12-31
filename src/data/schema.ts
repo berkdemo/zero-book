@@ -167,6 +167,8 @@ export interface SavedState {
   /** Firing position and target last used in the open valley. */
   valley: { stand: "hut" | "ridge" | "rock" | "grass"; target: string } | null;
   weather: "clear" | "fog" | "rain";
+  /** Rounds through the player's barrel since it was cleaned. */
+  sinceClean: number;
   /** Best attempt at each stage. */
   stageBest: Record<string, StageResult>;
   ranges: OwnRange[];

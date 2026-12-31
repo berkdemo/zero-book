@@ -297,6 +297,12 @@ export class RangeWorld {
     this.aimCantDeg = cantDeg;
   }
 
+  private haze = 0;
+  /** Heat over the player's own barrel, 0 to 1. It wavers in the glass at every power. */
+  setBarrelHaze(haze: number): void {
+    this.haze = haze;
+  }
+
   /** Breath, breath hold and trigger of the player's body. Called every frame. */
   setBody(state: Pick<BodyState, "breath" | "holding" | "trigger">): void {
     Object.assign(this.body, state);
@@ -826,7 +832,7 @@ export class RangeWorld {
     // Mirage is read near the target, and only high power shows it.
     const cross = -windComponents(this.wind[2]).crossMps;
     const power = Math.min(1.4, this.view.mag / 7);
-    this.shimmer.uShimmer.value = Math.min(0.0011, (this.view.mirage ?? 0) * 0.0036 * power);
+    this.shimmer.uShimmer.value = Math.min(0.0022, Math.min(0.0011, (this.view.mirage ?? 0) * 0.0036 * power) + this.haze * 0.0013);
     this.shimmer.uShimmerLean.value = Math.max(-1.6, Math.min(1.6, cross * 0.4));
     this.shimmer.uShimmerTime.value = now;
     this.shimmer.uShimmerDrift.value -= cross * 1.6 * dt;
