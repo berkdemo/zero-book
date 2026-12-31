@@ -72,9 +72,10 @@ describe("catalogue audit", () => {
     expect(stale(new Date(on + 370 * 864e5))).toContain(id);
   });
   it("knows how far every load stays above the speed of sound", () => {
-    for (const r of GEAR.rifles) {
-      const { transonicM, subsonicM } = reachM(profileFromLoadout(kit({ rifleId: r.id, ammoId: r.ammoId })));
-      if (transonicM !== null && subsonicM !== null) expect(subsonicM, r.id).toBeGreaterThanOrEqual(transonicM);
+    for (const a of AMMO_CATALOG) {
+      const r = GEAR.rifles.find((x) => x.caliber === a.caliber)!;
+      const { transonicM, subsonicM } = reachM(profileFromLoadout(kit({ rifleId: r.id, ammoId: a.id })));
+      if (transonicM !== null && subsonicM !== null) expect(subsonicM, a.id).toBeGreaterThanOrEqual(transonicM);
     }
   });
 });

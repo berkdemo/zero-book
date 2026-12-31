@@ -319,3 +319,23 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 853–855, 890 | not done | No published figures that would change a shot in the game yet. |
 | 856, 895 | not done | 3D rack and scale comparison: Unreal. |
 | the rest | not marked yet | |
+
+### Phase 18
+
+| Tasks | State | Note |
+|---|---|---|
+| 1386 | part | Save and kit round trips with every entry spoiled in turn. No outside property-test library. |
+| 1388 | done | `title`, `growth`, `kits`, `settings`. |
+| 1393, 1432 | done | `src/game/storage.test.ts`: old, empty, broken and future saves. |
+| 1395–1399 | done | `src/repo.test.ts`, `src/game/storage.test.ts`. |
+| 1400 | done | `e2e/monkey.cjs`, 45 s, repeatable by seed. |
+| 1403, 1405 | done | Strict types, tests and build on every pull request. |
+| 1406 | done, first run to be seen | `.github/workflows/browser.yml`, nightly. No multiplayer load test. |
+| 1408, 1409, 1417, 1437 | done | `src/repo.test.ts`. |
+| 1414 | done | Version, commit and day on the settings page. |
+| 1419, 1420, 1424 | done | `docs/qa-checklist.md`, `docs/known-issues.md`. No machine measured. |
+| 1426, 1427 | done | `e2e/title.cjs`. |
+| 1429–1431, 1435 | done | `e2e/regress.cjs`. |
+| 1365–1383 | not done on purpose | No analytics are collected. |
+| 1411, 1412, 1443 | needs the owner | Hosting account. |
+| the rest | not marked yet | |

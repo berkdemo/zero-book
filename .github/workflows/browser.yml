@@ -1,0 +1,52 @@
+# The browser checks, every night and whenever they change. GitHub's machines draw in software, so no frame rates are measured here.
+name: Browser checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * *"
+  push:
+    branches: [main, "claude/**"]
+    paths: ["e2e/**", ".github/workflows/browser.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        checks:
+          - aim hud title settings
+          - bugs phase0 groups lock
+          - gear kits growth practice regress
+          - pistol stages instruments sound
+          - routes layout monkey
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: public/__cursor/assets
+          key: range-${{ hashFiles('scripts/range-assets.json') }}
+      - run: npm ci
+      - run: npm run assets
+      # Not a project dependency: only this workflow needs it.
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: ${{ matrix.checks }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/tools/node_modules"
+          npm run dev > vite.log 2>&1 &
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+          bad=0
+          for name in ${{ matrix.checks }}; do
+            echo "== $name"
+            node "e2e/$name.cjs" || { echo "once more"; node "e2e/$name.cjs"; } || { echo "::error::$name"; bad=1; }
+          done
+          exit $bad

@@ -165,7 +165,6 @@ export interface SavedState {
   cardStep: 0 | 25 | 50 | 100;
   cardFull: boolean;
   invertY: boolean;
-  safetyAck: boolean;
   position: Position;
   /** Where free practice was left: the lane, the glass and the turrets. */
   lastRange: LastRange | null;

@@ -1565,7 +1565,7 @@ function homePage(): HTMLElement {
       render();
     },
     online: online(),
-    version: desktop?.version ?? "web",
+    version: BUILD.version,
     distance: rangeLabel,
     setVolume: (v) => {
       state.volume = v;
@@ -4451,7 +4451,7 @@ function settingsPage(): HTMLElement {
     "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
     "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
   );
-  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")));
+  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), text("p", "muted build-line", buildLine()));
   return page;
 }
 
@@ -4604,8 +4604,12 @@ function keyRows(): HTMLElement[] {
   return [...rows, reset];
 }
 
+/** Which build this is, for the settings page and for a report. */
+const BUILD = { version: desktop?.version ?? __BUILD__.version, commit: __BUILD__.commit, date: __BUILD__.date };
+const buildLine = () => `${word("Sürüm", "Version")} ${BUILD.version} · ${BUILD.commit} · ${BUILD.date}`;
+
 function appRows(set: (change: () => void) => () => void): HTMLElement[] {
-  const { prefs, version } = desktop!;
+  const { prefs } = desktop!;
   const vsync = switchRow(word("Dikey eşitleme (V-Sync)", "V-Sync"), prefs.vsync, (on) => {
     prefs.vsync = on;
     desktop!.setPrefs(prefs);
@@ -4613,8 +4617,6 @@ function appRows(set: (change: () => void) => () => void): HTMLElement[] {
   });
   const note = el("p", "note");
   note.textContent = word("V-Sync değişikliği oyun yeniden açılınca geçerli olur.", "V-Sync changes when the game opens again.");
-  const about = el("p", "note");
-  about.textContent = `${word("Sürüm", "Version")} ${version}`;
   return [
     choiceRow(word("Pencere", "Window"), [["fullscreen", word("tam ekran", "full screen")], ["borderless", word("kenarsız", "borderless")], ["window", word("pencere", "window")]], prefs.mode, (v) => {
       prefs.mode = v as typeof prefs.mode;
@@ -4631,7 +4633,6 @@ function appRows(set: (change: () => void) => () => void): HTMLElement[] {
     }, "quiet"),
     btn(word("Kayıt klasörünü aç", "Open the log folder"), () => desktop!.openLogs(), "quiet"),
     btn(word("Oyunu yeniden başlat", "Restart the game"), () => desktop!.relaunch(), "quiet"),
-    about,
   ];
 }
 
@@ -5222,7 +5223,7 @@ applyDisplay();
 render();
 requestAnimationFrame(loop);
 note("open");
-watchErrors(desktop?.version ?? "web", () => world?.report()?.gpu ?? "");
+watchErrors(BUILD.version, () => world?.report()?.gpu ?? "");
 if (desktop) {
   document.fonts.ready.then(() => requestAnimationFrame(() => desktop!.titleShown()));
   (window as unknown as { __zbSave: () => string }).__zbSave = () => JSON.stringify(state);

@@ -20,12 +20,22 @@ function setAside(raw: string): SavedState {
   return freshState();
 }
 
+/** Drops every entry whose kind is wrong, a word where a list belongs, so that its default takes over. */
+function rightKinds(saved: SavedState): SavedState {
+  if (!saved || typeof saved !== "object" || saved.version !== 2) return saved;
+  const kind = (v: unknown) => (Array.isArray(v) ? "list" : v === null ? "null" : typeof v);
+  const base = freshState() as unknown as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(saved).filter(([key, v]) => !(key in base) || key === "profile" || base[key] === null || kind(v) === kind(base[key])),
+  ) as unknown as SavedState;
+}
+
 export function loadState(): SavedState {
   let raw: string | null = null;
   try {
     raw = (desktop ? desktop.save : localStorage.getItem(KEY)) || null;
     if (!raw) return freshState();
-    const parsed = JSON.parse(raw) as SavedState;
+    const parsed = rightKinds(JSON.parse(raw) as SavedState);
     if (parsed.version !== 2 || !parsed.profile) return setAside(raw);
     const ownParts = (Array.isArray(parsed.ownParts) ? parsed.ownParts : []).map(readOwn).filter((p) => p !== null);
     shelve(ownParts);
@@ -33,6 +43,7 @@ export function loadState(): SavedState {
       ...freshState(),
       ...parsed,
       ownParts,
+      kits: (parsed.kits ?? []).filter((k) => k && typeof k.name === "string" && k.load),
       mapId: parsed.mapId === "texas" || parsed.mapId === "valley" ? parsed.mapId : "club",
       markers: { ...freshState().markers, ...parsed.markers },
       levels: { ...FULL_LEVELS, ...parsed.levels },
@@ -42,7 +53,7 @@ export function loadState(): SavedState {
       timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" || parsed.timeOfDay === "night" ? parsed.timeOfDay : "midday",
       instrumentTier: parsed.instrumentTier === "cheap" ? "cheap" : "good",
       // Saves from before lane targets carry the old defaults: the grid paper and a talking coach.
-      targetId: parsed.laneTargets ? parsed.targetId : "mishen4",
+      targetId: (parsed.laneTargets && parsed.targetId) || "mishen4",
       laneTargets: parsed.laneTargets ?? {},
       earPro: parsed.earPro === "passive" || parsed.earPro === "electronic" ? parsed.earPro : "off",
       lastRange: wholeRange(parsed.lastRange) ? parsed.lastRange : null,
@@ -105,7 +116,6 @@ export function freshState(): SavedState {
     cardStep: 0,
     cardFull: false,
     invertY: false,
-    safetyAck: false,
     position: "bench",
     bipod: true,
     rearBag: true,

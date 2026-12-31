@@ -62,3 +62,8 @@
 
 - **A part the player describes sits on the same shelves** as the catalogue (`shelve`), so solver, fit checks and comparison need no second path. It carries `own` and is never called sourced.
 - **An unknown part in a code is an error**, not replaced by a default. A kit that silently changed would give wrong drops.
+
+## Checks
+
+- **A save entry of the wrong kind falls back to its default alone.** One spoiled entry must not cost the player the rest.
+- **Browser checks run apart from the build**, nightly and when they change, so a push is not held up by software drawing.
