@@ -1277,7 +1277,7 @@ function rangePage(): HTMLElement {
   }
   if (session?.lessonId === "turret-dir") coach.append(directionDrill());
   if (session?.lessonId === "focal-plane") coach.append(focalPlanePanel());
-  if (rifle.profile.reticle === "BDC-1 Quadplex" && rifle.profile.focalPlane === "SFP") {
+  if (state.reticleStyle === "factory" && rifle.profile.reticle === "BDC-1 Quadplex" && rifle.profile.focalPlane === "SFP") {
     const magTrue = rifle.profile.magTrue ?? rifle.profile.magMax;
     if (Math.abs(rifle.mag - magTrue) > 0.2) {
       const hold = el("p", "note");
@@ -1534,7 +1534,7 @@ function rangePage(): HTMLElement {
     labeled(lang() === "tr" ? "Göz mesafesi" : "Eye relief", relief),
     labeled(lang() === "tr" ? "Diyopter" : "Diopter", diop),
   );
-  more.append(learningToggle(), earProSelect());
+  more.append(reticleToggle(), tracerToggle(), earProSelect());
   if (rifle.profile.reticle === "Hellfire Quadplex") {
     const light = document.createElement("input");
     light.type = "range";
@@ -2916,7 +2916,11 @@ function reticlePicker(names: string[]): HTMLElement {
             ? "Ortası kırmızı yanar"
             : "Centre lights red";
     card.append(canvas, label);
-    card.addEventListener("click", () => applyLoadout({ ...state.loadout, reticle: name }, false));
+    card.addEventListener("click", () => {
+      // Picking a glass here means wanting to look through that glass.
+      state.reticleStyle = "factory";
+      applyLoadout({ ...state.loadout, reticle: name }, false);
+    });
     box.append(card);
   }
   return box;
@@ -3208,7 +3212,8 @@ function settingsPage(): HTMLElement {
       }, "quiet"),
       Boolean(state.showFps),
     ),
-    learningToggle(),
+    reticleToggle(),
+    tracerToggle(),
     btn(`${t("sensitivity")}: ${state.sensitivity.toFixed(1)}`, () => {
       state.sensitivity = state.sensitivity >= 1.4 ? 0.7 : Number((state.sensitivity + 0.3).toFixed(1));
       persist();
@@ -3282,15 +3287,25 @@ function earProSelect(): HTMLElement {
   return labeled(tr ? "Kulaklık" : "Ear protection", select);
 }
 
-function learningToggle(): HTMLButtonElement {
-  const name = lang() === "tr" ? "Öğrenme retikülü" : "Learning reticle";
+function reticleToggle(): HTMLButtonElement {
+  const tr = lang() === "tr";
+  const name = state.reticleStyle === "scale" ? (tr ? "sayılı MOA" : "numbered MOA") : tr ? "dürbünün kendi artısı" : "as etched in the scope";
+  return btn(`${tr ? "Artı" : "Reticle"}: ${name}`, () => {
+    state.reticleStyle = state.reticleStyle === "scale" ? "factory" : "scale";
+    persist();
+    render();
+  }, "quiet");
+}
+
+function tracerToggle(): HTMLButtonElement {
+  const tr = lang() === "tr";
   return pressed(
-    btn(`${name}: ${state.learningReticle ? (lang() === "tr" ? "açık" : "on") : lang() === "tr" ? "kapalı" : "off"}`, () => {
-      state.learningReticle = !state.learningReticle;
+    btn(`${tr ? "Mermi izi" : "Tracer"}: ${state.tracer ? (tr ? "açık" : "on") : tr ? "kapalı" : "off"}`, () => {
+      state.tracer = !state.tracer;
       persist();
       render();
     }, "quiet"),
-    state.learningReticle,
+    state.tracer,
   );
 }
 
@@ -3533,6 +3548,7 @@ function frame(now: number): void {
   if (world) {
     world.resize();
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
+    world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
     world.render();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
     if (overlay && session) {
@@ -3556,13 +3572,14 @@ function frame(now: number): void {
           glass: glassTier(state.loadout.scopeId),
           illuminated: rifle.profile.reticle === "Hellfire Quadplex",
           illum,
-          learning: state.learningReticle,
+          scale: state.reticleStyle === "scale",
+          lang: lang(),
         },
       );
     }
     const worldCanvas = document.querySelector<HTMLCanvasElement>("#world");
     if (worldCanvas) worldCanvas.style.filter = "none";
-    if (overlay && session) overlay.style.filter = `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)`;
+    if (overlay && session) overlay.style.filter = diopter ? `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)` : "none";
     paintFocalLesson();
   }
   paintHud();

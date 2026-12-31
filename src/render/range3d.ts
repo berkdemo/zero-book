@@ -13,7 +13,7 @@ import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
-import { paintLearningReticle, paintReticle, reticleId, type ReticleOptics } from "./reticleArt";
+import { paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics } from "./reticleArt";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
 import { BIPOD_HEAD, loadRifleModel } from "./rifleModel";
@@ -700,7 +700,9 @@ export function drawReticle(
     glass: GlassTier;
     illuminated: boolean;
     illum: number;
-    learning: boolean;
+    /** The numbered MOA cross instead of the one etched in the owner's glass. */
+    scale: boolean;
+    lang: "tr" | "en";
   },
 ): void {
   const ctx = canvas.getContext("2d");
@@ -716,8 +718,9 @@ export function drawReticle(
   ctx.clearRect(0, 0, w, h);
   if (view === "lane") return;
 
-  const cx = w / 2;
-  const cy = h / 2;
+  // The middle of the real pixel grid, so the cross cannot land between two rows.
+  const cx = canvas.width / 2 / dpr;
+  const cy = canvas.height / 2 / dpr;
   if (view === "eye") {
     // Bare eye over the tube: a faint mark for where the rifle points.
     ctx.lineWidth = 3;
@@ -765,8 +768,10 @@ export function drawReticle(
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  drawTurret(ctx, cx, cy - radius - 8, Math.max(28, radius * 0.16), "EL");
-  drawTurret(ctx, cx + radius + 8, cy, Math.max(26, radius * 0.14), "W");
+  // Both turrets stand on the outside of the tube, clear of the picture.
+  const tube = radius + Math.max(16, radius * 0.12);
+  drawTurret(ctx, cx, cy - tube, radius * 0.4, Math.max(12, radius * 0.07), 0);
+  drawTurret(ctx, cx + tube, cy, radius * 0.4, Math.max(12, radius * 0.07), Math.PI / 2);
 
   const pxPerM = scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, mag);
 
@@ -799,7 +804,19 @@ export function drawReticle(
   ctx.beginPath();
   ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
   ctx.clip();
-  if (optics?.learning) paintLearningReticle(ctx, cx, cy, radius, moaToMeters(1, distanceM) * pxPerM, cantDeg);
+  if (optics?.scale) {
+    // A second-plane cross never changes size on the glass, so its marks are cut for one power.
+    const cutFor = optics.focalPlane === "SFP" ? (magTrue ?? optics.magMax) : mag;
+    const pxPerMoa = moaToMeters(1, distanceM) * scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, cutFor);
+    const off = pxPerMoa / (moaToMeters(1, distanceM) * pxPerM);
+    const { tick } = scaleSteps(pxPerMoa);
+    const tr = optics.lang === "tr";
+    const num = (v: number) => (tr ? v.toFixed(1).replace(".", ",") : v.toFixed(1)).replace(/[.,]0$/, "");
+    const note: string[] = [];
+    if (tick > 1) note.push(tr ? `çizgi arası ${tick}` : `${tick} per mark`);
+    if (off > 1.02) note.push(tr ? `${num(cutFor)}×'te doğru` : `true at ${num(cutFor)}×`, tr ? `şimdi 1 = ${num(off)} MOA` : `now 1 = ${num(off)} MOA`);
+    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note });
+  }
   else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {
     paintScopeGlass(ctx, w, h, {
@@ -811,30 +828,26 @@ export function drawReticle(
   ctx.restore();
 }
 
-function drawTurret(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, label: string): void {
-  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.2, x, y, r);
-  g.addColorStop(0, "#3a3a3a");
-  g.addColorStop(0.7, "#161616");
-  g.addColorStop(1, "#050505");
+/** A capped turret seen from behind the scope, standing on the tube at (x, y). */
+function drawTurret(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, turn: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(turn);
+  const shade = ctx.createLinearGradient(-width / 2, 0, width / 2, 0);
+  for (const [at, color] of [[0, "#060606"], [0.25, "#2c2d2e"], [0.5, "#3b3c3d"], [0.8, "#1b1b1c"], [1, "#050505"]] as const) shade.addColorStop(at, color);
+  ctx.fillStyle = shade;
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = g;
+  ctx.roundRect(-width / 2, -height, width, height + 3, [4, 4, 0, 0]);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.16)";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(230,230,230,0.35)";
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72);
-    ctx.lineTo(x + Math.cos(a) * r * 0.92, y + Math.sin(a) * r * 0.92);
-    ctx.stroke();
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 1; i < 18; i++) {
+    // The knurls crowd together toward the sides, as they do on a round cap.
+    const at = -Math.cos((i / 18) * Math.PI) * width * 0.48;
+    ctx.moveTo(at, -height * 0.82);
+    ctx.lineTo(at, -height * 0.2);
   }
-  ctx.fillStyle = "rgba(230,230,230,0.82)";
-  ctx.font = `600 ${Math.max(10, r * 0.34)}px Barlow Condensed, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, x, y);
+  ctx.stroke();
+  ctx.restore();
 }

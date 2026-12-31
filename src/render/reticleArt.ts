@@ -30,6 +30,7 @@ export function paintReticle(
   optics?: ReticleOptics,
 ): void {
   ctx.save();
+  const dpr = ctx.getTransform().a || 1;
   ctx.translate(cx, cy);
   ctx.rotate((cantDeg * Math.PI) / 180);
   const lit = kind === "Hellfire Quadplex" && optics?.illuminated;
@@ -44,22 +45,27 @@ export function paintReticle(
   const scale = ffp ? mag / magMax : 1;
   // Second focal plane: every size below hangs on the glass radius only, so zooming never changes it.
   const gap = radius * 0.2 * scale;
-  const thin = Math.max(ffp ? 0.6 : 1.4, radius * 0.0055 * scale);
-  const thick = Math.max(ffp ? 1 : 4, radius * 0.026 * scale);
+  const even = (px: number) => centredWidth(px, dpr, ctx.canvas.width);
+  const thin = even(Math.max(ffp ? 0.6 : 1.4, radius * 0.0055 * scale));
+  const thick = even(Math.max(ffp ? 1 : 4, radius * 0.026 * scale));
   // The posts run off the edge of the glass, as on the real scope.
   const bars: [number, number, number, number][] = [
-    [-gap, -thin / 2, gap * 2, thin],
-    [-thin / 2, -gap, thin, gap * 2],
+    [-radius, -thin / 2, radius * 2, thin],
+    [-thin / 2, -radius, thin, radius * 2],
     [-radius, -thick / 2, radius - gap, thick],
     [gap, -thick / 2, radius - gap, thick],
     [-thick / 2, -radius, thick, radius - gap],
     [-thick / 2, gap, thick, radius - gap],
   ];
-  // A hair of light around the black keeps it visible against dark trees.
-  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-  for (const [x, y, w, h] of bars) ctx.fillRect(x - 0.8, y - 0.8, w + 1.6, h + 1.6);
+  // One path for the whole cross. A hair of light around the black keeps it visible against dark trees.
+  const cross = new Path2D();
+  for (const bar of bars) cross.rect(...bar);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.lineWidth = 1.6;
+  ctx.stroke(cross);
   ctx.fillStyle = ink;
-  for (const [x, y, w, h] of bars) ctx.fillRect(x, y, w, h);
+  ctx.fill(cross);
+  ctx.strokeStyle = ink;
 
   if (kind === "BDC-1 Quadplex") {
     const pxPerM = optics?.pxPerM ?? radius / 0.4;
@@ -85,93 +91,128 @@ export function paintReticle(
   ctx.restore();
 }
 
-/** Tick step, label step and reach in MOA. The first row whose marks have room on the glass is used. */
-const LEARNING_STEPS = [
-  { tick: 1, label: 5, reach: 15 },
-  { tick: 2, label: 10, reach: 20 },
-  { tick: 5, label: 10, reach: 30 },
-  { tick: 5, label: 25, reach: 50 },
-  { tick: 10, label: 50, reach: 50 },
+/** Line step and number step in MOA. The first row whose marks have room on the glass is used. */
+const SCALE_STEPS = [
+  { tick: 1, label: 5 },
+  { tick: 2, label: 10 },
+  { tick: 5, label: 10 },
+  { tick: 5, label: 20 },
+  { tick: 10, label: 50 },
 ];
+/** Numbers stop here. Further out only the long marks go on, so the glass stays open. */
+const NUMBERED_MOA = 20;
 
-export function learningSteps(pxPerMoa: number): { tick: number; label: number; reach: number } {
-  return LEARNING_STEPS.find((s) => s.tick * pxPerMoa >= 3.6 && s.label * pxPerMoa >= 18) ?? LEARNING_STEPS[LEARNING_STEPS.length - 1];
+export function scaleSteps(pxPerMoa: number): { tick: number; label: number } {
+  return SCALE_STEPS.find((s) => s.tick * pxPerMoa >= 3.2 && s.label * pxPerMoa >= 15) ?? SCALE_STEPS[SCALE_STEPS.length - 1];
 }
 
 /**
- * The optional teaching cross. It is an overlay, not a real scope: its marks stay true MOA at every power,
- * so a beginner reads the hold straight off the number.
+ * A line width in whole device pixels that sits evenly around the middle of the canvas.
+ * An even canvas has its middle between two pixels and needs an even line; an odd one needs an odd line.
  */
-export function paintLearningReticle(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  pxPerMoa: number,
-  cantDeg = 0,
-): void {
-  const { tick, label, reach } = learningSteps(pxPerMoa);
-  const end = Math.min(reach * pxPerMoa, radius * 0.82);
-  const count = Math.floor(end / (tick * pxPerMoa) + 1e-6);
-  const font = Math.max(14, radius * 0.062);
-  const pale = "#eef0e2";
-  const edge = "rgba(16, 20, 14, 0.85)";
-  const bars: [number, number, number, number][] = [];
-  const bar = (x: number, y: number, w: number, h: number) => bars.push([x - w / 2, y - h / 2, w, h]);
-  const arm = end - 7;
-  const post = Math.max(5, radius * 0.024);
+export function centredWidth(cssPx: number, dpr: number, canvasPx: number): number {
+  let px = Math.max(1, Math.round(cssPx * dpr));
+  if (px % 2 !== canvasPx % 2) px += 1;
+  return px / dpr;
+}
+
+export interface ScaleReticle {
+  /** What one MOA covers on the glass at the power where the marks are true. */
+  pxPerMoa: number;
+  dpr: number;
+  canvasW: number;
+  canvasH: number;
+  cantDeg: number;
+  /** Shown under the scale when the marks do not read true, one line each. */
+  note: string[];
+}
+
+/** Rectangles of the scale cross, as x, y, width, height from the centre. */
+export function scaleBars(radius: number, r: Pick<ScaleReticle, "pxPerMoa" | "dpr" | "canvasW" | "canvasH">): [number, number, number, number][] {
+  const { tick, label } = scaleSteps(r.pxPerMoa);
+  const lineH = centredWidth(1.5, r.dpr, r.canvasH);
+  const lineV = centredWidth(1.5, r.dpr, r.canvasW);
+  const postH = centredWidth(Math.max(5, radius * 0.022), r.dpr, r.canvasH);
+  const postV = centredWidth(Math.max(5, radius * 0.022), r.dpr, r.canvasW);
+  const post = radius * 0.86;
+  const ring = ringRadius(r.pxPerMoa);
+  // Each line runs unbroken from edge to edge. The posts and marks are laid on top of it, about the same middle.
+  const bars: [number, number, number, number][] = [
+    [-radius, -lineH / 2, radius * 2, lineH],
+    [-lineV / 2, -radius, lineV, radius * 2],
+  ];
+  const thin = Math.max(1, Math.round(1.1 * r.dpr)) / r.dpr;
   for (const side of [-1, 1]) {
-    bar(side * (7 + arm / 2), 0, arm, 1.6);
-    bar(0, side * (7 + arm / 2), 1.6, arm);
-    bar((side * (end + radius)) / 2, 0, radius - end, post);
-    bar(0, (side * (end + radius)) / 2, post, radius - end);
-    for (let i = 1; i <= count; i++) {
-      const at = side * i * tick * pxPerMoa;
-      const size = (i * tick) % label === 0 ? radius * 0.05 : radius * 0.022;
-      bar(at, 0, 1.6, size);
-      bar(0, at, size, 1.6);
+    bars.push([side < 0 ? -radius : post, -postH / 2, radius - post, postH]);
+    bars.push([-postV / 2, side < 0 ? -radius : post, postV, radius - post]);
+    for (let moa = tick; moa * r.pxPerMoa < post - 4; moa += tick) {
+      const long = moa % (tick === 1 ? 5 : label) === 0;
+      if (moa * r.pxPerMoa < ring + 2 || (moa > NUMBERED_MOA && !long)) continue;
+      const size = Math.min(radius * 0.06, long ? Math.max(15, radius * 0.05) : Math.max(7, radius * 0.024));
+      const at = side * moa * r.pxPerMoa;
+      bars.push([at - thin / 2, -size / 2, thin, size]);
+      bars.push([-size / 2, at - thin / 2, size, thin]);
     }
   }
+  return bars;
+}
+
+function ringRadius(pxPerMoa: number): number {
+  return Math.min(7, Math.max(4.5, pxPerMoa));
+}
+
+/** The default cross: a thin line over the whole glass, a mark every MOA and a number every five. */
+export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, r: ScaleReticle): void {
+  const { label } = scaleSteps(r.pxPerMoa);
+  const pale = "#f4f6ea";
+  const edge = "rgba(10, 13, 9, 0.9)";
+  const font = Math.max(15, radius * 0.056);
+  const path = new Path2D();
+  for (const bar of scaleBars(radius, r)) path.rect(...bar);
+  const ring = new Path2D();
+  ring.arc(0, 0, ringRadius(r.pxPerMoa), 0, Math.PI * 2);
+
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate((cantDeg * Math.PI) / 180);
-  ctx.fillStyle = edge;
-  for (const [x, y, w, h] of bars) ctx.fillRect(x - 1.1, y - 1.1, w + 2.2, h + 2.2);
-  ctx.fillStyle = pale;
-  for (const [x, y, w, h] of bars) ctx.fillRect(x, y, w, h);
-  // An open ring with a dot marks the exact aim point and leaves the paper visible around it.
-  for (const [color, width] of [[edge, 3.4], [pale, 1.5]] as const) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(0, 0, 6, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(0, 0, width * 0.62, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.font = `600 ${font}px "Source Sans 3", sans-serif`;
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 3.4;
+  ctx.rotate((r.cantDeg * Math.PI) / 180);
+  ctx.lineJoin = "miter";
   ctx.strokeStyle = edge;
+  ctx.lineWidth = 2;
+  ctx.stroke(path);
+  ctx.lineWidth = 3.4;
+  ctx.stroke(ring);
+  ctx.strokeStyle = pale;
+  ctx.lineWidth = 1.4;
+  ctx.stroke(ring);
   ctx.fillStyle = pale;
+  ctx.fill(path);
+
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = edge;
   ctx.textBaseline = "middle";
   const text = (value: string, x: number, y: number) => {
     ctx.strokeText(value, x, y);
     ctx.fillText(value, x, y);
   };
-  for (let moa = label; moa * pxPerMoa <= end + 0.5; moa += label) {
-    const at = moa * pxPerMoa;
+  ctx.font = `700 ${font}px "Source Sans 3", sans-serif`;
+  const beside = Math.max(15, radius * 0.05) / 2 + 4;
+  const top = Math.max(NUMBERED_MOA, label);
+  for (let moa = label; moa <= top && moa * r.pxPerMoa < radius * 0.8; moa += label) {
+    const at = moa * r.pxPerMoa;
     ctx.textAlign = "left";
-    text(String(moa), radius * 0.045, at);
-    text(String(moa), radius * 0.045, -at);
+    text(String(moa), beside, at);
+    text(String(moa), beside, -at);
     ctx.textAlign = "center";
-    // Side numbers sit above the line, on the right only. Two-figure ones that would touch are skipped.
-    if (label * pxPerMoa >= font * 1.35 || (moa / label) % 2 === 0) text(String(moa), at, -radius * 0.075);
+    // Along the flat arm two numbers can touch. Then every second one is left out.
+    if (label * r.pxPerMoa >= font * 1.35 || (moa / label) % 2 === 0) {
+      text(String(moa), at, -beside - font * 0.42);
+      text(String(moa), -at, -beside - font * 0.42);
+    }
   }
   ctx.textAlign = "left";
-  text("MOA", radius * 0.045, Math.min(end + font * 1.4, radius * 0.9));
+  ctx.font = `600 ${font * 0.86}px "Source Sans 3", sans-serif`;
+  ["MOA", ...r.note].forEach((line, i) => text(line, beside, radius * 0.6 + i * font * 1.15));
   ctx.restore();
 }
 

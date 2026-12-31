@@ -154,8 +154,10 @@ export interface SavedState {
   /** Master volume, 0 to 1. */
   volume: number;
   colorblind: boolean;
-  /** Teaching cross with MOA numbers. The owner's real Quadplex is the default. */
-  learningReticle: boolean;
+  /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
+  reticleStyle: "scale" | "factory";
+  /** The glowing dot that shows the bullet in flight. */
+  tracer: boolean;
   quality: "low" | "medium" | "high" | "ultra";
   /** Frames per second in the corner. */
   showFps?: boolean;
