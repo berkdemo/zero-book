@@ -310,26 +310,3 @@ function profileFrom(rifleId: string, ammoId?: string): RifleProfile {
 export function defaultProfile(): RifleProfile {
   return profileFrom("saint-223", "sts-223-55");
 }
-
-export function bolt308Profile(): RifleProfile {
-  return profileFrom("club-308-bolt");
-}
-
-export function profileWithAmmo(profile: RifleProfile, ammoId: string): RifleProfile {
-  const ammo = AMMO_CATALOG.find((a) => a.id === ammoId);
-  if (!ammo) return profile;
-  return {
-    ...profile,
-    ammoId: ammo.id,
-    caliber: ammo.caliber,
-    bulletWeightGr: ammo.bulletWeightGr,
-    diameterIn: ammo.diameterIn,
-    muzzleVelocityMps: ammo.muzzleVelocityMps,
-    bc: ammo.bc,
-    dragModel: ammo.dragModel,
-  };
-}
-
-export function ammoForCaliber(caliber: string): AmmoSpec[] {
-  return AMMO_CATALOG.filter((a) => a.caliber === caliber || caliber.startsWith(a.caliber.slice(0, 4)));
-}

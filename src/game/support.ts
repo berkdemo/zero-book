@@ -7,8 +7,6 @@ export interface SupportGear {
   sling: boolean;
 }
 
-export const NO_SUPPORT: SupportGear = { bipod: false, rearBag: false, sling: false };
-
 /** Height the position wants from the front support, inches. Approximate teaching bands. */
 export function wantedHeightIn(position: Position): { min: number; max: number } {
   if (position === "prone") return { min: 6, max: 11 };

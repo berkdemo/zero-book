@@ -4,7 +4,7 @@ run(async () => {
   const { page, check, still, done } = await open("sandbox", { save: { mapId: "club", quality: "low", language: "en" } });
   const said = () => page.evaluate(() => document.body.innerText);
   const bad = [];
-  page.on("request", (r) => new URL(r.url()).hostname !== "127.0.0.1" && /^http/.test(r.url()) && bad.push(r.url()));
+  page.on("request", (r) => new URL(r.url()).hostname !== "127.0.0.1" && r.url().startsWith("http") && bad.push(r.url()));
   await still();
   const rounds = async () => Number(/(\d+) \/ \d+ rounds/.exec(await said())?.[1]);
   const cam = () => page.evaluate(() => { const w = window.__zb; return { yaw: w.aimYaw, pitch: w.aimPitch, cant: w.aimCantDeg }; });

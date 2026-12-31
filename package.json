@@ -16,12 +16,14 @@
     "server": "npm run build:server && node server/dist/main.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "oxlint --deny-warnings src server scripts e2e",
+    "sbom": "npm sbom --sbom-format cyclonedx --omit dev",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.2",
     "@fontsource/caveat": "^6.0.2",
-    "@fontsource/fraunces": "^6.0.3",
     "@fontsource/source-sans-3": "^6.0.2",
     "three": "^0.188.0",
     "typescript": "^7.1.2",
@@ -30,6 +32,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "@types/three": "^0.188.0"
+    "@types/three": "^0.188.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.100.0"
   }
 }

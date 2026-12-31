@@ -92,7 +92,7 @@ function table(name: string, rows: Row[]): void {
     const { id, name: Title, ...rest } = r;
     return { Name: id, ...(Title !== undefined ? { Title: shape(Title) } : {}), ...(shape(rest) as Row) } as Row;
   });
-  const { Name: _n, ...first } = Object.fromEntries((plain.map(({ Name: _, ...r }) => typeOf(r)).reduce(merge) as Shape & { kind: "struct" }).fields) as Record<string, Shape>;
+  const first = Object.fromEntries((plain.map((r) => typeOf(Object.fromEntries(Object.entries(r).filter(([k]) => k !== "Name")) as Row)).reduce(merge) as Shape & { kind: "struct" }).fields) as Record<string, Shape>;
   const columns: Shape & { kind: "struct" } = { kind: "struct", fields: new Map(Object.entries(first)) };
   const out = plain.map(({ Name, ...r }) => {
     if (typeof Name !== "string" || names.has(Name)) throw new Error(`${name}: bad or repeated id ${String(Name)}`);

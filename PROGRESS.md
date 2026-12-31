@@ -374,6 +374,13 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 |---|---|---|
 | 1386 | part | Save and kit round trips with every entry spoiled in turn. No outside property-test library. |
 | 1388 | done | `title`, `growth`, `kits`, `settings`. |
+| 1384, 1385 | done | `npm run test:coverage`, floors 90% and 75% in `vitest.config.ts`, held in CI. Now 96% together; sound is left out, it needs a sound card. |
+| 1387 | done | `e2e/sequence.cjs`: lesson, group, ten clicks move it 14.5 cm, zero in the book, new group on the zero. |
+| 1389 | done, first run to be seen | `e2e/smoke.cjs` in Firefox and WebKit, nightly. |
+| 1391 | done | Software drawing with one frame at a time; `still` and `draw` in `e2e/lib.cjs`. |
+| 1392 | part | Nine scenes compared. There is one theme, the dark one. |
+| 1401 | done | `e2e/soak.cjs`. It found a leak: sky light and far trees stayed on the card at each change of range (51 to 88 pictures in five rounds). Fixed: 48 in every round. An hour long run was not made here. |
+| 1402 | done | `npm run lint` in CI, silent. No formatter: the lines are kept by hand. |
 | 1393, 1432 | done | `src/game/storage.test.ts`: old, empty, broken and future saves. |
 | 1395–1399 | done | `src/repo.test.ts`, `src/game/storage.test.ts`. |
 | 1400 | done | `e2e/monkey.cjs`, 45 s, repeatable by seed. |
@@ -386,4 +393,23 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1429–1431, 1435 | done | `e2e/regress.cjs`. |
 | 1365–1383 | not done on purpose | No analytics are collected. |
 | 1411, 1412, 1443 | needs the owner | Hosting account. |
+| 1404 | done | npm cache by lockfile, range media by the hash of its list. |
+| 1407 | done | A failed browser check leaves its picture for 14 days (`FAIL_DIR`). |
+| 1413 | done | `docs/RELEASE.md`. |
+| 1415, 1440 | done | Artifact `zero-book-release-notes`: changes and parts list (CycloneDX) of every build. |
+| 1418 | done | Fresh clone, `npm ci`, tests and build ran without a hand. |
+| 1421 | part | `e2e/speed.cjs`: about 7 ms from key and 5 ms from button to the shot, with drawing stopped. The gamepad is read once a frame. Not measured on a Mac. |
+| 1422 | done | `node e2e/routes.cjs zoom`: every page at 80, 125 and 150% of a 1280 px window; 100% is the normal run. |
+| 1423 | part | Resume on the next sound after a suspend. Changing the device is in `docs/qa-checklist.md`. |
+| 1428 | done | `e2e/speed.cjs`: title in 1.5 s on a 9 Mbit/s, 170 ms line. |
+| 1433 | done | `src/game/hands.test.ts` checks the printed card against the drop and the click; both cards use the same solver. |
+| 1434 | done | `src/game/mute.test.ts` plays every sound at volume nothing and follows each to the ear. |
+| 1436 | done | `npm run assets` checks every file against its hash, in CI and nightly. |
+| 1438 | done | `.github/CODEOWNERS`. |
+| 1441 | done | `npm ci` holds the lockfile; two builds of one commit are the same files. |
+| 1442 | done | Web and API must end in 15 minutes; GitHub shows the time of every step. |
+| 1410, 1439 | needs the owner | Hosting for previews; the rule for `main` is set in the repository's settings. |
+| 1390 | part | Shots carry a seed that can be replayed. Browser checks measure from the reticle, so chance does not decide them. |
+| 1394 | part | `e2e/account.cjs` against the local server. |
+| 1416, 1425 | part | Desks are split out of `src/main.ts`; the session still lives there. |
 | the rest | not marked yet | |

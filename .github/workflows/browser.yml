@@ -26,6 +26,8 @@ jobs:
           - pistol stages instruments sound weather
           - routes layout monkey
           - scenes
+          - sequence hunt night valley club
+          - speed soak
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,13 +38,15 @@ jobs:
           key: range-${{ hashFiles('scripts/range-assets.json') }}
       - run: npm ci
       - run: npm run assets
+      - run: npm run build
       # Not a project dependency: only this workflow needs it.
       - run: |
           npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0
           "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: ${{ matrix.checks }}
         run: |
-          export NODE_PATH="$RUNNER_TEMP/tools/node_modules"
+          export NODE_PATH="$RUNNER_TEMP/tools/node_modules" FAIL_DIR="$RUNNER_TEMP/failed"
+          mkdir -p "$FAIL_DIR"
           npm run dev > vite.log 2>&1 &
           curl -s --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
           bad=0
@@ -51,3 +55,44 @@ jobs:
             node "e2e/$name.cjs" || { echo "once more"; node "e2e/$name.cjs"; } || { echo "::error::$name"; bad=1; }
           done
           exit $bad
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/failed
+          if-no-files-found: ignore
+          retention-days: 14
+  # The two other engines: does it open, does it read, does it shoot.
+  other-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: public/__cursor/assets
+          key: range-${{ hashFiles('scripts/range-assets.json') }}
+      - run: npm ci
+      - run: npm run assets
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/tools/node_modules" BROWSER=${{ matrix.engine }} FAIL_DIR="$RUNNER_TEMP/failed"
+          mkdir -p "$FAIL_DIR"
+          npm run dev > vite.log 2>&1 &
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+          node e2e/smoke.cjs || node e2e/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-${{ matrix.engine }}
+          path: ${{ runner.temp }}/failed
+          if-no-files-found: ignore
+          retention-days: 14

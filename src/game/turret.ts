@@ -34,10 +34,6 @@ export function turnsAndClicksFromStop(zeroClicks: number, stopClicks: number, p
   return { turns: Math.floor(total / perRev), clicks: total % perRev };
 }
 
-export function trueMoa(clicks: number, clickValue: number): number {
-  return clicks * clickValue;
-}
-
 /** True MOA: 1 MOA is about 2.91 cm at 100 m. */
 export function moaToCm(moa: number, rangeM: number): number {
   return Math.tan((moa * Math.PI) / (180 * 60)) * rangeM * 100;

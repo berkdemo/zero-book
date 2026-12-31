@@ -1,0 +1,8 @@
+{
+  "ignorePatterns": ["dist", "dist-page", "server/dist"],
+  "rules": {
+    "unicorn/no-useless-spread": "off",
+    "no-control-regex": "off",
+    "no-unused-expressions": "off"
+  }
+}

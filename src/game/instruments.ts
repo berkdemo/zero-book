@@ -37,9 +37,3 @@ export function rangeReading(trueM: number, tier: InstrumentTier): { shownM: num
   const shownM = Math.round(instrumentError(trueM, tier, "range"));
   return { shownM, bandM };
 }
-
-export function windReading(trueMps: number, tier: InstrumentTier): { shownMps: number; bandMps: number } {
-  const bandMps = tier === "cheap" ? 0.8 : 0.2;
-  const shown = instrumentError(trueMps, tier, "wind");
-  return { shownMps: Math.max(0, Math.round(shown * 10) / 10), bandMps };
-}

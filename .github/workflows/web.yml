@@ -16,10 +16,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm test
+      - run: npm run lint
+      # All tests, and no less than the kept share of the lines that decide a hit.
+      - run: npm run test:coverage
       - run: npm run build
       - name: The first download has not grown by a tenth
         run: node scripts/bundle-size.mjs
@@ -31,3 +34,10 @@ jobs:
           kill %1
       - uses: actions/upload-artifact@v4
         with: { name: zero-book-api, path: server/dist, retention-days: 14 }
+      - name: What is inside, and what changed
+        run: |
+          mkdir release
+          npm run -s sbom > release/sbom.json
+          git log --date=short --pretty='%ad  %s' -n 200 > release/changes.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: zero-book-release-notes, path: release, retention-days: 30 }

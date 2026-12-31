@@ -4,15 +4,6 @@ export function moaToMeters(moa: number, distanceM: number): number {
   return Math.tan((moa * Math.PI) / (180 * 60)) * distanceM;
 }
 
-export function mradToMeters(mrad: number, distanceM: number): number {
-  return (mrad / 1000) * distanceM;
-}
-
-/** Pixels that one angular unit covers on the target at the current magnification. */
-export function trueUnitPx(unitMoaOrMradM: number, pxPerM: number): number {
-  return unitMoaOrMradM * pxPerM;
-}
-
 /**
  * SFP subtensions are cut for one magnification, usually the top power.
  * At another power the same mark covers a different angle on the target.

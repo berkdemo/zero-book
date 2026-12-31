@@ -560,13 +560,13 @@ function tick(freq: number, seconds: number, peak: number, pan: number, after = 
   src.start(ac.currentTime + after);
 }
 
-/** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
 /** A bullet into a body: the dull slap that comes back a moment later. */
 export function playThud(distanceM: number): void {
   told("thud");
   audio()?.mix.thud(distanceM);
 }
 
+/** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
 export function playClick(clicks = 1): void {
   for (let i = 0; i < Math.min(24, Math.max(1, Math.round(clicks))); i++) tick(2100, 0.02, 0.35, 0.3, i * 0.045);
   if (navigator.vibrate) navigator.vibrate(8);

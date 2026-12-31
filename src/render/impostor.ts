@@ -72,5 +72,6 @@ export function bakeImpostor(renderer: THREE.WebGLRenderer, parts: PlantPart[]):
     shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;");
   };
   material.customProgramCacheKey = () => `zb-impostor-${half.toFixed(3)}-${top.toFixed(3)}`;
+  material.addEventListener("dispose", () => target.dispose());
   return { geometry, material, matrix: new THREE.Matrix4() };
 }

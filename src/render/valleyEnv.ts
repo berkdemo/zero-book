@@ -10,7 +10,7 @@ import { IPSC_OUTLINE, targetById } from "../data/targets";
 import { DETAIL, loadLevels, patchiness, seeded, STEPS, swayPlants, type FoliageQuality } from "./foliage";
 import { meadowMaterial } from "./ground";
 import { bakeImpostor } from "./impostor";
-import { Planting, type PlantLists } from "./plants";
+import { Planting, type PlantLists, type PlantPart } from "./plants";
 import { joinStill } from "./batch";
 import { pbr, photo, pillowGeometry, type EnvHandles } from "./rangeEnv";
 import { box, buildTarget, standParts } from "./targetStand";
@@ -115,6 +115,7 @@ class Plants implements PlantLists {
     this.rocks();
   }
 
+  private cards: PlantPart[] = [];
   get ready(): boolean {
     return this.waiting === 0;
   }
@@ -125,6 +126,11 @@ class Plants implements PlantLists {
   dispose(): void {
     this.gone = true;
     this.plantings.forEach((p) => p.dispose());
+    // The far trees were drawn for this visit only.
+    for (const { geometry, material } of this.cards) {
+      geometry.dispose();
+      [material].flat().forEach((m) => m.dispose());
+    }
   }
 
   private wood(): void {
@@ -222,7 +228,11 @@ class Plants implements PlantLists {
         if (this.gone) return;
         const steps = kind === "tree" ? [330, 62, 24, 1.1] : STEPS[kind].slice(0, levels.length);
         const real = levels.length - 1;
-        if (kind === "tree") levels = [...levels, [bakeImpostor(this.renderer, levels[1])]];
+        if (kind === "tree") {
+          const far = bakeImpostor(this.renderer, levels[1]);
+          this.cards.push(far);
+          levels = [...levels, [far]];
+        }
         const caster = kind === "grass" ? null : { sharp: 1, coarse: real };
         this.plantings.push(new Planting(this.group, levels, matrices, tints, steps, caster));
         this.version++;

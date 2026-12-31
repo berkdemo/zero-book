@@ -407,7 +407,7 @@ See `CREDITS.md`.
 - ambientCG CC0 Grass004: Texas lawn maps (`grass_lawn_*`).
 - tevy.dev CC0 assault rifle, full-detail LOD0: bench carbine. Scope, suppressor, and bipod meshes are original to this trainer.
 - Audio: recordings listed one by one in `CREDITS.md`.
-- Fonts actually imported: Barlow Condensed, Source Sans 3, Caveat, via Fontsource. `@fontsource/fraunces` is in `package.json` and is not imported.
+- Fonts actually imported: Barlow Condensed, Source Sans 3, Caveat, via Fontsource.
 - Three.js for the range.
 
 Brand names in `gear.json` are for the private trainer.
@@ -421,8 +421,16 @@ Brand names in `gear.json` are for the private trainer.
 - Coaching never covers the scope. Distance stays a compact picker. The lesson card stays collapsible and must not grow an inner scrollbar.
 - Do not invent a second colour system. Tokens live in `src/design/tokens.css`.
 - Do not rewrite the solver, the profile schema, or the range session to add a lesson. New lessons and weekly cases are data.
-- No living targets, no gore, no realistic people. Hunting and qualification, when they exist, stay training targets.
+- Hunting follows no country's law and shows blood; the owner asked for both. No people as targets.
 - This private build may use the owner's real brand names. Say so before any public US launch.
+
+## Checks
+
+- `npm test` runs the unit tests, `npm run test:coverage` also holds the floors (90% of the ballistics lines, 75% of the game state). `npm run lint` must be silent.
+- `e2e/*.cjs` play the game in a browser. The nightly workflow runs them; a failed one leaves a picture for two weeks.
+- `e2e/scenes.cjs` compares nine fixed scenes with `e2e/scenes.json`. After a wanted change of the picture: `--update`.
+- `e2e/soak.cjs 60` changes ranges for an hour and fails when shapes, pictures or memory pile up.
+- `docs/RELEASE.md` tells how to hand out a build and how to go back to the one before.
 
 ## What the next session should open first
 

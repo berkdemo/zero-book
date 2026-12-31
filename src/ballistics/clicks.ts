@@ -102,11 +102,6 @@ export function correctionForGroup(
   return { elevationClicks, windageClicks, elevationDir, windageDir, line };
 }
 
-export function clicksForOffsetM(offsetM: number, scope: ScopeClicks, rangeM: number): number {
-  const size = clickSizeM(scope.unit, scope.clickValue, rangeM);
-  return size > 0 ? offsetM / size : 0;
-}
-
 /** How far one click moves the impact, for the click-math lesson. */
 export function clickTravelAtRange(
   scope: ScopeClicks,

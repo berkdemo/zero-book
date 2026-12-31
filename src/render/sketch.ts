@@ -122,7 +122,7 @@ export function paintSketch(canvas: HTMLCanvasElement, kind: SketchKind, lang: "
         const [c, s] = [Math.cos(a + lean), Math.sin(a + lean)];
         pen([[x - c * 50, y - s * 50], [x + c * 50, y + s * 50]], INK, 1.6);
       }
-      ring(x - Math.sin(lean) * 40, y + Math.cos(lean) * 0 + (i ? 4 : 0), 3.5, RED, 3.5);
+      ring(x - Math.sin(lean) * 40, y + (i ? 4 : 0), 3.5, RED, 3.5);
       write(i ? say("yatık", "canted") : say("düz", "level"), x, 156, i ? RED : BLUE, 21, "center");
     }
     write(say("Tüfek yatınca kulenin yukarısı yana da gider.", "On a canted rifle, up on the turret also goes sideways."), w / 2, 183, INK, 19, "center");

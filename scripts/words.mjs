@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const files = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
-  return statSync(p).isDirectory() ? files(p) : /\.ts$/.test(n) && !/\.test\.ts$/.test(n) ? [p] : [];
+  return statSync(p).isDirectory() ? files(p) : n.endsWith(".ts") && !n.endsWith(".test.ts") ? [p] : [];
 });
 const all = files("src").map((p) => [p, readFileSync(p, "utf8")]);
 const source = all.filter(([p]) => !p.includes("i18n")).map(([, t]) => t).join("\n");

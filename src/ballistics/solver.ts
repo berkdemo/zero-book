@@ -6,7 +6,7 @@
 
 import { airDensity, ICAO_SEA_LEVEL, speedOfSound, type Atmosphere } from "./atmosphere";
 import { BC_LB_IN2_TO_KG_M2, dragCoefficient, type DragModel } from "./dragTables";
-import { clickRadians, inchesToMeters, yardsToMeters } from "./units";
+import { clickRadians, yardsToMeters } from "./units";
 
 /** Raised whenever the same shot would land somewhere else. Saved with exported shots. */
 export const SOLVER_VERSION = 2;
@@ -339,20 +339,6 @@ export function pathVsLos(
   const max = Math.max(...rangesM, shot.zeroRangeM) + 2;
   const { samples } = trajectoryFromZero(shot, max);
   return rangesM.map((rangeM) => ({ rangeM, yM: sampleAtRange(samples, rangeM).y }));
-}
-
-export function defaultLoad308(): LoadSpec {
-  return {
-    muzzleVelocityMps: 790,
-    bc: 0.243,
-    dragModel: "G7",
-    massKg: 0.01134,
-    diameterM: 0.00782,
-  };
-}
-
-export function sightHeightDefaultM(): number {
-  return inchesToMeters(1.75);
 }
 
 export function dialRadians(

@@ -1,0 +1,6 @@
+# One owner for now. Client, server, gear data and deployment are listed apart so a second person can take one of them.
+/src/ @berkdemo
+/server/ @berkdemo
+/data/ @berkdemo
+/.github/ @berkdemo
+/desktop/ @berkdemo

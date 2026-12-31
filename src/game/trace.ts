@@ -55,7 +55,6 @@ export class TraceRecorder {
   }
 }
 
-const dist = (a: TracePoint, b: TracePoint) => Math.hypot(a.xMoa - b.xMoa, a.yMoa - b.yMoa);
 
 /** How far the reticle was from its own mean place in the second before, MOA. */
 export function wanderMoa(trace: ShotTrace): number {
@@ -116,6 +115,3 @@ export function breathDebrief(shots: { yM: number; xM: number; air?: AirState }[
     ? `${shots.length} atışın ${moving} tanesi nefes hareket ederken ya da tükenirken çıktı. Grup bu yüzden yukarı aşağı açılmış olabilir.`
     : `${moving} of ${shots.length} shots broke while the breath was moving or running out. That may be why the group is tall.`;
 }
-
-/** Longest step between two pictures, so a drawing can fade the recoil part. */
-export const jumpMoa = (trace: ShotTrace): number => trace.points.slice(1).reduce((m, p, i) => Math.max(m, dist(p, trace.points[i])), 0);

@@ -9,7 +9,7 @@ run(async () => {
     await page.evaluate(() => window.__zb.draw());
     await page.screenshot({ path: `${process.env.OUT}/hunt-${name}.png` });
   };
-  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Harita").click());
+  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim().endsWith("Harita")).click());
   await page.getByRole("button", { name: `Av: ${kind}` }).click();
   await page.waitForFunction(() => window.__hunt, null, { timeout: 12000 });
   check("hoof prints lead somewhere", await page.evaluate(() => window.__hunt.hunt.trail.length > 100));
@@ -29,7 +29,7 @@ run(async () => {
   await page.keyboard.press("KeyC");
   await page.waitForTimeout(1500);
   const aim = () => page.evaluate(() => {
-    const { hunt, me, aim } = window.__hunt;
+    const { hunt, aim } = window.__hunt;
     const w = window.__zb;
     const it = hunt.it;
     const eye = w.scouting.at;

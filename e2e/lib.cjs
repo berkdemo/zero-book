@@ -1,6 +1,6 @@
 // Browser checks. Start the dev server first (npm run dev), then: node e2e/<name>.cjs
 // Needs Playwright with Chromium on the machine; it is not a project dependency.
-const { chromium } = require("playwright");
+const playwright = require("playwright");
 
 const SAVE = {
   version: 2, profile: {}, language: "tr", units: "metric", mapId: "texas", zeroDistanceM: 100,
@@ -13,9 +13,12 @@ const SLOW = process.env.CI ? 4 : 1;
 
 /** Opens the app and hands back the page and a check function. Any page error fails the run. */
 async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
+  // BROWSER=firefox or webkit tries another engine; those take no Chromium switches.
+  const engine = process.env.BROWSER || "chromium";
+  const browser = await playwright[engine].launch(engine === "firefox" ? { firefoxUserPrefs: { "webgl.force-enabled": true } } : engine === "webkit" ? {} : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, acceptDownloads: true });
   const page = await context.newPage();
+  last = page;
   page.setDefaultTimeout(30000 * SLOW);
   if (SLOW > 1) for (const [name, at] of [["waitForFunction", 2], ["waitForEvent", 1], ["click", 1]]) {
     const plain = page[name].bind(page);
@@ -52,14 +55,24 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
     await page.waitForTimeout(settle);
   };
   const done = async () => {
+    if (failed) await picture();
     await browser.close();
     process.exit(failed ? 1 : 0);
   };
   return { page, check, still, shoot, done, close: () => browser.close() };
 }
 
-const run = (main) => main().catch((e) => {
+let last = null;
+/** What the page looked like when a check failed. Kept by the shared runner for two weeks. */
+const picture = async () => {
+  if (!process.env.FAIL_DIR || !last || last.isClosed()) return;
+  const name = require("node:path").basename(process.argv[1], ".cjs");
+  await last.screenshot({ path: `${process.env.FAIL_DIR}/${name}-${Date.now()}.png`, timeout: 20000 }).catch(() => {});
+};
+
+const run = (main) => main().catch(async (e) => {
   console.log(`FAIL ${e.message.split("\n")[0]}`);
+  await picture();
   process.exit(1);
 });
 

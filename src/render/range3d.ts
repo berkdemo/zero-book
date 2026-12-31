@@ -80,7 +80,7 @@ THREE.DefaultLoadingManager.onStart = THREE.DefaultLoadingManager.onProgress = (
 
 /**
  * Takes everything under this node off the graphics card. The data stays in memory, so a cached model that is drawn again
- * is simply sent again. Pictures the card drew itself, such as far trees, have no copy and stay.
+ * is simply sent again. Pictures the card drew itself have no copy: their owner frees them.
  */
 function unload(root: THREE.Object3D): void {
   root.traverse((node) => {
@@ -1243,8 +1243,10 @@ export class RangeWorld {
       if (this.skyFor !== file || !this.renderer) return;
       hdr.mapping = THREE.EquirectangularReflectionMapping;
       const pmrem = new THREE.PMREMGenerator(this.renderer);
-      this.scene.environment?.dispose();
-      this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
+      // Freeing the picture alone leaves the target on the card: a few megabytes at every change of range.
+      this.skyLight?.dispose();
+      this.skyLight = pmrem.fromEquirectangular(hdr);
+      this.scene.environment = this.skyLight.texture;
       pmrem.dispose();
       this.photo?.dispose();
       this.photo = this.scene.background = hdr;
@@ -1336,6 +1338,7 @@ export class RangeWorld {
     this.env?.setLight(Math.min(1, 0.004 + lux * LUX));
   }
 
+  private skyLight?: THREE.WebGLRenderTarget;
   private rifleFailed = false;
   private openedAt = performance.now();
   private ready = false;
