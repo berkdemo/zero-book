@@ -292,6 +292,77 @@
    ]
   },
   {
+   "name": "leaned 5 degrees to the right",
+   "shot": {
+    "atmosphere": {
+     "temperatureC": 15,
+     "pressureHpa": 1013.25,
+     "humidity": 0,
+     "altitudeM": 0
+    },
+    "load": {
+     "muzzleVelocityMps": 940,
+     "bc": 0.243,
+     "dragModel": "G1"
+    },
+    "sightHeightM": 0.066,
+    "zeroRangeM": 100,
+    "dialElevationRad": 0.0017453292519943296,
+    "cantRad": 0.08726646259971647
+   },
+   "impacts": [
+    {
+     "rangeM": 25,
+     "yM": 0.0059,
+     "zM": 0.00083,
+     "timeS": 0.02709,
+     "speedMps": 905.84188
+    },
+    {
+     "rangeM": 50,
+     "yM": 0.07008,
+     "zM": 0.00741,
+     "timeS": 0.05521,
+     "speedMps": 872.55866
+    },
+    {
+     "rangeM": 100,
+     "yM": 0.17364,
+     "zM": 0.02057,
+     "timeS": 0.11475,
+     "speedMps": 808.40685
+    },
+    {
+     "rangeM": 200,
+     "yM": 0.26151,
+     "zM": 0.04689,
+     "timeS": 0.24879,
+     "speedMps": 688.64844
+    },
+    {
+     "rangeM": 300,
+     "yM": 0.14024,
+     "zM": 0.0732,
+     "timeS": 0.40712,
+     "speedMps": 579.53979
+    },
+    {
+     "rangeM": 500,
+     "yM": -1.1198,
+     "zM": 0.12584,
+     "timeS": 0.82409,
+     "speedMps": 401.368
+    },
+    {
+     "rangeM": 800,
+     "yM": -8.21333,
+     "zM": 0.2048,
+     "timeS": 1.74869,
+     "speedMps": 280.59823
+    }
+   ]
+  },
+  {
    "name": "Coriolis at 45 north, facing north",
    "shot": {
     "atmosphere": {

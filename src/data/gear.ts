@@ -277,6 +277,11 @@ export function mountedSuppressor(load: GearLoadout): GearSuppressor | null {
   };
 }
 
+/** Everything that moves the point of impact. Swap one part and the rifle has another zero. */
+export function zeroKey(load: GearLoadout): string {
+  return [load.rifleId, load.scopeId, load.mountId, load.ammoId, load.suppressorId ?? "", load.suppressorId ? load.baffleCount : ""].join("|");
+}
+
 export function profileFromLoadout(load: GearLoadout): RifleProfile {
   const rifle = GEAR.rifles.find((r) => r.id === load.rifleId) ?? GEAR.rifles[0];
   const scope = GEAR.scopes.find((s) => s.id === load.scopeId) ?? GEAR.scopes[0];

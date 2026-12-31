@@ -1,0 +1,31 @@
+// The computer sheet: truing, point blank, crosswind lift, and the last shot as data.
+const { open, run } = require("./lib.cjs");
+run(async () => {
+  const { page, check, still, shoot, done } = await open("sandbox", { save: { mapId: "club", language: "en", lastRange: undefined } });
+  await still();
+  await page.waitForTimeout(300);
+  await shoot(700);
+  const shot = JSON.parse(await page.evaluate(() => window.__zbShot()));
+  check("the last shot comes out as data", shot.solver > 0 && shot.seed > 0 && shot.samples.length > 5 && Math.abs(shot.samples.at(-1).x - shot.rangeM) < 1, { ...shot, samples: shot.samples?.length });
+  await page.keyboard.press("KeyB");
+  const sheet = page.locator(".truing");
+  if (!(await sheet.count())) await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => /computer/i.test(b.title + b.ariaLabel + b.textContent))?.click());
+  check("the point-blank line is there", /On a 20 cm target, a \d+ m zero/.test(await page.evaluate(() => document.body.innerText)));
+  const range = page.locator("input[type=number][max='3200']");
+  await range.fill("300");
+  const speed = () => page.evaluate(() => /(\d+) J/.exec(document.querySelector(".solve").innerText)?.[1]);
+  const was = Number(await speed());
+  await page.locator(".truing summary").click();
+  await page.locator("input[name=trueClicks]").fill("90");
+  await page.locator(".truing button").click();
+  check("an impossible click count is refused", /No believable velocity/.test(await page.locator(".truing").innerText()));
+  const need = await page.evaluate(() => Number(/UP (\d+)/.exec(document.querySelector(".solve-main").innerText)?.[1]));
+  await page.locator("input[name=trueClicks]").fill(String(need + 2));
+  await page.locator(".truing button").click();
+  await page.waitForTimeout(300);
+  const own = await page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).loadout.chronoVelocityMps);
+  check("two more clicks mean a slower bullet", own > 860 && own < 940, own);
+  await page.locator("input[type=number][max='3200']").fill("300");
+  check("the sheet now asks for those clicks", (await page.evaluate(() => Number(/UP (\d+)/.exec(document.querySelector(".solve-main").innerText)?.[1]))) === need + 2 && Number(await speed()) < was);
+  await done();
+});

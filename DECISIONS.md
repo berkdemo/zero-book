@@ -37,3 +37,12 @@
 - **Nothing is locked behind Pro.** The page is a draft with pretend sales.
 - **The server counts, the player's copy does not.** Scores come from hole positions. Groups tighter than any rifle here wait for a person.
 - **Career steps and achievements ask for results, never for time or rounds.**
+
+## Backlog, phases 1 to 3
+
+- **130, no worker for the solver.** One path takes 0.36 ms. The slow part was searching the zero angle again and again; it is now remembered. Files: `src/ballistics/solver.ts`.
+- **217, cant.** The lean moved from the hit to the bore, which is what happens on a real rifle. `SOLVER_VERSION` went to 2. Files: `solver.ts`, `rifle.ts`, `ZeroBookBallistics.h`.
+- **222, 8 % limit.** Box and chronograph seldom differ more. Beyond that a wrong distance or click value is likelier. Nearer than twice the zero distance the fit is refused, because velocity hardly shows there.
+- **309, one zero per kit.** The mount and the S44 baffle count are part of the kit too, since both move the hit.
+- **Unreal, suppressor levels.** Calibre names such as ".308 Win" cannot be C++ members, so the plugin would not have compiled. They are now a list of keys and values, and the export stops on such a name.
+

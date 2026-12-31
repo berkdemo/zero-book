@@ -150,7 +150,7 @@ Open: F11 (live weather), left out for now.
 
 ## 1546-task backlog
 
-Read in full. Only Phase 0 has been marked number by number so far. The other phases hold much that already exists in the game, but nobody has checked them against their own wording yet, so they are not marked.
+Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later phases hold much that already exists in the game, but nobody has checked them against their own wording yet, so they are not marked.
 
 ### Phase 0
 
@@ -167,5 +167,75 @@ Read in full. Only Phase 0 has been marked number by number so far. The other ph
 | 60 | open | No side-by-side with Ballastic was made. |
 | 74, 75 | done | An unreadable save is set aside and told; a full disk is told with a way to save a file. The full-disk case has no browser test. |
 | 79, 92 | done | Unknown addresses open the title. A page that breaks offers reload and main menu; the last has no browser test. |
-| 90 | open | A lost graphics context is not handled by our own code or tested. |
-| 1–7, 9–22, 24, 27, 45–50, 58, 59, 62, 63, 65–67, 70–72, 78, 80, 82, 83, 87, 91, 93, 94 | not marked yet | To be checked one by one. |
+| 90 | done | The picture comes back after a lost graphics context and the group stays (`e2e/phase0.cjs`). The browser and three.js do the work. |
+| 1–3, 5, 7 | done | Assets are checked by sha256; the KTX2 and Meshopt decoders come from our own files. |
+| 14–18, 21, 22 | already there, checked | `e2e/bugs.cjs`, `hud.cjs`, `cold.cjs`. |
+| 19 | done, measured | Club range, software drawing: Low 172 draw calls and 1.02 M triangles, High 312 and 2.51 M (Texas). |
+| 45, 46 | done | Percentage never falls; the stage is named in both languages (`e2e/loading.cjs`). Counted in files, not bytes. |
+| 47, 91 | done | A file that never comes is told once, with Load again and Go on without. |
+| 62, 63, 66, 70, 72, 78, 80 | done | `e2e/phase0.cjs`. |
+| 6, 82, 94 | done | No request leaves for another host during a session; layout is checked at several sizes. |
+| 4, 9–13, 20, 24, 27, 48–50, 58, 59, 65, 67, 71, 83, 87, 93 | not marked yet | To be checked one by one. |
+
+### Phase 1
+
+| Tasks | State | Note |
+|---|---|---|
+| 97–102, 107, 112, 118, 122, 123, 128, 143, 147, 164, 169 | already there | Presets, own detection, dynamic resolution, frame limits, KTX2 and Meshopt files, shaders built while loading, F3 panel. Limits differ from the wording in places. |
+| 132 | part | The zero angle, the costly part, is kept for the last 500 rifles, loads and airs. |
+| 140 | done, measured | Was a real leak: about 95 geometries and 78 textures stayed after every pair of map changes. Now level over three rounds (`e2e/loading.cjs memory`). |
+| 141 | done | Same clean-up when people and props are rebuilt. |
+| 151, 152 | already there | `npm run assets` checks sha256 and fails on a wrong file. |
+| 154 | done | Real files and stages, no fake timer. |
+| 156 | done, measured | First code and styles: 476 KB gzipped. |
+| 157, 165 | done | `scripts/bundle-size.mjs`, run in CI, fails above 110 % of the record. |
+| 168, 183 | not done on purpose | WebGPU was decided against, see DECISIONS.md. |
+| 130, 131 | not done on purpose | One path takes 0.36 ms (median of 3000 on this machine). A worker would add delay, not remove it. |
+| 95, 96, 167, 171 | needs a real Mac | Frame rates from software drawing would say nothing. |
+| the rest | not marked yet | |
+
+### Phase 2
+
+| Tasks | State | Note |
+|---|---|---|
+| 184, 188, 193–197, 199, 202, 204, 208–212, 227, 235, 238, 252 | done | `src/ballistics/checks.test.ts`. |
+| 185–187, 189–191, 206, 215, 219, 221, 228–230, 232–234 | already there | `solver.test.ts`, `air.test.ts`, `barrel.test.ts`, lessons. |
+| 213, 214, 216 | done | Left-hand twist drifts left. Crosswind lift is an option in the air panel, off by default, Litz's published fit. |
+| 217 | done, was a bug | A leaned rifle was turned about the hit, so a dialled 300 m shot did not move at all, and the side was wrong. The bore now leans and gravity does not. C++ for Unreal has the same change. |
+| 222 | done | "Do your hits disagree?" in the ballistic computer. Moves the velocity by 8 % at most and refuses the rest. |
+| 223 | part | `fitBc` works and is tested; no screen yet. |
+| 236, 237 | done | Transonic distance, and how far a centre hold works on a 20 cm target. |
+| 250, 251 | done | `docs/ACCURACY.md`, worst gap at 274 m 0.3 cm. |
+| 253 | done, measured | Median 0.36 ms over 3000 paths, without a worker. |
+| 254, 255 | done | `__zbShot()` in the console gives solver version, seed, every input and the path. |
+| 200, 201 | part | The tables are the JBM files; no second source was compared. |
+| 248, 249 | part | Ten real loads with source and conditions. .22 LR, 6 mm Creedmoor and .50 BMG are missing. |
+| 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–247, 256 | not marked yet | |
+
+### Phase 3
+
+| Tasks | State | Note |
+|---|---|---|
+| 292 | done | The turret stops, thuds and says so. |
+| 303 | done | Z turns both turrets back to zero. |
+| 309 | done | Every rifle, scope, mount, load and suppressor keeps its own zero. Swapping a part used to wipe it. |
+| 318 | part | White, black or yellow for the numbered cross. No switch for the outline. |
+| 325 | done | Each scope keeps its last power. |
+| the rest | not marked yet | |
+
+### Phase 4
+
+| Tasks | State | Note |
+|---|---|---|
+| 332, 338, 339, 342, 343, 345–347 | done, measured | `src/game/feel.test.ts`: order of positions, breaths and beats a minute, the still pause, no jumps, speed by power. |
+| 377, 384 | done | X held halves the turn. Both axes can be inverted for mouse and stick (`e2e/aim.cjs`). |
+| 333, 334, 340, 350, 351, 371, 374–376, 378 | already there, not rechecked against the wording | |
+| 341 | differs | A held breath stays steady for 6 to 7 seconds, not 8 to 10. |
+| the rest | not marked yet | |
+
+### Phase 5
+
+| Tasks | State | Note |
+|---|---|---|
+| 400, 401, 403, 405, 406, 408, 415–419, 421, 422, 425, 428, 432, 433, 439–441, 452–454, 462, 466 | already there, not rechecked against the wording | Hit card, tracer, replay, paper, photo import. |
+| the rest | not marked yet | |

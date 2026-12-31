@@ -8,6 +8,11 @@ Publish status at handoff time: the app is **not live**. `publish-app` proposed 
 
 ## Latest state
 
+- Backlog phases 0 to 5 are partly marked in `PROGRESS.md`. Next: the "not marked yet" rows there, top to bottom.
+- Fixed on the way: cant physics (`SOLVER_VERSION` 2), graphics memory kept after a map change, an Unreal header that could not compile.
+- New checks: `e2e/phase0.cjs`, `ballistics.cjs`, `loading.cjs` (parts `loading`, `missing`, `memory`), `zeros.cjs`, `aim.cjs`. Do not edit `src` while browser checks run: Vite reloads the page under them.
+- The Mac build of `a4e9649` failed because GitHub had no free Mac, not because of the code.
+
 - The title screen is `src/titleScreen.ts`. It draws the live range behind the menu; the range stays loaded when the player starts to shoot.
 - `server/` holds the API (accounts, saves, boards, clubs, duels, counts, test payments). It is **not online**. See `server/README.md`.
 - `docs/ACCURACY.md` compares the solver with ten published loads. `docs/legal/`, `docs/PARTNERS.md` and `landing/` are drafts.

@@ -1,0 +1,32 @@
+// Every kit keeps its own zero and every scope its own power. The turret has an end and a way back.
+const { open, run } = require("./lib.cjs");
+run(async () => {
+  const { page, check, still, done } = await open("sandbox", { save: { mapId: "club", language: "en" } });
+  await still();
+  const clicks = () => page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).lastRange?.elevClicks);
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowUp");
+  const up = await page.locator(".turret-col").innerText();
+  await page.keyboard.press("KeyZ");
+  await page.waitForTimeout(200);
+  const back = await page.locator(".turret-col").innerText();
+  check("Z turns the turrets back to zero", up !== back && !/\b5\b.*up/i.test(back), [up.slice(0, 80), back.slice(0, 80)]);
+  for (let i = 0; i < 420; i++) await page.keyboard.press("ArrowUp");
+  check("the turret stops at its end", /against its stop/.test(await page.evaluate(() => document.querySelector(".coach-msg").textContent)), [await clicks(), (await page.locator(".turret-col").innerText()).slice(0, 120)]);
+  await page.keyboard.press("KeyZ");
+  await page.evaluate(() => (location.hash = "#/rifle"));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")));
+  const can = page.locator("select[name=can]");
+  const own = await can.inputValue();
+  const zero = (await saved()).zeroDistanceM;
+  await can.selectOption("");
+  await page.waitForTimeout(200);
+  const bare = (await saved()).zeroDistanceM;
+  await page.locator("select[name=can]").selectOption(own);
+  await page.waitForTimeout(200);
+  const again = (await saved()).zeroDistanceM;
+  check("the suppressor off is another zero, back on is the old one", zero === 100 && bare === null && again === 100, [zero, bare, again]);
+  await page.evaluate(() => (location.hash = "#/settings"));
+  await page.locator("select", { has: page.locator("option[value=yellow]") }).selectOption("yellow");
+  check("the cross takes a colour", (await saved()).reticleInk === "yellow");
+  await done();
+});

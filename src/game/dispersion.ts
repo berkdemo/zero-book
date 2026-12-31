@@ -60,3 +60,9 @@ export function extremeSpreadM(shots: { xM: number; yM: number }[]): number {
   }
   return max;
 }
+
+/** The same numbers for the same seed, so a shot can be worked out again. */
+export function seeded(seed: number): () => number {
+  let s = Math.max(1, Math.floor(seed) % 2147483647);
+  return () => (s = (s * 48271) % 2147483647) / 2147483647;
+}

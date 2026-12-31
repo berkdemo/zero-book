@@ -43,6 +43,8 @@ struct Shot
 	Vec WindMps;
 	/** Uphill is positive. */
 	double SlopeRad = 0;
+	/** Rifle leaned about the line of sight. To the right is positive. */
+	double CantRad = 0;
 };
 
 struct Impact { double UpM = 0, RightM = 0, TimeS = 0, SpeedMps = 0; };
@@ -73,8 +75,11 @@ double DragFrom(const DragRow (&Table)[N], double Mach)
 }
 
 /** Flies the bullet to a range with the bore at these angles to the line of sight. */
-inline Impact Fly(const Shot& S, const Air& A, const Vec& Wind, double SlopeRad, double UpRad, double RightRad, double RangeM)
+inline Impact Fly(const Shot& S, const Air& A, const Vec& Wind, double SlopeRad, double CantRad, double BoreUpRad, double BoreRightRad, double RangeM)
 {
+	// The bore turns with the rifle, gravity does not.
+	const double Cc = std::cos(CantRad), Sc = std::sin(CantRad);
+	const double UpRad = BoreUpRad * Cc - BoreRightRad * Sc, RightRad = BoreRightRad * Cc + BoreUpRad * Sc;
 	const double Rho = AirDensity(A), Sound = SpeedOfSound(A), Bc = S.Bc * BcToSi;
 	const double Gx = -Gravity * std::sin(SlopeRad), Gy = -Gravity * std::cos(SlopeRad);
 	constexpr double Dt = 0.0004;
@@ -90,7 +95,7 @@ inline Impact Fly(const Shot& S, const Air& A, const Vec& Wind, double SlopeRad,
 	auto Step = [](const Vec& V, const Vec& K, double H) -> Vec { return {V.X + K.X * H, V.Y + K.Y * H, V.Z + K.Z * H}; };
 	auto Mean = [](double A1, double B, double C, double D) { return (A1 + 2 * B + 2 * C + D) / 6; };
 
-	Vec P{0, -S.SightHeightM, 0};
+	Vec P{0, -S.SightHeightM * Cc, -S.SightHeightM * Sc};
 	Vec V{S.MuzzleVelocityMps * std::cos(UpRad) * std::cos(RightRad), S.MuzzleVelocityMps * std::sin(UpRad), S.MuzzleVelocityMps * std::cos(UpRad) * std::sin(RightRad)};
 	double T = 0;
 	while (T < 8 && V.X > 30)
@@ -121,7 +126,7 @@ inline double ZeroAngle(const Shot& S)
 	for (int I = 0; I < 28; ++I)
 	{
 		const double Mid = (Lo + Hi) / 2;
-		(Fly(S, S.AtZero, {}, 0, Mid, 0, S.ZeroRangeM).UpM > 0 ? Hi : Lo) = Mid;
+		(Fly(S, S.AtZero, {}, 0, 0, Mid, 0, S.ZeroRangeM).UpM > 0 ? Hi : Lo) = Mid;
 	}
 	return (Lo + Hi) / 2;
 }
@@ -129,6 +134,6 @@ inline double ZeroAngle(const Shot& S)
 /** Where a zeroed rifle hits, against the line of sight. */
 inline Impact ImpactAt(const Shot& S, double RangeM)
 {
-	return Fly(S, S.Now, S.WindMps, S.SlopeRad, ZeroAngle(S) + S.DialUpRad, S.DialRightRad, RangeM);
+	return Fly(S, S.Now, S.WindMps, S.SlopeRad, S.CantRad, ZeroAngle(S) + S.DialUpRad, S.DialRightRad, RangeM);
 }
 } // namespace ZeroBook

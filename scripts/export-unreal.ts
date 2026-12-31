@@ -23,8 +23,11 @@ const cap = (k: string) => k[0].toUpperCase() + k.slice(1);
 type Shape = { kind: "double" | "bool" | "FString" | "empty" } | { kind: "list"; of: Shape } | { kind: "struct"; fields: Map<string, Shape> };
 const isPair = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number");
 /** Unreal matches columns by property name, so every key starts with a capital. Lists of number pairs become 2D points. */
+/** Names such as ".308 Win" cannot be C++ members. Such a table becomes a list of keys and values. */
+const isName = (k: string) => /^[A-Za-z]\w*$/.test(k);
+const listed = (v: object) => Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([Key, x]) => ({ Key, Value: shape(x) }));
 const shape = (v: unknown): unknown =>
-  Array.isArray(v) ? v.map((x) => (isPair(x) ? { X: x[0], Y: x[1] } : shape(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [cap(k), shape(x)])) : v;
+  Array.isArray(v) ? v.map((x) => (isPair(x) ? { X: x[0], Y: x[1] } : shape(x))) : v && typeof v === "object" ? !Object.keys(v).every(isName) ? listed(v) : Object.fromEntries(Object.entries(v).map(([k, x]) => [cap(k), shape(x)])) : v;
 function typeOf(v: unknown): Shape {
   if (v === null || v === undefined) return { kind: "empty" };
   if (typeof v === "number") return { kind: "double" };
@@ -78,7 +81,10 @@ function cpp(s: Shape, name: string): string {
 }
 const START: Record<string, string> = { double: " = 0.0", bool: " = false" };
 const fieldsOf = (s: Shape & { kind: "struct" }, name: string): string =>
-  [...s.fields].map(([k, f]) => `\tUPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")\n\t${cpp(f, name + k)} ${k}${START[f.kind] ?? ""};\n`).join("\n");
+  [...s.fields].map(([k, f]) => {
+    if (!isName(k)) throw new Error(`${name}: "${k}" is no C++ name`);
+    return `\tUPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")\n\t${cpp(f, name + k)} ${k}${START[f.kind] ?? ""};\n`;
+  }).join("\n");
 
 function table(name: string, rows: Row[]): void {
   const names = new Set<string>();
@@ -123,9 +129,9 @@ table("DT_Sources", Object.entries(sources).map(([id, s]) => ({ id, ...s })));
 
 /** Answers the C++ solver has to match. */
 const load = { muzzleVelocityMps: 940, bc: 0.243, dragModel: "G1" as const };
-table("DT_SolverChecks", [50, 100, 200, 300, 400, 500, 600].flatMap((rangeM) => [0, 4].map((cross) => {
-  const at = impactFromZero({ load, sightHeightM: 0.0685, zeroRangeM: 100, windMps: { x: 0, y: 0, z: cross } }, rangeM);
-  return { id: `STS55_${rangeM}m_${cross}ms`, rangeM, crosswindMps: cross, zeroM: 100, sightHeightCm: 6.85, dropCm: cm(at.yM), driftCm: cm(at.zM), timeS: at.timeS, speedMps: at.speedMps };
+table("DT_SolverChecks", [50, 100, 200, 300, 400, 500, 600].flatMap((rangeM) => [[0, 0], [4, 0], [4, 6]].map(([cross, cantDeg]) => {
+  const at = impactFromZero({ load, sightHeightM: 0.0685, zeroRangeM: 100, windMps: { x: 0, y: 0, z: cross }, cantRad: (cantDeg * Math.PI) / 180 }, rangeM);
+  return { id: `STS55_${rangeM}m_${cross}ms${cantDeg ? `_${cantDeg}deg` : ""}`, rangeM, crosswindMps: cross, cantDeg, zeroM: 100, sightHeightCm: 6.85, dropCm: cm(at.yM), driftCm: cm(at.zM), timeS: at.timeS, speedMps: at.speedMps };
 })));
 
 /** The valley as a 16-bit height map, in a size Landscape takes. Columns run north (X), rows run east (Y), as Landscape reads them. */

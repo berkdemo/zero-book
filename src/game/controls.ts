@@ -2,8 +2,8 @@
 
 export type Action =
   | "fire" | "breath" | "reload" | "scope" | "view"
-  | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight"
-  | "elevUp" | "elevDown" | "windRight" | "windLeft"
+  | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight" | "fine"
+  | "elevUp" | "elevDown" | "windRight" | "windLeft" | "toZero"
   | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "watch" | "coach" | "hide" | "help";
 
 export type KeyMap = Partial<Record<Action, string>>;
@@ -27,10 +27,12 @@ export const CONTROLS: Control[] = [
   { id: "aimRight", key: "KeyD", tr: "Nişan sağa", en: "Aim right" },
   { id: "cantLeft", key: "KeyQ", tr: "Tüfeği sola yatır", en: "Cant left" },
   { id: "cantRight", key: "KeyE", tr: "Tüfeği sağa yatır", en: "Cant right" },
+  { id: "fine", key: "KeyX", tr: "Hassas nişan (basılı tut)", en: "Fine aim (hold)" },
   { id: "elevUp", key: "ArrowUp", tr: "Yükseklik +1 tık", en: "Elevation +1 click" },
   { id: "elevDown", key: "ArrowDown", tr: "Yükseklik −1 tık", en: "Elevation −1 click" },
   { id: "windRight", key: "ArrowRight", tr: "Yan +1 tık (sağa)", en: "Windage +1 click (right)" },
   { id: "windLeft", key: "ArrowLeft", tr: "Yan −1 tık (sola)", en: "Windage −1 click (left)" },
+  { id: "toZero", key: "KeyZ", tr: "Kuleyi sıfıra döndür", en: "Turrets back to zero" },
   { id: "range", key: "KeyF", tr: "Mesafe ölç", en: "Range the target" },
   { id: "map", key: "KeyG", tr: "Vadi haritası", en: "Valley map" },
   { id: "dope", key: "KeyK", tr: "Mesafe kartı", en: "Range card" },

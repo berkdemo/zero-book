@@ -130,7 +130,16 @@ export interface ScaleReticle {
   grid?: { label: string };
   /** MRAD glass: `pxPerMoa` is then the size of 0.2 mil, so the marks and numbers fall on whole mils. */
   mrad?: boolean;
+  ink?: ReticleInk;
 }
+
+export type ReticleInk = "white" | "black" | "yellow";
+/** The line and the hair around it, which keeps it readable on snow, sky and grass alike. */
+const INKS: Record<ReticleInk, [line: string, edge: string]> = {
+  white: ["#f4f6ea", "rgba(10, 13, 9, 0.9)"],
+  black: ["#0c0f0a", "rgba(244, 246, 234, 0.75)"],
+  yellow: ["#ffd60a", "rgba(10, 13, 9, 0.9)"],
+};
 
 /** The small step of the mil cross. Five of them make one mil, as five MOA make a number on the MOA cross. */
 export const MIL_STEP = 0.2;
@@ -209,8 +218,7 @@ function ringRadius(pxPerMoa: number): number {
 /** The default cross: a thin line over the whole glass, a mark every MOA and a number every five. */
 export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, r: ScaleReticle): void {
   const { label } = scaleSteps(r.pxPerMoa);
-  const pale = "#f4f6ea";
-  const edge = "rgba(10, 13, 9, 0.9)";
+  const [pale, edge] = INKS[r.ink ?? "white"];
   const font = Math.max(15, radius * 0.056);
   const path = new Path2D();
   for (const bar of scaleBars(radius, r)) path.rect(...bar);

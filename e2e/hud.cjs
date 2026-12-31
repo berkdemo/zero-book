@@ -20,7 +20,7 @@ run(async () => {
   check("F ranges the target", /ölçüm \d+ m ± \d/.test(await text(".dist-measured")), await text(".dist-measured"));
   const drums = () => page.locator(".drum .readout").allInnerTexts();
   await page.locator('[data-act="computer"]').click();
-  await page.locator(".sheet input[type=number]").fill("300");
+  await page.locator(".sheet input[type=number]:not([name=trueClicks])").fill("300");
   const plan = await text(".solve-main");
   await page.locator(".sheet-body > button").click();
   const dialled = (await drums())[0];

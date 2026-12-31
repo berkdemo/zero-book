@@ -155,6 +155,8 @@ export interface SavedState {
   largeText: boolean;
   dominantEye: "right" | "left";
   sensitivity: number;
+  invertX: boolean;
+  invertY: boolean;
   safetyAck: boolean;
   position: Position;
   /** Where free practice was left: the lane, the glass and the turrets. */
@@ -211,6 +213,11 @@ export interface SavedState {
   volume: number;
   /** Dot grid and 1 m bars on the numbered cross. Off unless asked for. */
   reticleGrid: boolean;
+  reticleInk: "white" | "black" | "yellow";
+  /** The zero of every rifle, scope, load and suppressor shot so far, by `zeroKey`. */
+  zeros: Record<string, { zeroM: number; air: { temperatureC: number; pressureHpa: number; humidity: number; altitudeM: number } | null }>;
+  /** Last power used on each scope. */
+  mags: Record<string, number>;
   /** Keys the player changed. Everything else keeps its default. */
   keys: KeyMap;
   /** Air set by hand on the range. Empty means the range's own air. */
@@ -219,6 +226,8 @@ export interface SavedState {
   zeroAir: Atmosphere | null;
   spinDrift: boolean;
   coriolis: boolean;
+  /** Up or down kick of a crosswind at the muzzle. */
+  windJump: boolean;
   colorblind: boolean;
   /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
   reticleStyle: "scale" | "factory";

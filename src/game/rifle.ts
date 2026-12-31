@@ -1,6 +1,6 @@
 import { ICAO_SEA_LEVEL, type Atmosphere } from "../ballistics/atmosphere";
 import { impactFromZero, dialRadians, type Earth, type LoadSpec, type ZeroedShot } from "../ballistics/solver";
-import { spinDriftM } from "../ballistics/spin";
+import { spinDriftM, windJumpRad } from "../ballistics/spin";
 import { inchesToMeters } from "../ballistics/units";
 import type { RifleProfile } from "../data/schema";
 import { barrelEffect, buildOf, type BarrelState } from "./barrel";
@@ -116,6 +116,7 @@ export interface FireContext {
   /** Line of sight above level, radians. */
   slopeRad?: number;
   spinDrift?: boolean;
+  windJump?: boolean;
   zeroAtmosphere?: Atmosphere;
   looseMount?: boolean;
   /** Point under the reticle at the trigger break, metres from the target centre. */
@@ -138,25 +139,29 @@ export function fireRound(
   const poi = (poiMoa * Math.PI) / (180 * 60);
   const baseMoa = rifle.profile.baseCantMoa ?? 0;
   const baseRad = rifle.zeroDistanceM ? 0 : dialRadians("MOA", 1, baseMoa);
+  const { bulletWeightGr, diameterIn, twistIn } = rifle.profile;
   const wind = ctx.wind ? windComponents(ctx.wind) : { headMps: 0, crossMps: 0 };
 
   const load = loadFromProfile(rifle.profile);
+  const muzzleMps = load.muzzleVelocityMps + (ctx.velocityDeltaMps ?? 0);
+  const bullet = { weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps };
+  const jump = ctx.windJump ? windJumpRad(bullet, ctx.windAt ? ctx.windAt(0).z : wind.crossMps) : 0;
   const solved: ZeroedShot = {
-    load: { ...load, muzzleVelocityMps: load.muzzleVelocityMps + (ctx.velocityDeltaMps ?? 0) },
+    load: { ...load, muzzleVelocityMps: muzzleMps },
     sightHeightM: inchesToMeters(rifle.profile.sightHeightIn),
     zeroRangeM: zeroM,
-    dialElevationRad: clickEl + rifle.boreElevRad + poi + baseRad + dialRadians("MOA", 1, rifle.elevBacklashMoa),
+    dialElevationRad: clickEl + rifle.boreElevRad + poi + baseRad + dialRadians("MOA", 1, rifle.elevBacklashMoa) + jump,
     dialWindageRad: clickWi + rifle.boreWindRad + dialRadians("MOA", 1, rifle.windBacklashMoa),
     windMps: { x: -wind.headMps, y: 0, z: wind.crossMps },
     windAt: ctx.windAt,
     earth: ctx.earth,
     slopeRad: ctx.slopeRad,
+    cantRad: (rifle.cantDeg * Math.PI) / 180,
     atmosphere: ctx.atmosphere ?? ICAO_SEA_LEVEL,
     zeroAtmosphere: rifle.zeroDistanceM ? ctx.zeroAtmosphere : undefined,
   };
   const hit = impactFromZero(solved, distanceM);
-  const { bulletWeightGr, diameterIn, twistIn } = rifle.profile;
-  const spin = ctx.spinDrift ? spinDriftM({ weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: solved.load.muzzleVelocityMps }, hit.timeS) : 0;
+  const spin = ctx.spinDrift ? spinDriftM(bullet, hit.timeS) : 0;
 
   const barrel = ctx.barrel ? barrelEffect(ctx.barrel, distanceM, ctx.now ?? Date.now(), buildOf(rifle.profile)) : null;
   const rifleDisp = sampleDispersionM(
@@ -173,11 +178,8 @@ export function fireRound(
       : { xM: 0, yM: 0, explainMoa: 0 };
   const paraShift = parallaxShiftM(distanceM, rifle.parallaxM, ctx.eyeOffsetM ?? 0);
 
-  const cant = (rifle.cantDeg * Math.PI) / 180;
   const y = hit.yM + rifleDisp.yM + shooter.yM + (barrel?.yM ?? 0) + paraShift.yM;
   const x = hit.zM + spin + rifleDisp.xM + shooter.xM + (barrel?.xM ?? 0) + paraShift.xM;
-  const xr = x * Math.cos(cant) - y * Math.sin(cant);
-  const yr = x * Math.sin(cant) + y * Math.cos(cant);
 
   settleTurret(rifle);
   const mirage = ctx.mirageMoa
@@ -193,9 +195,8 @@ export function fireRound(
       : { xM: 0, yM: 0 };
 
   return {
-    // The hold is a place on the target, so cant does not rotate it.
-    xM: (ctx.aimM?.xM ?? 0) + xr + para.xM + mirage.xM + loadSkip.xM * 0.35,
-    yM: (ctx.aimM?.yM ?? 0) + yr + para.yM + mirage.yM + loadSkip.yM,
+    xM: (ctx.aimM?.xM ?? 0) + x + para.xM + mirage.xM + loadSkip.xM * 0.35,
+    yM: (ctx.aimM?.yM ?? 0) + y + para.yM + mirage.yM + loadSkip.yM,
     shooterMoa: Math.hypot(shooter.explainMoa, ctx.swayMoa ?? 0),
     cold: barrel?.cold ?? false,
     timeS: hit.timeS,

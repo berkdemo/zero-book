@@ -2,12 +2,12 @@
  * Spin drift. A spinning bullet flies a hair nose-right and walks to the right.
  * Miller's stability rule and Litz's fit for the drift. Both are published approximations.
  */
-import { inchesToMeters } from "./units";
+import { inchesToMeters, MPH_TO_MPS } from "./units";
 
 export interface SpinSpec {
   weightGr: number;
   diameterIn: number;
-  /** Inches per turn, right-hand. */
+  /** Inches per turn. Negative for a left-hand twist. */
   twistIn: number;
   muzzleMps: number;
 }
@@ -27,6 +27,17 @@ export function stability({ weightGr, diameterIn, twistIn, muzzleMps }: SpinSpec
 
 /** Metres to the right after a flight of this many seconds. */
 export function spinDriftM(spec: SpinSpec, timeS: number): number {
-  if (!(spec.twistIn > 0)) return 0;
-  return inchesToMeters(1.25 * (stability(spec) + 1.2) * timeS ** 1.83);
+  if (!spec.twistIn || !Number.isFinite(spec.twistIn)) return 0;
+  return Math.sign(spec.twistIn) * inchesToMeters(1.25 * (stability(spec) + 1.2) * timeS ** 1.83);
+}
+
+/**
+ * Aerodynamic jump, radians, up positive. A crosswind at the muzzle tips the bullet as it leaves, which moves the hit up or down.
+ * Litz's fit: 0.01 Sg - 0.0024 L + 0.032 MOA per mph, L in calibres. An approximation. `crossMps` is wind from the left.
+ */
+export function windJumpRad(spec: SpinSpec, crossMps: number): number {
+  if (!spec.twistIn || !Number.isFinite(spec.twistIn)) return 0;
+  const long = bulletLengthIn(spec.weightGr, spec.diameterIn) / spec.diameterIn;
+  const perMph = 0.01 * stability(spec) - 0.0024 * long + 0.032;
+  return (-Math.sign(spec.twistIn) * perMph * (crossMps / MPH_TO_MPS) * Math.PI) / 10800;
 }

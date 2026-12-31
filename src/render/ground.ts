@@ -21,6 +21,8 @@ export function meadowMaterial(maps: GroundMaps, dry: boolean): THREE.MeshStanda
     uWornTint: { value: dry ? new THREE.Color(0.66, 0.6, 0.36) : new THREE.Color(0.43, 0.52, 0.3) },
     uWear: { value: dry ? 0.12 : -0.04 },
   };
+  // Out of sight inside the shader. Named here so a map change can take them off the card.
+  material.userData.textures = [maps.lawn, maps.worn, maps.wornNormal, maps.earth];
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader

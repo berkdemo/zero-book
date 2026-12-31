@@ -18,6 +18,7 @@ const cases: { name: string; shot: ZeroedShot }[] = [
   { name: "crosswind 5 m/s to the right", shot: { load: sts, sightHeightM: 0.066, zeroRangeM: 100, windMps: { x: 0, y: 0, z: 5 } } },
   { name: "hot and high, zeroed at sea level", shot: { load: sts, sightHeightM: 0.066, zeroRangeM: 100, atmosphere: hot, zeroAtmosphere: ICAO_SEA_LEVEL } },
   { name: "dialled 6 MOA up, 2 MOA right", shot: { load: sts, sightHeightM: 0.066, zeroRangeM: 100, dialElevationRad: (6 * Math.PI) / 10800, dialWindageRad: (2 * Math.PI) / 10800 } },
+  { name: "leaned 5 degrees to the right", shot: { load: sts, sightHeightM: 0.066, zeroRangeM: 100, dialElevationRad: (6 * Math.PI) / 10800, cantRad: (5 * Math.PI) / 180 } },
   { name: "Coriolis at 45 north, facing north", shot: { load: sts, sightHeightM: 0.066, zeroRangeM: 100, earth: { latitudeDeg: 45, headingDeg: 0 } } },
 ];
 const round = (v: number) => {

@@ -167,19 +167,10 @@ struct FZeroBookSuppressorsRowDb
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double .223 Rem / 5.56 = 0.0;
+	FString Key;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double .308 Win = 0.0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double 6.5 Creedmoor = 0.0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double .300 Win Mag = 0.0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double .338 Lapua = 0.0;
+	double Value = 0.0;
 };
 
 /** DT_Suppressors.json */
@@ -252,7 +243,7 @@ struct FZeroBookSuppressorsRow : public FTableRowBase
 	TArray<FString> Unverified;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FZeroBookSuppressorsRowDb Db;
+	TArray<FZeroBookSuppressorsRowDb> Db;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double PriceUsd = 0.0;
@@ -900,6 +891,9 @@ struct FZeroBookSolverChecksRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double CrosswindMps = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double CantDeg = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double ZeroM = 0.0;

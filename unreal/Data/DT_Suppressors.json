@@ -27,17 +27,10 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
-   "Db",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -73,13 +66,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -89,7 +76,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -122,13 +108,12 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 134.7,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [
+   {
+    "Key": ".223 Rem / 5.56",
+    "Value": 134.7
+   }
+  ],
   "PriceUsd": 1329,
   "ReductionDb": 0,
   "Unknown": [
@@ -138,10 +123,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db..308 Win",
-   "Db.6.5 Creedmoor",
-   "Db..300 Win Mag",
-   "Db..338 Lapua",
    "ReductionDb"
   ]
  },
@@ -176,13 +157,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 999,
   "ReductionDb": 0,
   "Unknown": [
@@ -192,7 +167,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "ReductionDb"
   ]
  },
@@ -224,13 +198,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -240,7 +208,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -276,13 +243,16 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 139,
-   "6.5 Creedmoor": 137,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [
+   {
+    "Key": ".308 Win",
+    "Value": 139
+   },
+   {
+    "Key": "6.5 Creedmoor",
+    "Value": 137
+   }
+  ],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -292,9 +262,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db..223 Rem / 5.56",
-   "Db..300 Win Mag",
-   "Db..338 Lapua",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -331,13 +298,24 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 130.6,
-   ".308 Win": 136.9,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 139.5,
-   ".338 Lapua": 141.4
-  },
+  "Db": [
+   {
+    "Key": ".223 Rem / 5.56",
+    "Value": 130.6
+   },
+   {
+    "Key": ".308 Win",
+    "Value": 136.9
+   },
+   {
+    "Key": ".300 Win Mag",
+    "Value": 139.5
+   },
+   {
+    "Key": ".338 Lapua",
+    "Value": 141.4
+   }
+  ],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -346,7 +324,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db.6.5 Creedmoor",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -383,13 +360,24 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 128.9,
-   ".308 Win": 134,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 137.2,
-   ".338 Lapua": 140.1
-  },
+  "Db": [
+   {
+    "Key": ".223 Rem / 5.56",
+    "Value": 128.9
+   },
+   {
+    "Key": ".308 Win",
+    "Value": 134
+   },
+   {
+    "Key": ".300 Win Mag",
+    "Value": 137.2
+   },
+   {
+    "Key": ".338 Lapua",
+    "Value": 140.1
+   }
+  ],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -399,7 +387,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db.6.5 Creedmoor",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -436,13 +423,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 1599,
   "ReductionDb": 0,
   "Unknown": [
@@ -452,7 +433,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "ReductionDb"
   ]
  },
@@ -487,13 +467,12 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 135,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [
+   {
+    "Key": ".308 Win",
+    "Value": 135
+   }
+  ],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -503,10 +482,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db..223 Rem / 5.56",
-   "Db.6.5 Creedmoor",
-   "Db..300 Win Mag",
-   "Db..338 Lapua",
    "PriceUsd",
    "ReductionDb"
   ]
@@ -542,13 +517,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 949,
   "ReductionDb": 0,
   "Unknown": [
@@ -557,7 +526,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "ReductionDb"
   ]
  },
@@ -593,13 +561,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 34,
   "Unknown": [
@@ -608,7 +570,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "PriceUsd"
   ]
  },
@@ -645,13 +606,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 31.5,
   "Unknown": [
@@ -660,7 +615,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "PriceUsd"
   ]
  },
@@ -696,13 +650,7 @@
    "velocityDeltaMps",
    "poiShiftMoa"
   ],
-  "Db": {
-   ".223 Rem / 5.56": 0,
-   ".308 Win": 0,
-   "6.5 Creedmoor": 0,
-   ".300 Win Mag": 0,
-   ".338 Lapua": 0
-  },
+  "Db": [],
   "PriceUsd": 0,
   "ReductionDb": 0,
   "Unknown": [
@@ -711,7 +659,6 @@
    "Baffles",
    "Chambers",
    "PriceUah",
-   "Db",
    "PriceUsd",
    "ReductionDb"
   ]

@@ -25,7 +25,7 @@ import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
 import { bulletMesh, FlightFx } from "./flightFx";
-import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics } from "./reticleArt";
+import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics, type ReticleInk } from "./reticleArt";
 import { SCALE_CROSS, publishedReticle } from "../data/reticles";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
@@ -57,11 +57,28 @@ const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: nu
 };
 
 /** Files asked for and files here, over every loader. */
-const traffic = { done: 0, total: 0 };
+const traffic = { done: 0, total: 0, failed: new Set<string>() };
+THREE.DefaultLoadingManager.onError = (url) => void traffic.failed.add(url);
 THREE.DefaultLoadingManager.onStart = THREE.DefaultLoadingManager.onProgress = (_url, done, total) => {
   traffic.done = done;
   traffic.total = total;
 };
+
+/**
+ * Takes everything under this node off the graphics card. The data stays in memory, so a cached model that is drawn again
+ * is simply sent again. Pictures the card drew itself, such as far trees, have no copy and stay.
+ */
+function unload(root: THREE.Object3D): void {
+  root.traverse((node) => {
+    if (node instanceof THREE.InstancedMesh || node instanceof THREE.BatchedMesh) node.dispose();
+    if (node instanceof THREE.SkinnedMesh) node.skeleton.dispose();
+    const { geometry, material } = node as THREE.Mesh;
+    if (!geometry) return;
+    geometry.dispose();
+    for (const m of [material].flat())
+      for (const value of [...Object.values(m ?? {}), ...(m?.userData.textures ?? [])]) if (value instanceof THREE.Texture && !value.isRenderTargetTexture) value.dispose();
+  });
+}
 
 interface SkyInfo {
   /** Where the sun stands in the photo, radians: around, and above the horizon. */
@@ -507,6 +524,7 @@ export class RangeWorld {
     if (key === this.lifeKey) return;
     this.lifeKey = key;
     this.life?.dispose();
+    if (this.life) unload(this.life.group);
     this.life?.group.removeFromParent();
     // Lying down, the bench goes away and the rifle stands on the mat.
     this.rifle.position.y = RIFLE_ON_BENCH_Y - (alone ? restDrop(this.view.position) : prone ? 0.77 : 0);
@@ -1098,6 +1116,7 @@ export class RangeWorld {
     this.mapId = map.id;
     this.skyFor = "";
     const keepRifle = this.rifle;
+    for (const old of [this.env?.root, this.hills?.group, this.life?.group, ...(this.env?.staged ?? [])]) if (old) unload(old);
     while (this.scene.children.length) this.scene.remove(this.scene.children[0]);
     for (const part of [...this.stage.children]) if (!(part instanceof THREE.Camera)) part.removeFromParent();
     this.scene.background = new THREE.Color(map.sky);
@@ -1237,7 +1256,7 @@ export class RangeWorld {
   private ready = false;
   private share = 0;
   /** Share of the range that has arrived, and whether it can be shown without parts popping in. */
-  progress(): { share: number; ready: boolean } {
+  progress(): { share: number; ready: boolean; step: "files" | "graphics"; failed: string[] } {
     const { done, total } = traffic;
     if (!this.ready) {
       const people = this.rifleFailed || Boolean(this.life?.settled);
@@ -1248,7 +1267,7 @@ export class RangeWorld {
     this.share = Math.max(this.share, Math.min(0.99, done / Math.max(total, 90)));
     if (this.ready && !this.built) this.buildShaders();
     const ready = this.ready && this.built === "done";
-    return { share: ready ? 1 : this.share, ready };
+    return { share: ready ? 1 : this.share, ready, step: this.ready ? "graphics" : "files", failed: [...traffic.failed] };
   }
 
   private built: false | "busy" | "done" = false;
@@ -1394,6 +1413,7 @@ export function drawReticle(
     /** The numbered MOA cross instead of the one etched in the owner's glass. */
     scale: boolean;
     grid: boolean;
+    ink: ReticleInk;
     lang: "tr" | "en";
   },
 ): void {
@@ -1514,7 +1534,7 @@ export function drawReticle(
     const note: string[] = [];
     if (tick > 1) note.push(tr ? `çizgi arası ${num(mrad ? tick * MIL_STEP : tick)}` : `${num(mrad ? tick * MIL_STEP : tick)} per mark`);
     if (off > 1.02) note.push(tr ? `Ölçüler ${num(cutFor)}x'te doğru` : `Marks are true at ${num(cutFor)}x`, tr ? `şimdi 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}` : `now 1 = ${num(off)} ${mrad ? "MIL" : "MOA"}`);
-    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, mrad, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
+    paintScaleReticle(ctx, cx, cy, radius, { pxPerMoa, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note, mrad, ink: optics.ink, grid: optics.grid ? { label: tr ? "1 m hedef boyu" : "1 m target height" } : undefined });
   }
   else paintReticle(ctx, cx, cy, radius, reticleId(reticle), cantDeg, optic);
   if (optics) {

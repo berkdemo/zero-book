@@ -8,6 +8,9 @@ import { airDensity, ICAO_SEA_LEVEL, speedOfSound, type Atmosphere } from "./atm
 import { BC_LB_IN2_TO_KG_M2, dragCoefficient, type DragModel } from "./dragTables";
 import { clickRadians, inchesToMeters, yardsToMeters } from "./units";
 
+/** Raised whenever the same shot would land somewhere else. Saved with exported shots. */
+export const SOLVER_VERSION = 2;
+
 export interface LoadSpec {
   muzzleVelocityMps: number;
   bc: number;
@@ -33,6 +36,8 @@ export interface ShotConditions {
   earth?: Earth;
   /** Line of sight above level, radians. Uphill is positive. Ranges stay measured along the line of sight. */
   slopeRad?: number;
+  /** Rifle leaned about the line of sight, radians. Clockwise, to the right, is positive. */
+  cantRad?: number;
   maxRangeM: number;
   dt?: number;
 }
@@ -122,15 +127,20 @@ export function integrate(cond: ShotConditions): TrajectorySample[] {
   const gy = -G * Math.cos(slope);
   const dt = cond.dt ?? 0.0004;
   const v0 = cond.load.muzzleVelocityMps;
-  const ce = Math.cos(cond.elevationRad);
-  const se = Math.sin(cond.elevationRad);
-  const cw = Math.cos(cond.windageRad);
-  const sw = Math.sin(cond.windageRad);
+  // The bore turns with the rifle, gravity does not. So a leaned rifle hits to the side it leans to, and low.
+  const cc = Math.cos(cond.cantRad ?? 0);
+  const sc = Math.sin(cond.cantRad ?? 0);
+  const elevation = cond.elevationRad * cc - cond.windageRad * sc;
+  const windage = cond.windageRad * cc + cond.elevationRad * sc;
+  const ce = Math.cos(elevation);
+  const se = Math.sin(elevation);
+  const cw = Math.cos(windage);
+  const sw = Math.sin(windage);
 
   let t = 0;
   let x = 0;
-  let y = -cond.sightHeightM;
-  let z = 0;
+  let y = -cond.sightHeightM * cc;
+  let z = cond.cantRad ? -cond.sightHeightM * sc : 0;
   let vx = v0 * ce * cw;
   let vy = v0 * se;
   let vz = v0 * ce * sw;
@@ -201,6 +211,10 @@ export function impactAt(cond: ShotConditions, rangeM: number): Impact {
   return { rangeM, yM: s.y, zM: s.z, timeS: s.t, speedMps: s.speed };
 }
 
+/** The search flies 28 bullets, and a screen asks for the same rifle many times over. The oldest answer goes first. */
+const zeroAngles = new Map<string, number>();
+const ANGLES_KEPT = 500;
+
 /** Find launch elevation so the path crosses the line of sight at zeroRangeM. */
 export function solveZeroAngle(
   load: LoadSpec,
@@ -208,6 +222,13 @@ export function solveZeroAngle(
   zeroRangeM: number,
   atmosphere: Atmosphere = ICAO_SEA_LEVEL,
 ): number {
+  const key = [load.muzzleVelocityMps, load.bc, load.dragModel, sightHeightM, zeroRangeM, atmosphere.temperatureC, atmosphere.pressureHpa, atmosphere.humidity].join();
+  const known = zeroAngles.get(key);
+  if (known !== undefined) {
+    zeroAngles.delete(key);
+    zeroAngles.set(key, known);
+    return known;
+  }
   let lo = -0.01;
   let hi = 0.05;
   for (let i = 0; i < 28; i++) {
@@ -226,7 +247,10 @@ export function solveZeroAngle(
     if (hit.yM > 0) hi = mid;
     else lo = mid;
   }
-  return (lo + hi) / 2;
+  const angle = (lo + hi) / 2;
+  zeroAngles.set(key, angle);
+  if (zeroAngles.size > ANGLES_KEPT) zeroAngles.delete(zeroAngles.keys().next().value!);
+  return angle;
 }
 
 export interface ZeroedShot {
@@ -241,6 +265,7 @@ export interface ZeroedShot {
   windAt?: ShotConditions["windAt"];
   earth?: Earth;
   slopeRad?: number;
+  cantRad?: number;
   /** Air on the day the rifle was zeroed. Left out, it was zeroed in the air of this shot. */
   zeroAtmosphere?: Atmosphere;
 }
@@ -259,6 +284,7 @@ export function impactFromZero(shot: ZeroedShot, rangeM: number): Impact {
       windAt: shot.windAt,
       earth: shot.earth,
       slopeRad: shot.slopeRad,
+      cantRad: shot.cantRad,
       maxRangeM: rangeM + 2,
     },
     rangeM,
@@ -281,10 +307,28 @@ export function trajectoryFromZero(shot: ZeroedShot, maxRangeM: number): {
     windAt: shot.windAt,
     earth: shot.earth,
     slopeRad: shot.slopeRad,
+    cantRad: shot.cantRad,
     maxRangeM,
     dt: 0.0008,
   });
   return { zeroAngleRad: zero, samples };
+}
+
+export type ShotProblem = "bc" | "velocity" | "sight" | "zero" | "reach";
+
+/** Why this shot cannot be worked out, or null when it can. Ask before trusting numbers that came from outside. */
+export function shotProblem(shot: ZeroedShot, rangeM: number): ShotProblem | null {
+  const { load, sightHeightM, zeroRangeM } = shot;
+  const atm = shot.atmosphere ?? ICAO_SEA_LEVEL;
+  if (!(load.bc > 0) || !Number.isFinite(load.bc)) return "bc";
+  if (!(load.muzzleVelocityMps > 30) || !Number.isFinite(load.muzzleVelocityMps)) return "velocity";
+  if (!(sightHeightM >= 0) || !Number.isFinite(sightHeightM)) return "sight";
+  if (!(zeroRangeM > 0) || !Number.isFinite(zeroRangeM)) return "zero";
+  const elevationRad = solveZeroAngle(load, sightHeightM, zeroRangeM, atm);
+  const zeroed = impactAt({ load, sightHeightM, elevationRad, windageRad: 0, atmosphere: atm, maxRangeM: zeroRangeM + 2 }, zeroRangeM);
+  if (!(Math.abs(zeroed.yM) < 0.01)) return "zero";
+  const path = integrate({ load, sightHeightM, elevationRad: elevationRad + (shot.dialElevationRad ?? 0), windageRad: 0, atmosphere: atm, maxRangeM: rangeM + 1 });
+  return path[path.length - 1].x >= rangeM ? null : "reach";
 }
 
 /** Height of the path vs LOS at each range, for the lesson-7 diagram. */

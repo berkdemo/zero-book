@@ -25,7 +25,7 @@ A cell with no published figure holds zero and is named in the row's `Unknown` l
 
 ## Checks
 
-`e2e/unreal.sh` compiles the C++ solver and compares it with the TypeScript one at 14 points up to 600 m (limit 0.02 cm).
+`e2e/unreal.sh` compiles the C++ solver and compares it with the TypeScript one at 21 points, a leaned rifle among them, up to 600 m (limit 0.02 cm).
 
 Not checked: the plugin has not been compiled by Unreal and no table has been imported there yet.
 

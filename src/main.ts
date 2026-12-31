@@ -5,7 +5,7 @@ import "@fontsource/caveat/600.css";
 import "./styles.css";
 
 import { correctionForGroup, clickTravelAtRange, dialWords } from "./ballistics/clicks";
-import { impactFromZero, type Earth, type ZeroedShot } from "./ballistics/solver";
+import { impactFromZero, SOLVER_VERSION, trajectoryFromZero, dialRadians, type Earth, type ZeroedShot } from "./ballistics/solver";
 import {
   formatLengthM,
   formatRangeM,
@@ -15,13 +15,13 @@ import {
   yardsToMeters,
 } from "./ballistics/units";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
-import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, type GearLoadout } from "./data/gear";
+import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
 import { LESSONS, lessonById } from "./data/lessons";
 import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
 import { barrelHaze, chrono, cleanBarrel, coolBarrel, freshBarrel, velocitySdMps, walkMoa, type BarrelState } from "./game/barrel";
-import { extremeSpreadM, gauss, groupCentre, turretError } from "./game/dispersion";
+import { extremeSpreadM, gauss, groupCentre, seeded, turretError } from "./game/dispersion";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
   applyDial,
@@ -109,7 +109,8 @@ import { paintMarkers, type MarkerStyle } from "./render/markers";
 import { bindScout, valleyMap } from "./valleyMap";
 import { canFire, freshMagazine, startReload, tickMagazine, type Magazine } from "./game/magazine";
 import { meanCross, windAlong, windZones, type WindZones } from "./game/windField";
-import { spinDriftM } from "./ballistics/spin";
+import { spinDriftM, windJumpRad } from "./ballistics/spin";
+import { fitVelocity, pointBlank, VELOCITY_ROOM } from "./ballistics/fit";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard } from "./render/reticleArt";
@@ -892,12 +893,23 @@ function currentGroupLine(): string {
   return `${lang() === "tr" ? "Artı merkezde değildi. O pay çıkarıldı." : "The reticle was off centre. That part is left out."} ${line}`;
 }
 
+/** Everything that made the last shot land where it did. In the console: copy(__zbShot()). */
+let lastShot: { solver: number; seed: number; rangeM: number; shot: ZeroedShot; aimM: { xM: number; yM: number }; hit: { xM: number; yM: number; timeS: number } } | null = null;
+(window as unknown as { __zbShot: () => string }).__zbShot = () => {
+  if (!lastShot) return "null";
+  const { windAt, ...shot } = lastShot.shot;
+  const { samples } = trajectoryFromZero(lastShot.shot, lastShot.rangeM);
+  const windEvery10M = windAt && Array.from({ length: Math.floor(lastShot.rangeM / 10) + 1 }, (_, i) => windAt(i * 10));
+  return JSON.stringify({ ...lastShot, shot: { ...shot, windEvery10M }, samples: samples.filter((_, i) => i % 10 === 0 || i === samples.length - 1) }, null, 1);
+};
+
 function breakShot(quality: number): void {
   if (!session) return;
   if (session.lessonId === "safety") return;
   const support = currentSupport();
   const spreadMps = gauss() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
+  const seed = Math.floor(Math.random() * 2147483646) + 1;
   const { solved, ...fired } = fireRound(
     rifle,
     session.distanceM,
@@ -916,13 +928,16 @@ function breakShot(quality: number): void {
       earth: currentEarth(),
       slopeRad: ((openTarget()?.slopeDeg ?? 0) * Math.PI) / 180,
       spinDrift: state.spinDrift && !lessonBoxAir(),
+      windJump: state.windJump && !lessonBoxAir(),
       zeroAtmosphere: lessonBoxAir() ? undefined : state.zeroAir ?? undefined,
       atmosphere: currentAir(),
       mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : airMirage(),
       velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps + spreadMps,
       looseMount,
     },
+    seeded(seed),
   );
+  lastShot = { solver: SOLVER_VERSION, seed, rangeM: session.distanceM, shot: solved, aimM, hit: { xM: fired.xM, yM: fired.yM, timeS: fired.timeS } };
   magazine.rounds -= 1;
   rumble();
   state.roundsFired += 1;
@@ -1049,12 +1064,18 @@ function viewScale(): { fovDeg: number; px: number } {
   return scopedIn && !laneView ? { fovDeg, px: short * SCOPE_RADIUS * 2 } : { fovDeg, px: box?.height ?? 700 };
 }
 
+/** Mouse and stick alike: the player's own directions, and half the speed while the fine-aim key is down. */
+function handAim(dYaw: number, dPitch: number): void {
+  const k = held.has("fine") ? 0.5 : 1;
+  moveAim(aim, dYaw * (state.invertX ? -k : k), dPitch * (state.invertY ? -k : k), currentLimits());
+}
+
 function aimByPixels(dx: number, dy: number): void {
   const { fovDeg, px } = viewScale();
   const wide = scopedIn && !laneView ? 1 : state.wideSensitivity;
   const touch = state.pointer === "trackpad" ? trackpadGain(Math.hypot(dx, dy)) : 1;
   const k = radiansPerPixel(fovDeg, px, state.sensitivity) * wide * touch;
-  moveAim(aim, dx * k, -dy * k, currentLimits());
+  handAim(dx * k, -dy * k);
 }
 
 /** True while the game itself gives the mouse back. Otherwise the player pressed Esc, which the browser keeps to itself. */
@@ -1265,8 +1286,14 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
         : "Do not adjust after one shot. Use 3 shots to correct, and 5 shots to confirm.";
   }
   const before = rifle.elevClicks;
+  const side = rifle.windClicks;
   applyDial(rifle, dElev, dWind);
-  playClick(Math.abs(dElev) + Math.abs(dWind));
+  playClick(Math.abs(rifle.elevClicks - before) + Math.abs(rifle.windClicks - side));
+  if (session && (rifle.elevClicks !== before + dElev || rifle.windClicks !== side + dWind)) {
+    playThud(0);
+    session.message = word("Kule sonuna dayandı. Bu yönde daha fazla dönmez.", "The turret is against its stop. It turns no farther this way.");
+    paintCoach();
+  }
   if (session?.stage?.spec.scoring === "repair") {
     lost.counted += rifle.elevClicks - before;
     render();
@@ -2526,7 +2553,7 @@ function airSheet(): HTMLElement[] {
   ];
   const heading = Math.round(map.headingDeg);
   const note = (tr: string, en: string) => Object.assign(el("p", "note"), { textContent: word(tr, en) });
-  const toggle = (label: string, key: "spinDrift" | "coriolis") =>
+  const toggle = (label: string, key: "spinDrift" | "coriolis" | "windJump") =>
     switchRow(label, state[key], (on) => {
       state[key] = on;
       persist();
@@ -2539,6 +2566,8 @@ function airSheet(): HTMLElement[] {
     toggle(word("Dönme kayması", "Spin drift"), "spinDrift"),
     note("Dönen mermi uçarken yavaşça sağa kayar. 300 m’de birkaç santim, 800 m’de kat kat fazla.", "A spinning bullet slowly walks right. A few centimetres at 300 m, many times that at 800 m."),
     toggle(word("Coriolis (Dünya’nın dönüşü)", "Coriolis (Earth’s turn)"), "coriolis"),
+    toggle(word("Yan rüzgârın dikey etkisi", "Crosswind lift"), "windJump"),
+    note("Namlu ağzındaki yan rüzgâr vuruşu biraz da yukarı ya da aşağı iter. Sağdan esen kaldırır, soldan esen indirir. Hesap yaklaşıktır.", "Crosswind at the muzzle also moves the hit a little up or down. Wind from the right lifts it, from the left lowers it. The figure is approximate."),
     note(`Mermi havadayken Dünya döner, vuruş biraz kayar. Burada atış yönü ${heading}°. Yalnız uzak mesafede hissedilir.`, `The Earth turns while the bullet flies and the hit moves a little. Here you shoot toward ${heading}°. It only shows at long range.`),
   ];
 }
@@ -2566,11 +2595,14 @@ function reachNote(): HTMLElement {
 }
 
 function solveAt(rangeM: number): { up: number; right: number; dropM: number; driftM: number; timeS: number; speedMps: number } {
-  const shot = solverShot();
-  const slopeRad = ((openTarget()?.slopeDeg ?? 0) * Math.PI) / 180;
-  const hit = impactFromZero({ ...shot, slopeRad, windAt: windAlong(windNow(), rangeM) }, rangeM);
   const { bulletWeightGr, diameterIn, twistIn, unit, clickValue } = rifle.profile;
-  const driftM = hit.zM + (state.spinDrift ? spinDriftM({ weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: shot.load.muzzleVelocityMps }, hit.timeS) : 0);
+  const shot = solverShot();
+  const bullet = { weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: shot.load.muzzleVelocityMps };
+  const blow = windAlong(windNow(), rangeM);
+  if (state.windJump) shot.dialElevationRad = windJumpRad(bullet, blow(0).z);
+  const slopeRad = ((openTarget()?.slopeDeg ?? 0) * Math.PI) / 180;
+  const hit = impactFromZero({ ...shot, slopeRad, windAt: blow }, rangeM);
+  const driftM = hit.zM + (state.spinDrift ? spinDriftM(bullet, hit.timeS) : 0);
   const { up, right } = clicksToCentre({ xM: driftM, yM: hit.yM }, unit, clickValue, rangeM);
   return { up, right, dropM: hit.yM, driftM, timeS: hit.timeS, speedMps: hit.speedMps };
 }
@@ -2626,7 +2658,48 @@ function computerSheet(): HTMLElement[] {
   });
   const note = el("p", "note");
   note.textContent = word("Tıklar sıfırdan sayılır. Mesafeyi önce ölçersen buraya kendisi gelir.", "Clicks count from zero. Range the target first and the distance fills in by itself.");
-  return [settingRow(word("Mesafe (m)", "Distance (m)"), input), result, dial, note, reachNote()];
+  return [settingRow(word("Mesafe (m)", "Distance (m)"), input), result, dial, note, truing(() => Number(input.value) || 0), blankNote(), reachNote()];
+}
+
+/** The hits know the muzzle velocity better than the box does. */
+function truing(rangeOf: () => number): HTMLElement {
+  const box = el("details", "truing");
+  box.innerHTML = `<summary>${word("Vuruş hesaptan şaşıyor mu?", "Do your hits disagree?")}</summary>`;
+  const clicks = document.createElement("input");
+  Object.assign(clicks, { type: "number", step: "1", name: "trueClicks", value: String(rifle.elevClicks) });
+  const say = el("p", "note");
+  say.textContent = word(
+    "Uzakta tam ortaya vurduğun yükseklik tıkını yaz. Namlu hızı ona göre düzelir.",
+    "Enter the elevation clicks that hit dead centre at this distance. The muzzle velocity is corrected to match.",
+  );
+  const go = btn(word("Namlu hızını düzelt", "Correct the velocity"), () => {
+    const rangeM = rangeOf();
+    const { unit, clickValue, muzzleVelocityMps } = rifle.profile;
+    const dialElevationRad = dialRadians(unit, clickValue, Number(clicks.value) || 0);
+    const found = fitVelocity({ ...solverShot(), dialElevationRad }, rangeM, 0);
+    if (!found) {
+      say.textContent = word(
+        `Bu tıkla makul bir hız çıkmıyor. Sıfırın en az iki katı uzakta dene, mesafeyi ve tık değerini kontrol et. Hız en çok %${VELOCITY_ROOM * 100} oynatılır.`,
+        `No believable velocity fits these clicks. Try at least twice the zero distance, and check the distance and click value. The velocity is moved by ${VELOCITY_ROOM * 100}% at most.`,
+      );
+      return;
+    }
+    const start = rifle.profile.chronoVelocityMps ?? rifle.profile.boxVelocityMps ?? muzzleVelocityMps;
+    applyLoadout({ ...state.loadout, chronoVelocityMps: Math.round((start + found - muzzleVelocityMps) * 10) / 10 }, false);
+  }, "quiet");
+  box.append(settingRow(word("Ortaya vuran yükseklik tıkı", "Clicks that hit centre"), clicks), go, say);
+  return box;
+}
+
+/** How far a centre hold stays on a 20 cm plate without touching the turret. */
+function blankNote(): HTMLElement {
+  const { zeroM, reachM } = pointBlank(solverShot(), 0.1);
+  const note = el("p", "note");
+  note.textContent = word(
+    `20 cm’lik bir hedefte ${Math.round(zeroM)} m sıfırıyla ${Math.round(reachM)} m’ye kadar kuleye dokunmadan ortaya nişan alabilirsin.`,
+    `On a 20 cm target, a ${Math.round(zeroM)} m zero lets you hold centre out to ${Math.round(reachM)} m without touching the turret.`,
+  );
+  return note;
 }
 
 function pauseSheet(): HTMLElement[] {
@@ -2697,6 +2770,7 @@ function run(action: Action): void {
     case "elevDown": return step(-1, 0);
     case "windRight": return step(0, 1);
     case "windLeft": return step(0, -1);
+    case "toZero": return rifle.elevClicks || rifle.windClicks ? step(-rifle.elevClicks, -rifle.windClicks) : undefined;
     case "range": return rangeTarget();
     case "map": return openTarget() ? openSheet("map") : undefined;
     case "dope": case "computer": case "setup": case "help": return openSheet(action);
@@ -3476,7 +3550,7 @@ function applyHeldKeys(dt: number): void {
   if (!session) return;
   const axis = (minus: Action, plus: Action) => (held.has(plus) ? 1 : 0) - (held.has(minus) ? 1 : 0);
   const { fovDeg } = viewScale();
-  const rate = ((fovDeg * Math.PI) / 180) * 0.35 * state.sensitivity * dt;
+  const rate = ((fovDeg * Math.PI) / 180) * 0.35 * state.sensitivity * dt * (held.has("fine") ? 0.5 : 1);
   const lim = currentLimits();
   moveAim(aim, axis("aimLeft", "aimRight") * rate, axis("aimDown", "aimUp") * rate, lim);
   leanAim(aim, axis("cantLeft", "cantRight") * 14 * dt, lim);
@@ -3877,8 +3951,9 @@ function riflePage(): HTMLElement {
   form.append(labeled(lang() === "tr" ? "Kronograf" : "Chronograph", chrono));
   form.append(
     btn(lang() === "tr" ? "Kronografı uygula" : "True the solver", () => {
-      const n = Number(chrono.value);
-      applyLoadout({ ...state.loadout, chronoVelocityMps: Number.isFinite(n) && n > 0 ? n : null }, true);
+      const n = Number(chrono.value.replace(",", "."));
+      // Slower than a pellet or faster than any rifle is a typing slip.
+      applyLoadout({ ...state.loadout, chronoVelocityMps: n >= 100 && n <= 1500 ? n : null }, true);
     }),
     btn(t("restore"), () => applyLoadout(defaultLoadout(), true), "quiet"),
   );
@@ -4079,9 +4154,12 @@ function gearSelect(label: string, name: string, options: [string, string][] | s
 }
 
 function applyLoadout(next: GearLoadout, clearZero: boolean): void {
+  const was = state.loadout;
+  if (rifle.zeroDistanceM) state.zeros[zeroKey(was)] = { zeroM: rifle.zeroDistanceM, air: state.zeroAir };
+  state.mags[was.scopeId] = rifle.mag;
   state.loadout = next;
   rifle.profile = profileFromLoadout(next);
-  rifle.mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, rifle.mag));
+  rifle.mag = Math.min(rifle.profile.magMax, Math.max(rifle.profile.magMin, state.mags[next.scopeId] ?? rifle.mag));
   if (rifle.profile.parallaxFixedM) rifle.parallaxM = rifle.profile.parallaxFixedM;
   state.bipod = Boolean(next.bipodId);
   state.rearBag = Boolean(next.rearId);
@@ -4089,6 +4167,12 @@ function applyLoadout(next: GearLoadout, clearZero: boolean): void {
     rifle.zeroDistanceM = null;
     rifle.zeroPoiMoa = 0;
     state.zeroDistanceM = null;
+    const known = zeroKey(next) === zeroKey(was) ? undefined : state.zeros[zeroKey(next)];
+    if (known) {
+      saveMechanicalZero(rifle, known.zeroM);
+      state.zeroDistanceM = known.zeroM;
+      state.zeroAir = known.air;
+    }
   }
   persist();
   render();
@@ -4179,7 +4263,7 @@ function settingsPage(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble" | "captions") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "rumble" | "captions" | "invertX" | "invertY") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -4230,9 +4314,12 @@ function settingsPage(): HTMLElement {
       choiceRow(tr ? "Nişan aracı" : "Aiming device", [["mouse", tr ? "fare" : "mouse"], ["trackpad", "trackpad"]], state.pointer, (v) => set(() => (state.pointer = v as "mouse" | "trackpad"))()),
       slide(tr ? "Hassasiyet, dürbünde" : "Sensitivity, scoped", 0.2, 3, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
       slide(tr ? "Hassasiyet, çıplak gözle" : "Sensitivity, bare eye", 0.2, 3, 0.1, state.wideSensitivity, (v) => num(v, 1, lang()), (v) => (state.wideSensitivity = v)),
+      flip(tr ? "Yukarı aşağı ters" : "Invert up and down", "invertY"),
+      flip(tr ? "Sağ sol ters" : "Invert left and right", "invertX"),
       flip(tr ? "Oyun kolu titreşimi" : "Gamepad rumble", "rumble"),
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
       flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
+      choiceRow(tr ? "Numaralı artının rengi" : "Colour of the numbered cross", [["white", tr ? "Beyaz" : "White"], ["black", tr ? "Siyah" : "Black"], ["yellow", tr ? "Sarı" : "Yellow"]], state.reticleInk, (v) => set(() => (state.reticleInk = v as typeof state.reticleInk))()),
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
@@ -4553,11 +4640,9 @@ function pollGamepad(dt: number): void {
   const { fovDeg } = viewScale();
   const strongest = (a: number, b: number) => (Math.abs(a) > Math.abs(b) ? a : b);
   const lim = currentLimits();
-  moveAim(
-    aim,
+  handAim(
     stickRate(strongest(pad.axes[0] ?? 0, pad.axes[2] ?? 0), fovDeg, state.sensitivity) * dt,
     -stickRate(strongest(pad.axes[1] ?? 0, pad.axes[3] ?? 0), fovDeg, state.sensitivity) * dt,
-    lim,
   );
   leanAim(aim, ((pressed[5] ? 1 : 0) - (pressed[4] ? 1 : 0)) * 14 * dt, lim);
   const holds = Boolean(pressed[2] || pressed[10] || pressed[11]);
@@ -4602,17 +4687,35 @@ function rangeLoading(): boolean {
   return Boolean(world && session && !world.progress().ready);
 }
 
+let toldMissing = false;
+/** The range opens without a file that never came. Say so once, and offer another try. */
+function tellMissing(): void {
+  const failed = world?.progress().failed ?? [];
+  if (toldMissing || !failed.length) return;
+  toldMissing = true;
+  console.warn("Range files that did not load:", failed.join(", "));
+  const box = el("div", "update-note missing-note");
+  box.append(
+    Object.assign(document.createElement("span"), { textContent: word(`${failed.length} dosya gelmedi. Poligon eksik görünebilir.`, `${failed.length} files did not arrive. Parts of the range may be missing.`) }),
+    btn(word("Yeniden yükle", "Load again"), () => location.reload()),
+    btn(word("Böyle devam et", "Go on without"), () => box.remove(), "quiet"),
+  );
+  document.body.append(box);
+}
+
 /** Covers the range until the rifle, the shooter and the bench are all there. */
 function paintLoading(): void {
   const on = rangeLoading();
   if (loadingScreen.hidden === on) {
     loadingScreen.hidden = !on;
+    if (!on) tellMissing();
     document.body.classList.toggle("loading", on);
   }
   if (!on) return;
-  const share = Math.round(world!.progress().share * 100);
+  const progress = world!.progress();
+  const share = Math.round(progress.share * 100);
   loadingScreen.querySelector("strong")!.textContent = lang() === "tr" ? "Poligon hazırlanıyor" : "Setting up the range";
-  loadingScreen.querySelector("em")!.textContent = `%${share}`;
+  loadingScreen.querySelector("em")!.textContent = `${progress.step === "files" ? word("Modeller ve dokular geliyor", "Fetching models and textures") : word("Ekran kartı hazırlanıyor", "Preparing the graphics card")} · ${word(`%${share}`, `${share}%`)}`;
   loadingScreen.querySelector("span")!.style.width = `${share}%`;
 }
 
@@ -4733,6 +4836,7 @@ function frame(now: number): void {
           illum,
           scale: state.reticleStyle === "scale",
           grid: state.reticleGrid,
+          ink: state.reticleInk,
           lang: lang(),
         },
       );
