@@ -27,6 +27,11 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
       return plain(...args);
     };
   }
+  // A browser may drop its answer to a key that gives the mouse back, and then the press itself would wait for ever. The checks after it tell whether the key worked.
+  for (const name of ["press", "down", "up"]) {
+    const plain = page.keyboard[name].bind(page.keyboard);
+    page.keyboard[name] = (...args) => answered(plain(...args), 10000 * SLOW).then((ok) => ok || console.log(`no answer to the key ${args[0]} (${name})`));
+  }
   const again = page.reload.bind(page);
   page.reload = (o) => again({ waitUntil: "domcontentloaded", ...o });
   let failed = 0;
@@ -84,7 +89,22 @@ const picture = async () => {
   await last.screenshot({ path: `${process.env.FAIL_DIR}/${name}-${Date.now()}.png`, timeout: 20000 }).catch(() => {});
 };
 
-const run = (main) => main().catch(async (e) => {
+/** True when the promise settles in time. */
+const answered = (work, ms) => {
+  let timer;
+  return Promise.race([work.then(() => true), new Promise((r) => (timer = setTimeout(() => r(false), ms)))]).finally(() => clearTimeout(timer));
+};
+
+/** A script that stands still says so and ends, so that the second try still has time. */
+const LIMIT_MS = 11 * 60000;
+const watchdog = () => setTimeout(async () => {
+  const alive = last && (await answered(last.evaluate(() => 1).catch(() => 0), 15000));
+  console.log(`FAIL still running after ${LIMIT_MS / 60000} minutes; the page ${alive ? "answers" : "does not answer"}`);
+  if (alive) await picture();
+  process.exit(1);
+}, LIMIT_MS).unref();
+
+const run = (main) => (watchdog(), main()).catch(async (e) => {
   console.log(`FAIL ${e.message.split("\n")[0]}`);
   await picture();
   process.exit(1);

@@ -301,7 +301,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     // The beach falls away under the water.
     return shore === undefined ? y : y + (-3.5 - y) * smoothstep(shore - 18, shore + 26, x);
   };
-  if (shore !== undefined) root.add(seaPlane(shore));
+  if (shore !== undefined) {
+    root.add(seaPlane(shore));
+    void import("./boats").then((m) => root.add(m.boats(shore)), () => {});
+  }
   const farM = Math.max(...map.distancesM, 300);
 
   const sky = new THREE.Mesh(

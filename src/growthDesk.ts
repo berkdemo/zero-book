@@ -9,7 +9,8 @@ import type { StageSpec } from "./data/stages";
 import { WIND_LESSONS, windTest } from "./data/windSchool";
 import type { ZeroedShot } from "./ballistics/solver";
 import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, bestWind, spreadTrend, streak, trendCuts, windTrend, type Skill, type Trend } from "./game/growth";
-import { picture } from "./groupBook";
+import { picture } from "./groupPicture";
+import { groupInks } from "./game/access";
 import { DIVISIONS, division, GOAL_SKILLS, weekGoals, weekMet, weekStart, type Visit } from "./game/goals";
 import { HIDDEN, mapMastery, milestone, rifleMastery } from "./game/mastery";
 import { RANGE_MAPS } from "./data/maps";
@@ -314,7 +315,7 @@ function showcaseCard(host: GrowthHost): HTMLElement {
   const best = state.growth.groups.filter((g) => g.holes?.length && g.shots >= 3 && g.rangeM >= 100).reduce<(typeof state.growth.groups)[number] | null>((a, g) => (!a || g.spreadMoa < a.spreadMoa ? g : a), null);
   if (best) {
     const label = `${formatRangeM(best.rangeM, state.units)}, ${best.shots} ${say("atış", "shots")}, ${num(best.spreadMoa, 2, lang)} MOA`;
-    const shape = picture(best, label);
+    const shape = picture(best, label, groupInks(state.access.vision));
     if (shape) card.append(shape);
     card.append(text("p", "muted", `${say("En iyi kâğıdın", "Your best paper")}: ${label}`));
   }

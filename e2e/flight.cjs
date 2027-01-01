@@ -35,7 +35,9 @@ run(async () => {
   check("then the card opens", await until(() => page.locator(".hit-card").isVisible()));
   const flight = await page.locator(".hit-card dd").first().textContent();
   check("the card writes the true time", /^0\.1\d\d s$/.test(flight), flight);
-  check("one hole says too little", /Do not turn yet/.test(await page.locator(".hit-fix").textContent()));
+  const fix = await page.locator(".hit-fix").textContent();
+  // The rifle starts beside the target. From there the card speaks of the cross, on the target it speaks of one hole.
+  check("one hole asks for no turning", /Do not turn yet|Turning the turrets will not mend/.test(fix), fix);
   // The card closes after a few seconds, which is less than a slow machine needs for a click.
   await page.evaluate(() => document.querySelector(".hit-pin").click());
   check("the card can be pinned", (await page.locator(".hit-pin").getAttribute("aria-pressed")) === "true");

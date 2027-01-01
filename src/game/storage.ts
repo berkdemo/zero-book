@@ -106,7 +106,8 @@ export function saveState(state: SavedState): void {
 function migrateLoadout(parsed: SavedState["loadout"] | undefined): SavedState["loadout"] {
   const base = defaultLoadout();
   const merged = { ...base, ...parsed, baffleCount: parsed?.baffleCount || base.baffleCount };
-  if (!parsed?.scopeId || parsed.scopeId === "club-quarter") {
+  // It was the first default, in saves that knew no click value. Whoever picks it today keeps it.
+  if (!parsed?.scopeId || (parsed.scopeId === "club-quarter" && parsed.clickMoa === undefined)) {
     merged.scopeId = base.scopeId;
     merged.clickMoa = base.clickMoa;
     merged.reticle = parsed?.reticle || base.reticle;

@@ -1326,7 +1326,7 @@ export class RangeWorld {
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
-    this.hills = new Hills(landOf(map.id, this.view.bare).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1));
+    this.hills = new Hills(landOf(map.id, this.view.bare).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1), landOf(map.id).seaFromM !== undefined);
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);

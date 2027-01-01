@@ -17,6 +17,14 @@ interface Ridge {
   height: number;
   air: number;
   seed: number;
+  /** The sea lies on the right: the ridge sinks under it. */
+  sea?: boolean;
+}
+
+/** 1 where the view goes out over the water, 0 over land. */
+function overSea(angle: number): number {
+  const t = Math.min(1, Math.max(0, (Math.cos(angle) - 0.3) / 0.25));
+  return t * t * (3 - 2 * t);
 }
 
 function crest(angle: number, ridge: Ridge): number {
@@ -26,7 +34,7 @@ function crest(angle: number, ridge: Ridge): number {
     sum += weight * Math.sin(angle * f + ridge.seed * f * 1.7 + 1.3 * Math.sin(angle * (f - 1) + ridge.seed));
     weight *= 0.56;
   }
-  return ridge.height * Math.max(0.16, 0.56 + sum * 0.24);
+  return ridge.height * Math.max(0.16, 0.56 + sum * 0.24) * (ridge.sea ? 1 - overSea(angle) : 1);
 }
 
 /** A place on the slope: 0 at its foot, 1 on the crest. */
@@ -48,7 +56,7 @@ export class Hills {
     uMeadow: { value: new THREE.Color() },
   };
 
-  constructor([woods, meadow, k]: Land["hills"], trees: Land["ridge"], valley = false, openM = 0) {
+  constructor([woods, meadow, k]: Land["hills"], trees: Land["ridge"], valley = false, openM = 0, sea = false) {
     this.uniforms.uWoods.value.set(woods);
     this.uniforms.uMeadow.value.set(meadow);
     const ridges: Ridge[] = valley ? [
@@ -60,6 +68,7 @@ export class Hills {
       { radius: 2500, depth: 800, height: 185 * k, air: 0.54, seed: 4.7 },
       { radius: 4100, depth: 1100, height: 350 * k, air: 0.74, seed: 8.3 },
     ];
+    if (sea) for (const ridge of ridges) ridge.sea = true;
     for (const ridge of ridges) this.group.add(this.build(ridge));
     this.group.add(this.stands(ridges, trees, openM));
   }
@@ -89,6 +98,7 @@ export class Hills {
           const shape = next();
           if (chance > dense * (0.25 + grove * 1.3) || (dense < 1 && grove > 0.35 + dense)) continue;
           const [x, y, z] = onSlope(angle, Math.min(1, row + (next() - 0.5) * 0.05), crest(angle, ridge), ridge);
+          if (ridge.sea && overSea(angle) > 0.5) continue;
           // A range that reaches past the first ridge keeps its lane open.
           if (openM > ridge.radius - 100 && z < 0 && Math.abs(x) < 90) continue;
           place.push(x, y - 1, z, tall * size);

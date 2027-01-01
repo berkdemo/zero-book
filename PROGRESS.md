@@ -218,7 +218,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 223 | done | "BC from two distances" in the ballistic computer; the result stays with the load until another is chosen (`src/loadDesk.ts`). |
 | 244 | done | 25 m rows to 300 m, then every 100 m; 50 m, 100 m and the distances of the range can be picked. |
 | 242, 243 | done | Less than half a click left: "leave the turrets". Before the third shot the clicks are marked as not final, after it they follow the centre of the group. A cross that was off the target gets no clicks at all. |
-| 245 | part | The range card takes rows every 25, 50 or 100 m and shows drift, speed and energy. |
+| 245 | done | Distance, drop, clicks, time; with the long columns also MOA (or MRAD), drift, speed and energy. |
 | 256 | done | Two loads of the same calibre side by side: drop and drift, two charts and a table (`e2e/instruments.cjs`). |
 | 236, 237 | done | Transonic distance, and how far a centre hold works on a 20 cm target. |
 | 250, 251 | done | `docs/ACCURACY.md`, worst gap at 274 m 0.3 cm. |
@@ -300,6 +300,9 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 
 | Tasks | State | Note |
 |---|---|---|
+| 619 | there already | ACES in all five places that draw: range, title, gear preview, room and scale view. |
+| 621 | there already | The sun is found in each sky photo and the sky is turned until it stands where the lamp is (`range3d.ts`). |
+| 633 | there already | Haze starts 280 m behind the chosen distance. |
 | 620 | done | Brightness, one stop either way. |
 | 672, 688 | done | P saves the view without panels, with the live tone mapping. |
 | 671 | done | "Serbest kamera" in the pause menu: walk, look, zoom, P takes the picture. The rifle waits (`e2e/weather.cjs`). |
@@ -338,7 +341,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 711 | done as the valley | Uphill and downhill targets with real slopes are in the open valley. |
 | 712 | part | Carpathian meadow with Norway spruce, 100–600 m. Mist only on the valley's river. |
 | 713 | done as the club | Covered concrete line, fields, the default kit, latitude 50° N. |
-| 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 (boats) is left out. |
+| 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 done: three boats and five buoys, each at least 30° off the line of fire, and an open horizon over the water. |
 | 716 | done | Snowy range at 1650 m and −5 °C, always white. Breath is not drawn. |
 | 717 | done | Concrete tunnel, 25, 50 and 100 m: no wind, no mirage, no weather. 750 (moving rails) is not built. |
 | 718, 719, 751 | part | Plates, gongs and the stages with props run on the Texas ranch. No field of their own. |
@@ -404,7 +407,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1070 | already there | Escape and V as asked. R reloads, so the replay is M. |
 | 1073 | not needed | The picture never carries a name. |
 | 1074 | done | `e2e/looks.cjs`. |
-| 1083 | part | The best group is open rings on the hit card in one colour. The logbook has no second group on the same picture. |
+| 1083 | done | `groupInks()` gives the group of now, the one before and the best one their colours, on the group sheet and in the logbook, which now draws the group before as open rings. |
 | 1087 | part | Lines touched here were read; the whole text was not read by a shooter. |
 | 1088 | part | The US build changes British spelling (`american()`). Terms were not reviewed by an American shooter. |
 | 1089 | done | `growth` in the saved state (`src/data/schema.ts`): groups, daily scores, skill. Lessons and certificates are worked out from it. No experience points, on purpose. |
@@ -500,7 +503,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 
 | Tasks | State | Note |
 |---|---|---|
-| 1386 | part | Save and kit round trips with every entry spoiled in turn. No outside property-test library. |
+| 1386 | done | `src/data/properties.test.ts`: units, saves and kits on hundreds of made-up inputs from a fixed seed. It found that the club scope was lost at every start. |
 | 1388 | done | `title`, `growth`, `kits`, `settings`. |
 | 1384, 1385 | done | `npm run test:coverage`, floors 90% and 75% in `vitest.config.ts`, held in CI. Now 96% together; sound is left out, it needs a sound card. |
 | 1387 | done | `e2e/sequence.cjs`: lesson, group, ten clicks move it 14.5 cm, zero in the book, new group on the zero. |

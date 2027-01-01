@@ -3301,10 +3301,6 @@ input[type="range"] {
   stroke-width: 0.8;
 }
 
-.group-picture .hole {
-  fill: var(--on-accent);
-}
-
 .pair-card input {
   width: 100%;
 }

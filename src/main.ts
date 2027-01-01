@@ -17,7 +17,7 @@ import {
   clickSizeM,
 } from "./ballistics/units";
 import { rangefinder } from "./data/accessories";
-import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
+import { calmNow, FRESH_ACCESS, groupInks, helpUsed, type Access } from "./game/access";
 import { back, leave, visit } from "./game/beta";
 import { diagnosis, type Machine } from "./game/diagnostics";
 import { keepOnComputer, lineNotice, watchLine, workerState } from "./offline";
@@ -39,7 +39,6 @@ import { fromBoreM, holdover, leftover, seaLevelHpa } from "./ballistics/holds";
 import { trainingSheet } from "./trainingDesk";
 import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
-import { groupBook } from "./groupBook";
 import { pairSize } from "./game/pair";
 import { pairBar, pairCard, pairGroup, pairOn } from "./pairDesk";
 import { paintGroupSheet } from "./render/groupSheet";
@@ -1744,6 +1743,7 @@ function saveZero(): void {
 }
 
 const supportDesk = later(() => import("./supportDesk"));
+const bookDesk = later(() => import("./groupBook"));
 const workDesk = later(() => import("./workDesk"));
 const accountDesk = later(() => import("./accountDesk"));
 const proDesk = later(() => import("./proDesk"));
@@ -3242,10 +3242,10 @@ function dopeSheet(): HTMLElement[] {
   const more = state.cardFull;
   const rows = steps.map((m) => {
     const s = solveAt(m);
-    return `<tr class="${m === now ? "now" : ""}"><th>${rangeLabel(m)}</th><td>${length(s.dropM, state.units, lang())}</td><td>${signed(s.up)}</td><td>${signed(s.right)}</td><td>${num(s.timeS, 2, lang())}</td>${more ? `<td>${length(s.driftM, state.units, lang())}</td><td>${Math.round(s.speedMps)}</td><td>${Math.round(0.5 * kg * s.speedMps ** 2)}</td>` : ""}</tr>`;
+    return `<tr class="${m === now ? "now" : ""}"><th>${rangeLabel(m)}</th><td>${length(s.dropM, state.units, lang())}</td><td>${signed(s.up)}</td><td>${signed(s.right)}</td><td>${num(s.timeS, 2, lang())}</td>${more ? `<td>${num(s.up * rifle.profile.clickValue, 2, lang())}</td><td>${length(s.driftM, state.units, lang())}</td><td>${Math.round(s.speedMps)}</td><td>${Math.round(0.5 * kg * s.speedMps ** 2)}</td>` : ""}</tr>`;
   });
   table.classList.toggle("wide", more);
-  table.innerHTML = `<thead><tr><th>${word("Mesafe", "Distance")}</th><th>${word("Düşüş", "Drop")}</th><th>${word("Yükseklik", "Elevation")}</th><th>${word("Yan", "Windage")}</th><th>s</th>${more ? `<th>${word("Kayma", "Drift")}</th><th>m/s</th><th>J</th>` : ""}</tr></thead><tbody>${rows.join("")}</tbody>`;
+  table.innerHTML = `<thead><tr><th>${word("Mesafe", "Distance")}</th><th>${word("Düşüş", "Drop")}</th><th>${word("Yükseklik", "Elevation")}</th><th>${word("Yan", "Windage")}</th><th>s</th>${more ? `<th>${rifle.profile.unit}</th><th>${word("Kayma", "Drift")}</th><th>m/s</th><th>J</th>` : ""}</tr></thead><tbody>${rows.join("")}</tbody>`;
   const note = el("p", "note");
   note.textContent = word(
     `Tıklar, ${rangeLabel(rifle.zeroDistanceM ?? 100)} sıfırından sayılır. Düşüş nişan hattına göredir. Artı yukarı ve sağ. Rüzgâr ve hava şu anki değerler.`,
@@ -3257,7 +3257,7 @@ function dopeSheet(): HTMLElement[] {
     render();
   };
   const pickStep = choiceRow(word("Satırlar", "Rows"), [["0", word("bu poligonun mesafeleri", "distances here")], ["25", word("25 m adım", "every 25 m")], ["50", word("50 m adım", "every 50 m")], ["100", word("100 m adım", "every 100 m")]], String(step), (v) => redo(() => (state.cardStep = Number(v) as typeof state.cardStep)));
-  const pickMore = choiceRow(word("Sütunlar", "Columns"), [["", word("kısa", "short")], ["1", word("kayma, hız ve enerji de", "drift, speed and energy too")]], more ? "1" : "", (v) => redo(() => (state.cardFull = Boolean(v))));
+  const pickMore = choiceRow(word("Sütunlar", "Columns"), [["", word("kısa", "short")], ["1", word("MOA/MRAD, kayma, hız ve enerji de", "MOA/MRAD, drift, speed and energy too")]], more ? "1" : "", (v) => redo(() => (state.cardFull = Boolean(v))));
   return [pickStep, pickMore, table, note, reachNote(), btn(word("PDF indir", "Download PDF"), downloadDope, "quiet")];
 }
 
@@ -3988,10 +3988,11 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
       else ctx.stroke();
     }
   };
+  const inks = groupInks(state.access.vision);
   const best = session && bestSame(state.growth.groups, kitLine(), session.distanceM);
-  if (best) plot(best.holes!.map(([x, y]) => ({ xM: x / 100, yM: y / 100 })), PALETTES[state.access.vision].old, false);
-  plot(prev, "#8a8174", false);
-  plot(shots, state.access.vision === "off" ? "#1c1914" : PALETTES[state.access.vision].hit, true);
+  if (best) plot(best.holes!.map(([x, y]) => ({ xM: x / 100, yM: y / 100 })), inks.best, false);
+  plot(prev, inks.before, false);
+  plot(shots, inks.now, true);
   if (shots.length) {
     const c = groupCentre(shots);
     const x = w / 2 + (c.xM / span) * w;
@@ -4541,7 +4542,7 @@ function dopePage(): HTMLElement {
   );
   book.append(actions);
   book.append(turretNotebookCard());
-  book.append(groupBook({ lang: lang(), log: () => state.growth.groups, range: rangeLabel, save: (log) => ((state.growth.groups = log), persist()) }));
+  book.append(soon(bookDesk, (m) => m.groupBook({ lang: lang(), inks: groupInks(state.access.vision), log: () => state.growth.groups, range: rangeLabel, save: (log) => ((state.growth.groups = log), persist()) })));
   if (!state.dope.length) {
     book.append(Object.assign(el("p", "hand"), { textContent: t("noDope") }));
     page.append(book);

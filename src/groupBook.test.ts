@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { logGroup, type GroupLog } from "./game/growth";
-import { freshView, inView } from "./groupBook";
+import { freshView, groupBefore, inView } from "./groupBook";
 
 const g = (o: Partial<GroupLog>): GroupLog => ({ date: "2026-12-30", rangeM: 100, shots: 5, spreadMoa: 2, offXMoa: 0, offYMoa: 0, crossMps: 0, ...o });
 const now = new Date("2026-12-31T12:00:00Z");
@@ -22,4 +22,11 @@ describe("the group book", () => {
     expect(full[1].kit).toBe("1");
     expect(full.at(-1)!.holes).toEqual([[1, 0], [-1, 2]]);
   });
+});
+
+it("finds the group before with the same kit and distance", () => {
+  const g = (kit: string, rangeM: number, holes?: [number, number][]) => ({ kit, rangeM, holes }) as never;
+  const log = [g("a", 100, [[0, 0]]), g("b", 100, [[1, 1]]), g("a", 200, [[2, 2]]), g("a", 100), g("a", 100, [[3, 3]])];
+  expect(groupBefore(log, log[4])).toBe(log[0]);
+  expect(groupBefore(log, log[1])).toBeUndefined();
 });

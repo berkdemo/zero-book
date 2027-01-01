@@ -71,6 +71,11 @@ export const PALETTES: Record<Vision, { hit: string; miss: string; old: string }
   tritan: { hit: "#006d66", miss: "#b01030", old: "#7a7a7a" },
 };
 
+/** One colour for a group wherever it is drawn: the group of now, the one before it and the best one. */
+export function groupInks(v: Vision): { now: string; before: string; best: string } {
+  return { now: v === "off" ? "#1c1914" : PALETTES[v].hit, before: "#8a8174", best: PALETTES[v].old };
+}
+
 /** No more than three flashes in any second, whoever fires. */
 export class FlashGate {
   private last = -Infinity;
