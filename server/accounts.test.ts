@@ -393,6 +393,22 @@ describe("test sales", () => {
     expect((await call("POST promo", { code }, b.token)).status).toBe(409);
     expect([await plan(a.token), await plan(b.token)]).toEqual(["pro", "free"]);
   });
+  it("takes a code back, from those who used it too", async () => {
+    const t = await boss();
+    const { code } = (await call("POST admin/promo", { item: "pro-month", days: 30, most: 5, openDays: 10 }, t)).data;
+    const [a, b] = [await player("Kodlu"), await player("Geciken")];
+    await call("POST promo", { code }, a.token);
+    expect((await call("GET admin/promo", undefined, t)).data).toContainEqual(expect.objectContaining({ code, used: 1, most: 5 }));
+    expect((await call("POST admin/promo-stop", { code })).status).not.toBe(200);
+    expect((await call("POST admin/promo-stop", { code }, t)).data).toEqual({ players: 1 });
+    expect(await plan(a.token)).toBe("free");
+    expect((await call("POST promo", { code }, b.token)).status).toBe(404);
+  });
+  it("keeps an address only with a yes, and which text it was for", async () => {
+    expect((await call("POST waitlist", { email: "a@example.com", policy: "draft-1" })).status).toBe(400);
+    expect((await call("POST waitlist", { email: "a@example.com", policy: "draft-1", yes: true })).status).toBe(200);
+    expect(app.db.prepare("SELECT policy FROM waitlist WHERE email = 'a@example.com'").get()).toEqual({ policy: "draft-1" });
+  });
   it("seats a club and takes a seat back at once", async () => {
     const [o, s] = [await player("Baskan"), await player("Ogrenci")];
     const club = (await call("POST clubs", { name: "Kulüp" }, o.token)).data.id;

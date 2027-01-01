@@ -137,6 +137,16 @@ export function adminRoutes(k: Kit, c: Pick<Config, "admin" | "adminTotp">, boar
       log("admin", "promo", code);
       return { code };
     }),
+    "GET admin/promo": behind(() => all("SELECT code, item, days, most, (SELECT COUNT(*) FROM promo_used u WHERE u.code = p.code) AS used, expires AS until FROM promo p WHERE expires > ? ORDER BY expires LIMIT 200", now())),
+    "POST admin/promo-stop": behind(({ body }) => {
+      const code = text(body.code, 6, 20, "code").toUpperCase();
+      if (!one("SELECT 1 AS x FROM promo WHERE code = ?", code)) throw new Refused(404, "promo");
+      run("UPDATE promo SET expires = 0 WHERE code = ?", code);
+      const taken = all("SELECT player FROM entitlements WHERE ref = ? AND state IN ('active', 'grace')", `code-${code}`);
+      taken.forEach((t) => pay.end(`code-${code}`, "ended", String(t.player)));
+      log("admin", "promo-stop", code);
+      return { players: taken.length };
+    }),
     "POST admin/licence": behind(({ body }) => {
       const club = text(body.club, 8, 8, "club");
       if (!one("SELECT 1 AS x FROM clubs WHERE id = ?", club)) throw new Refused(404, "club");

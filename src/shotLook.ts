@@ -2,6 +2,7 @@
 
 import { onFace } from "./data/targets";
 import { length, missLine, placeLine } from "./game/hitReport";
+import { scoreRing } from "./game/scoring";
 import type { ShotRecord } from "./shotUi";
 
 type Lang = "tr" | "en";
@@ -17,6 +18,7 @@ export class ShotLook {
   private record: ShotRecord | null = null;
   private chosen = 0;
   private say = document.createElement("p");
+  private list = document.createElement("div");
 
   constructor(private host: { lang: () => Lang; units: () => Units; face: (r: ShotRecord) => HTMLCanvasElement | null; watch: () => void; closed: () => void }) {
     this.box.className = "shot-look";
@@ -79,11 +81,25 @@ export class ShotLook {
     if (r.before.length) row.append(button(tr ? "‹ Önceki" : "‹ Earlier", () => this.step(-1)), button(tr ? "Sonraki ›" : "Later ›", () => this.step(1)));
     row.append(button(tr ? "Mermiyi izle (M)" : "Watch the bullet (M)", () => this.host.watch()), button(tr ? "Kapat (I)" : "Close (I)", () => this.close(), true));
     this.say.setAttribute("role", "status");
-    this.box.replaceChildren(this.say, this.canvas, row);
+    this.list.className = "shot-look-list";
+    this.list.replaceChildren(...this.shots().map((s, i) => button(`${i + 1} · ${this.ringWords(s)}`, () => {
+      this.chosen = i;
+      this.fit([s]);
+    })));
+    this.box.replaceChildren(this.say, this.list, this.canvas, row);
     this.box.hidden = false;
     document.body.classList.add("looking");
     this.fit([this.shots()[this.chosen]]);
     row.querySelector<HTMLButtonElement>(".btn:last-child")!.focus({ preventScroll: true });
+  }
+
+  /** Ring and clock of a hole. Twelve is straight up. */
+  private ringWords(s: At): string {
+    const { target, holeRadiusM } = this.record!;
+    const tr = this.host.lang() === "tr";
+    const { value, clock } = scoreRing(s.xM, s.yM, target.rings, holeRadiusM);
+    const ring = !onFace(target, s.xM, s.yM) ? (tr ? "ıska" : "miss") : !target.rings.length ? (tr ? "isabet" : "hit") : tr ? `${value} halka` : `ring ${value}`;
+    return `${ring} · ${tr ? `saat ${clock}` : `${clock} o'clock`}`;
   }
 
   close(quiet = false): void {
@@ -246,6 +262,7 @@ export class ShotLook {
     const where = on ? placeLine(s, units, lang) : missLine(s, units, lang);
     const aimed = s.aimM ? ` ${tr ? "Artıdan farkı" : "From the cross"}: ${missLine({ xM: s.xM - s.aimM.xM, yM: s.yM - s.aimM.yM }, units, lang) || (tr ? "yok" : "none")}.` : "";
     const early = this.chosen === r.before.length && r.strikeM ? ` ${tr ? `Mermi daha ${Math.round(r.strikeM)} m'de yere girdi. Resimdeki yer, toprak olmasaydı geçeceği yer.` : `The bullet met the ground at ${Math.round(r.strikeM)} m. The picture shows where it would have passed without the ground.`}` : "";
+    [...this.list.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === this.chosen)));
     this.say.innerHTML = `<strong class="${on ? "on" : "off"}">${tr ? `${this.chosen + 1}. atış · ${on ? "İSABET" : "ISKA"}` : `Shot ${this.chosen + 1} · ${on ? "HIT" : "MISS"}`}</strong> ${where} · ${Math.round(r.flight.rangeM)} m.${aimed}${early}`;
   }
 }

@@ -61,4 +61,6 @@ export const MIGRATIONS: string[] = [
    CREATE TABLE licences (club TEXT PRIMARY KEY REFERENCES clubs(id) ON DELETE CASCADE, organisation TEXT NOT NULL, teachers INTEGER NOT NULL, students INTEGER NOT NULL, until INTEGER NOT NULL, cents INTEGER NOT NULL);
    CREATE TABLE seats (club TEXT NOT NULL REFERENCES licences(club) ON DELETE CASCADE, player TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE, kind TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (club, player));
    CREATE TABLE flags (name TEXT PRIMARY KEY, value TEXT NOT NULL);`,
+  // 7. Which text a person on the mailing list said yes to.
+  `ALTER TABLE waitlist ADD COLUMN policy TEXT NOT NULL DEFAULT '';`,
 ];

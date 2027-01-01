@@ -1,5 +1,7 @@
 # Privacy, draft
 
+Version: draft-1
+
 **Not reviewed by a lawyer. Do not publish before that.** It describes what the code does today.
 
 - Without an account nothing leaves the computer. The save, target photos and notes stay on it.
@@ -25,7 +27,7 @@
 | name, badge, save, scores | the account the player asked for | until deleted |
 | email | signing in, restoring | until removed or the account is deleted |
 | play counts, errors | finding faults, only after a yes | 400 and 90 days |
-| mailing list | one letter when the game comes out, only after a yes | until that letter or a no |
+| mailing list: address, time, version of this text | one letter when the game comes out, only after a yes | until that letter or a no |
 | backups | getting the service back | to decide; proposal: 30 days, then thrown away |
 
 ## Who else sees it

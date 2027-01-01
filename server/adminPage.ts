@@ -31,12 +31,13 @@ const table = (title, rows, acts = []) => {
   return box;
 };
 const show = async () => {
-  const [n, s, q, b, a] = await Promise.all([call("GET", "live-numbers"), call("GET", "stats"), call("GET", "admin/review"), call("GET", "admin/sales"), call("GET", "admin/audit")]);
+  const [n, s, q, b, a, p] = await Promise.all([call("GET", "live-numbers"), call("GET", "stats"), call("GET", "admin/review"), call("GET", "admin/sales"), call("GET", "admin/audit"), call("GET", "admin/promo")]);
   $("all").replaceChildren(
     table("Şu an", [n]),
     table("Bekleyen sonuçlar", q.scores, [["Kalsın", (r) => call("POST", "admin/score", { board: r.board, player: r.player, keep: true })], ["Kaldır", (r) => call("POST", "admin/score", { board: r.board, player: r.player })]]),
     table("İtirazlar", q.appeals, [["Haklı", (r) => call("POST", "admin/close", { kind: "appeal", id: r.id, grant: true })], ["Kapat", (r) => call("POST", "admin/close", { kind: "appeal", id: r.id })]]),
     table("Şikâyetler", q.reports, [["Kapat", (r) => call("POST", "admin/close", { kind: "report", id: r.id })]]),
+    table("Açık kodlar", p, [["Geri al", (r) => call("POST", "admin/promo-stop", { code: r.code })]]),
     table("Deneme satışları", b.sales), table("Açık haklar", b.active), table("Yol", [s.funnel]), table("Dönenler", [s.retention]), table("Hatalar", s.errors), table("Ekran kartları", s.gpus), table("Yazılanlar", s.feedback), table("Kayıt", a),
   );
   say("Satın alma düğmesi aşağıda. Kapatınca hiçbir satış açılamaz.");

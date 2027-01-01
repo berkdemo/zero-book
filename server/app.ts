@@ -104,7 +104,9 @@ export function makeApp(o: Options): App {
     },
     "POST waitlist": ({ body, ip }) => {
       limit(`wait ${ip}`, 5);
-      run("INSERT OR IGNORE INTO waitlist VALUES (?, ?)", text(body.email, 5, 200, "email").toLowerCase(), now());
+      // No yes, no address. The version says which text was on the page.
+      if (body.yes !== true) throw new Refused(400, "consent");
+      run("INSERT OR IGNORE INTO waitlist (email, at, policy) VALUES (?, ?, ?)", text(body.email, 5, 200, "email").toLowerCase(), now(), text(body.policy, 1, 20, "policy"));
       return { ok: true };
     },
     ...adminRoutes(k, c, boards, pay, () => ({ ...live.numbers, cpuS: Math.round((process.cpuUsage().user + process.cpuUsage().system) / 1e4) / 100, memoryMb: Math.round(process.memoryUsage().rss / 1048576), upS: Math.round(process.uptime()) })),

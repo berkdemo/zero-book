@@ -684,7 +684,7 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1485 | done | `THIRD-PARTY.txt` in every build. |
 | 1486 | owner decided otherwise | The hunt keeps its blood. No people are shot at. |
 | 1488 | open | Only the rule is written; there are no store pages or paid links yet. |
-| 1489 | open | The mailing list keeps address and time, not the version of the text. Server part. |
+| 1489 | done | The list keeps address, time and the version of the privacy text, and takes nobody without a yes. |
 | 1491 | needs the owner | Hosting. A proposal stands in `docs/compliance.md`. |
 | 1493, 1494 | done | Policy in every build without foreign or inline scripts; `scripts/check-dist.mjs` in CI. |
 | 1496 | done | `docs/release-candidate.md`. |
@@ -702,7 +702,7 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1515 | part | Form with a yes, switched off. |
 | 1516, 1517, 1538, 1539 | done | Help page; nothing is sent by itself. `e2e/help.cjs`. |
 | 1518, 1520, 1522–1524 | done | `docs/beta.md`. No invitation was sent. |
-| 1519 | part | Codes with an end date can be made at `/admin`; taking one back is not there. |
+| 1519 | done | `/admin` lists the open codes and takes one back, with the rights it gave. |
 | 1521 | done | `scripts/beta-board.mjs`, its sums are tested. No real file yet. |
 | 1525–1529 | needs people | Sheets and rules are in `docs/beta.md`; nobody has played. |
 | 1530–1533 | part | `docs/investor.md`. No market figure is given because none was found. Ballastic's page could not be read. The demo route was not played through. |
@@ -796,7 +796,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 445 | done | The replay switches between a stretched height and the true proportions, and names the factor. |
 | 423 | done | Ring on paper, diamond on steel, cross for a miss, besides the colour. The cross was looked at, the other two share its code. |
 | 434 | done | Under three shots the card says not to turn yet and how many more to fire. |
-| 413, 414, 435, 441, 455, 460 | part | 455: the maker gives A2. |
+| 435 | done | The large picture lists every shot of the group with its ring and clock. |
+| 413, 414, 441, 455, 460 | part | 455: the maker gives A2. |
 | 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
 | 412, 446, 461 | not built | |
 

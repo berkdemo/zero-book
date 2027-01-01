@@ -270,6 +270,6 @@ export function makePay(k: Kit, c: Config) {
     for (const t of ["entitlements", "receipts", "checkouts", "promo_used"]) run(`DELETE FROM ${t} WHERE player = ?`, player);
     settle(player);
   });
-  return { routes, rights, licence, sweepPlans, books, reset };
+  return { routes, rights, end, licence, sweepPlans, books, reset };
 }
 export type Pay = ReturnType<typeof makePay>;

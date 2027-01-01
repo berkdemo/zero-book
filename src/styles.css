@@ -4136,6 +4136,18 @@ summary {
   cursor: grab;
   touch-action: none;
 }
+.shot-look-list {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+.shot-look-list .btn {
+  flex: none;
+}
+.shot-look-list [aria-pressed="true"] {
+  outline: 2px solid #ffe08a;
+  outline-offset: -2px;
+}
 .shot-look-row {
   display: flex;
   flex-wrap: wrap;

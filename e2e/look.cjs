@@ -46,6 +46,7 @@ run(async () => {
   check("and the game still has the mouse", await locked());
   await page.keyboard.press("i");
   check("a key enlarges the picture and frees the mouse", await until(async () => (await shown(".shot-look")) && !(await locked())));
+  check("every shot has its ring and clock", /^1 · (ıska|\d+ halka) · saat \d+$/.test(await page.locator(".shot-look-list .btn").first().innerText()));
   check("without the pause", !(await shown(".sheet")));
   await page.keyboard.press("Escape");
   check("Esc closes only the picture", await until(async () => !(await shown(".shot-look")) && !(await shown(".sheet"))));
