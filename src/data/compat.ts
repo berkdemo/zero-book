@@ -1,8 +1,9 @@
 /** Do the chosen parts fit each other? Only published facts are compared. A missing figure is said to be missing. */
+import { AMMO_CATALOG } from "./defaults";
 import { GEAR, LEVELS, type GearLoadout } from "./gear";
 
 export interface Fit {
-  id: "thread" | "calibre" | "tube" | "height" | "level";
+  id: "chamber" | "thread" | "calibre" | "tube" | "height" | "level";
   /** no: it will not fit. unknown: a maker does not publish the figure. */
   state: "ok" | "no" | "unknown";
   tr: string;
@@ -14,6 +15,9 @@ const norm = (thread: string) => thread.replace(/unef|\s/gi, "").toLowerCase();
 const bellRadiusIn = (mm: number) => (mm + 6) / 2 / 25.4;
 /** Half a sporter barrel under the bell, approximate. */
 const BARREL_RADIUS_IN = 0.35;
+
+/** The two names are one size of case and two standards of pressure and throat. */
+export const chambered = (name: string): "556" | "223" | null => (/5\.56/.test(name) && !/\.223/.test(name) ? "556" : /\.223/.test(name) ? "223" : null);
 
 export function objectiveMm(name: string): number | null {
   const m = name.match(/x(\d{2})\b/);
@@ -27,6 +31,10 @@ export function fits(load: GearLoadout): Fit[] {
   const mount = GEAR.mounts.find((m) => m.id === load.mountId) ?? GEAR.mounts[0];
   const level = LEVELS.find((l) => l.id === load.levelId);
   const out: Fit[] = [];
+  const ammo = AMMO_CATALOG.find((a) => a.id === load.ammoId);
+  if (rifle.caliber === ".223 Rem / 5.56" && ammo && chambered(ammo.name) === "223") {
+    out.push({ id: "chamber", state: "ok", tr: "5.56 yatağı .223 Rem fişeği de kabul eder. Tersi doğru değildir: .223 yazan bir namluya 5.56 NATO konmaz.", en: "A 5.56 chamber also takes .223 Rem. The reverse is not true: 5.56 NATO does not belong in a barrel marked .223." });
+  }
   if (can) {
     out.push(
       can.calibers?.includes(rifle.caliber) || rifle.caliber === ".22 LR"
@@ -39,7 +47,7 @@ export function fits(load: GearLoadout): Fit[] {
     } else if (norm(rifle.thread) === norm(can.thread)) {
       out.push({ id: "thread", state: "ok", tr: `Namlu dişi uyuyor: ${rifle.thread}.`, en: `The muzzle thread matches: ${rifle.thread}.` });
     } else {
-      out.push({ id: "thread", state: "no", tr: `Namlu dişi uymuyor: tüfek ${rifle.thread}, susturucu ${can.thread}.`, en: `The threads differ: rifle ${rifle.thread}, suppressor ${can.thread}.` });
+      out.push({ id: "thread", state: "no", tr: `Namlu dişi uymuyor: tüfek ${rifle.thread}, susturucu ${can.thread}. Bu iki ölçü için bir diş adaptörü gerekir.`, en: `The threads differ: rifle ${rifle.thread}, suppressor ${can.thread}. It takes a thread adapter between these two.` });
     }
   }
   if (scope.tubeMm && mount.tubeMm) {

@@ -2,7 +2,7 @@
 const { open, run } = require("./lib.cjs");
 const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [960, 600], [390, 844], [844, 390]];
 run(async () => {
-  const { page, check, still, shoot, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null } });
+  const { page, check, still, shoot, until, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null } });
   await still();
   const read = () => page.evaluate(() => {
     const [w, h] = [innerWidth, innerHeight];
@@ -38,6 +38,8 @@ run(async () => {
       await page.screenshot({ path: `${process.env.SHOT}/${width}x${height}.png` });
     }
     await shoot();
+    // The card closes by itself after a few seconds. A slow machine has to hold on to it.
+    await until(() => page.evaluate(() => { const pin = document.querySelector(".hit-pin"); if (!pin?.offsetParent) return false; if (pin.getAttribute("aria-pressed") !== "true") pin.click(); return true; }));
     const after = await read();
     check(`${width}x${height} clear with the hit card`, !after.bad.length && after.card, after);
     await page.locator(".hit-close").click().catch(() => {});

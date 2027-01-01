@@ -1,5 +1,6 @@
 import gear from "./gear.json";
 import sources from "./gear-sources.json";
+import { plainNames } from "./plain";
 import { handlingOf } from "../game/handling";
 import { AMMO_CATALOG } from "./defaults";
 import { ICAO_SEA_LEVEL } from "../ballistics/atmosphere";
@@ -229,6 +230,8 @@ export interface GearLoadout {
   reticle: string;
   levelId: string | null;
 }
+
+if (import.meta.env.VITE_PLAIN_NAMES) plainNames(GEAR, AMMO_CATALOG, LEVELS);
 
 /** Approximate length and mass of one removable S44 baffle. Not a factory figure. */
 const S44_BAFFLE_CM = 1.8;

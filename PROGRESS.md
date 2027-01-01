@@ -435,7 +435,13 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 844 | part | Factory loads: fewer than forty. |
 | 853–855, 890 | not done | No published figures that would change a shot in the game yet. |
 | 856, 895 | not done | 3D rack and scale comparison: Unreal. |
-| the rest | not marked yet | |
+| 828, 840, 842, 845 (part), 847 | done | Checked by `src/data/audit.test.ts`; sight height 7.0 cm. Bullet length is worked out from weight, test-barrel length is not published for most loads. |
+| 852, 889, 890 | part | Three mounts (low, AR height, 20 MOA), ring sizes checked against the tube and the lens against the barrel. No named mounts yet. |
+| 857, 858, 862, 885–888 | done | Each slot is a list with the working choices; "Do the parts fit?" says in one sentence what does not and why. A 5.56 barrel takes .223, never the other way; different threads name the adapter. Mass and length are added up. |
+| 860 | done | Drag, arrow keys, zoom and reset on the gear page's model. |
+| 859, 861, 876, 880, 894 | not done | The preview shows one rifle model for every kit. Real models of each part: Unreal. |
+| 877, 878 | done | Brands are plain text everywhere. `VITE_PLAIN_NAMES=1 npm run build` shows no brand, figures stay; the names are still inside the file. `src/data/plain.test.ts` |
+| 879 | part | Prices with their source date; no shop links. |
 
 ### Phase 12
 

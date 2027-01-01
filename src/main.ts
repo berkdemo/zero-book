@@ -4319,6 +4319,10 @@ function riflePage(): HTMLElement {
   const preview = document.createElement("canvas");
   preview.className = "gear-preview";
   preview.id = "gear-preview";
+  preview.tabIndex = 0;
+  preview.setAttribute("role", "img");
+  preview.setAttribute("aria-label", word("Tüfeğin modeli. Ok tuşları çevirir, + ve − yaklaştırır, Home baştan alır.", "Model of the rifle. Arrow keys turn it, + and − zoom, Home resets."));
+  preview.title = word("Sürükle: çevir. Shift ve tekerlek ya da iki parmak: yaklaş. Çift tık: baştan.", "Drag to turn. Shift and wheel, or pinch, to zoom. Double click to reset.");
   page.append(preview);
   queueMicrotask(() => {
     stopGearPreview?.();

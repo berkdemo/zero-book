@@ -30,6 +30,43 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
   scene.add(root);
   let alive = true;
   let frame = 0;
+  // It turns by itself until someone takes hold of it. Double click puts it back.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let spin = !calm;
+  let tilt = 0;
+  let near = 1;
+  let held: number | null = null;
+  const turn = (yaw: number, pitch: number) => {
+    spin = false;
+    root.rotation.y += yaw;
+    tilt = Math.min(0.7, Math.max(-0.5, tilt + pitch));
+  };
+  const on = <K extends keyof HTMLElementEventMap>(type: K, fn: (e: HTMLElementEventMap[K]) => void) => canvas.addEventListener(type, fn, { passive: false });
+  on("pointerdown", (e) => {
+    held = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  on("pointermove", (e) => {
+    if (e.pointerId === held) turn(e.movementX * 0.008, e.movementY * 0.006);
+  });
+  on("pointerup", () => (held = null));
+  on("pointercancel", () => (held = null));
+  on("wheel", (e) => {
+    // Scrolling the page past the picture must stay possible: only a pinch or a held key zooms.
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) return;
+    e.preventDefault();
+    near = Math.min(1.6, Math.max(0.45, near * Math.exp((e.deltaY || e.deltaX) * 0.002)));
+  });
+  const reset = () => {
+    [spin, tilt, near, root.rotation.y] = [!calm, 0, 1, 0];
+  };
+  on("dblclick", reset);
+  on("keydown", (e) => {
+    const step: Record<string, () => void> = { ArrowLeft: () => turn(-0.15, 0), ArrowRight: () => turn(0.15, 0), ArrowUp: () => turn(0, -0.1), ArrowDown: () => turn(0, 0.1), "+": () => (near = Math.max(0.45, near * 0.9)), "-": () => (near = Math.min(1.6, near / 0.9)), Home: reset };
+    if (!step[e.key]) return;
+    e.preventDefault();
+    step[e.key]();
+  });
 
   const resize = () => {
     const w = canvas.clientWidth || 640;
@@ -57,7 +94,9 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
   const tick = () => {
     if (!alive) return;
     resize();
-    root.rotation.y += 0.004;
+    if (spin) root.rotation.y += 0.004;
+    camera.position.set(0.85 * near, (0.38 + tilt) * near + 0.08 * (1 - near), 1.15 * near);
+    camera.lookAt(0, 0.08, 0);
     renderer.render(scene, camera);
     frame = requestAnimationFrame(tick);
   };
