@@ -1,0 +1,30 @@
+[
+ {
+  "Name": "magpul-ms1",
+  "Title": "MS1 sling",
+  "Brand": "Magpul",
+  "Attach": "two point",
+  "WeightOz": 6,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com MS1: 48 to 60 in, 1.25 in webbing, 6.0 oz.",
+  "PriceUsd": 0,
+  "Unknown": [
+   "PriceUsd"
+  ]
+ },
+ {
+  "Name": "magpul-ms4-qd",
+  "Title": "MS4 Dual QD sling GEN2",
+  "Brand": "Magpul",
+  "Attach": "QD",
+  "WeightOz": 0,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com MS4 Dual QD GEN2: 48 to 60 in, 1.25 in webbing. Weight is not on the page.",
+  "PriceUsd": 84.99,
+  "Unknown": [
+   "WeightOz"
+  ]
+ }
+]

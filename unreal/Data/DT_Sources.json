@@ -1590,5 +1590,1029 @@
   "Checked": "2026-12-31",
   "Note": "Older dealer pages say 27,600 candela and 332 m.",
   "Unknown": []
+ },
+ {
+  "Name": "ruger-harrier-28600",
+  "Url": "https://ruger.com/products/harrier/specSheets/28600.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-harrier-28601",
+  "Url": "https://ruger.com/products/harrier/specSheets/28601.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-m15-16",
+  "Url": "https://armalite.com/product/m15-tactical-rifles/m-15-16-defensive-sporting-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-rec7-16",
+  "Url": "https://barrett.net/products/firearms/rec7-di/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-rec7-18",
+  "Url": "https://barrett.net/products/firearms/rec7-di/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar10-16",
+  "Url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-16-tactical-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar10-18",
+  "Url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-18-tactical-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar10-20",
+  "Url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-20-tactical-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar10-22-65",
+  "Url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-22-6-5cm-tactical-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-supersass2",
+  "Url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-a-series-supersass-gen-ii/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar10-comp18",
+  "Url": "https://armalite.com/product/ar10-competition-rifles/ar-10-18-competition-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-rec10-308",
+  "Url": "https://barrett.net/products/firearms/rec10/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-rec10-65",
+  "Url": "https://barrett.net/products/firearms/rec10/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-ridge-308",
+  "Url": "https://www.bergara.online/us/rifles/b14/ridge-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-sierra-65",
+  "Url": "https://www.bergara.online/us/rifles/b14wilderness/sierra/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-mountain2-308",
+  "Url": "https://www.bergara.online/us/rifles/premier/mountain-2-0-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-hawkeye-ftw-308",
+  "Url": "https://ruger.com/products/HawkeyeFTWHunter/specSheets/57154.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-hawkeye-hunter-65",
+  "Url": "https://ruger.com/products/HawkeyeHunter/specSheets/57104.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-competition-65",
+  "Url": "https://www.bergara.online/us/rifles/premier/competition-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-hmr-pro-65",
+  "Url": "https://www.bergara.online/us/rifles/premier/hmr-pro-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-terrain-65",
+  "Url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-terrain-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-elite-65",
+  "Url": "https://savagearms.com/firearms/sku/56152",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-precision-65",
+  "Url": "https://savagearms.com/firearms/sku/56082",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-precision-308",
+  "Url": "https://ruger.com/products/precisionRifle/specSheets/18104.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-hmr-300",
+  "Url": "https://www.bergara.online/us/rifles/b14/hmr-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-hunter-300",
+  "Url": "https://www.bergara.online/us/rifles/b14/hunter-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-ridge-300",
+  "Url": "https://www.bergara.online/us/rifles/b14/ridge-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-sierra-300",
+  "Url": "https://www.bergara.online/us/rifles/b14wilderness/sierra/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-hmr-cf-300",
+  "Url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-hmr-carbon-fiber-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-terrain-300",
+  "Url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-terrain-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-crest-300",
+  "Url": "https://www.bergara.online/us/rifles/b-14squared/crest/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-hmr-pro-300",
+  "Url": "https://www.bergara.online/us/rifles/premier/hmr-pro-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-mountain2-300",
+  "Url": "https://www.bergara.online/us/rifles/premier/mountain-2-0-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-precision-300",
+  "Url": "https://ruger.com/products/precisionRifle/specSheets/18106.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-hawkeye-hunter-300",
+  "Url": "https://ruger.com/products/HawkeyeHunter/specSheets/57109.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-hawkeye-ftw-300",
+  "Url": "https://ruger.com/products/HawkeyeFTWHunter/specSheets/57155.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-tac-300",
+  "Url": "https://savagearms.com/firearms/sku/32679",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-precision-300",
+  "Url": "https://savagearms.com/firearms/sku/56146",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mrad-300",
+  "Url": "https://barrett.net/products/firearms/mrad-standard/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "mcmillan-tac300",
+  "Url": "https://mcmillanfirearms.com/product/uncategorized/tac-300/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-precision-338",
+  "Url": "https://ruger.com/products/precisionRifle/specSheets/18096.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-elite-338",
+  "Url": "https://savagearms.com/firearms/sku/56080",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-tac-338",
+  "Url": "https://savagearms.com/firearms/sku/32681",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-magtarget-338",
+  "Url": "https://savagearms.com/firearms/sku/33057",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-112-magtarget-338",
+  "Url": "https://savagearms.com/firearms/sku/22448",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110-precision-338",
+  "Url": "https://savagearms.com/firearms/sku/56084",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-impulse-elite-338",
+  "Url": "https://savagearms.com/firearms/sku/57893",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "Savage Impulse is a straight-pull rifle.",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mrad-smr-338",
+  "Url": "https://barrett.net/products/firearms/mrad-smr/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mk22-26-338",
+  "Url": "https://barrett.net/products/firearms/mrad-mk22/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mk22-20-338",
+  "Url": "https://barrett.net/products/firearms/mrad-mk22/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m82a1-20",
+  "Url": "https://barrett.net/products/firearms/model-82a1/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m107a1-20",
+  "Url": "https://barrett.net/products/firearms/m107a1/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m99-32",
+  "Url": "https://barrett.net/products/firearms/model-99/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m95",
+  "Url": "https://barrett.net/products/firearms/model-95/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "armalite-ar50a1",
+  "Url": "https://armalite.com/product/bolt-action/ar-50-a1/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "serbu-bfg50-22",
+  "Url": "https://serbu.com/bfg-50-22-barrel/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "serbu-bfg50-29",
+  "Url": "https://serbu.com/bfg-50-w-29-5-barrel/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "serbu-bfg50-36",
+  "Url": "https://serbu.com/bfg-50-36-barrel/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "serbu-bfg50a",
+  "Url": "https://serbu.com/bfg-50a/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "noreen-ulr2",
+  "Url": "https://onlylongrange.com/ulr-2-0-50-bmg/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "noreen-ulr2-scout",
+  "Url": "https://onlylongrange.com/ulr-2-0-scout-50-bmg/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "noreen-ulr-mini",
+  "Url": "https://onlylongrange.com/ulr-mini-50-bmg-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14r-carbon",
+  "Url": "https://www.bergara.online/us/rifles/rimfire/b-14r-carbon/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14r-crest",
+  "Url": "https://www.bergara.online/us/rifles/rimfire/b-14r-crest-cf/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-bmr-steel",
+  "Url": "https://www.bergara.online/us/rifles/rimfire/bmr-steel-rifle/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-bmr-x-steel",
+  "Url": "https://www.bergara.online/us/rifles/rimfire/bmr-x-steel/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-bxr-steel",
+  "Url": "https://www.bergara.online/us/rifles/rimfire/bxrsteel/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-precision-rimfire",
+  "Url": "https://ruger.com/products/precisionRimfire/specSheets/8400.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-american-rf-target",
+  "Url": "https://ruger.com/products/americanRimfireTarget/specSheets/8348.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-american-rf-predator",
+  "Url": "https://ruger.com/products/americanRimfirePredator/specSheets/18309.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-1022-competition",
+  "Url": "https://ruger.com/products/1022Competition/specSheets/31110.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110rf-tactical",
+  "Url": "https://savagearms.com/firearms/sku/33069",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-110rf-elite",
+  "Url": "https://savagearms.com/firearms/sku/33071",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "savage-64-precision",
+  "Url": "https://savagearms.com/firearms/sku/45114",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm223m-69",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM223M.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm223bh-73",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM223BH73.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm223otm-77",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-centerstrike/11-GM223OTM3.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308bh-185",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM308BH185.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm308otm-175",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-centerstrike/11-GM308OTM2.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm65bh-130",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM65CRDBH130.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm300wm-190",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM300WM.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm338-250",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM338LM.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-gm338-300",
+  "Url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM338LM2.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ae223g-50",
+  "Url": "https://www.federalpremium.com/rifle/american-eagle/american-eagle-varmint/11-AE223G.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-223a-55",
+  "Url": "https://www.federalpremium.com/rifle/power-shok/11-223A.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ae308-150",
+  "Url": "https://www.federalpremium.com/rifle/american-eagle/american-eagle-rifle/11-AE308D.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-fusion308-165",
+  "Url": "https://www.federalpremium.com/rifle/fusion/11-F308FS2.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-fusion308-180",
+  "Url": "https://www.federalpremium.com/rifle/fusion/11-F308FS3.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ta308-175",
+  "Url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P308TA1.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-fusion65-140",
+  "Url": "https://www.federalpremium.com/rifle/fusion/11-F65CRDFS1.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ta65-130",
+  "Url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P65CRDTA1.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ps300-150",
+  "Url": "https://www.federalpremium.com/rifle/power-shok/11-300WGS.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-ta300-200",
+  "Url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P300WTA1.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-223-75",
+  "Url": "https://www.hornady.com/ammunition/rifle/223-rem-75-gr-bthp-match",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-308-168",
+  "Url": "https://www.hornady.com/ammunition/rifle/308-win-168-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-308-178",
+  "Url": "https://www.hornady.com/ammunition/rifle/308-win-178-gr-eld-x-precision-hunter",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-65-143",
+  "Url": "https://www.hornady.com/ammunition/rifle/6-5-creedmoor-143-gr-eld-x-precision-hunter",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-178",
+  "Url": "https://www.hornady.com/ammunition/rifle/300-win-mag-178-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-195",
+  "Url": "https://www.hornady.com/ammunition/rifle/300-win-mag-195-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-338-285",
+  "Url": "https://www.hornady.com/ammunition/rifle/338-lapua-285-gr-eld-match",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-minimag",
+  "Url": "https://www.cci-ammunition.com/rimfire/cci/mini-mag/6-31.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-22-510",
+  "Url": "https://www.federalpremium.com/rimfire/champion/champion-training---rimfire/11-510.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "federal-22-ae38",
+  "Url": "https://www.federalpremium.com/rimfire/american-eagle/11-AE+22.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-m11",
+  "Url": "https://precisionarmament.com/m11-severe-duty-muzzle-brake/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-hypertap-308",
+  "Url": "https://precisionarmament.com/hypertap-muzzle-brake/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-hypertap-slim",
+  "Url": "https://precisionarmament.com/hypertap-muzzle-brake/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-efab-556",
+  "Url": "https://precisionarmament.com/efab-hybrid-muzzle-brake/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "surefire-socom-556",
+  "Url": "https://www.surefire.com/socom-muzzle-brake/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-m4-thread",
+  "Url": "https://precisionarmament.com/m4-muzzle-thread-adapter/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-prs-lite",
+  "Url": "https://magpul.com/prs-lite-stock.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-hunter-700",
+  "Url": "https://magpul.com/hunter-700-stock-remington-700-short-action.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "krg-whiskey3-pro",
+  "Url": "https://kineticresearchgroup.com/product/whiskey-3-pro-chassis/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-riser-025",
+  "Url": "https://magpul.com/ctr-025in-cheek-riser.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-riser-050",
+  "Url": "https://magpul.com/ctr-050in-cheek-riser.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-riser-075",
+  "Url": "https://magpul.com/ctr-075in-cheek-riser.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-ms1",
+  "Url": "https://magpul.com/ms1-sling.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-ms4-qd",
+  "Url": "https://magpul.com/ms4-dual-qd-sling-gen-2.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-cf-1400",
+  "Url": "https://vortexoptics.com/crossfire-hd-1400-laser-rangefinder.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-viper-3000",
+  "Url": "https://vortexoptics.com/viper-hd-3000-rangefinder.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor-4000",
+  "Url": "https://vortexoptics.com/razor-hd-4000-rangefinder.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "kestrel-5700x",
+  "Url": "https://kestrelballistics.com/kestrel-5700x-elite-weather-meter-with-applied-ballistics",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "kestrel-2700",
+  "Url": "https://kestrelballistics.com/kestrel-2700-ballistics-weather-meter",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "athlon-velocity-pro",
+  "Url": "https://athlonoptics.com/product/rangecraft-velocity-pro-radar-chronograph/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-razor-27-60",
+  "Url": "https://vortexoptics.com/vortex-razor-hd-27-60x85-spotting-scope-straight.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "vortex-viper-20-60",
+  "Url": "https://vortexoptics.com/vortex-viper-hd-20-60x85-spotting-scope-angled.html",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "athlon-cronus-7-42",
+  "Url": "https://athlonoptics.com/product/cronus-g2-uhd-7-42x-g2-tactical-spotting-scope/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "longshot-marksman",
+  "Url": "https://longshotcameras.com/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
+ },
+ {
+  "Name": "longshot-lr3",
+  "Url": "https://longshotcameras.com/",
+  "Kind": "maker",
+  "Checked": "2027-01-01",
+  "Note": "",
+  "Unknown": []
  }
 ]

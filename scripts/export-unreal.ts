@@ -34,8 +34,9 @@ const isPair = (v: unknown): v is [number, number] => Array.isArray(v) && v.leng
 /** Names such as ".308 Win" cannot be C++ members. Such a table becomes a list of keys and values. */
 const isName = (k: string) => /^[A-Za-z]\w*$/.test(k);
 const listed = (v: object) => Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([Key, x]) => ({ Key, Value: shape(x) }));
+/** Unreal allows no list inside a list, so an inner list becomes a struct that holds it. */
 const shape = (v: unknown): unknown =>
-  Array.isArray(v) ? v.map((x) => (isPair(x) ? { X: x[0], Y: x[1] } : shape(x))) : v && typeof v === "object" ? !Object.keys(v).every(isName) ? listed(v) : Object.fromEntries(Object.entries(v).map(([k, x]) => [cap(k), shape(x)])) : v;
+  Array.isArray(v) ? v.map((x) => (isPair(x) ? { X: x[0], Y: x[1] } : Array.isArray(x) ? { Items: shape(x) } : shape(x))) : v && typeof v === "object" ? !Object.keys(v).every(isName) ? listed(v) : Object.fromEntries(Object.entries(v).map(([k, x]) => [cap(k), shape(x)])) : v;
 function typeOf(v: unknown): Shape {
   if (v === null || v === undefined) return { kind: "empty" };
   if (typeof v === "number") return { kind: "double" };
@@ -88,11 +89,13 @@ function cpp(s: Shape, name: string): string {
   structs.push(`USTRUCT(BlueprintType)\nstruct F${name}\n{\n\tGENERATED_BODY()\n\n${body}};\n`);
   return `F${name}`;
 }
-const START: Record<string, string> = { double: " = 0.0", bool: " = false" };
+/** Unreal reports an error at every start for a plain member without a first value. */
+const START: Record<string, string> = { double: " = 0.0", bool: " = false", FVector: " = FVector::ZeroVector", FVector2D: " = FVector2D::ZeroVector", FLinearColor: " = FLinearColor::Black" };
 const fieldsOf = (s: Shape & { kind: "struct" }, name: string): string =>
   [...s.fields].map(([k, f]) => {
     if (!isName(k)) throw new Error(`${name}: "${k}" is no C++ name`);
-    return `\tUPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")\n\t${cpp(f, name + k)} ${k}${START[f.kind] ?? ""};\n`;
+    const type = cpp(f, name + k);
+    return `\tUPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")\n\t${type} ${k}${START[type] ?? ""};\n`;
   }).join("\n");
 
 function table(name: string, rows: Row[]): void {

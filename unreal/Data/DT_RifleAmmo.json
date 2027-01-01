@@ -13,7 +13,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "federal-ae223",
@@ -29,7 +35,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "223-62-fmj",
@@ -48,7 +60,13 @@
    "muzzleVelocityMps",
    "bc"
   ],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "223-77-otm",
@@ -67,7 +85,13 @@
    "muzzleVelocityMps",
    "bc"
   ],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "match-308-175",
@@ -86,7 +110,13 @@
    "muzzleVelocityMps",
    "bc"
   ],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "sierra-175-g1",
@@ -102,7 +132,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "hornady-65-140",
@@ -118,6 +154,10 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.646,
+   "DragModel": "G1"
+  },
   "Unknown": []
  },
  {
@@ -134,6 +174,10 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.597,
+   "DragModel": "G1"
+  },
   "Unknown": []
  },
  {
@@ -150,7 +194,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "hornady-50-750",
@@ -166,7 +216,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "cci-22-sv",
@@ -182,7 +238,13 @@
    "Date": "2026-12-30"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "m855-556-62",
@@ -200,7 +262,13 @@
   "Unverified": [
    "bc"
   ],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "federal-gm223m3-77",
@@ -216,7 +284,13 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "hornady-223-73",
@@ -232,6 +306,10 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.398,
+   "DragModel": "G1"
+  },
   "Unknown": []
  },
  {
@@ -248,7 +326,13 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "federal-gm308m2-175",
@@ -264,7 +348,13 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "berger-300-215",
@@ -280,7 +370,13 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "berger-338-300",
@@ -296,7 +392,13 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
-  "Unknown": []
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  },
  {
   "Name": "hornady-50-750-amax",
@@ -312,6 +414,638 @@
    "Date": "2026-12-31"
   },
   "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm223m-69",
+  "Title": "Federal Gold Medal .223 69 gr Sierra MatchKing",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 69,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 899.2,
+  "Bc": 0.301,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 69 gr, 2950 fps, BC .301. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm223bh-73",
+  "Title": "Federal Gold Medal .223 73 gr Berger Hybrid",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 73,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 853.4,
+  "Bc": 0.348,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 73 gr, 2800 fps, BC .348. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm223otm-77",
+  "Title": "Federal Gold Medal CenterStrike .223 77 gr",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 77,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 829.1,
+  "Bc": 0.356,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 77 gr, 2720 fps, BC .356. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm308bh-185",
+  "Title": "Federal Gold Medal .308 185 gr Berger",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 185,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.552,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 185 gr, 2600 fps, BC .552. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm308otm-175",
+  "Title": "Federal Gold Medal CenterStrike .308 175 gr",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 175,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.505,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 175 gr, 2600 fps, BC .505. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm65bh-130",
+  "Title": "Federal Gold Medal 6.5 Creedmoor 130 gr Berger",
+  "Caliber": "6.5 Creedmoor",
+  "BulletWeightGr": 130,
+  "DiameterIn": 0.264,
+  "MuzzleVelocityMps": 861.1,
+  "Bc": 0.56,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 130 gr, 2825 fps, BC .56. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm300wm-190",
+  "Title": "Federal Gold Medal .300 Win Mag 190 gr Sierra MatchKing",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 190,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 883.9,
+  "Bc": 0.533,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 190 gr, 2900 fps, BC .533. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm338-250",
+  "Title": "Federal Gold Medal .338 Lapua 250 gr Sierra MatchKing",
+  "Caliber": ".338 Lapua",
+  "BulletWeightGr": 250,
+  "DiameterIn": 0.338,
+  "MuzzleVelocityMps": 899.2,
+  "Bc": 0.587,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 250 gr, 2950 fps, BC .587. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-gm338-300",
+  "Title": "Federal Gold Medal .338 Lapua 300 gr Sierra MatchKing",
+  "Caliber": ".338 Lapua",
+  "BulletWeightGr": 300,
+  "DiameterIn": 0.338,
+  "MuzzleVelocityMps": 786.4,
+  "Bc": 0.768,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 300 gr, 2580 fps, BC .768. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ae223g-50",
+  "Title": "Federal American Eagle .223 50 gr Varmint",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 50,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 1013.5,
+  "Bc": 0.204,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 50 gr, 3325 fps, BC .204. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-223a-55",
+  "Title": "Federal Power-Shok .223 55 gr",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 55,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 987.6,
+  "Bc": 0.222,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 55 gr, 3240 fps, BC .222. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ae308-150",
+  "Title": "Federal American Eagle .308 150 gr FMJ",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 150,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 859.5,
+  "Bc": 0.408,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 150 gr, 2820 fps, BC .408. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-fusion308-165",
+  "Title": "Federal Fusion .308 165 gr",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 165,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 823,
+  "Bc": 0.446,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 165 gr, 2700 fps, BC .446. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-fusion308-180",
+  "Title": "Federal Fusion .308 180 gr",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 180,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.485,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 180 gr, 2600 fps, BC .485. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ta308-175",
+  "Title": "Federal Terminal Ascent .308 175 gr",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 175,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.52,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 175 gr, 2600 fps, BC .52. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-fusion65-140",
+  "Title": "Federal Fusion 6.5 Creedmoor 140 gr",
+  "Caliber": "6.5 Creedmoor",
+  "BulletWeightGr": 140,
+  "DiameterIn": 0.264,
+  "MuzzleVelocityMps": 830.6,
+  "Bc": 0.439,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 140 gr, 2725 fps, BC .439. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ta65-130",
+  "Title": "Federal Terminal Ascent 6.5 Creedmoor 130 gr",
+  "Caliber": "6.5 Creedmoor",
+  "BulletWeightGr": 130,
+  "DiameterIn": 0.264,
+  "MuzzleVelocityMps": 853.4,
+  "Bc": 0.532,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 130 gr, 2800 fps, BC .532. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ps300-150",
+  "Title": "Federal Power-Shok .300 Win Mag 150 gr",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 150,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 960.1,
+  "Bc": 0.389,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 150 gr, 3150 fps, BC .389. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-ta300-200",
+  "Title": "Federal Terminal Ascent .300 Win Mag 200 gr",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 200,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 856.5,
+  "Bc": 0.608,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 200 gr, 2810 fps, BC .608. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "hornady-223-75",
+  "Title": "Hornady .223 75 gr BTHP Match",
+  "Caliber": ".223 Rem / 5.56",
+  "BulletWeightGr": 75,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 850.4,
+  "Bc": 0.395,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "hornady.com: 75 gr, 2790 fps, G1 0.395.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "hornady-308-168",
+  "Title": "Hornady .308 168 gr ELD Match",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 168,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 823,
+  "Bc": 0.263,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 168 gr, 2700 fps, G7 0.263, G1 0.523.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.523,
+   "DragModel": "G1"
+  },
   "Unknown": []
+ },
+ {
+  "Name": "hornady-308-178",
+  "Title": "Hornady .308 178 gr ELD-X",
+  "Caliber": ".308 Win",
+  "BulletWeightGr": 178,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 792.5,
+  "Bc": 0.278,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 178 gr, 2600 fps, G7 0.278, G1 0.552.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.552,
+   "DragModel": "G1"
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-65-143",
+  "Title": "Hornady 6.5 Creedmoor 143 gr ELD-X",
+  "Caliber": "6.5 Creedmoor",
+  "BulletWeightGr": 143,
+  "DiameterIn": 0.264,
+  "MuzzleVelocityMps": 823,
+  "Bc": 0.314,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 143 gr, 2700 fps, G7 0.314, G1 0.623.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.623,
+   "DragModel": "G1"
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-178",
+  "Title": "Hornady .300 Win Mag 178 gr ELD Match",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 178,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 902.2,
+  "Bc": 0.275,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 178 gr, 2960 fps, G7 0.275, G1 0.547.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.547,
+   "DragModel": "G1"
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-300-195",
+  "Title": "Hornady .300 Win Mag 195 gr ELD Match",
+  "Caliber": ".300 Win Mag",
+  "BulletWeightGr": 195,
+  "DiameterIn": 0.308,
+  "MuzzleVelocityMps": 893.1,
+  "Bc": 0.292,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 195 gr, 2930 fps, G7 0.292, G1 0.584.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.584,
+   "DragModel": "G1"
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "hornady-338-285",
+  "Title": "Hornady .338 Lapua 285 gr ELD Match",
+  "Caliber": ".338 Lapua",
+  "BulletWeightGr": 285,
+  "DiameterIn": 0.338,
+  "MuzzleVelocityMps": 836.7,
+  "Bc": 0.394,
+  "DragModel": "G7",
+  "Source": {
+   "Source": "hornady.com: 285 gr, 2745 fps, G7 0.394, G1 0.789.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0.789,
+   "DragModel": "G1"
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "cci-22-minimag",
+  "Title": "CCI Mini-Mag HP .22 LR 36 gr",
+  "Caliber": ".22 LR",
+  "BulletWeightGr": 36,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 384,
+  "Bc": 0.125,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "cci-ammunition.com: 36 gr, 1260 fps, BC .125. CCI does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-22-510",
+  "Title": "Federal Champion .22 LR 40 gr",
+  "Caliber": ".22 LR",
+  "BulletWeightGr": 40,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 378,
+  "Bc": 0.139,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 40 gr, 1240 fps, BC .139. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
+ },
+ {
+  "Name": "federal-22-ae38",
+  "Title": "Federal American Eagle .22 LR 38 gr",
+  "Caliber": ".22 LR",
+  "BulletWeightGr": 38,
+  "DiameterIn": 0.224,
+  "MuzzleVelocityMps": 384,
+  "Bc": 0.131,
+  "DragModel": "G1",
+  "Source": {
+   "Source": "federalpremium.com: 38 gr, 1260 fps, BC .131. Federal does not label the coefficient; it is used as G1.",
+   "Date": "2027-01-01"
+  },
+  "Unverified": [],
+  "BcAlt": {
+   "Bc": 0,
+   "DragModel": ""
+  },
+  "Unknown": [
+   "BcAlt"
+  ]
  }
 ]

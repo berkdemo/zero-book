@@ -1,0 +1,28 @@
+[
+ {
+  "Name": "pa-m4-thread",
+  "Title": "M4 muzzle thread adapter",
+  "Brand": "Precision Armament",
+  "Pairs": [
+   {
+    "Items": [
+     "1/2x28",
+     "5/8x24"
+    ]
+   },
+   {
+    "Items": [
+     "9/16x24",
+     "5/8x24"
+    ]
+   }
+  ],
+  "WeightOz": 0.5,
+  "Verified": false,
+  "Unverified": [
+   "weightOz"
+  ],
+  "Source": "precisionarmament.com M4 adapter: 1/2x28 to 5/8x24 and 9/16x24 to 5/8x24. Weight is not on the page, so it is approximate.",
+  "Unknown": []
+ }
+]

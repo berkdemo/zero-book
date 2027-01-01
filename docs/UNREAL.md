@@ -5,13 +5,15 @@ What does not: the three.js picture, the page and its menus. Those are built ane
 
 ## Open the project
 
-`unreal/ZeroBook.uproject` is a C++ project with the plugin already in it. On a Mac it needs Xcode, opened once so that it finishes setting itself up. Double-click the file; when Unreal asks to rebuild the missing modules, say yes. If that fails, open the project from Xcode or read `unreal/Saved/Logs`. It has never been opened by an editor yet: there was no Unreal on the machine that wrote it.
+`unreal/ZeroBook.uproject` is a C++ project with the plugin already in it. On a Mac it needs Xcode, opened once so that it finishes setting itself up. Double-click the file; when Unreal asks to rebuild the missing modules, say yes. If that fails, open the project from Xcode or read `unreal/Saved/Logs`. Built and opened with Unreal 5.9 and Xcode 27.3 on an Apple Silicon Mac, 1 January 2027.
 
 ## Bring it in
 
 1. `npm run export:unreal` writes `unreal/Data/*.json`, the row structs, the drag tables and `unreal/Generated/`.
 2. For another project, copy `unreal/Plugins/ZeroBook` into its `Plugins` folder and build it. It has to be a C++ project.
-3. Import each `DT_*.json` as a DataTable. Its row type is `ZeroBook<Name>Row`: `DT_Rifles.json` takes `ZeroBookRiflesRow`.
+3. The tables stand ready in `/Game/ZeroBook/Tables`. After a new export, build the project, close the editor and bring them in again from the repository root:
+   `"/Users/Shared/Epic Games/UE_5.9/Engine/Binaries/Mac/UnrealEditor-Cmd" "$PWD/unreal/ZeroBook.uproject" -run=pythonscript -script="$PWD/unreal/Scripts/import_tables.py" -EnablePlugins=PythonScriptPlugin`
+   The script reads every table back, compares it with its file and fails on any difference. By hand: import `DT_*.json` as a DataTable with the row type `ZeroBook<Name>Row`.
 4. Landscape, Import from File: `Valley_2017x2017.r16`. Scale and location stand in `Data/ValleyLandscape.json`. `ValleyWood_2017x2017.r8` is a mask for foliage.
 
 ### Building a range from the tables
@@ -47,7 +49,11 @@ A cell with no published figure holds zero and is named in the row's `Unknown` l
 
 `e2e/unreal.sh` compiles the C++ solver and compares it with the TypeScript one at 21 points, a leaned rifle among them, up to 600 m (limit 0.02 cm).
 
-Not checked: the plugin has not been compiled by Unreal and no table has been imported there yet.
+`unreal/Scripts/import_tables.py` imports all 32 tables and holds each value against its file.
+
+An inner list becomes a struct with `Items` (`DT_Threads.Pairs`): Unreal allows no list inside a list.
+
+Not done yet: the landscape, the levels and everything that is drawn.
 
 ## Rules without pictures
 

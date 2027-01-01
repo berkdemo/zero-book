@@ -134,9 +134,6 @@ struct FZeroBookScopesRow : public FTableRowBase
 	bool ZeroStop = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double TrackingError = 0.0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	bool Verified = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
@@ -406,6 +403,209 @@ struct FZeroBookAdaptersRow : public FTableRowBase
 	TArray<FString> Unknown;
 };
 
+/** DT_Muzzles.json */
+USTRUCT(BlueprintType)
+struct FZeroBookMuzzlesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Threads;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Calibers;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double RecoilCut = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookThreadsRowPairs
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Items;
+};
+
+/** DT_Threads.json */
+USTRUCT(BlueprintType)
+struct FZeroBookThreadsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookThreadsRowPairs> Pairs;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Stocks.json */
+USTRUCT(BlueprintType)
+struct FZeroBookStocksRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Kind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Fits;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double CheekIn = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Fixed = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Slings.json */
+USTRUCT(BlueprintType)
+struct FZeroBookSlingsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Attach;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PriceUsd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Instruments.json */
+USTRUCT(BlueprintType)
+struct FZeroBookInstrumentsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Kind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ReachYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double TreeYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ErrorYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PriceUsd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double MagMin = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double MagMax = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double LinkYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
 USTRUCT(BlueprintType)
 struct FZeroBookRifleAmmoRowSource
 {
@@ -416,6 +616,18 @@ struct FZeroBookRifleAmmoRowSource
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	FString Date;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookRifleAmmoRowBcAlt
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Bc = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString DragModel;
 };
 
 /** DT_RifleAmmo.json */
@@ -450,6 +662,9 @@ struct FZeroBookRifleAmmoRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookRifleAmmoRowBcAlt BcAlt;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;
@@ -719,10 +934,10 @@ struct FZeroBookAnimalsRowBones
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector From;
+	FVector From = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector To;
+	FVector To = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double RadiusFrom = 0.0;
@@ -743,10 +958,10 @@ struct FZeroBookAnimalsRowOrgans
 	FString Zone;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector From;
+	FVector From = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector To;
+	FVector To = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double RadiusFrom = 0.0;
@@ -827,7 +1042,7 @@ struct FZeroBookValleyStandsRow : public FTableRowBase
 	FString Position;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector Location;
+	FVector Location = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;
@@ -852,7 +1067,7 @@ struct FZeroBookValleyTargetsRow : public FTableRowBase
 	double SlopeDeg = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector Location;
+	FVector Location = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;
@@ -916,19 +1131,19 @@ struct FZeroBookRangeMapsRow : public FTableRowBase
 	double HeadingDeg = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor SunColor;
+	FLinearColor SunColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor SkyColor;
+	FLinearColor SkyColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor FogColor;
+	FLinearColor FogColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor HemiSkyColor;
+	FLinearColor HemiSkyColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor HemiGroundColor;
+	FLinearColor HemiGroundColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double FogNearCm = 0.0;
@@ -937,7 +1152,7 @@ struct FZeroBookRangeMapsRow : public FTableRowBase
 	double FogFarCm = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector ToSun;
+	FVector ToSun = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double TemperatureMorningC = 0.0;
@@ -959,7 +1174,7 @@ struct FZeroBookSurfacesRow : public FTableRowBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor BaseColor;
+	FLinearColor BaseColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double Roughness = 0.0;
@@ -1001,7 +1216,7 @@ struct FZeroBookLandsRowTones
 	FString Model;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor Color;
+	FLinearColor Color = FLinearColor::Black;
 };
 
 USTRUCT(BlueprintType)
@@ -1080,28 +1295,28 @@ struct FZeroBookLandsRow : public FTableRowBase
 	TArray<FString> Boulders;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor TintGreen;
+	FLinearColor TintGreen = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor TintStraw;
+	FLinearColor TintStraw = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FZeroBookLandsRowTones> Tones;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor Lawn;
+	FLinearColor Lawn = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor Worn;
+	FLinearColor Worn = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor LaneTint;
+	FLinearColor LaneTint = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor HillWoods;
+	FLinearColor HillWoods = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FLinearColor HillMeadow;
+	FLinearColor HillMeadow = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double HillHeight = 0.0;
@@ -1150,7 +1365,7 @@ struct FZeroBookRangeGroundsRow : public FTableRowBase
 	double SizeYCm = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector Location;
+	FVector Location = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double Plate = 0.0;
@@ -1287,7 +1502,7 @@ struct FZeroBookRifleShapesRowSolids
 	bool Round = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	FVector Center;
+	FVector Center = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double SizeXCm = 0.0;

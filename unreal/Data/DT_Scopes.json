@@ -23,14 +23,11 @@
   "MoaPerRev": 12,
   "Capped": true,
   "ZeroStop": false,
-  "TrackingError": 0.03,
   "Verified": true,
   "Source": "Click value is 1/2 MOA. SIG SKU titles SOW32201 and SOW32202 say 0.5 MOA Adj. Optics-Trade lists 14 mm per 100 m, which is 1/2 MOA, and 12 MOA per rotation, which is 24 clicks at 1/2 MOA. Turrets are capped, multi-turn, with no zero stop. Travel 90 MOA. 2-7x, 32 mm, 1 in tube, second focal plane. Parallax fixed at 100 yd, no side focus. Eye relief about 3.6 in. FOV 47.1 ft at 2x and 13.8 ft at 7x per 100 yd. The 0.25 MOA choice is only a spare setting if a different turret is later confirmed.",
   "TubeMm": 25.4,
   "WeightOz": 14.8,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -57,7 +54,6 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.02,
   "Verified": false,
   "Source": "Spare club optic. Not the owner default. Not a factory model.",
   "TubeMm": 30,
@@ -67,8 +63,7 @@
    "magMin",
    "magMax",
    "parallaxYd",
-   "tubeMm",
-   "trackingError"
+   "tubeMm"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -99,14 +94,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.04,
   "Verified": true,
   "Source": "vortexoptics.com Strike Eagle 1-6x24: 1-6x, SFP, 1/2 MOA clicks, parallax fixed at 100 yd. Tracking error 4% is approximate, not a Vortex published figure.",
   "TubeMm": 30,
   "WeightOz": 18.5,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 499.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -133,14 +125,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.02,
   "Verified": false,
   "Source": "trijicon.com CR624-C-2900015: 1-6x24, SFP, 1/4 MOA per click. Parallax is not adjustable; 100 yd is approximate. Tracking error approximate.",
   "TubeMm": 30,
   "WeightOz": 18.9,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -169,14 +159,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.05,
   "Verified": false,
   "Source": "primaryarms.com SLx 1-6x24 Gen IV manual: 1-6x, SFP, 0.1 MIL clicks. Fixed parallax distance approximate. Tracking error approximate.",
   "TubeMm": 30,
   "WeightOz": 17.9,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -206,14 +194,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.01,
   "Verified": true,
   "Source": "leupold.com Mark 5HD 5-25x56: 5-25x, FFP, 1/4 MOA clicks, minimum parallax 50 yd. Tracking error approximate.",
   "TubeMm": 35,
   "WeightOz": 30,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -242,14 +227,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.005,
   "Verified": true,
   "Source": "nightforceoptics.com ATACR 5-25x56 F1: 5-25x, first focal plane, 0.1 MRAD clicks, parallax 45 yd to infinity. Tracking error approximate.",
   "TubeMm": 34,
   "WeightOz": 37.6,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -277,14 +259,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0.015,
   "Verified": true,
   "Source": "zeiss.com Conquest V4 4-16x44: 4-16x, second focal plane, 1/4 MOA clicks, parallax 9.1 m to infinity. Tracking error approximate.",
   "TubeMm": 30,
   "WeightOz": 0,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -315,14 +294,11 @@
   "MoaPerRev": 15,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 3-9x, SFP, 0.25 MOA per click.",
   "TubeMm": 25.4,
   "WeightOz": 14.8,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 189.99,
   "WindageMoa": 60,
   "Unknown": []
@@ -346,14 +322,11 @@
   "MoaPerRev": 15,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 4-16x, FFP, 0.25 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 23.1,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 579.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -379,14 +352,11 @@
   "MoaPerRev": 6,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 4-16x, FFP, 0.1 MRAD per click.",
   "TubeMm": 30,
   "WeightOz": 23.1,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 579.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -412,14 +382,11 @@
   "MoaPerRev": 44,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 1-8x, SFP, 0.5 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 16.5,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 499.99,
   "WindageMoa": 100,
   "Unknown": []
@@ -443,14 +410,11 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 1-8x, FFP, 0.25 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 23.9,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 699.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -476,14 +440,11 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 31.2,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 1499.99,
   "WindageMoa": 35,
   "Unknown": []
@@ -507,14 +468,11 @@
   "MoaPerRev": 10,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 5-25x, FFP, 0.1 MRAD per click.",
   "TubeMm": 30,
   "WeightOz": 31.2,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 1499.99,
   "WindageMoa": 10,
   "Unknown": []
@@ -538,14 +496,11 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 5-25x, SFP, 0.25 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 31.2,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 1349.99,
   "WindageMoa": 35,
   "Unknown": []
@@ -569,14 +524,11 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
   "TubeMm": 34,
   "WeightOz": 35,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 699.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -602,14 +554,11 @@
   "MoaPerRev": 10,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 6-36x, FFP, 0.1 MRAD per click.",
   "TubeMm": 34,
   "WeightOz": 45.1,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 4799.99,
   "WindageMoa": 15.5,
   "Unknown": []
@@ -633,14 +582,11 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 6-36x, FFP, 0.25 MOA per click.",
   "TubeMm": 34,
   "WeightOz": 45.1,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 4799.99,
   "WindageMoa": 52.5,
   "Unknown": []
@@ -664,14 +610,11 @@
   "MoaPerRev": 50,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "vortexoptics.com: 1-6x, SFP, 0.5 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 21.5,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 1999.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -697,14 +640,11 @@
   "MoaPerRev": 10,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "Vortex sells the 1-10x as Gen III; there is no Gen II 1-10x.",
   "TubeMm": 34,
   "WeightOz": 21.5,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 3999.99,
   "WindageMoa": 0,
   "Unknown": [
@@ -730,14 +670,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "nightforceoptics.com: 4-14x, SFP, 0.25 MOA per click.",
   "TubeMm": 30,
   "WeightOz": 26.9,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 70,
   "Unknown": [
@@ -764,14 +701,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "nightforceoptics.com: 1-8x, FFP, 0.2 MRAD per click.",
   "TubeMm": 30,
   "WeightOz": 17.6,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -800,14 +734,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "nightforceoptics.com: 4-32x, FFP, 0.1 MRAD per click.",
   "TubeMm": 30,
   "WeightOz": 28.6,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 20,
   "Unknown": [
@@ -834,14 +765,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "The MOAR marks are true at 22x, from the Nightforce reticle sheet.",
   "TubeMm": 30,
   "WeightOz": 32,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 60,
   "Unknown": [
@@ -869,14 +797,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "nightforceoptics.com: 7-35x, FFP, 0.1 MRAD per click.",
   "TubeMm": 34,
   "WeightOz": 39.3,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 17,
   "Unknown": [
@@ -903,14 +828,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "nightforceoptics.com: 1-8x, FFP, 0.1 MRAD per click.",
   "TubeMm": 34,
   "WeightOz": 21,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 30,
   "Unknown": [
@@ -937,15 +859,13 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "Travel and turn are from the 3-15x52. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 21.7,
   "Unverified": [
    "travelMoa",
-   "moaPerRev",
-   "trackingError"
+   "moaPerRev"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -973,15 +893,13 @@
   "MoaPerRev": 25,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "Pages list 52 to 60 MOA of travel. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 26.9,
   "Unverified": [
    "travelMoa",
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -1009,14 +927,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "The 0.2 MRAD click is from retailers of the SOT61234. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 22.1,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -1044,14 +959,12 @@
   "MoaPerRev": 44,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 18.5,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -1079,14 +992,12 @@
   "MoaPerRev": 44,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
   "TubeMm": 34,
   "WeightOz": 20.4,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 100,
@@ -1113,14 +1024,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 15,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -1149,14 +1058,11 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": true,
   "Source": "There is no 4-20x Orion Pro Max on the Vector site. This is the closest model. No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 0,
-  "Unverified": [
-   "trackingError"
-  ],
+  "Unverified": [],
   "PriceUsd": 0,
   "WindageMoa": 0,
   "Unknown": [
@@ -1185,14 +1091,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
   "TubeMm": 30,
   "WeightOz": 23.1,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -1221,14 +1125,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": true,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "vectoroptics.com: 5-30x, FFP, 0.1 MRAD per click.",
   "TubeMm": 34,
   "WeightOz": 28.6,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
@@ -1257,14 +1159,12 @@
   "MoaPerRev": 0,
   "Capped": false,
   "ZeroStop": false,
-  "TrackingError": 0,
   "Verified": false,
   "Source": "The maker spells the Taurus line Tauron.",
   "TubeMm": 30,
   "WeightOz": 32.6,
   "Unverified": [
-   "parallaxYd",
-   "trackingError"
+   "parallaxYd"
   ],
   "PriceUsd": 0,
   "WindageMoa": 0,
