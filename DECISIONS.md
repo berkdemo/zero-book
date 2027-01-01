@@ -146,3 +146,12 @@
 - **The build without brands hides the names on screen.** They stay inside the file, which the page says.
 - **Seldom opened pages load after the start.** The record for the first download was not raised.
 - **The trigger is timed by the clock, not by pictures.** A slow computer used to make a full press look rushed.
+
+## Accessibility and release
+
+- **Helped results stay, with a word beside them.** One-press trigger or no clock is written at the result, a result without help stands above it, and shared tables do not get it.
+- **Three flashes a second is one limit for the whole line**, not one for each shooter.
+- **The texture decoder was changed in two places.** It wrote functions as text, which a strict content policy forbids. Opening the policy would have weakened the whole page.
+- **A new web release waits for a yes.** Before, it took over at once and could mix two releases.
+- **Testers hand over a file.** Without a server there is nothing to send to, and nothing leaves by itself.
+- **The investor text has no market figure.** None was found that counts this kind of game.

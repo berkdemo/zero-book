@@ -3,43 +3,82 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zero Book: tüfeğini sıfırla, deftere yaz</title>
-<meta name="description" content="Mac için atış simülatörü. Gerçek tüfek, dürbün ve fişek değerleriyle sıfırlama, rüzgâr ve uzun menzil.">
+<meta name="description" content="Atış simülatörü: gerçek tüfek, dürbün ve fişek değerleriyle sıfırlama, rüzgâr ve uzun menzil. A shooting simulator built on real figures.">
 <style>
-body{margin:0;font:18px/1.55 "Source Sans 3",system-ui,sans-serif;color:#f3ead7;background:#12140f}
-main{max-width:62rem;margin:auto;padding:4rem 1.25rem}
+:root{--brass:#d9a441;--ink:#f3ead7;--line:#3a3d33}
+body{margin:0;font:18px/1.55 "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:#12140f}
+main{max-width:62rem;margin:auto;padding:1.5rem 1.25rem 4rem}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem}
+header strong{font:700 1.4rem/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
 h1{font:700 clamp(2.4rem,7vw,4.5rem)/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 1rem}
 h2{font:600 1.7rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:3rem 0 .5rem}
-img{width:100%;display:block;margin:2rem 0;border-radius:4px}
-p{max-width:62ch}table{border-collapse:collapse}td,th{padding:.3rem 1.2rem .3rem 0;text-align:left;border-bottom:1px solid #3a3d33}
-input{font:inherit;padding:.6rem;min-width:16rem}button{font:inherit;font-weight:600;padding:.6rem 1.2rem;border:0;background:#d9a441;color:#1c1914;cursor:pointer}
-label{display:block}
+figure{margin:2rem 0}img{width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:.9rem;color:#c9bfa9;margin-top:.4rem}
+p{max-width:62ch}table{border-collapse:collapse}td,th{padding:.3rem 1.2rem .3rem 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+input[type=email]{font:inherit;padding:.6rem;min-width:min(16rem,100%);box-sizing:border-box}
+button,.go{font:inherit;font-weight:600;padding:.6rem 1.2rem;border:0;background:var(--brass);color:#1c1914;cursor:pointer;text-decoration:none;display:inline-block}
+button.lang{background:none;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+label{display:block;margin:.4rem 0}small{color:#c9bfa9}
+[lang=tr] .en,[lang=en] .tr{display:none}
 </style>
 </head>
 <body><main>
-<h1>Sıfırla.<br>Deftere yaz.</h1>
-<p>Zero Book, Mac için bir atış simülatörü. Kendi tüfeğini, dürbününü ve fişeğini seçersin. Iskayı okur, kuleyi çevirir, bir daha atarsın.</p>
-<!-- Put a 1920 px picture of the bench here as range.jpg, taken on a real Mac. -->
-<img src="range.jpg" alt="Dürbünden 100 metredeki kâğıt hedefe bakış" onerror="this.remove()">
-<h2>Hesap doğru mu?</h2>
-<p>On gerçek fişeği üreticinin yayımladığı tabloyla karşılaştırdık. 274 metrede en büyük fark 0,3 cm.</p>
-<h2>İçinde ne var</h2>
-<table>
-<tr><th>Parçalar</th><td>60 tüfek, 37 dürbün, 25 tabanca. Her değerin kaynağı yanında.</td></tr>
+<header><strong>Zero Book</strong><button class="lang" id="lang" type="button">English</button></header>
+
+<h1><span class="tr">Sıfırla.<br>Deftere yaz.</span><span class="en">Zero it.<br>Write it down.</span></h1>
+<p class="tr">Zero Book bir atış simülatörü. Kendi tüfeğini, dürbününü ve fişeğini seçersin. Iskayı okur, kuleyi çevirir, bir daha atarsın.</p>
+<p class="en">Zero Book is a shooting simulator. You pick your own rifle, scope and load. You read the miss, turn the turret and fire again.</p>
+<p id="play" hidden><a class="go" href="#"><span class="tr">Tarayıcıda oyna</span><span class="en">Play in the browser</span></a></p>
+
+<figure><img src="scope.webp" width="1280" height="720" alt=""><figcaption><span class="tr">Oyundan: 100 metrede kâğıt hedef.</span><span class="en">From the game: a paper target at 100 metres.</span></figcaption></figure>
+
+<h2><span class="tr">Hesap doğru mu?</span><span class="en">Are the numbers right?</span></h2>
+<p class="tr">On gerçek fişeği üreticinin yayımladığı tabloyla karşılaştırdık. 274 metrede yükseklikte en büyük fark 0,3 cm.</p>
+<p class="en">We compared ten real loads with the table their maker publishes. At 274 metres the largest difference in height is 0.3 cm.</p>
+
+<h2><span class="tr">İçinde ne var</span><span class="en">What is inside</span></h2>
+<table class="tr">
+<tr><th>Parçalar</th><td>134 tüfek, 37 dürbün, 14 susturucu. Kaynağı yanında.</td></tr>
 <tr><th>Mesafe</th><td>25 metreden 3 kilometreye</td></tr>
 <tr><th>Çalışma</th><td>Dersler, rüzgâr okulu, PRS ve F-Class etapları</td></tr>
 <tr><th>Av</th><td>Açık vadide karaca, geyik ve yaban domuzu</td></tr>
 </table>
-<h2>Haber ver</h2>
-<form id="f"><label for="e">E-posta</label><input id="e" type="email" required autocomplete="email"> <button>Listeye yaz</button> <p id="s" role="status"></p></form>
-<p>Adresini yalnızca oyun çıkınca bir kez yazmak için saklarız.</p>
+<table class="en">
+<tr><th>Parts</th><td>134 rifles, 37 scopes, 14 suppressors. With their sources.</td></tr>
+<tr><th>Distance</th><td>25 metres to 3 kilometres</td></tr>
+<tr><th>Practice</th><td>Lessons, a wind school, PRS and F-Class stages</td></tr>
+<tr><th>Hunting</th><td>Roe deer, red deer and wild boar in an open valley</td></tr>
+</table>
+
+<h2><span class="tr">Haber ver</span><span class="en">Tell me when it is out</span></h2>
+<form id="f">
+<label for="e"><span class="tr">E-posta</span><span class="en">Email</span></label>
+<input id="e" type="email" required autocomplete="email" maxlength="200">
+<label><input id="y" type="checkbox" required> <span class="tr">Oyun çıkınca bana bir kez yazın.</span><span class="en">Write to me once, when the game is out.</span></label>
+<button><span class="tr">Listeye yaz</span><span class="en">Put me on the list</span></button>
+<p id="s" role="status"></p>
+</form>
+<p><small><span class="tr">Yalnız adresini ve onayını saklarız. Markalar sahiplerinindir; hiçbir üretici bu oyunu onaylamadı.</span><span class="en">We keep only your address and your yes. Brand names belong to their owners; no maker has endorsed this game.</span></small></p>
 </main>
 <script>
 const API = ""; // The server's address. Empty: the form says it is not open yet.
+const PLAY = ""; // Where the game runs. Empty: no play button.
+const page = document.documentElement;
+const say = (tr, en) => (page.lang === "tr" ? tr : en);
+const speak = (lang) => {
+  page.lang = lang;
+  document.getElementById("lang").textContent = lang === "tr" ? "English" : "Türkçe";
+  document.title = say("Zero Book: tüfeğini sıfırla, deftere yaz", "Zero Book: zero your rifle, write it down");
+  document.querySelectorAll("img").forEach((i) => (i.alt = i.nextElementSibling.querySelector("." + lang).textContent));
+};
+speak(new URLSearchParams(location.search).get("lang") === "en" || !/^tr/i.test(navigator.language) ? "en" : "tr");
+document.getElementById("lang").addEventListener("click", () => speak(page.lang === "tr" ? "en" : "tr"));
+if (PLAY) { const p = document.getElementById("play"); p.hidden = false; p.firstElementChild.href = PLAY; }
 document.getElementById("f").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const s = document.getElementById("s");
-  if (!API) return void (s.textContent = "Liste henüz açılmadı.");
+  if (!API) return void (s.textContent = say("Liste henüz açılmadı.", "The list is not open yet."));
   const r = await fetch(API + "/v1/waitlist", { method: "POST", body: JSON.stringify({ email: document.getElementById("e").value }) }).catch(() => null);
-  s.textContent = r && r.ok ? "Yazdık." : "Olmadı. Biraz sonra yeniden dene.";
+  s.textContent = r && r.ok ? say("Yazdık.", "You are on it.") : say("Olmadı. Biraz sonra yeniden dene.", "That did not work. Try again in a while.");
 });
 </script></body></html>
