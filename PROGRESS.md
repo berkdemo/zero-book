@@ -504,3 +504,35 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1394 | part | `e2e/account.cjs` against the local server. |
 | 1416, 1425 | part | Desks are split out of `src/main.ts`; the session still lives there. |
 | the rest | not marked yet | |
+
+### Leftovers of phases 8 and 9, the Mac list and Unreal
+
+| Task | State | Note |
+|---|---|---|
+| 623 | done | `mixLight` and `src/render/skyBlend.ts`: sun, air, lamps and sky pass into each other in 1.6 s. |
+| 628 | done | SMAA on High and Ultra. TAA weighed and refused, see DECISIONS. |
+| 640 | done | Five or more ground covers on every outdoor range (`src/data/lands.ts`, tested). |
+| 641 | was there | Turn, size and tint are random per plant. |
+| 642 | done | Taller growth along the fences, low growth in clusters, corridor tested. |
+| 645, 646 | done | Single trees on three ridges, woods without stripes, haze that matches the land. Looked at through the glass at 7x on five ranges. |
+| 647, 652 | done | Anodised receiver, phosphate barrel, polymer, steel controls; wear on edges and where hands go. |
+| 653 | done | SAFE, SEMI, 5.56 NATO and power numbers only. |
+| 655 | done | Curved, coated lens that mirrors sky and line. |
+| 661 | done | Woven cloth; the bag narrows, rises and folds while the breath is held. |
+| 670 | done | Far blur in title and lane pictures only. |
+| 690 | done | `src/data/surfaces.ts` and `src/render/materials.ts`. Older range parts still have their own timber and steel. |
+| 694, 698, 701, 703, 705 | done | Six numbered lanes, a bench with bottle, notebook and pencil, tool shed, rack, spares, prone mats with their own stands. |
+| 728 | done | Distance boards in the player's units. |
+| 734 | done | Pause menu, Time of day, Toward dusk. |
+| 735–737 | done | 20 targets, limits and overlap checked while typing, JSON file out and in. |
+| 740 | done, no real card | `docs/performance.md`, `e2e/benchmark.cjs`. |
+| 742–744, 747, 748 | done | Drains, gravel, lamps, clubhouse, snow tracks, duckboards. |
+| 753 | done | `src/data/ambience.ts`. Not judged by ear. |
+| 755 | done | F3 twice: corridor, stands, solids, wind zones. |
+| M2 | part, needs owner | The unsigned route is in `docs/RELEASE.md`. Signing needs the account. |
+| M8 | done, not measured | Speed test in the desktop settings. No MacBook has run it. |
+| M11 | done | Space is the trigger key. Force-click is not reported by Chromium. |
+| M15 | prepared, off | Address only with certificate and `ZB_UPDATES=1`, tested. Nothing published. |
+| M18 | done | Under 5 s on the CI Mac, about 310 MB. KTX2 for the ground textures judged not worth it. |
+| 895 | done | Two or three rifles to scale on the gear page. Schematic shapes. |
+| Unreal data | done | Seven more tables. No editor has imported them. |
