@@ -188,3 +188,4 @@
 - Esc right after a shot frees the mouse and keeps the card. The next Esc pauses.
 - On the club range a low bullet now stops at the ground too, not only in the valley.
 - When the glass looks past the target, an arrow shows which way it is.
+- A held mouse sometimes reports one false leap of hundreds of pixels. `src/game/jump.ts` drops a move of more than 200 px that did not grow out of the moves before it. A real flick loses at most its first report.

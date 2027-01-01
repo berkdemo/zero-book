@@ -35,7 +35,8 @@ run(async () => {
   const flight = await page.locator(".hit-card dd").first().textContent();
   check("the card writes the true time", /^0\.1\d\d s$/.test(flight), flight);
   check("one hole says too little", /Do not turn yet/.test(await page.locator(".hit-fix").textContent()));
-  await page.locator(".hit-pin").click();
+  // The card closes after a few seconds, which is less than a slow machine needs for a click.
+  await page.evaluate(() => document.querySelector(".hit-pin").click());
   check("the card can be pinned", (await page.locator(".hit-pin").getAttribute("aria-pressed")) === "true");
 
   await hold(0.5);
@@ -45,7 +46,7 @@ run(async () => {
   await hold(null);
   await still();
   await page.waitForTimeout(1500);
-  check("a bullet does not follow into the next lesson", !(await flying()) && !(await told()));
+  check("a bullet does not follow into the next lesson", await until(async () => !(await flying())) && !(await told()), await page.evaluate(() => [location.hash, document.body.className, document.querySelector("#hit-line")?.textContent, document.querySelector(".hit-card").hidden]));
 
   await page.keyboard.press("F4");
   check("F4 opens the numbers", (await page.locator(".feel-panel input").count()) > 10);

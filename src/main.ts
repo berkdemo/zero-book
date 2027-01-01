@@ -143,6 +143,7 @@ import { watchTips } from "./tips";
 import { escapeDoes, unlockPauses } from "./game/escape";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
 import { advice, groupVerdict, length, missLine, num, placeLine } from "./game/hitReport";
+import { leapFilter } from "./game/jump";
 import { scoreRing } from "./game/scoring";
 import type { Vector3 } from "three";
 import { desktop } from "./desktop";
@@ -6074,10 +6075,10 @@ window.addEventListener("keydown", (e) => {
   const field = e.target as HTMLElement | null;
   if (e.key !== "Escape" && field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.key === "Escape") {
+    if (shotUi.enlarged) return shotUi.enlarge();
     // The same press may already have opened the pause panel.
     const does = escapeDoes({ sheet, watching: shotUi.watching, sinceUnlockMs: performance.now() - escapedAt });
     if (does === "nothing") return;
-    if (shotUi.enlarged) return shotUi.enlarge();
     shotUi.close();
     if (does === "close") openSheet(null);
     else if (does === "pause") openSheet("pause");
@@ -6127,8 +6128,9 @@ window.addEventListener("keyup", (e) => {
     releaseTrigger();
   }
 });
+const byHand = leapFilter();
 document.addEventListener("mousemove", (e) => {
-  if (aimLocked()) aimByPixels(e.movementX, e.movementY);
+  if (aimLocked() && byHand(e.movementX, e.movementY, e.timeStamp)) aimByPixels(e.movementX, e.movementY);
 });
 document.addEventListener("mousedown", (e) => {
   if (!aimLocked()) return;
@@ -6145,9 +6147,16 @@ document.addEventListener("wheel", (e) => {
 document.addEventListener("contextmenu", (e) => {
   if (aimLocked()) e.preventDefault();
 });
+let heldBefore = false;
 document.addEventListener("pointerlockchange", () => {
-  document.body.classList.toggle("aiming", aimLocked());
-  if (aimLocked()) return shotUi.release();
+  // The news comes with the next picture. On a slow machine the mouse may have gone and come back by then, or two pieces of news tell of one change.
+  const now = aimLocked();
+  const same = now === heldBefore;
+  heldBefore = now;
+  if (now) freeing = false;
+  if (same) return;
+  document.body.classList.toggle("aiming", now);
+  if (now) return shotUi.release();
   dropTrigger();
   const asked = freeing || shotUi.watching;
   freeing = false;

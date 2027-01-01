@@ -5,7 +5,8 @@ run(async () => {
   const { page, check, still, until, done } = await open("sandbox", { width: 1100, height: 700, save: { mapId: "club", distanceM: 50, quality: "low", language: "tr" } });
   // The glass is painted over the world and goes on without it. Drawing both for minutes starves a shared runner until it gives up.
   await still();
-  const locked = () => page.evaluate(() => Boolean(document.pointerLockElement));
+  // What the game has heard, not what the browser already knows: the news of a lock comes with the next picture.
+  const locked = () => page.evaluate(() => document.body.classList.contains("aiming"));
   const shown = (what) => page.evaluate((w) => { const e = document.querySelector(w); return Boolean(e) && !e.hidden; }, what);
   /** Pixels of the red line of the bullet on the glass. */
   const red = () => page.evaluate(() => {
@@ -18,10 +19,17 @@ run(async () => {
     for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 80 && d[i + 3] > 200) n += 1;
     return n;
   });
+  await page.evaluate(() => {
+    window.moves = [];
+    document.addEventListener("mousemove", (e) => document.pointerLockElement && window.moves.push([e.movementX, e.movementY]), true);
+  });
   await page.mouse.click(550, 350);
   check("the game takes the mouse", await until(locked));
   // Down and right, as a hand that slipped.
   await page.mouse.move(700, 620, { steps: 3 });
+  await page.waitForTimeout(300);
+  const aim = await page.evaluate(() => [window.__zb.aimYaw, window.__zb.aimPitch]);
+  check("the aim follows the hand", aim[0] > 0 && aim[1] < 0, [aim, await page.evaluate(() => window.moves)]);
   await page.evaluate(() => window.__zbFly(0));
   await page.keyboard.down("Space");
   await page.waitForTimeout(700);
@@ -31,21 +39,22 @@ run(async () => {
   check("its way is drawn", await until(async () => (await red()) > 300), await red());
   await page.evaluate(() => window.__zbFly(null));
   check("the card comes", await until(() => shown(".hit-card")));
-  check("a low bullet meets the ground", await page.locator(".hit-card .hit-short").count() === 1, await page.locator(".hit-card").innerText());
+  check("a low bullet meets the ground", await page.locator(".hit-card .hit-short").count() === 1, [await page.evaluate(() => window.moves), await page.locator(".hit-card").innerText()]);
   check("and the game still has the mouse", await locked());
   await page.keyboard.press("i");
   check("a key enlarges the picture and frees the mouse", await until(async () => (await shown(".shot-look")) && !(await locked())));
   check("without the pause", !(await shown(".sheet")));
   await page.keyboard.press("Escape");
   check("Esc closes only the picture", await until(async () => !(await shown(".shot-look")) && !(await shown(".sheet"))));
-  if (!(await locked())) await page.mouse.click(550, 350);
+  // The game asks for it by itself. A click on top would ask twice, and the second answer comes late.
+  if (!(await until(locked))) await page.mouse.click(550, 350);
   check("the mouse goes back to the rifle", await until(locked));
   await page.keyboard.press("l");
   await until(() => shown(".hit-card"));
   await page.evaluate(() => document.exitPointerLock());
   check("Esc after a shot keeps the card", await until(async () => !(await locked()) && (await shown(".hit-card")) && !(await shown(".sheet"))));
   await page.waitForTimeout(7000);
-  check("the card waits for the free mouse", await shown(".hit-card"));
+  check("the card waits for the free mouse", await shown(".hit-card"), [await locked(), await page.evaluate(() => document.querySelector(".hit-pin")?.getAttribute("aria-pressed"))]);
   await page.locator(".hit-big").click();
   check("a click enlarges it too", await until(() => shown(".shot-look")));
   await page.locator(".shot-look-row .btn").last().click();
