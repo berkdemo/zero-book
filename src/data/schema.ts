@@ -1,4 +1,5 @@
 import type { Access } from "../game/access";
+import type { Beta } from "../game/beta";
 import type { ColdShot, Setup } from "../game/training";
 import type { PaceChoice } from "../game/shotClock";
 import type { TracerInk } from "./shotFeel";
@@ -254,6 +255,8 @@ export interface SavedState {
   windJump: boolean;
   /** Size, contrast, colour, motion and help with the hands. */
   access: Access;
+  /** Notes and counts for the makers. They leave only in a file the player saves. */
+  beta: Beta;
   /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
   reticleStyle: "scale" | "factory";
   /** The glowing dot that shows the bullet in flight. */

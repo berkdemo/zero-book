@@ -11,7 +11,7 @@ const ENCODED = /\.(glb|hdr|wasm)$/;
 rmSync(OUT, { recursive: true, force: true });
 cpSync("dist", OUT, { recursive: true });
 renameSync(join(OUT, "__cursor/assets"), join(OUT, "media"));
-for (const unused of ["__cursor", "range/draco", "sw.js"]) rmSync(join(OUT, unused), { recursive: true, force: true });
+for (const unused of ["__cursor", "sw.js", "_headers"]) rmSync(join(OUT, unused), { recursive: true, force: true });
 
 for (const entry of readdirSync(OUT, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile()) continue;
@@ -42,4 +42,7 @@ const shim = `<script>
 </script>
 `;
 const page = join(OUT, "index.html");
-writeFileSync(page, readFileSync(page, "utf8").replace('<script type="module"', `${shim}    <script type="module"`));
+writeFileSync(page, readFileSync(page, "utf8")
+  // The host has a policy of its own, and this page needs the small script below.
+  .replace(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/, "")
+  .replace('<script type="module"', `${shim}    <script type="module"`));

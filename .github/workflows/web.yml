@@ -26,6 +26,8 @@ jobs:
       - run: npm run build
       - name: The first download has not grown by a tenth
         run: node scripts/bundle-size.mjs
+      - name: Nothing private in it, and the notices beside it
+        run: node scripts/check-dist.mjs
       - run: npm run build:server
       - name: The API starts and answers
         run: |

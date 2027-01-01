@@ -2,7 +2,7 @@
 const { readFileSync } = require("node:fs");
 const { open, run } = require("./lib.cjs");
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const PAGES = ["", "academy", "stages", "together", "progress", "maps", "rifle", "dope", "pistol", "paper", "settings", "workbook/review", "no-such-page"];
+const PAGES = ["", "academy", "stages", "together", "progress", "maps", "rifle", "dope", "pistol", "paper", "settings", "help", "workbook/review", "no-such-page"];
 const PARTS = (process.argv[2] ?? "axe scale keys pad options").split(" ");
 
 /** A standard gamepad the page believes in. */
