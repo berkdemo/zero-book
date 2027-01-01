@@ -1,3 +1,5 @@
+import { demoLessons } from "./demo";
+
 export interface LessonDef {
   id: string;
   number: number;
@@ -6,7 +8,7 @@ export interface LessonDef {
   distanceM: number;
 }
 
-export const LESSONS: LessonDef[] = [
+export const LESSONS: LessonDef[] = demoLessons([
   {
     id: "safety",
     number: 0,
@@ -267,7 +269,7 @@ export const LESSONS: LessonDef[] = [
     },
     distanceM: 100,
   },
-];
+]);
 
 export function lessonById(id: string): LessonDef | undefined {
   return LESSONS.find((l) => l.id === id);

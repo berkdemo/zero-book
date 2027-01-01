@@ -3,6 +3,7 @@
 Copy this list into the release. Every line needs a yes and where to see it.
 
 ## The build
+- [ ] `npm run release` packed it, and nothing was changed since.
 - [ ] `npm ci`, `npm run lint`, `npm run test:coverage`, `npm run build`, `node scripts/check-dist.mjs`, `node scripts/bundle-size.mjs`
 - [ ] All workflows green on the commit: Web and API, Browser checks, Mac app
 - [ ] `node e2e/release.cjs`: clean profile, no line, second release, inside another page
@@ -46,4 +47,4 @@ Copy this list into the release. Every line needs a yes and where to see it.
 | A hundred testers, 4.7 stars, 80% first lesson | no tester yet |
 | No serious accessibility fault, keyboard alone | yes on 14 pages in three themes and five panels; keyboard from the first shots to the academy (`e2e/access.cjs`) |
 | Every file with a licence | yes, `scripts/check-dist.mjs` and `CREDITS.md` |
-| Release, landing page, store pictures ready for the owner | landing page yes; store pictures not finished |
+| Release, landing page, store pictures ready for the owner | yes, packed by `npm run release`; pictures still drawn without a graphics card |

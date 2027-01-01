@@ -1,10 +1,10 @@
 # Zero Book handoff
 
-Written 31 December 2026 so the next developer or agent can continue with no prior context. This file is the status record. `ROADMAP.md`, `DESIGN.md`, and `docs/ux-requirements.md` are the approved feature lists. Where those files and this handoff disagree about what is finished, this handoff wins: several roadmap rows say MVP for work that is only partly playable.
+For the next developer or agent, with no context needed. Last gone through on 1 January 2027. State of every task: `PROGRESS.md`. Choices and their reasons: `DECISIONS.md`. When an older file disagrees with these two, they win.
 
-Branch: `claude/focused-ptolemy-v6zn6b`, continued from `cursor/zero-book-mvp-6280`. Base branch: `main`.
+Branch: `claude/focused-ptolemy-v6zn6b`. Base: `main`.
 
-Publish status at handoff time: the app is **not live**. `publish-app` proposed the private app `zero-book` and is waiting for the owner to press Publish on the card and accept the publishing terms. There is no live URL until that confirmation finishes. Do not invent one. Range models, HDRIs, and textures live in `public/__cursor/assets/` and are gitignored. A fresh clone does not contain them. Run `npm run assets` to download them (about 60 MB, pinned by sha256) before the range can load, and `publish-app` uploads that folder separately.
+Where it can be played: the Mac app from **Actions → Mac app → Artifacts**, and the owner's claude.ai page (`npm run page`). There is no site of our own, no store page and no server online. Range models, skies and textures live in `public/__cursor/assets/`, which is not in git: run `npm run assets` after cloning and after a merge.
 
 ## Latest state
 
@@ -70,14 +70,6 @@ Local storage key: `zerobook.v2`. A saved state without `version: 2` and a `prof
 
 A playable private copy exists as the owner's claude.ai artifact "Zero Book". `npm run page` builds it into `dist-page/`: the host serves no `.glb`, `.hdr` or `.wasm`, so `scripts/build-page.mjs` stores them as JSON. Update that same artifact, do not make a second one. Its frame blocks downloads, printing, and the `prompt` and `alert` boxes, so the DOPE PDF, group picture, typed clicks and "Tık nedir?" do nothing there.
 
-The other route, `publish-app`, when the owner asks:
-
-1. `npm run build` and `npm test` must pass.
-2. Commit and push. `publish-app` refuses uncommitted or unpushed work.
-3. Keep the packed source under 50 MB gzipped. Large media stays in the gitignored assets folder. Do not commit those binaries: a committed file stays in git history.
-4. Call `publish-app` with the running preview URL. A first publish only proposes the app. The owner confirms on the Publish card, chooses who can open it (private is the default), and accepts the terms. This agent cannot set visibility and cannot finish a first publish alone.
-5. After it is live, republish only when the owner asks or after a requested app change. Do not republish for documentation-only commits unless asked.
-
 Playwright with SwiftShader captured the range without a crash in the free-aim session, at about one frame per second. Freeze `window.__zb.render` before a capture. No frame rate on a real GPU has been measured. The scope view draws roughly 4.2 million triangles per frame on Texas and 4.4 million on the club range, wide view included.
 
 ## The Mac app
@@ -122,7 +114,7 @@ A later Unreal port is prepared in `docs/port/`.
 
 ## Architecture
 
-Vite + TypeScript + Three.js. No backend. Progress lives in `localStorage`. Hash routes, set by `go()` in `src/main.ts`: `#/`, `#/academy`, `#/lesson/<id>`, `#/sandbox`, `#/rifle`, `#/dope`, `#/settings`. Default Turkish nav labels are Eğitim, Poligon, Teçhizat, Defter, and Ayarlar. English labels are Train, Range, Gear, Logbook, and Settings. The default map is the club range. Texas is the outdoor map used for the visual comparison.
+Vite + TypeScript + Three.js. The game runs without a server; progress lives in `localStorage`, on the Mac in a file. Hash routes, set by `go()` in `src/main.ts`: `#/`, `#/academy`, `#/lesson/<id>`, `#/sandbox`, `#/rifle`, `#/dope`, `#/settings`. Default Turkish nav labels are Eğitim, Poligon, Teçhizat, Defter, and Ayarlar. English labels are Train, Range, Gear, Logbook, and Settings. The default map is the club range. Texas is the outdoor map used for the visual comparison.
 
 Rules that should stay true:
 
@@ -146,7 +138,7 @@ Shot path: hold the left mouse button, Space, the fire button or the gamepad tri
 | `src/game/shooter.ts`, `support.ts`, `barrel.ts`, `parallax.ts`, `dispersion.ts`, `wind.ts` | Wobble, bipod/bag/sling, cold bore and heat, parallax, group spread, wind. |
 | `src/game/turret.ts` | Whiskey3-style capped multi-turn turret. The printed mark repeats every revolution. |
 | `src/game/focal.ts` | SFP/FFP behaviour and approximate STS BDC holds. |
-| `src/game/audio.ts` | Procedural Web Audio range sounds and impact delay. |
+| `src/game/audio.ts` | Recorded range sounds, their mix, and the delay of sound. |
 | `src/game/analysis.ts`, `explain.ts`, `scoring.ts`, `replay.ts`, `instruments.ts` | Group shape, miss explanation, ring scores, slow-motion trace, rangefinder/wind-meter error. |
 | `src/game/storage.ts` | `zerobook.v2` load/save and loadout migration. |
 | `src/render/range3d.ts` | Three.js world, wide camera, magnified scope camera, offscreen scope target, HDRI, carbine load, procedural Whiskey3 / bipod / S44 kit, bench camera. |
@@ -186,7 +178,7 @@ A separate test band checks a .308 Win 175 gr G7 load against published 100 yd z
 
 `RangeWorld` in `src/render/range3d.ts` owns the canvas. The wide camera draws the bench or the lane. In scope view a second narrow camera renders into an offscreen target, then a circle is blitted over the wide view. The reticle is a separate 2D canvas. `V` or the lane button switches views. Both cameras follow the aim. `setAim` passes yaw, pitch and cant in, and `eyeToTargetM` is the one distance used for camera, reticle and hole.
 
-Texas is the outdoor map used for the visual comparison. Club is the covered default range. Other maps in `src/data/maps.ts` are planned rows and do not open.
+Texas is the outdoor map used for the visual comparison. Club is the covered default range. The ground of every other range is described in `src/data/lands.ts`.
 
 Terrain height is `groundHeight` in `src/render/rangeEnv.ts`. The firing point and the car park are graded flat. The firing corridor stays low so the magnified glass does not see a trench. The floor material is `src/render/ground.ts`: two grass photos and bare earth, blended by height, each sampled twice at unrelated sizes. Three rings of hills come from `src/render/hills.ts`. Grass, shrubs, and trees are instanced tevy.dev models in wind.
 
@@ -214,7 +206,7 @@ Lessons in `src/data/lessons.ts`: `safety`, `scope`, `mount`, `bore`, `groups`, 
 
 `turret-turns` is **Hocamın sıfırı**. The instructor zeroes the Saint at 50 m and slips both caps to 0. Later the elevation turret is turned to the stop and back to the first 0. The shots miss. The cutaway shows the extra turn. Recovery is counting turns and clicks back from the stop. The turret notebook stores that number.
 
-Gear page reads `src/data/gear.json`: rifles, scopes, suppressors, mounts, supports. `profileFromLoadout` turns the saved loadout into the live ballistic profile. The roster test expects 21 rifles and only the owner's STS 55 gr load among STS rows. The gear page can store a chronograph muzzle speed. There is no free custom-rifle form where the player types their own BC, sight height, and click value. The original brief asked for that. Changing rifle, scope, suppressor, laser, mount, or ammo clears the saved zero. Changing baffle count or chronograph speed does the same. Changing bipod, rear bag, feet, surface, click choice, or level does not.
+Gear page reads `src/data/gear.json`: rifles, scopes, suppressors, mounts, supports. `profileFromLoadout` turns the saved loadout into the live ballistic profile. The gear page can store a chronograph muzzle speed. There is no free custom-rifle form where the player types their own BC, sight height, and click value. The original brief asked for that. Changing rifle, scope, suppressor, laser, mount, or ammo clears the saved zero. Changing baffle count or chronograph speed does the same. Changing bipod, rear bag, feet, surface, click choice, or level does not.
 
 UI strings are `src/i18n/tr.ts` and `src/i18n/en.ts`. Coach and lesson prose is `src/i18n/coach.ts` plus the bilingual fields on lesson and case data. Default language is Turkish. Keep Turkish plain. Do not add English-only HUD labels.
 
@@ -234,95 +226,21 @@ Approximate fields must stay labelled approximate in the UI or the source note. 
 
 Brand names are acceptable in this private trainer. A US sale needs a trademark review or generic names. The database is already data, so that switch should stay a data change.
 
-## Status by requirement
+## State
 
-Legend: **DONE** means the behaviour is in the build and was checked by a test or a direct run. **PARTIAL** means code or a lesson exists, but the result is incomplete, unverified on the real play path, or below the visual bar. **NOT STARTED** means there is no playable version.
+Everything that can be done without the owner, an account, a real person, a recording or a real graphics card is done or has its reason in `PROGRESS.md`. What is open, by what it waits for:
 
-### Original brief
+| Waits for | What |
+| --- | --- |
+| Apple Developer account | signing, notarizing, the updater (`The Mac app` below) |
+| A host, a mail service, Google and Apple sign-in, Stripe | the server in `server/` is tested against stand-ins only |
+| The owner's word on animation and Unreal | people move as they do now; `docs/UNREAL.md`, `docs/port/` |
+| A real Mac | frame rates, battery, loudness by ear: `docs/qa-checklist.md` |
+| A lawyer, makers of the gear | `docs/legal/`, `docs/compliance.md`, `docs/PARTNERS.md` |
+| Instructors, testers, native speakers | `docs/beta.md`, the videos, the last reading of the texts |
+| Recordings | the sounds listed in phase 7 of `PROGRESS.md` |
 
-| Requirement | Status | Notes |
-| --- | --- | --- |
-| Teach zeroing instead of a pre-zeroed rifle | PARTIAL | Academy lessons exist from scope knowledge through confirm, plus the 50 to 100 m lesson. The full manual track has not been replayed end to end in this handoff. |
-| Real gear with specs that change ballistics | PARTIAL | Saint, STS, Whiskey3, S44, and MAG933 drive the default profile. Many other roster rows have approximate sight heights. |
-| Manual zeroing lessons 1–8 | PARTIAL | Lessons `scope`, `mount`, `bore`, `groups`, `measure`, `clicks`, `fifty-hundred`, and `confirm` are in `lessons.ts`. Treat them as implemented, not as a freshly verified playthrough. |
-| Tool-assisted track: bore sighter, calculator, chronograph, spotting scope, target camera | PARTIAL | Chronograph truing, instrument error, and a ballistic card exist in the gear/bench UI. A separate spotting-scope optic and a wireless target camera do not. |
-| Free sandbox, save zero, DOPE book | DONE | Sandbox, saved zero, and logbook are routes. Default map is the club range. PDF export of the DOPE book is not done. Printable card exists. |
-| Custom profile: typed velocity, BC, sight height, click value | NOT STARTED | Catalogue rows plus a chronograph muzzle-speed field. No free numeric custom rifle. |
-| Academy lessons 9 and 10: zero for different purposes, and re-zero events | PARTIAL | Gear page has a zero-distance chooser. Lessons `suppressor`, `ammo-lot`, `powder-temp`, and `loose-mount` cover some re-zero events. They are not the brief's named lessons 9 and 10. |
-| Pro mode with no hints | PARTIAL | Settings can turn guided mode off. There is no separate Guided / Standard / Pro campaign rule set. |
-| Campaigns: range, hunting, qualification | NOT STARTED | `campaigns.ts` is a stub list. No hunting or qualification play. |
-| Point-mass G1/G7 solver with atmosphere and wind | DONE | Solver and STS tests pass. |
-| Spin drift, Coriolis, multi-zone wind | NOT STARTED | Do not add these before the visuals. |
-| Dispersion, cold bore, barrel heat, cant | PARTIAL | Modules exist and feed the shot. Not re-verified shot by shot here. |
-| Unity/Godot mobile build, 60 fps phones | NOT STARTED | Current app is a web Three.js trainer. |
-| Yards default for US | PARTIAL | Units toggle exists. Owner default remains metric Turkish. |
-
-### 20 roadmap features
-
-| # | Feature | Status |
-| --- | --- | --- |
-| 1 | Photo of a real target, hole detect, click call | Done: `src/import/paperScan.ts`, page `#/paper`. |
-| 2 | Live weather | NOT STARTED. Manual atmosphere only. |
-| 3 | Group-shape error analysis | PARTIAL. `src/game/analysis.ts` and tests exist. |
-| 4 | Trigger and breathing drills without a live cartridge | NOT STARTED as a separate drill mode. |
-| 5 | Real target papers at exact sizes | DONE as data and bench faces: grid, zero, Мішень №4 V, ISSF 50 m, NRA, NRA SR-1, IPSC, and steel. |
-| 6 | Shooting positions and wobble | PARTIAL. Position picker and `shooter.ts` exist. |
-| 7 | Bipod, rear bag, sling | PARTIAL. Support model and bipod lesson exist. |
-| 8 | Cold bore and barrel heat | PARTIAL. `barrel.ts` exists. |
-| 9 | Parallax and eye position | PARTIAL. Whiskey3 parallax is fixed; the bench still has an eye slider. |
-| 10 | Wind-reading lesson | PARTIAL. Lesson `wind` exists. |
-| 11 | Spotter mode / two players | NOT STARTED. |
-| 12 | Daily plan, chart, streak | NOT STARTED. |
-| 13 | Printable DOPE card | PARTIAL. Print view exists. Not rechecked on paper. |
-| 14 | Voiced cues, Turkish and English | PARTIAL. Speech coach exists. Not ear-checked here. |
-| 15 | Slow-motion shot replay | PARTIAL. Replay strip exists. |
-| 16 | Range estimation with the reticle | NOT STARTED as a lesson. |
-| 17 | Two loads or two scopes, same wind | NOT STARTED as a comparison mode. |
-| 18 | Certificates | NOT STARTED. `lessonsDone` is only a completion list. |
-| 19 | Detailed Saint model with magazine, safety, bolt hold-open | PARTIAL. A CC0 carbine GLB is on the bench. Those mechanisms are not interactive. |
-| 20 | Safety lesson | DONE as an optional academy lesson. It does not gate play. |
-
-### 50 UX rules
-
-`docs/ux-requirements.md` marks many rules MVP. This handoff is stricter.
-
-DONE or close enough to use: 5 safety in the background; 8 condensed display font and tabular numbers; 12 scope view with HUD hide; 28 coach card beside the scope; 31 four main areas plus settings; 34 settings for units, hand, eye, sensitivity; 35 continue on home; 37 owner metric default with a units toggle; 45 hit markers are not colour-only; 46 large text; 49 left-handed layout; 50 works offline as a local web app.
-
-PARTIAL: 6 and 9 range feel and real textures — Texas now shows lawn, sky, trees, and a bench, and it still looks like a prototype; 7 warm outdoor look — menus are dark glass, not a finished outdoor brand; 10 dark and light mode; 11 icon set; 13–15 turret click, caps, hold-to-dial, typed clicks, undo; 17–19 breath, pulse, trigger, wind in the scene; 20 mirage; 21 delayed steel ding; 23–27 group feedback, size, comparison, clock analysis; 29 skip / I know this; 30 glossary; 33 leather logbook; 38 US terms; 39 range commands; 47 keyboard, mouse, gamepad; 48 time to first interaction.
-
-NOT STARTED: 1 sixty-second first shot with no menus; 2 experience question; 3 searchable rifle pick in the first two minutes; 4 guest play and later Apple/Google sign-in; 16 DOPE tape on the scope; 22 separate spotting-scope key; 32 gun-safe gear view; 36 campaign map cards; 40 price and where-to-buy; 41–44 store, monetization, share, leaderboard. Wyoming and the other ranges stay closed.
-
-### 25 market features
-
-PARTIAL and in the bench in some form: 1 post-miss side and top view; 2 turret box test; 3 chronograph truing; 4 instrument error bands; 5 positions and supports; 6 time of day; 9 delayed steel ding; 13 gamepad; 14 Texas targets from 400 m through 2000 m; 18 rangefinder and wind meter on the card; 19 hole trace; 20 voice coach; 22 split time.
-
-NOT STARTED: 7 timed strings; 8 leaderboard; 10 real elevation maps; 11 career mode; 12 two-player spotter; 15 hunting; 16 walkable armory; 17 range builder; 21 drill library; 23 par timer; 24 calendar log; 25 photograph a real target and compare.
-
-Texas 2000 m readability was a previous fix. It was not recaptured in this handoff.
-
-### 17 extra features
-
-PARTIAL: 1 reindex lesson; 2 click log; 3 loose rings; 4 fouling; 5 powder temperature; 6 ammo lot; 9 natural point of aim; 10 mirage lesson; 11 bubble level; 12 best-group ghost; 14 left-handed and colour-safe setting; 15 PNG export of a group; 16 ammo cost counter.
-
-NOT STARTED: 7 owner's own range map (placeholder row only); 8 competition mode; 13 instructor mode; 17 state hunter-education lessons. MP4/GIF export is not started.
-
-### 12 US pain-point features
-
-PARTIAL: 1 click-value acknowledgement before play; 2 turret direction lesson; 3 warning against chasing one shot; 4 homemade zero-stop lesson; 5 witness marks; 6 zero-distance chooser; 7 yards/inches and MOA/IPHY note; 8 elevation travel and 20 MOA base; 9 start at 25 m to get on paper; 10 cold-bore confirmation; 11 troubleshooting wizard; 12 Real Cases pipeline in `src/data/cases.json`. Four cases are present: lost turn, one-shot chase, cleaned bore, and slipped scope.
-
-These are in the lesson list or bench flow. They were not replayed one by one for this handoff.
-
-### Gear builder, rifle roster, turret lesson, audio, focal plane, safety
-
-| Item | Status | Notes |
-| --- | --- | --- |
-| Gear builder and rifle roster | PARTIAL | Gear page lists the JSON roster and builds a profile. Not a gun-safe 3D rack. |
-| Hocamın sıfırı (`turret-turns`) | PARTIAL | Lesson, cutaway, and turret notebook exist. Not replayed in this handoff. |
-| Realistic layered audio | PARTIAL | Procedural layers are coded. Only the delay math is tested. |
-| SFP / FFP | PARTIAL | Lesson `focal-plane`, reticle art, and focal tests exist. |
-| Safety in the background | DONE | Optional academy lesson. No safety gate before the range. Click-value acknowledgement still appears once. |
-| Free aiming | DONE in code and driven in a browser | See the next section. The feel has not been judged by a person. |
-| Ballastic-beating visuals | NOT DONE | Much closer, but never compared side by side. See "Visual gaps". |
+Left out on purpose: live weather, the range campaign, playable wind lessons, wind by height (it would change the frozen ballistics).
 
 ## Free aiming
 
@@ -342,13 +260,7 @@ The owner said the scope was static. It now aims freely.
 
 Driven with Playwright on 31 December 2026: pointer lock, mouse, wheel, right button, breath, lean, pan limit, firing while locked, no shot when the pointer is lost, dragging the group marker, a simulated gamepad and simulated touch. Holes landed at the reticle plus normal dispersion. A real gamepad, a real phone and the feel of the sway were not tried.
 
-## Round 2 brief: status
-
-All five items are built, one commit each: reticle, targets, audio, shooter and populated range, picture.
-
-- The default reticle is the numbered MOA cross. The scope's own reticle, the dot grid and the 1 m bars are in Settings.
-- Мішень №4 V hangs on every lane, with its 10-ring at 100 mm as measured on the maker's 1 cm grid. The older code used 50 mm.
-- `V` steps through scope, bare eye, bench from the front, bench from the side. Every key is in `src/game/controls.ts`.
+## The picture
 
 ### Picture presets
 
@@ -386,24 +298,19 @@ Still weak in the picture:
 
 ## Known bugs and traps
 
-- Software WebGL crashed under readback in an earlier environment. A white canvas is a dead GPU process, not a game state.
-- Range media is gitignored. Without `npm run assets` a clone has a range with missing models and textures. The old URLs under `/range/models` now fall through to `index.html`.
-- Sky, plants, people and props load after the first frames. A screenshot taken too early misses them.
-- The lane button's accessible click was unreliable under automation. The `V` key toggles the same view.
-- `scopeFovDeg` is not always the raw Whiskey3 FOV. Paper size can widen or cap the glass.
-- First publish is waiting on the owner. Until they confirm, there is no live link.
-- `docs/ux-requirements.md` and `ROADMAP.md` overstate visual completion. Photographic range plates are not done.
-- Approximate gear numbers can be mistaken for published specs. Keep the source notes.
-- `src/main.ts` is a single large UI file. A careless edit can break lessons, sandbox, and gear together.
-- Service worker registration is skipped on localhost. Offline behaviour on a published host was not retested here.
+- What players may meet is in `docs/known-issues.md`.
+- Without a graphics card a picture takes a second or more. Checks stop the drawing with `still()` and paint single frames with `__zb.draw()`. A frame rate measured there says nothing.
+- Do not edit `src` while a browser check runs: Vite reloads the page under it.
+- Without `npm run assets` the range has missing models.
+- `src/main.ts` holds the session and most of the line. New pages go into a file of their own and through `src/later.ts`; `scripts/bundle-size.mjs` holds the first download down.
+- A change to `grounds.ts`, `lands.ts` or `maps.ts` changes the exported test figures: `ZB_WRITE=1 npx vitest run src/ballistics/vectors.test.ts`.
+- Approximate gear figures stay labelled. Every part needs a source in `data/gear-sources.json`, or a test fails.
 
 ## Next steps, in order
 
-The owner limited round 2 to its five items. Do not add features beyond them without asking.
-
-1. **Owner tries it on a real computer.** Read the FPS badge on each preset, judge recoil and sway, and listen to the mix. If Yüksek is slow, lower plant counts in `src/render/foliage.ts` first, then shadow slices in `QUALITY`.
-2. **Side-by-side against Ballastic**, once the owner sends the two frames.
-3. Only after that: replay the academy with free aim, check the layout on a real phone, then the untouched roadmap items.
+1. The owner plays the Mac app on a MacBook and goes through `docs/qa-checklist.md`.
+2. Animation and Unreal, once the owner has Xcode and Unreal ready.
+3. Accounts one by one: Apple first, then a host.
 
 ## Asset sources and licences
 
@@ -440,19 +347,12 @@ Brand names in `gear.json` are for the private trainer.
 - `e2e/soak.cjs 60` changes ranges for an hour and fails when shapes, pictures or memory pile up.
 - `docs/RELEASE.md` tells how to hand out a build and how to go back to the one before.
 
-## What the next session should open first
-
-1. This file.
-2. `CREDITS.md` and `cursor-app.json`, so the assets folder is not "cleaned up" back into git.
-3. `src/render/rangeEnv.ts` and `src/render/range3d.ts` for the visual work.
-4. A fresh Texas sandbox capture after assets load, then the lane view.
-
-The owner wants to play. The trainer runs, the tests pass, and the rifle aims freely. The range has not been compared with Ballastic, nobody has judged the feel on real hardware, and the private publish still needs the owner's confirmation.
-
-## 1 January 2027, evening
+## Newest parts
 
 New on the range: target camera (Setup), turret cap close up with paint line and loose cap ("Kule notu"), spotting scope on key 1, eye box shadow, dust and lamp colour in the tunnel. Checks: `e2e/glass.cjs`, `e2e/cap.cjs`. The club range has call limits in CI (`e2e/perf.cjs`).
 
 New range "Etap sahası" (`field`) with the stage "Numaralı hedefler": props in `src/render/grounds.ts`, `unposted` in `src/data/maps.ts` keeps the distances off the page. Choosing the barricade on any outdoor range now swaps the bench for one.
 
 Lesson "Klik hesabı" has a turret and two sheets (`src/clickBench.ts`). The rifle loads first (`src/render/loadOrder.ts`). `e2e/contrast.cjs [light|dark|"high contrast"]` measures every control in every state.
+
+`VITE_DEMO=1 npm run build` makes the trial version: nine lessons, two ranges, two stages (`src/data/demo.ts`, `e2e/demo.cjs`). `npm run release` packs game, trial, notices and pictures into `release/` with check sums and sends nothing anywhere. `e2e/tour.cjs` plays the fifteen minutes of `docs/investor.md`.

@@ -21,6 +21,9 @@ server/dist-load
 # Store pictures, made by scripts/store-shots.cjs
 store
 
+# Made by npm run release
+release
+
 # What the Unreal editor makes for itself
 unreal/Binaries/
 unreal/Intermediate/

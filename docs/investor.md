@@ -20,7 +20,7 @@ Fresh profile (private window), 1920 × 1080, sound on, network off after loadin
 | 14 | Settings, Accessibility | One button fires, no clock, three colour profiles |
 | 15 | `docs/ACCURACY.md` | Checked against a published table |
 
-If something fails: reload, it returns to the same place. Do the whole route once on the same machine the day before. Checked by machine: `e2e/phase0.cjs`, `stages.cjs`, `release.cjs`.
+If something fails: reload, it returns to the same place. Do the whole route once on the same machine the day before. Checked by machine: `e2e/tour.cjs`, step by step on a clean profile; the plain and hunting have checks of their own (`maps.cjs`, `hunt.cjs`).
 
 ## The product
 

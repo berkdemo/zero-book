@@ -123,4 +123,25 @@ const run = (main, minutes = 11) => (watchdog(minutes), main()).catch(async (e) 
   process.exit(1);
 });
 
-module.exports = { open, run };
+/** The last shot tells how far off the paper the rifle points. Swings it by that much, the way a mouse does. */
+const swing = async (page, distanceM = 100) => {
+  const off = JSON.parse(await page.evaluate(() => window.__zbShot())).aimM;
+  await page.evaluate(async ([x, y, m]) => {
+    const app = document.querySelector("#app");
+    const w = window.__zb;
+    const goal = [w.aimYaw - x / m, w.aimPitch - y / m];
+    Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => app });
+    for (let i = 0; i < 60; i++) {
+      const [dx, dy] = [goal[0] - w.aimYaw, goal[1] - w.aimPitch];
+      if (Math.hypot(dx, dy) < 0.0004) break;
+      const e = new MouseEvent("mousemove", { bubbles: true });
+      const step = (v) => Math.sign(v) * Math.min(12, Math.abs(v) * 6000);
+      Object.defineProperties(e, { movementX: { value: step(dx) }, movementY: { value: -step(dy) } });
+      app.dispatchEvent(e);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    delete document.pointerLockElement;
+  }, [off.xM, off.yM, distanceM]);
+};
+
+module.exports = { open, run, swing };

@@ -125,6 +125,8 @@ function mixLight(a: HourLight, b: HourLight, k: number): HourLight {
 }
 
 /** Files asked for and files here, over every loader. */
+/** Where the ground is wet and the night cold: the river valley and the mountain meadow. */
+const MORNING_MIST: Record<string, number> = { valley: 1, carpathia: 0.62 };
 const traffic = { done: 0, total: 0, failed: new Set<string>() };
 THREE.DefaultLoadingManager.onError = (url) => void traffic.failed.add(url);
 THREE.DefaultLoadingManager.onStart = THREE.DefaultLoadingManager.onProgress = (_url, done, total) => {
@@ -895,7 +897,7 @@ export class RangeWorld {
     }
 
     // Only falling weather needs it, and models keep arriving while the map opens.
-    if (this.env && (landOf(this.view.mapId).snow || this.view.weather === "snow" || this.view.weather === "rain" || (this.view.valley && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
+    if (this.env && (landOf(this.view.mapId).snow || this.view.weather === "snow" || this.view.weather === "rain" || (this.view.mapId in MORNING_MIST && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
       this.taught = traffic.done;
       takeWeather(this.env.root);
     }
@@ -1533,7 +1535,7 @@ export class RangeWorld {
       // Somebody switches the lamps on at dusk. At night the line stays dark, or the eye could not get used to it.
       lamps: tod === "evening" ? 1 : 0,
       fx: tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1,
-      mist: map.id === "valley" && tod === "morning" && veil === 1 ? 1 : 0,
+      mist: tod === "morning" && veil === 1 ? (MORNING_MIST[map.id] ?? 0) : 0,
       paper: this.paperLight(tod),
       air,
       // The cloud is painted in the colours it should have. The photo is dimmed with the hour.
@@ -1611,7 +1613,7 @@ export class RangeWorld {
     this.air.copy(l.air);
     const weather = this.view.weather ?? "clear";
     this.clouds.show(l.tod !== "night" && weather !== "clear" && weather !== "fog", this.air);
-    setMist(l.mist, this.air);
+    setMist(l.mist, this.air, this.view.mapId === "valley");
     this.taught = -1;
     if (this.scene.fog) this.scene.fog.color.copy(this.air);
     this.hills?.setLight(from, l.color, l.power, this.air);

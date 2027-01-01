@@ -65,11 +65,11 @@ Until `docs/qa-checklist.md` has figures from real machines, write this and noth
 
 ## Steam demo
 
-Not built yet. Proposal: the first eight lessons, free shooting on the club range and the plain, two stages, saves that open in the full game. On Steam it becomes an app of its own beside the game; that needs the owner's account.
+`VITE_DEMO=1 npm run build` makes it: the safety page and the first eight lessons, free shooting on the club range and the plain, two stages, saves that open in the full game. The list is in `src/data/demo.ts`, the check in `e2e/demo.cjs`. On Steam it becomes an app of its own beside the game; that needs the owner's account.
 
 ## itch.io
 
-`npm run build`, then pack the inside of `dist/` into a zip with `index.html` at the top ([rules](https://itch.io/docs/creators/html5)). Page settings: playable in the browser, 1280 × 720, full-screen button on. Files: see `node scripts/check-dist.mjs`; users speak of a limit of 1000 files in a zip, the game has under 200. `e2e/release.cjs` plays it inside another page: sound, mouse lock, full screen and the save work there. In a strict private window the browser may throw the save away; the game then says so.
+`npm run release` makes the zip, with `index.html` at the top ([rules](https://itch.io/docs/creators/html5)). Page settings: playable in the browser, 1280 × 720, full-screen button on. Files: see `node scripts/check-dist.mjs`; users speak of a limit of 1000 files in a zip, the game has under 200. `e2e/release.cjs` plays it inside another page: sound, mouse lock, full screen and the save work there. In a strict private window the browser may throw the save away; the game then says so.
 
 ## First patch notes
 

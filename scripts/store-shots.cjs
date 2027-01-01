@@ -4,24 +4,42 @@ const { execFileSync } = require("node:child_process");
 const { existsSync, mkdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const playwright = require("playwright");
+const { swing } = require("../e2e/lib.cjs");
 
 const OUT = "store";
 const URL = `http://127.0.0.1:${process.env.PORT || 4173}/`;
 const SAVE = { version: 2, profile: {}, language: "en", units: "metric", mapId: "club", zeroDistanceM: 100, position: "bench", bipod: true, rearBag: true, sensitivity: 1, dope: [], groupSize: 5, laneTargets: {}, tutorialDone: true, quality: "high", skill: "mid", lessonsDone: ["mount", "bore"], roundsFired: 120, captions: false, lastPlace: "/sandbox" };
-const fire = async (page) => {
+/** The whole picture instead of the glass. */
+const wide = (page) => page.keyboard.press("KeyC");
+const trigger = async (page) => {
   await page.keyboard.down("Space");
   await page.waitForTimeout(700);
   await page.keyboard.up("Space");
+};
+const fire = async (page, distanceM = 100) => {
+  // The first shot finds the paper, the second one is the picture.
+  await trigger(page);
+  await page.waitForTimeout(1500);
+  await swing(page, distanceM);
+  await page.keyboard.press("KeyN");
+  await page.waitForTimeout(400);
+  await trigger(page);
   await page.waitForFunction(() => document.querySelector(".hit-card")?.checkVisibility(), null, { timeout: 90000 });
 };
 const SHOTS = [
   ["title", "", { mapId: "club" }],
   ["scope", "sandbox", { mapId: "club" }],
   ["feedback", "sandbox", { mapId: "club" }, fire],
+  // Free aim at three distances, to hold later pictures against: node scripts/store-shots.cjs aim-50 aim-100 aim-300
+  ...[50, 100, 300].map((m) => [`aim-${m}`, "sandbox", { mapId: "club" }, async (page) => {
+    await page.selectOption(".dist-pick select", String(m));
+    await page.waitForTimeout(800);
+    await fire(page, m);
+  }]),
   ["gear", "rifle", {}],
-  ["map-texas", "sandbox", { mapId: "texas", timeOfDay: "evening" }, null, { scoped: false }],
-  ["map-valley", "sandbox", { mapId: "valley", timeOfDay: "morning" }, null, { scoped: false }],
-  ["map-snow", "sandbox", { mapId: "snow" }, null, { scoped: false }],
+  ["map-texas", "sandbox", { mapId: "texas", timeOfDay: "evening" }, wide],
+  ["map-valley", "sandbox", { mapId: "valley", timeOfDay: "morning" }, wide],
+  ["map-snow", "sandbox", { mapId: "snow" }, wide],
 ];
 /** Sizes of the Steam templates, read on 1 January 2027: https://partner.steamgames.com/doc/store/assets/standard and /libraryassets */
 const CAPSULES = [["header", 920, 430], ["small", 462, 174], ["main", 1232, 706], ["vertical", 748, 896], ["library", 600, 900], ["hero", 3840, 1240], ["logo", 1280, 720], ["icon", 512, 512], ["itch-cover", 630, 500]];
@@ -32,7 +50,7 @@ const wordmark = (size) => `<span style="font:600 ${size}px/1 BC;letter-spacing:
   mkdirSync(OUT, { recursive: true });
   const names = process.argv.slice(2);
   const browser = await playwright.chromium.launch({ args: process.env.GPU ? ["--ignore-gpu-blocklist"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  for (const [name, path, save, act, view] of SHOTS) {
+  for (const [name, path, save, act] of SHOTS) {
     if (names.length && !names.includes(name)) continue;
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     await context.addInitScript((s) => localStorage.setItem("zerobook.v2", JSON.stringify(s)), { ...SAVE, ...save });
@@ -48,10 +66,9 @@ const wordmark = (size) => `<span style="font:600 ${size}px/1 BC;letter-spacing:
     });
     if (act) await act(page);
     await page.waitForTimeout(act ? 300 : 2500);
-    if (name !== "gear") await page.evaluate((v) => {
-      Object.assign(window.__zb.view, v ?? {});
+    if (name !== "gear") await page.evaluate(() => {
       for (let n = 0; n < 3; n++) window.__zb.draw(5);
-    }, view ?? null);
+    });
     // The same picture without the menu and the cards is the base of the capsules.
     await page.screenshot({ path: join(OUT, `${name}-1920x1080.png`) });
     if (name === "title") {

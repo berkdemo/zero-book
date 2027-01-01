@@ -1,3 +1,4 @@
+import { CLOSED_IN_DEMO, DEMO } from "./data/demo";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/source-sans-3/400.css";
 import "@fontsource/source-sans-3/600.css";
@@ -1883,14 +1884,15 @@ function findStage(id: string) {
 }
 
 /** An old link or a deleted stage. Says what is missing and where to go instead. */
-function missingPage(what: "page" | "lesson" | "stage"): void {
+function missingPage(what: "page" | "lesson" | "stage" | "demo"): void {
   const page = el("main", "page");
   const [title, path, name] = {
     page: [word("Böyle bir sayfa yok", "There is no such page"), "/", word("Ana menü", "Main menu")],
     lesson: [word("Bu ders bulunamadı", "This lesson was not found"), "/academy", word("Derslere git", "Go to the lessons")],
     stage: [word("Bu etap bulunamadı", "This stage was not found"), "/stages", word("Etaplara git", "Go to the stages")],
+    demo: [word("Bu bölüm tam sürümde", "This part is in the full game"), "/", word("Ana menü", "Main menu")],
   }[what];
-  page.append(text("h1", "", title), text("p", "", word("Bağlantı eski olabilir ya da silinmiş bir şeyi gösteriyordur. Kaydın duruyor.", "The link may be old, or point to something deleted. Your save is safe.")), btn(name, () => go(path)));
+  page.append(text("h1", "", title), text("p", "", what === "demo" ? word("Bu deneme sürümü. Kaydın tam sürümde kaldığı yerden açılır.", "This is the trial version. Your save opens in the full game where you left it.") : word("Bağlantı eski olabilir ya da silinmiş bir şeyi gösteriyordur. Kaydın duruyor.", "The link may be old, or point to something deleted. Your save is safe.")), btn(name, () => go(path)));
   app.replaceChildren(topbar(), page);
 }
 
@@ -1903,7 +1905,8 @@ function drawPage(): void {
     countWeek();
     tellAchievements();
   }
-  if (route.name === "lesson" && !LESSONS.some((l) => l.id === route.id)) return missingPage("lesson");
+  if (DEMO && CLOSED_IN_DEMO.includes(route.name)) return missingPage("demo");
+  if (route.name === "lesson" && !LESSONS.some((l) => l.id === route.id)) return missingPage(DEMO ? "demo" : "lesson");
   if (route.name === "missing") return missingPage("page");
   if (route.name === "lesson" && (!session || session.lessonId !== route.id)) {
     startLesson(route.id);
@@ -1917,7 +1920,7 @@ function drawPage(): void {
   if (route.name === "stage" && session?.stage?.spec.id !== route.id) {
     const spec = findStage(route.id);
     if (spec) startStageSession(spec);
-    else missingPage("stage");
+    else missingPage(DEMO ? "demo" : "stage");
     return;
   }
 
@@ -2038,7 +2041,8 @@ function topbar(): HTMLElement {
     ...(online() ? [{ label: word("Hesap", "Account"), path: "/account", here: ["account", "pro"] as Route["name"][] }] : []),
     { label: t("settings"), path: "/settings", here: ["settings", "help"] },
   ];
-  nav.append(...doors.map((d) => tab(d.label, d.path, d.here.includes(at))));
+  if (DEMO) for (const d of doors) d.rooms = d.rooms?.filter(([, path]) => !CLOSED_IN_DEMO.includes(path.slice(1)));
+  nav.append(...doors.filter((d) => !DEMO || !CLOSED_IN_DEMO.includes(d.path.slice(1))).map((d) => tab(d.label, d.path, d.here.includes(at))));
   nav.setAttribute("aria-label", word("Ana menü", "Main menu"));
   const rooms = doors.find((d) => d.here.includes(at))?.rooms;
   const menu = document.createElement("button");
@@ -4445,7 +4449,9 @@ function mountWorld(): void {
   }
   world = new RangeWorld(canvas);
   if (!world.ok && titleOn) {
-    // The menu works without the picture.
+    // The menu works without the range: a still picture of it stands behind.
+    const page = canvas.closest<HTMLElement>(".title-page");
+    if (page) page.style.background = `center / cover url("${mapPicture(rangeMap().id)}")`;
     canvas.remove();
     world = null;
     return;
@@ -4741,8 +4747,8 @@ function riflePage(): HTMLElement {
   const note = el("p", "muted");
   note.textContent =
     lang() === "tr"
-      ? "Gerçek marka ve yayımlanmış değerler. Yaklaşık yazan satır üretici sayfasında yok. ABD’de ticari yayın öncesi marka lisansı ayrıca bakılmalı."
-      : "Real brands and published figures. A line marked approximate was not on the manufacturer page. Review trademark licensing before a US commercial launch.";
+      ? "Gerçek marka ve yayımlanmış değerler. Yaklaşık yazan satır üretici sayfasında yok."
+      : "Real brands and published figures. A line marked approximate was not on the manufacturer page.";
   const form = el("form", "card grid");
   const categories = ["all", ...new Set(GEAR.rifles.map((r) => r.category ?? "carbine"))];
   const shown = filterGear(gearFilter, state.loadout, state.gearMarks);

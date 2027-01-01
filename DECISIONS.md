@@ -222,3 +222,10 @@
 - A control that is switched off used to be half transparent and fell to 1.4 to 1. It now has a broken edge, no colour and readable words.
 - The drawer of a lesson stays open while the player turns the turret. It used to close with the first click.
 - The reticle check allows one cell of 21 tones instead of 18: GitHub's machine draws the letters up to 19 apart from where the pictures were stored. The checks that another reticle and marks a tenth too large are noticed still hold.
+
+## Trial version, mist, release package (rows 4, 57, 712, 1507, 1511, 1512, 1530, 1545, 1546)
+
+- The trial holds the safety page, eight lessons, the club range and the plain, and two stages. Pistol and Together belong to the full game and say so when an old link opens them. Today's course stays, because it is one stage a day.
+- The mist on the Carpathian meadow changes the picture only. Paper and board stay clear, as on the river, so nobody loses the target.
+- The sentence about trademark licences left the gear page. It spoke to the owner, not to the player; the point stands in `docs/compliance.md`.
+- The release package is made on the desk and stays there. It holds no Mac app: that one is built and opened by GitHub's Mac.

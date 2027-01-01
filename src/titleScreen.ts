@@ -2,6 +2,7 @@
  * The title screen: the player's own rifle on the bench over the live range, and the menu beside it.
  * The picture behind it comes from the same range as the game, so starting to shoot loads nothing twice.
  */
+import { DEMO } from "./data/demo";
 import type { SavedState } from "./data/schema";
 import { account } from "./net/api";
 import { btn, el, text } from "./dom";
@@ -68,8 +69,8 @@ export function titleScreen(host: TitleHost): HTMLElement {
   item(w("Hızlı atış", "Quick start"), w("50 metre, kendi tüfeğin", "50 metres, your own rifle"), "/quick", !last);
   item(w("Akademi", "Academy"), w(`${state.lessonsDone.length} / ${LESSON_COUNT} ders`, `${state.lessonsDone.length} / ${LESSON_COUNT} lessons`), "/academy");
   item(w("Görevler", "Stages"), "", "/stages");
-  item(w("Tabanca", "Pistol"), "", "/pistol");
-  item(w("Birlikte", "Together"), w("doğrudan bağlantı, sunucu gerekmez", "direct line, no server needed"), "/together");
+  if (!DEMO) item(w("Tabanca", "Pistol"), "", "/pistol");
+  if (!DEMO) item(w("Birlikte", "Together"), w("doğrudan bağlantı, sunucu gerekmez", "direct line, no server needed"), "/together");
   item(w("Teçhizat", "Gear"), "", "/rifle");
   item(w("Defter", "Logbook"), "", "/dope");
   item(w("Gelişim", "Progress"), "", "/progress");

@@ -6,7 +6,8 @@ import { VALLEY, waterY } from "../data/valley";
 import { windComponents, type WindState } from "../game/wind";
 
 /** The river: its level at the south end and how much it falls for each metre north to south. As in data/valley.ts. */
-const MIST = { level: waterY(VALLEY.south), south: VALLEY.south, fall: 0.0035 };
+const RIVER: [level: number, south: number, fall: number] = [waterY(VALLEY.south), VALLEY.south, 0.0035];
+const FLAT: typeof RIVER = [0, 0, 0];
 
 const BOX = 18;
 
@@ -96,7 +97,7 @@ export class Snow {
 }
 
 /** Shared by every surface of the land. uRoof: the covered firing point as x from, x to, z front, z back. */
-const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() }, uMist: { value: 0 }, uMistColor: { value: new THREE.Color() } };
+const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() }, uMist: { value: 0 }, uMistColor: { value: new THREE.Color() }, uMistBed: { value: new THREE.Vector3(...RIVER) }, uMistSize: { value: new THREE.Vector2(5, 420) } };
 
 export function setCover(weather: Weather, roof: [number, number, number, number]): void {
   cover.uSnow.value = weather === "snow" ? 1 : 0;
@@ -104,8 +105,11 @@ export function setCover(weather: Weather, roof: [number, number, number, number
   cover.uRoof.value.set(...roof);
 }
 
-/** Mist over the river on a clear morning. `air` is the colour of the far air. */
-export function setMist(amount: number, air: THREE.Color): void {
+/** Mist on a clear morning: over the river, which falls to the south, or flat over a meadow. `air` is the colour of the far air. */
+export function setMist(amount: number, air: THREE.Color, river = true): void {
+  cover.uMistBed.value.set(...(river ? RIVER : FLAT));
+  // Height it reaches and the distance at which it thickens. A meadow is seen along the ground, so the bank is deeper there.
+  cover.uMistSize.value.set(river ? 5 : 16, river ? 420 : 340);
   cover.uMist.value = amount;
   cover.uMistColor.value.copy(air);
 }
@@ -136,7 +140,7 @@ export function takeWeather(root: THREE.Object3D): void {
             vOpenAt = (modelMatrix * openAt).xyz;
           }`);
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\nuniform float uSnow, uWet, uMist;\nuniform vec3 uMistColor;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
+          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\nuniform float uSnow, uWet, uMist;\nuniform vec3 uMistColor, uMistBed;\nuniform vec2 uMistSize;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
           .replace("#include <lights_physical_fragment>", /* glsl */ `
           if (uSnow + uWet > 0.0) {
             float rough = oNoise(vOpenAt.xz * 1.9);
@@ -162,10 +166,10 @@ export function takeWeather(root: THREE.Object3D): void {
           .replace("#include <fog_fragment>", /* glsl */ `#include <fog_fragment>
           if (uMist > 0.0) {
             // It lies on the water and the river falls to the south, so its top does too. Never so thick that a target is lost.
-            float over = vOpenAt.y - (${MIST.level.toFixed(3)} + (${MIST.south.toFixed(1)} - vOpenAt.z) * ${MIST.fall});
+            float over = vOpenAt.y - (uMistBed.x + (uMistBed.y - vOpenAt.z) * uMistBed.z);
             float away = distance(vOpenAt, cameraPosition);
             float bank = 0.55 + 0.45 * oNoise(vOpenAt.xz * 0.011);
-            float mist = uMist * bank * exp(-max(0.0, over) / 5.0) * (1.0 - exp(-away / 420.0));
+            float mist = uMist * bank * exp(-max(0.0, over) / uMistSize.x) * (1.0 - exp(-away / uMistSize.y));
             gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, min(0.62, mist));
           }`);
       };

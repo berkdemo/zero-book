@@ -3,6 +3,7 @@
  * plus a builder branch, not a rewrite of the bench.
  */
 
+import { demoRanges } from "./demo";
 import { VALLEY_TARGETS } from "./valley";
 
 export type MapId =
@@ -459,5 +460,5 @@ export function mapById(id: string | undefined): RangeMap {
 }
 
 export function openMaps(): RangeMap[] {
-  return RANGE_MAPS.filter((m) => m.status === "open");
+  return demoRanges(RANGE_MAPS.filter((m) => m.status === "open"));
 }

@@ -175,7 +175,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 39, 40 | done | Today's course with the best score. Together needs no server, and the menu says so. |
 | 41, 42 | open | No music. A track has to be chosen by ear. |
 | 44 | open | No menu sounds. |
-| 57 | part | Without WebGL the menu works on a plain ground, without a still picture. |
+| 57 | done | Without WebGL the menu stands in front of a still picture of the range (`e2e/demo.cjs`). |
 | 60 | open | No side-by-side with Ballastic was made. |
 | 74, 75 | done | An unreadable save is set aside and told; a full disk is told with a way to save a file. The full-disk case has no browser test. |
 | 79, 92 | done | Unknown addresses open the title. A page that breaks offers reload and main menu; the last has no browser test. |
@@ -340,7 +340,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 709, 746 | done | Arizona, 100–800 m: saguaro, prickly pear, barrel cactus, agave, bleached stone; mirage opens groups 1.6 times as much as on grass at noon. No dry creek bed. |
 | 710, 745 | done | Appalachian clearing in October, 50–300 m. At 2 °C and below the trees stand bare and the ferns are gone. |
 | 711 | done as the valley | Uphill and downhill targets with real slopes are in the open valley. |
-| 712 | part | Carpathian meadow with Norway spruce, 100–600 m. Mist only on the valley's river. |
+| 712 | done | Carpathian meadow with Norway spruce, 100–600 m. On a clear morning mist lies over the meadow and hides the far trees; the targets stay clear. |
 | 713 | done as the club | Covered concrete line, fields, the default kit, latitude 50° N. |
 | 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 done: three boats and five buoys, each at least 30° off the line of fire, and an open horizon over the water. |
 | 716 | done | Snowy range at 1650 m and −5 °C, always white. Breath is not drawn. |
@@ -706,10 +706,10 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1502, 1503 | there already | The Mac app. |
 | 1504, 1505 | part | `landing/index.html` in both languages with one picture from the game. Play link and list are off. |
 | 1506 | needs the owner | Shot list in `docs/launch.md`. It has to be recorded on a real Mac. |
-| 1507, 1511 | part | `scripts/store-shots.cjs` exists. Only the title and scope pictures were taken; the Steam images were never made. |
+| 1507, 1511 | done | `scripts/store-shots.cjs`: seven pictures at 1920 × 1080 and nine Steam and itch.io images, all taken and looked at. Drawn in software; take them again with GPU=1 before the store opens. |
 | 1508, 1509, 1540 | done | `docs/launch.md`, both languages. |
 | 1510 | open | No measurement on a real graphics card. |
-| 1512 | open | Not built; a proposal stands in `docs/launch.md`. |
+| 1512 | done | `VITE_DEMO=1 npm run build`: nine lessons, two ranges, two stages (`e2e/demo.cjs`). The app on Steam is the owner's. |
 | 1513 | part | Steps written, the game runs inside another page. The itch.io page needs the owner. |
 | 1514 | done | Sound, mouse lock, full screen and save inside another page (`e2e/release.cjs`). |
 | 1515 | part | Form with a yes, switched off. |
@@ -718,15 +718,15 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1519 | done | `/admin` lists the open codes and takes one back, with the rights it gave. |
 | 1521 | done | `scripts/beta-board.mjs`, its sums are tested. No real file yet. |
 | 1525–1529 | needs people | Sheets and rules are in `docs/beta.md`; nobody has played. |
-| 1530–1533 | part | `docs/investor.md`. No market figure is given because none was found. Ballastic's page could not be read. The demo route was not played through. |
+| 1530–1533 | part | `docs/investor.md`. No market figure is given because none was found. Ballastic's page could not be read. `e2e/tour.cjs` plays the demo route on a clean profile, without its hunting step. |
 | 1534, 1535 | done | `docs/runbook.md`, `landing/maintenance.html`. |
 | 1536, 1537 | needs the owner | `scripts/uptime.mjs` is there; addresses and receivers are not. |
 | 1541 | done | `e2e/release.cjs` on the built files: clean profile, a save written by the code of the first release, and a return with no line. |
 | 1542 | left to the multiplayer work | |
 | 1543 | open | Needs a real graphics card. |
 | 1544 | part | Table in `docs/release-candidate.md`, several points open. |
-| 1545 | open | Only the decoder lines in `HANDOFF.md` were changed. |
-| 1546 | open | No release package. Publishing waits for the owner. |
+| 1545 | done | `HANDOFF.md` gone through on 1 January 2027: state by what it waits for, traps, next steps; stale tables removed. |
+| 1546 | done | `npm run release` packs game, trial, notices, pictures and check sums into `release/` and sends nothing. Going public waits for the owner. |
 
 ## Third worker: rifles, kit, and the numbers 1–465 that had no state
 
@@ -754,9 +754,9 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 12 | done | Every button, link, field and list on thirteen pages at rest, under the pointer, focused, pressed and switched off, in the light, dark and high contrast themes: 4.5 to 1. `e2e/contrast.cjs`. |
 | 58 | done | "Klik hesabı" has a 3D turret, buttons for one click, and two sheets where the hit walks 0.7 cm at 50 m and 1.5 cm at 100 m. `e2e/clickbench.cjs`. |
 | 9–11 | waits for the owner | Body and hands belong to the animation work. |
-| 27, 48, 57, 59 | not built | 57: the menu works without WebGL, but without a picture. |
+| 27, 48, 59 | not built | |
 | 41, 42, 44 | blocked | No licensed music or menu recordings. |
-| 4 | not done | No baseline run was recorded. |
+| 4 | done | `node scripts/store-shots.cjs aim-50 aim-100 aim-300` zeroes in and shoots at the three distances. First set of 1 January 2027 in `docs/baseline/`; nothing from before the work exists. |
 
 ### Phase 1
 

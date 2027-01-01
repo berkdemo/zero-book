@@ -2,6 +2,7 @@
  * Stages: a short course of fire with its own range, wind and clock. Matches, missions and the ranges players
  * build themselves are all written this way, so one engine runs them.
  */
+import { demoStages } from "./demo";
 import { WEATHERS, type Weather } from "../game/valley";
 import type { Position } from "./schema";
 import { TARGETS, type TargetId } from "./targets";
@@ -46,7 +47,7 @@ export interface StageSpec {
 const YD = 0.9144;
 const part = (distanceM: number, target: TargetId, position: Position, shots: number): StagePart => ({ distanceM: Math.round(distanceM * 10) / 10, target, position, shots });
 
-export const STAGES: StageSpec[] = [
+export const STAGES: StageSpec[] = demoStages([
   {
     id: "prs-barricade",
     name: { tr: "PRS barikat", en: "PRS barricade" },
@@ -155,7 +156,7 @@ export const STAGES: StageSpec[] = [
     calibers: [".22 LR"],
     parts: [part(50 * YD, "disc1h", "prone", 2), part(50 * YD, "disc1", "prone", 2), part(75 * YD, "disc3", "prone", 2), part(75 * YD, "disc2", "prone", 2), part(50 * YD, "disc1h", "kneeling", 2)],
   },
-];
+]);
 
 /** The owner's own day at the range: 50 m zero, a whole turret turn lost, shots off the paper. */
 export const LOST_TURN: StageSpec = {
