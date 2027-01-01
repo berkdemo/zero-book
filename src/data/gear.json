@@ -2734,14 +2734,11 @@
       "moaPerRev": 12,
       "capped": true,
       "zeroStop": false,
-      "trackingError": 0.03,
       "verified": true,
       "source": "Click value is 1/2 MOA. SIG SKU titles SOW32201 and SOW32202 say 0.5 MOA Adj. Optics-Trade lists 14 mm per 100 m, which is 1/2 MOA, and 12 MOA per rotation, which is 24 clicks at 1/2 MOA. Turrets are capped, multi-turn, with no zero stop. Travel 90 MOA. 2-7x, 32 mm, 1 in tube, second focal plane. Parallax fixed at 100 yd, no side focus. Eye relief about 3.6 in. FOV 47.1 ft at 2x and 13.8 ft at 7x per 100 yd. The 0.25 MOA choice is only a spare setting if a different turret is later confirmed.",
       "tubeMm": 25.4,
       "weightOz": 14.8,
-      "unverified": [
-        "trackingError"
-      ]
+      "unverified": []
     },
     {
       "id": "club-quarter",
@@ -2753,7 +2750,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 50,
-      "trackingError": 0.02,
       "verified": false,
       "source": "Spare club optic. Not the owner default. Not a factory model.",
       "tubeMm": 30,
@@ -2765,8 +2761,7 @@
         "magMin",
         "magMax",
         "parallaxYd",
-        "tubeMm",
-        "trackingError"
+        "tubeMm"
       ]
     },
     {
@@ -2779,7 +2774,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0.04,
       "verified": true,
       "source": "vortexoptics.com Strike Eagle 1-6x24: 1-6x, SFP, 1/2 MOA clicks, parallax fixed at 100 yd. Tracking error 4% is approximate, not a Vortex published figure.",
       "tubeMm": 30,
@@ -2788,9 +2782,7 @@
       "reticles": [
         "Scale cross"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "priceUsd": 499.99
     },
     {
@@ -2803,7 +2795,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0.02,
       "verified": false,
       "source": "trijicon.com CR624-C-2900015: 1-6x24, SFP, 1/4 MOA per click. Parallax is not adjustable; 100 yd is approximate. Tracking error approximate.",
       "tubeMm": 30,
@@ -2813,8 +2804,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ]
     },
     {
@@ -2827,7 +2817,6 @@
       "clickValue": 0.1,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0.05,
       "verified": false,
       "source": "primaryarms.com SLx 1-6x24 Gen IV manual: 1-6x, SFP, 0.1 MIL clicks. Fixed parallax distance approximate. Tracking error approximate.",
       "tubeMm": 30,
@@ -2836,8 +2825,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ]
     },
     {
@@ -2850,7 +2838,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 50,
-      "trackingError": 0.01,
       "verified": true,
       "source": "leupold.com Mark 5HD 5-25x56: 5-25x, FFP, 1/4 MOA clicks, minimum parallax 50 yd. Tracking error approximate.",
       "tubeMm": 35,
@@ -2859,9 +2846,7 @@
       "reticles": [
         "Scale cross"
       ],
-      "unverified": [
-        "trackingError"
-      ]
+      "unverified": []
     },
     {
       "id": "nightforce-atacr",
@@ -2873,7 +2858,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 45,
-      "trackingError": 0.005,
       "verified": true,
       "source": "nightforceoptics.com ATACR 5-25x56 F1: 5-25x, first focal plane, 0.1 MRAD clicks, parallax 45 yd to infinity. Tracking error approximate.",
       "tubeMm": 34,
@@ -2883,9 +2867,7 @@
         "MIL-XT",
         "MIL-C"
       ],
-      "unverified": [
-        "trackingError"
-      ]
+      "unverified": []
     },
     {
       "id": "zeiss-conquest",
@@ -2897,16 +2879,13 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 10,
-      "trackingError": 0.015,
       "verified": true,
       "source": "zeiss.com Conquest V4 4-16x44: 4-16x, second focal plane, 1/4 MOA clicks, parallax 9.1 m to infinity. Tracking error approximate.",
       "tubeMm": 30,
       "reticles": [
         "Scale cross"
       ],
-      "unverified": [
-        "trackingError"
-      ]
+      "unverified": []
     },
     {
       "id": "vortex-crossfire2-3-9",
@@ -2918,7 +2897,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 25.4,
       "weightOz": 14.8,
       "parallaxFixed": true,
@@ -2929,9 +2907,7 @@
         "V-Plex MOA",
         "Dead-Hold BDC MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 3-9x, SFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 189.99
@@ -2946,7 +2922,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 20,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 23.1,
       "travelMoa": 85,
@@ -2954,9 +2929,7 @@
       "reticles": [
         "EBR-2C MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 4-16x, FFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 579.99
@@ -2971,7 +2944,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 20,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 23.1,
       "travelMoa": 25,
@@ -2979,9 +2951,7 @@
       "reticles": [
         "EBR-2C MRAD"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 4-16x, FFP, 0.1 MRAD per click.",
       "verified": true,
       "priceUsd": 579.99
@@ -2996,7 +2966,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 16.5,
       "parallaxFixed": true,
@@ -3006,9 +2975,7 @@
       "reticles": [
         "AR-BDC2 MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 1-8x, SFP, 0.5 MOA per click.",
       "verified": true,
       "priceUsd": 499.99
@@ -3023,7 +2990,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 125,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 23.9,
       "parallaxFixed": true,
@@ -3032,9 +2998,7 @@
       "reticles": [
         "EBR-8 MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 1-8x, FFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 699.99
@@ -3049,7 +3013,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 25,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 31.2,
       "travelMoa": 70,
@@ -3058,9 +3021,7 @@
       "reticles": [
         "EBR-7C MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 1499.99
@@ -3075,7 +3036,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 25,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 31.2,
       "travelMoa": 20,
@@ -3084,9 +3044,7 @@
       "reticles": [
         "EBR-7C MRAD"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 5-25x, FFP, 0.1 MRAD per click.",
       "verified": true,
       "priceUsd": 1499.99
@@ -3101,7 +3059,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 25,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 31.2,
       "travelMoa": 70,
@@ -3110,9 +3067,7 @@
       "reticles": [
         "EBR-4 MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 5-25x, SFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 1349.99
@@ -3127,7 +3082,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 15,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 35,
       "travelMoa": 85,
@@ -3135,9 +3089,7 @@
       "reticles": [
         "EBR-7C MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 5-25x, FFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 699.99
@@ -3152,7 +3104,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 45.1,
       "travelMoa": 36.1,
@@ -3161,9 +3112,7 @@
       "reticles": [
         "EBR-7D MRAD"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 6-36x, FFP, 0.1 MRAD per click.",
       "verified": true,
       "priceUsd": 4799.99
@@ -3178,7 +3127,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 45.1,
       "travelMoa": 120,
@@ -3187,9 +3135,7 @@
       "reticles": [
         "EBR-7D MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 6-36x, FFP, 0.25 MOA per click.",
       "verified": true,
       "priceUsd": 4799.99
@@ -3204,7 +3150,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 21.5,
       "parallaxFixed": true,
@@ -3213,9 +3158,7 @@
       "reticles": [
         "VMR-2 MOA"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "vortexoptics.com: 1-6x, SFP, 0.5 MOA per click.",
       "verified": true,
       "priceUsd": 1999.99
@@ -3230,7 +3173,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 150,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 21.5,
       "parallaxFixed": true,
@@ -3239,9 +3181,7 @@
       "reticles": [
         "EBR-9 MRAD"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "Vortex sells the 1-10x as Gen III; there is no Gen II 1-10x.",
       "verified": true,
       "priceUsd": 3999.99
@@ -3256,7 +3196,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 25,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 26.9,
       "travelMoa": 90,
@@ -3264,9 +3203,7 @@
       "reticles": [
         "MOAR"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "nightforceoptics.com: 4-14x, SFP, 0.25 MOA per click.",
       "verified": true
     },
@@ -3280,7 +3217,6 @@
       "clickValue": 0.2,
       "focalPlane": "FFP",
       "parallaxYd": 137,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 17.6,
       "parallaxFixed": true,
@@ -3288,9 +3224,7 @@
       "reticles": [
         "FC-DMx"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "nightforceoptics.com: 1-8x, FFP, 0.2 MRAD per click.",
       "verified": true
     },
@@ -3304,7 +3238,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 11,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 28.6,
       "travelMoa": 26,
@@ -3313,9 +3246,7 @@
         "MIL-XT",
         "MIL-C"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "nightforceoptics.com: 4-32x, FFP, 0.1 MRAD per click.",
       "verified": true
     },
@@ -3329,7 +3260,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 50,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 32,
       "travelMoa": 100,
@@ -3337,9 +3267,7 @@
       "reticles": [
         "MOAR"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "The MOAR marks are true at 22x, from the Nightforce reticle sheet.",
       "verified": true
     },
@@ -3353,7 +3281,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 11,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 39.3,
       "travelMoa": 29,
@@ -3362,9 +3289,7 @@
         "MIL-XT",
         "MIL-C"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "nightforceoptics.com: 7-35x, FFP, 0.1 MRAD per click.",
       "verified": true
     },
@@ -3378,7 +3303,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 125,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 21,
       "parallaxFixed": true,
@@ -3387,9 +3311,7 @@
       "reticles": [
         "FC-DMx"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "nightforceoptics.com: 1-8x, FFP, 0.1 MRAD per click.",
       "verified": true
     },
@@ -3403,7 +3325,6 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 21.7,
       "travelMoa": 72,
@@ -3413,8 +3334,7 @@
       ],
       "unverified": [
         "travelMoa",
-        "moaPerRev",
-        "trackingError"
+        "moaPerRev"
       ],
       "source": "Travel and turn are from the 3-15x52. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
       "verified": false
@@ -3429,7 +3349,6 @@
       "clickValue": 0.25,
       "focalPlane": "FFP",
       "parallaxYd": 50,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 26.9,
       "travelMoa": 60,
@@ -3439,8 +3358,7 @@
       ],
       "unverified": [
         "travelMoa",
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "Pages list 52 to 60 MOA of travel. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
       "verified": false
@@ -3455,7 +3373,6 @@
       "clickValue": 0.2,
       "focalPlane": "FFP",
       "parallaxYd": 164,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 22.1,
       "parallaxFixed": true,
@@ -3463,9 +3380,7 @@
       "reticles": [
         "Scale cross"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "The 0.2 MRAD click is from retailers of the SOT61234. SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
       "verified": true
     },
@@ -3479,7 +3394,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 18.5,
       "parallaxFixed": true,
@@ -3489,8 +3403,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
       "verified": false
@@ -3505,7 +3418,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 20.4,
       "parallaxFixed": true,
@@ -3516,8 +3428,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "SIG does not open for this build and publishes no drawing of this reticle, so the numbered scale cross is shown.",
       "verified": false
@@ -3532,7 +3443,6 @@
       "clickValue": 0.5,
       "focalPlane": "SFP",
       "parallaxYd": 100,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 15,
       "parallaxFixed": true,
@@ -3541,8 +3451,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
       "verified": false
@@ -3557,15 +3466,12 @@
       "clickValue": 0.25,
       "focalPlane": "SFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 30,
       "travelMoa": 100,
       "reticles": [
         "Scale cross"
       ],
-      "unverified": [
-        "trackingError"
-      ],
+      "unverified": [],
       "source": "There is no 4-20x Orion Pro Max on the Vector site. This is the closest model. No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
       "verified": true
     },
@@ -3579,7 +3485,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 23.1,
       "travelMoa": 25,
@@ -3587,8 +3492,7 @@
         "Scale cross"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "No drawing of this reticle was found on the Vector site, so the numbered scale cross is shown.",
       "verified": false
@@ -3603,7 +3507,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 34,
       "weightOz": 28.6,
       "travelMoa": 30,
@@ -3612,8 +3515,7 @@
         "VCT-34FFP"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "vectoroptics.com: 5-30x, FFP, 0.1 MRAD per click.",
       "verified": false
@@ -3628,7 +3530,6 @@
       "clickValue": 0.1,
       "focalPlane": "FFP",
       "parallaxYd": 10,
-      "trackingError": 0,
       "tubeMm": 30,
       "weightOz": 32.6,
       "travelMoa": 17.5,
@@ -3636,8 +3537,7 @@
         "MPX1"
       ],
       "unverified": [
-        "parallaxYd",
-        "trackingError"
+        "parallaxYd"
       ],
       "source": "The maker spells the Taurus line Tauron.",
       "verified": false

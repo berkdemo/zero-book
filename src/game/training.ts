@@ -1,7 +1,7 @@
 /** Training without a score: ways to shoot, first shots of cold barrels, and lanes saved as they stood. Plain data. */
 import type { SavedState } from "../data/schema";
 
-export type Drill = "free" | "dry" | "hold" | "cold";
+export type Drill = "free" | "dry" | "hold" | "cold" | "pause" | "double" | "box" | "tall";
 
 export interface ColdShot {
   date: string;

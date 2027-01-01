@@ -119,10 +119,18 @@ export interface FireContext {
   windJump?: boolean;
   zeroAtmosphere?: Atmosphere;
   looseMount?: boolean;
+  /** Share of a dial the worn example scope loses. Every scope tracks true outside that exercise. */
+  trackingError?: number;
   /** Point under the reticle at the trigger break, metres from the target centre. */
   aimM?: { xM: number; yM: number };
   /** Size of the visible wobble, for the coach. */
   swayMoa?: number;
+}
+
+/** Two shares of a miss that must not be mixed up: what the rifle scatters, and what the hands did. Metres at the target. */
+export interface ShotParts {
+  rifle: { xM: number; yM: number };
+  shooter: { xM: number; yM: number };
 }
 
 export function fireRound(
@@ -130,9 +138,9 @@ export function fireRound(
   distanceM: number,
   ctx: FireContext = {},
   rng: () => number = Math.random,
-): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number; aimM?: { xM: number; yM: number }; solved: ZeroedShot } {
+): { xM: number; yM: number; shooterMoa: number; cold: boolean; timeS: number; aimM?: { xM: number; yM: number }; parts: ShotParts; solved: ZeroedShot } {
   const zeroM = rifle.zeroDistanceM ?? 25;
-  const track = 1 - (rifle.profile.trackingError ?? 0);
+  const track = 1 - (ctx.trackingError ?? 0);
   const clickEl = dialRadians(rifle.profile.unit, rifle.profile.clickValue, rifle.elevClicks * track);
   const clickWi = dialRadians(rifle.profile.unit, rifle.profile.clickValue, rifle.windClicks * track);
   const poiMoa = (rifle.profile.suppressorPoiMoa ?? 0) - (rifle.zeroDistanceM ? rifle.zeroPoiMoa : 0);
@@ -200,6 +208,10 @@ export function fireRound(
     shooterMoa: Math.hypot(shooter.explainMoa, ctx.swayMoa ?? 0),
     cold: barrel?.cold ?? false,
     timeS: hit.timeS,
+    parts: {
+      rifle: { xM: rifleDisp.xM + loadSkip.xM * 0.35, yM: rifleDisp.yM + loadSkip.yM },
+      shooter: { xM: (ctx.aimM?.xM ?? 0) + shooter.xM, yM: (ctx.aimM?.yM ?? 0) + shooter.yM },
+    },
     solved,
   };
 }

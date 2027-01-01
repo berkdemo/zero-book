@@ -6,6 +6,7 @@ import { GEAR, GEAR_SOURCES, laserOffsetMoa, mountedSuppressor, profileFromLoado
 import type { AmmoSpec, RifleProfile } from "./data/schema";
 import type { GearMark } from "./game/kits";
 import { blastDb } from "./game/handling";
+import { stability } from "./ballistics/spin";
 import { clickSizeM } from "./ballistics/units";
 
 type Lang = "tr" | "en";
@@ -253,6 +254,13 @@ function table(rows: Row[][], heads: string[], lang: Lang): HTMLElement {
   return t;
 }
 
+/** Said only when the barrel turns the bullet too slowly. The bullet's length is worked out from its weight, so the figure is approximate. */
+function spinText(profile: RifleProfile, lang: Lang): string {
+  const sg = stability({ weightGr: profile.bulletWeightGr, diameterIn: profile.diameterIn, twistIn: profile.twistIn, muzzleMps: profile.muzzleVelocityMps });
+  if (!Number.isFinite(sg) || sg >= 1.3) return "";
+  return lang === "tr" ? `Bu namlu bu mermiyi zayıf döndürüyor: kararlılık yaklaşık ${n(sg, 2, lang)}, istenen en az 1,3. Uzakta dağılabilir.` : `This barrel spins this bullet slowly: stability about ${n(sg, 2, lang)}, and 1.3 is the least wanted. It may scatter at distance.`;
+}
+
 /** Everything known about the kit in hand, one card per part. */
 export function kitFacts(load: GearLoadout, lang: Lang): HTMLElement {
   const tr = lang === "tr";
@@ -293,6 +301,7 @@ export function kitFacts(load: GearLoadout, lang: Lang): HTMLElement {
         : `All together ${n(profile.weightKg ?? 0, 2, lang)} kg. The shot is about ${Math.round(profile.blastDb ?? bare)} dB${can ? `, ${bare} dB without the can` : ""}.`,
     ),
     p(reachText(profile, lang)),
+    p(spinText(profile, lang)),
     p(
       profile.chronoVelocityMps
         ? tr

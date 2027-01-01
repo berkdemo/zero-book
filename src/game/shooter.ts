@@ -15,6 +15,9 @@ export interface ShooterState {
   holdS: number;
 }
 
+/** One breath in and out at rest, seconds. */
+export const BREATH_S = 4.2;
+
 /** Seconds a held breath keeps the rifle still. */
 export const HOLD_S = 7;
 
@@ -48,7 +51,7 @@ export function tickShooter(s: ShooterState, dt: number, now: number): void {
     if (s.holdS > 6) s.exertion = Math.min(1, s.exertion + dt * 0.12);
   } else {
     s.holdS = Math.max(0, s.holdS - dt * 1.6);
-    s.breath = (s.breath + dt / 4.2) % 1;
+    s.breath = (s.breath + dt / BREATH_S) % 1;
   }
   const bpm = 68 + s.exertion * 46;
   s.heart = (s.heart + dt * (bpm / 60)) % 1;

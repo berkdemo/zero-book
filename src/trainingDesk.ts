@@ -10,6 +10,10 @@ export interface TrainingHost {
   repeat: (() => void) | null;
   clear: () => void;
   toZero: () => void;
+  /** The worn example scope, for the two turret tests. */
+  worn: { on: boolean; set: (on: boolean) => void };
+  /** How the exercise under way stands. */
+  state: () => string;
   cold: { shots: number; xMoa: number; yMoa: number } | null;
   setups: () => Setup[];
   save: (name: string) => void;
@@ -26,14 +30,25 @@ export function trainingSheet(host: TrainingHost): HTMLElement[] {
     dry: say("Boş tüfek. Tetik düşer, mermi çıkmaz. Artının ne kadar kıpırdadığı yazılır.", "Empty rifle. The trigger breaks, nothing leaves. You read how far the cross moved."),
     hold: say("Kule kilitli. Düşüşü ve rüzgârı artıyla karşıla.", "The turret is locked. Hold for drop and wind on the cross."),
     cold: say("Günün yalnız ilk atışı yazılır. Namlu soğuk başlar.", "Only the first shot of the day is written down. The barrel starts cold."),
+    pause: say("Nefesi tutma. Verdikten sonraki doğal duraklamada ateş et, zamanlaman puanlanır.", "Do not hold your breath. Fire in the natural pause after you breathe out; the timing is scored."),
+    double: say("İki atış arka arkaya. Sekmeden sonra artının dönmesini bekle, ikinciyi o zaman bırak.", "Two shots in a row. Let the cross come back from the recoil before the second."),
+    box: say("Kare çiz: ateş et, söylenen kadar çevir, hep aynı yere nişan al. Son atış ilkinin yanına düşmeli.", "Draw a square: fire, dial what you are told, always aim at the same spot. The last shot belongs beside the first."),
+    tall: say("Hep alta nişan al, yukarı çevirerek dört atış yap. Delikler çevirdiğin kadar yükselmeli.", "Aim low every time and fire four shots, dialling up. The holes should climb as far as you dialled."),
   };
   const note = text("p", "muted", about[host.drill()]);
+  const stand = text("p", "", host.state());
+  const worn = choiceRow(say("Dürbün", "Scope"), [["", say("kendi dürbünün", "your own")], ["1", say("aşınmış örnek dürbün", "a worn example")]], host.worn.on ? "1" : "", (v) => host.worn.set(Boolean(v)));
+  worn.hidden = host.drill() !== "box" && host.drill() !== "tall";
   const out: HTMLElement[] = [
-    choiceRow(say("Çalışma", "Exercise"), [["free", say("Serbest", "Free")], ["dry", say("Kuru tetik", "Dry fire")], ["hold", say("Artıyla tutma", "Holding")], ["cold", say("Soğuk namlu", "Cold bore")]], host.drill(), (v) => {
+    choiceRow(say("Çalışma", "Exercise"), [["free", say("Serbest", "Free")], ["dry", say("Kuru tetik", "Dry fire")], ["hold", say("Artıyla tutma", "Holding")], ["cold", say("Soğuk namlu", "Cold bore")], ["pause", say("Nefes arası", "Breath pause")], ["double", say("Çift atış", "Second shot")], ["box", say("Kare testi", "Box test")], ["tall", say("Uzun hedef", "Tall target")]], host.drill(), (v) => {
       host.setDrill(v as Drill);
       note.textContent = about[v as Drill];
+      worn.hidden = v !== "box" && v !== "tall";
+      stand.textContent = host.state();
     }),
     note,
+    stand,
+    worn,
   ];
   if (host.cold) {
     const { shots, xMoa, yMoa } = host.cold;

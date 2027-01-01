@@ -75,7 +75,7 @@ export function makeOwn(kind: OwnPart["kind"], input: OwnInput, id: string): { p
     return { part: { kind, item: { id, name, own: true, caliber: input.caliber!, bulletWeightGr: v.bulletWeightGr, diameterIn, muzzleVelocityMps: v.muzzleVelocityMps, bc: v.bc, dragModel: input.choice === "G7" ? "G7" : "G1" } }, faults };
   }
   const unit = input.unit === "MRAD" ? "MRAD" : "MOA";
-  return { part: { kind, item: { ...common, magMin: v.magMin, magMax: v.magMax, unit, clickValue: v.clickValue, focalPlane: input.choice === "FFP" ? "FFP" : "SFP", parallaxYd: 100, travelMoa: v.travel, moaPerRev: v.perRev, trackingError: 0 } }, faults };
+  return { part: { kind, item: { ...common, magMin: v.magMin, magMax: v.magMax, unit, clickValue: v.clickValue, focalPlane: input.choice === "FFP" ? "FFP" : "SFP", parallaxYd: 100, travelMoa: v.travel, moaPerRev: v.perRev } }, faults };
 }
 
 /** A stored or imported part is measured with the same rules as a typed one. */

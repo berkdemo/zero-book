@@ -4,7 +4,8 @@ import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind } from "./control
 describe("keys", () => {
   it("gives every action its own key", () => {
     expect(new Set(CONTROLS.map((c) => c.key)).size).toBe(CONTROLS.length);
-    expect(actionFor("KeyH", {})).toBe("help");
+    expect(actionFor("KeyU", {})).toBe("help");
+    expect(actionFor("KeyH", {})).toBe("hide");
     expect(actionFor("KeyR", {})).toBe("reload");
     expect(actionFor("ShiftRight", {})).toBe("breath");
   });
