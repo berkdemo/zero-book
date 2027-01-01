@@ -31,7 +31,7 @@ export function mountGearPreview(canvas: HTMLCanvasElement): () => void {
   let alive = true;
   let frame = 0;
   // It turns by itself until someone takes hold of it. Double click puts it back.
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = document.documentElement.classList.contains("calm");
   let spin = !calm;
   let tilt = 0;
   let near = 1;

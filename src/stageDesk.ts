@@ -31,6 +31,10 @@ export function clock(seconds: number): string {
 
 /** "7 / 8 · 81,2 s", "194 · 6X" or "0,62 MOA". */
 export function resultLine(host: StageHost, spec: StageSpec, r: StageResult): string {
+  return `${bareResult(host, spec, r)}${r.help?.length ? ` · ${say(host, "yardımla", "assisted")}: ${r.help.map((h) => (h === "clock" ? say(host, "süresiz", "no clock") : say(host, "kolay tetik", "easy trigger"))).join(", ")}` : ""}`;
+}
+
+function bareResult(host: StageHost, spec: StageSpec, r: StageResult): string {
   if (spec.scoring === "repair") return say(host, `${r.shots} mermiyle çözüldü`, `solved in ${r.shots} rounds`);
   if (spec.scoring === "group") return r.meanMoa === null ? say(host, "tamamlanmadı", "not finished") : `${dec(host, r.meanMoa, 2)} MOA`;
   if (spec.scoring === "rings") return `${r.score} / ${r.max} · ${r.xs}X`;

@@ -24,6 +24,8 @@ export interface StageResult {
   timeS: number;
   /** Mean of the groups, for group stages. */
   meanMoa: number | null;
+  /** Help that was on: a steady trigger, or no clock. */
+  help?: ("trigger" | "clock")[];
 }
 
 export interface StageRun {

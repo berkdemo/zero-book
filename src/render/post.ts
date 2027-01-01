@@ -145,6 +145,7 @@ export class Post {
       uniform float uSoftNear;
       uniform float uSoftFar;
       uniform float uFocus;
+      uniform float uGlow;
       ${DEPTH_GLSL}
       ${GRADE_GLSL}
       vec3 lit(vec2 uv) {
@@ -172,7 +173,7 @@ export class Post {
           }
           c /= total;
         }
-        c += texture2D(tGlowA, vUv).rgb * 0.055 + texture2D(tGlowB, vUv).rgb * 0.075;
+        c += uGlow * (texture2D(tGlowA, vUv).rgb * 0.055 + texture2D(tGlowB, vUv).rgb * 0.075);
         vec2 q = vUv - 0.5;
         c *= 1.0 - dot(q, q) * 0.42;
         gl_FragColor = vec4(c, 1.0);
@@ -193,6 +194,7 @@ export class Post {
         uSoftNear: { value: 0 },
         uSoftFar: { value: 0 },
         uFocus: { value: 2 },
+        uGlow: { value: 1 },
       },
       opt.ao ? { WITH_AO: 1 } : {},
     );
@@ -208,10 +210,10 @@ export class Post {
    * `width` and `height` are device pixels on the canvas.
    * Looking through the scope the surround is out of focus, so half its pixels are enough.
    */
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number }): void {
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number; depth?: boolean; glow?: boolean }): void {
     const { renderer } = this;
-    const w = Math.max(2, Math.round(width * (look.scoped ? 0.5 : 1)));
-    const h = Math.max(2, Math.round(height * (look.scoped ? 0.5 : 1)));
+    const w = Math.max(2, Math.round(width * (look.scoped && look.depth !== false ? 0.5 : 1)));
+    const h = Math.max(2, Math.round(height * (look.scoped && look.depth !== false ? 0.5 : 1)));
     this.main.setSize(w, h);
     const half = [Math.max(1, w >> 1), Math.max(1, h >> 1)] as const;
     this.shade.forEach((t) => t.setSize(...half));
@@ -241,9 +243,10 @@ export class Post {
     // Blur is set for a 1080-line picture and grows with the real one.
     const px = h / 1080;
     u.uTexel.value.set(1 / w, 1 / h);
-    u.uSoftAll.value = look.scoped ? 9 * px : 0;
-    u.uSoftNear.value = look.scoped ? 0 : 5 * px;
-    u.uSoftFar.value = look.scoped ? 0 : 2.6 * px;
+    u.uSoftAll.value = look.scoped && look.depth !== false ? 9 * px : 0;
+    u.uSoftNear.value = look.scoped || look.depth === false ? 0 : 5 * px;
+    u.uSoftFar.value = look.scoped || look.depth === false ? 0 : 2.6 * px;
+    u.uGlow.value = look.glow === false ? 0 : 1;
     u.uFocus.value = look.focusM;
     renderer.setViewport(0, 0, renderer.domElement.clientWidth, renderer.domElement.clientHeight);
     this.draw(this.finish, null);

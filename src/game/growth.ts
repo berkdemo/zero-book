@@ -23,6 +23,8 @@ export interface GroupLog {
   pos?: string;
   /** Shot with every reading hidden. */
   bare?: boolean;
+  /** Fired with the one-press trigger. */
+  help?: boolean;
   note?: string;
   /** Where the bullets went, cm right and up of the aim. */
   holes?: [number, number][];
@@ -32,7 +34,7 @@ export interface GroupLog {
 export const moaAt = (m: number, rangeM: number): number => (Math.atan2(m, rangeM) * 10800) / Math.PI;
 const KEEP = 400;
 
-export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date, about: Pick<GroupLog, "map" | "kit" | "tempC" | "mapId" | "cal" | "pos" | "bare"> = {}): GroupLog[] {
+export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date, about: Pick<GroupLog, "map" | "kit" | "tempC" | "mapId" | "cal" | "pos" | "bare" | "help"> = {}): GroupLog[] {
   if (shots.length < 2) return log;
   const mean = (k: "xM" | "yM") => shots.reduce((s, p) => s + p[k], 0) / shots.length;
   const round = (v: number) => Math.round(v * 100) / 100;
@@ -161,7 +163,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "week-four", name: { tr: "Dört hafta", en: "Four weeks" }, how: { tr: "Dört ayrı haftada en az üç hedef.", en: "At least three goals in each of four weeks." }, got: (s) => Object.values(s.growth.weeks ?? {}).filter((n) => n >= 3).length >= 4 },
   { id: "real-day", name: { tr: "Gerçek poligon", en: "A real range" }, how: { tr: "Gerçek poligondaki bir gününü, ölçtüğün grupla deftere yaz.", en: "Log a day on a real range with the group you measured." }, got: (s) => (s.growth.real ?? []).some((r) => r.spreadCm !== null) },
   { id: "patient", name: { tr: "Sabırlı", en: "Patient" }, how: { tr: "Tek atışa bakıp kule çevirmeden, en az üç atışlık grupla sıfır kaydet.", en: "Save a zero from a group of three or more, without turning a turret after a single shot." }, got: (s) => Boolean(s.growth.patient) },
-  { id: "pro-300", name: { tr: "Yardımsız 300", en: "300, unaided" }, how: { tr: "Göstergeler gizliyken, 300 m ve ötesinde beş atış, 1 MOA içinde.", en: "With the readings hidden, five shots inside 1 MOA at 300 m or further." }, got: (s) => s.growth.groups.some((g) => g.bare && g.rangeM >= 300 && g.shots >= 5 && g.spreadMoa <= 1) },
+  { id: "pro-300", name: { tr: "Yardımsız 300", en: "300, unaided" }, how: { tr: "Göstergeler gizliyken, 300 m ve ötesinde beş atış, 1 MOA içinde.", en: "With the readings hidden, five shots inside 1 MOA at 300 m or further." }, got: (s) => s.growth.groups.some((g) => g.bare && !g.help && g.rangeM >= 300 && g.shots >= 5 && g.spreadMoa <= 1) },
 ];
 
 /** Career steps. Each opens with the one before; what counts is the result, not the time. */

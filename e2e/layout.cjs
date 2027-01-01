@@ -2,7 +2,7 @@
 const { open, run } = require("./lib.cjs");
 const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [960, 600], [390, 844], [844, 390]];
 run(async () => {
-  const { page, check, still, shoot, until, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null } });
+  const { page, check, still, shoot, until, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null, access: { scale: Number(process.env.SCALE || 1) } } });
   await still();
   const read = () => page.evaluate(() => {
     const [w, h] = [innerWidth, innerHeight];

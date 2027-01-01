@@ -2,6 +2,7 @@
   --paper: #f3ead7;
   --paper-2: #e7dcc4;
   --paper-target: #f7f1e4;
+  --field: #fffaf0;
   --ink: #1c1914;
   --ink-soft: #5c564c;
   --walnut: #3a2a1c;
@@ -26,17 +27,17 @@
   --text-xl: 1.75rem;
   --text-2xl: 2.35rem;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
+  --space-1: calc(4px * var(--ui));
+  --space-2: calc(8px * var(--ui));
+  --space-3: calc(12px * var(--ui));
+  --space-4: calc(16px * var(--ui));
+  --space-5: calc(24px * var(--ui));
+  --space-6: calc(32px * var(--ui));
+  --space-7: calc(48px * var(--ui));
 
   --radius: 6px;
-  --tap: 44px;
-  --bar: 56px;
+  --tap: calc(44px * var(--ui));
+  --bar: calc(56px * var(--ui));
   --shadow: 0 1px 0 rgba(28, 25, 20, 0.08);
 
   --focus: 0 0 0 3px rgba(166, 124, 61, 0.45);
@@ -45,6 +46,7 @@
 html.dark {
   --paper: #1c1914;
   --paper-2: #2a241c;
+  --field: #2a241c;
   --paper-target: #f4efe4;
   --ink: #f3ead7;
   --ink-soft: #cbbfa8;
@@ -52,15 +54,63 @@ html.dark {
   --sky: #2a332c;
 }
 
-html.large-text {
-  font-size: 18px;
-  --text-md: 1.125rem;
-  --text-lg: 1.4rem;
-  --tap: 48px;
+html {
+  --ui: 1;
+  font-size: calc(16px * var(--ui));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion: 0ms;
-  }
+html.large-text {
+  font-size: calc(18px * var(--ui));
+  --text-xs: 0.9rem;
+  --text-sm: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.4rem;
+  --tap: calc(48px * var(--ui));
+}
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-vision="deutan"] {
+  --marker: #b34700;
+  --ok: #0b5fa5;
+  --hit: #0b5fa5;
+}
+html[data-vision="protan"] {
+  --marker: #9c5a00;
+  --ok: #0b4f95;
+  --hit: #0b4f95;
+}
+html[data-vision="tritan"] {
+  --marker: #b01030;
+  --ok: #006d66;
+  --hit: #006d66;
+}
+
+html.contrast {
+  --field: #ffffff;
+  --paper: #ffffff;
+  --paper-2: #ffffff;
+  --paper-target: #ffffff;
+  --ink: #000000;
+  --ink-soft: #1a1a1a;
+  --walnut: #000000;
+  --olive: #0b2a06;
+  --olive-deep: #0b2a06;
+  --brass: #ffd24a;
+  --brass-deep: #5a3a00;
+  --focus: 0 0 0 3px #000, 0 0 0 6px #ffd24a;
+}
+html.contrast.dark {
+  --field: #000000;
+  --paper: #000000;
+  --paper-2: #000000;
+  --ink: #ffffff;
+  --ink-soft: #e6e6e6;
+  --brass-deep: #ffd24a;
 }

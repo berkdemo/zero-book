@@ -187,12 +187,12 @@ export class FlightFx {
   }
 
   /** Gas at the muzzle. A suppressor leaves a slow little cloud, a bare or braked muzzle a flash and a fast one. */
-  muzzle(at: THREE.Vector3, out: THREE.Vector3, air: THREE.Vector3, suppressed: boolean, now: number): void {
+  muzzle(at: THREE.Vector3, out: THREE.Vector3, air: THREE.Vector3, suppressed: boolean, now: number, flash = 1): void {
     const l = this.light;
     const rnd = (s: number) => (Math.random() - 0.5) * s;
     const add = (p: Partial<Particle> & Pick<Particle, "color" | "life" | "size">) =>
       this.particles.push({ at: at.clone(), move: new THREE.Vector3(), born: now, grow: 0, weight: 0, cover: 1, streak: 0, ...p });
-    if (!suppressed) add({ life: 0.05, size: 0.05, grow: 1.2, color: [14, 8, 3, 0.8], cover: 0.3 });
+    if (!suppressed && flash > 0) add({ life: 0.05, size: 0.05, grow: 1.2 * flash, color: [14 * flash, 8 * flash, 3 * flash, 0.8 * flash], cover: 0.3 });
     const count = suppressed ? 7 : 12;
     for (let i = 0; i < count; i++) {
       const push = suppressed ? 0.15 + Math.random() * 0.35 : 0.5 + Math.random() * 1.6;
