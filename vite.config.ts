@@ -24,7 +24,7 @@ const plainNames: Plugin = {
 export default defineConfig({
   base: "./",
   plugins: [plainNames, release],
-  define: { __BUILD__: JSON.stringify(build) },
+  define: { __BUILD__: JSON.stringify(build), __KTX2__: JSON.stringify(process.env.ZB_KTX2?.split(",").filter(Boolean) ?? []) },
   server: { host: "127.0.0.1", port: 4173 },
   preview: { host: "127.0.0.1", port: 4173 },
 });

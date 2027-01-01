@@ -16,6 +16,7 @@ interface Desktop {
   onBattery: boolean;
   store: (text: string) => void;
   setPrefs: (prefs: WindowPrefs) => void;
+  setLanguage: (language: "tr" | "en") => void;
   relaunch: () => void;
   openLogs: () => void;
   installUpdate: () => void;

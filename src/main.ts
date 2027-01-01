@@ -347,6 +347,7 @@ const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 lessMotion.addEventListener("change", () => applyDisplay());
 keepTabInside();
 function applyDisplay(): void {
+  desktop?.setLanguage(lang());
   setReadouts(state.readouts);
   setFinish(finishOf(state.growth.finish, state.growth.finish ? (rights().looks ? 99 : ACHIEVEMENTS.filter((a) => a.got(state)).length) : 0).rgb);
   document.documentElement.classList.toggle("dark", state.dark);
@@ -6043,6 +6044,12 @@ document.addEventListener("pointerlockchange", () => {
   escapedAt = performance.now();
 });
 window.addEventListener("blur", dropTrigger);
+/** The computer goes to sleep: nothing is held, and the break page waits for the player. */
+function rest(): void {
+  dropTrigger();
+  rememberRange();
+  if (session && sheet !== "pause") openSheet("pause");
+}
 
 const caption = el("div", "caption");
 caption.setAttribute("role", "status");
@@ -6115,6 +6122,7 @@ if (desktop) {
       if (value === "lessons") go("/academy");
       if (value === "debug") cycleDebug();
       if (value === "pause" && session) openSheet("pause");
+      if (value === "rest") rest();
     }
   });
 }

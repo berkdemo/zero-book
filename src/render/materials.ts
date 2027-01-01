@@ -1,6 +1,7 @@
 /** One library for wood, steel, polymer and cloth. The numbers live in data/surfaces.ts; here they become materials. */
 
 import * as THREE from "three";
+import { picture } from "./pictures";
 import { SURFACES, type Surface, type SurfaceId } from "../data/surfaces";
 
 /** A part that hands touch. `over` changes a number for one part, such as the darker ring of a scope. */
@@ -52,7 +53,7 @@ function photo(name: string, repeat: number, color: boolean): THREE.Texture {
   const key = `${name} ${repeat}`;
   let tex = photos.get(key);
   if (!tex) {
-    tex = new THREE.TextureLoader().load(`./__cursor/assets/range/tex/${name}.jpg`);
+    tex = picture(name);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeat, repeat);
     if (color) tex.colorSpace = THREE.SRGBColorSpace;

@@ -9,8 +9,8 @@ Order of work: Mac app (M) → additions (V, G, F, P) → 60 fixes → 50 MVP ta
 | Task | State | Note |
 |---|---|---|
 | M1 | done | arm64 and universal. CI builds the universal .dmg, mounts it and starts the app. |
-| M2 | part, needs owner | .dmg done. Signing and notarizing need an Apple Developer account. |
-| M3 | open | Metal through ANGLE (WebGL2) today; the graphics card and backend are logged. WebGPU port: see DECISIONS.md. |
+| M2 | part, needs owner | .dmg done, and one page for opening it without a certificate: `docs/MAC-ACILIS.md`. Signing and notarizing need an Apple Developer account. |
+| M3 | not done on purpose | WebGPU is not ported, see DECISIONS.md. The app draws through Metal by way of ANGLE (WebGL2); graphics card and backend are logged. |
 | M4 | done | 30/60/120/unlimited and V-Sync. 120 Hz not seen on a real screen yet. |
 | M5 | done | 3D at 0.75 of Retina, UI and reticle at full. |
 | M6 | done | The CI check fails on any remote request. |
@@ -18,14 +18,14 @@ Order of work: Mac app (M) → additions (V, G, F, P) → 60 fixes → 50 MVP ta
 | M8 | done | Presets and first-start test. Targets not measured on a real MacBook. |
 | M9 | done | Battery life not measured. |
 | M10 | done | |
-| M11 | part | Chromium does not report force-click. Space is the trigger key on a trackpad. |
+| M11 | done | The key is the trigger option: Space, or any other key chosen in the settings. Force-click is not reported by Chromium. |
 | M12 | done | One Esc frees the mouse and pauses. |
 | M13 | done | Not tried with a real gamepad. |
 | M14 | done | Cloud save comes with accounts (MVP 26). |
-| M15 | part, needs owner | In the app, but off until releases are signed. macOS only updates signed apps. |
+| M15 | part, needs owner | In the app, but off until releases are signed. macOS only updates signed apps. Fetching a release has not been tried, not even from a stand-in. |
 | M16 | done | |
 | M17 | done | |
-| M18 | part | Title after 3.3 s, then 1.4 s; app about 310 MB. Models are Meshopt + KTX2, ground textures are still JPEG (21 MB). |
+| M18 | part | Title after 3.3 s, then 1.4 s; app about 310 MB. Models are Meshopt + KTX2. Open: the ground. `ZB_PACK=1 npm run build:mac` packs 12 of its 15 pictures as KTX2 (21 MB of files become about 25 MB), but the picture and the speed have not been compared, so it is off. |
 | M19 | done | HRTF. Suppressed 25 dB below bare, from generic published ranges; the S44 has no published figure. |
 | M20 | done | |
 | M21 | done | `ZB_STORE=steam` or `mas`. Uploading needs store accounts. |

@@ -29,3 +29,4 @@ unreal/DerivedDataCache/
 unreal/Plugins/*/Binaries/
 unreal/Plugins/*/Intermediate/
 unreal/*.xcworkspace
+desktop/build/tex

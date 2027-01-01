@@ -165,3 +165,9 @@
 - **32 sounds at once on every preset**, not 24 and 48: the line never came near either number.
 - **The replay film shows the 3D view only.** The drawings beside it are separate canvases, and a film of the page would need the browser to ask for the screen.
 - **Left out:** the distance tape on the scope, bore sight and collimator, sway levels, stick centring, mouse smoothing, bench height and the printed target. They were begun and taken out again unfinished; no setting for them exists.
+
+## Mac app, leftovers
+
+- **The ground stays JPEG unless `ZB_PACK=1`.** The packed files are ready, but nobody has compared them on a real graphics card.
+- **An Edit menu on the Mac.** macOS hands Cmd+C and Cmd+V to an app through its menu; without one a code could not be pasted.
+- **Sleep opens the break page and writes the save.** Nothing is held down and no clock runs on when the lid opens again.
