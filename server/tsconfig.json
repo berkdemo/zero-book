@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "types": ["node", "vite/client"], "noEmit": true },
-  "include": ["."],
+  "include": [".", "../src/build.d.ts"],
   "exclude": ["dist", "dist-load"]
 }
