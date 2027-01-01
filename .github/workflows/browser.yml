@@ -29,7 +29,7 @@ jobs:
           - scenes
           - sequence hunt night valley club
           - maps
-          - flight film speed soak
+          - flight film look speed soak
           - online account
     steps:
       - uses: actions/checkout@v4

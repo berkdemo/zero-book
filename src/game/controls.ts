@@ -4,7 +4,7 @@ export type Action =
   | "fire" | "breath" | "reload" | "scope" | "view"
   | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight" | "fine"
   | "elevUp" | "elevDown" | "windRight" | "windLeft" | "toZero" | "dialElev" | "dialWind"
-  | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "watch" | "coach" | "photo" | "hide" | "help";
+  | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "enlarge" | "watch" | "coach" | "photo" | "hide" | "help";
 
 export type KeyMap = Partial<Record<Action, string>>;
 
@@ -42,6 +42,7 @@ export const CONTROLS: Control[] = [
   { id: "setup", key: "KeyO", tr: "Dürbün ve hat ayarı", en: "Scope and lane setup" },
   { id: "newGroup", key: "KeyN", tr: "Yeni grup", en: "New group" },
   { id: "lastShot", key: "KeyL", tr: "Son atış", en: "Last shot" },
+  { id: "enlarge", key: "KeyI", tr: "Vuruş resmini büyüt", en: "Enlarge the hit" },
   { id: "watch", key: "KeyM", tr: "Mermiyi izle", en: "Watch the bullet" },
   { id: "coach", key: "KeyJ", tr: "Koçu aç, kapat", en: "Coach on, off" },
   { id: "photo", key: "KeyP", tr: "Panelsiz fotoğraf", en: "Photo without panels" },

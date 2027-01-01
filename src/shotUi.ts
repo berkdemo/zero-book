@@ -15,13 +15,14 @@ import { drawTrace } from "./render/traceDiagram";
 import { drawFlight, fromSight, pointAt, probeFlight } from "./render/flightDiagram";
 import type { RangeWorld } from "./render/range3d";
 import { paperCanvas, type PaperKind } from "./render/textures";
+import { ShotLook } from "./shotLook";
 
 export interface ShotRecord {
   flight: Flight;
   target: TargetPaper;
   holeRadiusM: number;
   /** Earlier holes of the same group. */
-  before: { xM: number; yM: number }[];
+  before: { xM: number; yM: number; aimM?: { xM: number; yM: number } }[];
   zeroM: number | null;
   advice: Advice;
   /** One sentence about the group, once there is one. */
@@ -39,6 +40,10 @@ interface Host {
   detail: () => "clicks" | "offset" | "hit";
   /** What the kit adds: a chronograph reads each shot, a spotting scope or a target camera keeps the close look open. */
   tools?: () => { chrono: boolean; lookMs: number | null };
+  /** The game holds the mouse, so nothing on the card can be clicked. */
+  locked?: () => boolean;
+  freeMouse?: () => void;
+  takeMouse?: () => void;
 }
 
 /** The close look at the target lasts this long. */
@@ -53,6 +58,9 @@ export class ShotUi {
   private pinned = false;
   private spotUntil = 0;
   private probe: number | null = null;
+  private look: ShotLook;
+  /** The mouse was in the game when the big picture opened, and goes back there. */
+  private giveBack = false;
   private face: { kind: string; canvas: HTMLCanvasElement } | null = null;
 
   constructor(private host: Host) {
@@ -65,16 +73,61 @@ export class ShotUi {
     this.panel.hidden = true;
     this.inset.className = "spotter";
     this.inset.hidden = true;
-    document.body.append(this.card, this.panel, this.inset);
+    this.look = new ShotLook({
+      lang: host.lang,
+      units: host.units,
+      face: (r) => this.faceOf(r),
+      watch: () => this.watch(),
+      closed: () => {
+        if (this.giveBack) this.host.takeMouse?.();
+        this.giveBack = false;
+      },
+    });
+    document.body.append(this.card, this.panel, this.inset, this.look.box);
   }
 
   get watching(): boolean {
     return !this.panel.hidden;
   }
 
+  get enlarged(): boolean {
+    return this.look.open;
+  }
+
+  /** The picture of the hit across the screen. Opens from the game with a key, because there the mouse belongs to the rifle. */
+  enlarge(): void {
+    if (this.look.open) return this.look.close();
+    if (!this.last || this.watching) return;
+    this.hide();
+    this.giveBack = this.host.locked?.() ?? false;
+    if (this.giveBack) this.host.freeMouse?.();
+    this.look.show(this.last);
+  }
+
+  /** Esc gave the mouse back while the card is there or about to come: it stays, and can be clicked. */
+  hold(): boolean {
+    if (!this.last || this.watching || (this.card.hidden && !this.coming)) return false;
+    this.reopen();
+    this.pinned = true;
+    window.clearTimeout(this.timer);
+    this.fillCard(this.last);
+    return true;
+  }
+
+  /** The player aims again: the card goes its own way. */
+  release(): void {
+    if (this.card.hidden || !this.pinned) return;
+    this.pinned = false;
+    this.fillCard(this.last!);
+    this.fadeSoon();
+  }
+
+  private coming = false;
+
   /** A new session starts without the old shot. */
   reset(): void {
     this.inset.hidden = true;
+    this.look.close(true);
     this.close();
     this.hide();
     this.last = null;
@@ -86,6 +139,7 @@ export class ShotUi {
     if (!quiet) {
       // The hit is seen first, then read.
       window.clearTimeout(this.timer);
+      this.coming = true;
       this.timer = window.setTimeout(() => this.reopen(), SHOT_FEEL.cardDelayS * 1000);
     }
     this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlemci dürbünü" : "Spotting scope"}</span>`;
@@ -104,7 +158,8 @@ export class ShotUi {
   }
 
   reopen(): void {
-    if (!this.last || this.watching) return;
+    this.coming = false;
+    if (!this.last || this.watching || this.look.open) return;
     this.fillCard(this.last);
     this.card.hidden = false;
     this.card.classList.remove("leaving");
@@ -113,6 +168,7 @@ export class ShotUi {
   }
 
   hide(): void {
+    this.coming = false;
     window.clearTimeout(this.timer);
     this.pinned = false;
     this.card.hidden = true;
@@ -149,7 +205,7 @@ export class ShotUi {
     this.card.innerHTML = `
       <header><strong class="${on ? "on" : "off"}">${title}</strong><button type="button" class="hit-pin" aria-pressed="${this.pinned}" title="${tr ? "Kartı açık tut" : "Keep this card open"}">${tr ? "Sabitle" : "Pin"}</button><button type="button" class="hit-close" aria-label="${tr ? "Kapat" : "Close"}">×</button></header>
       <p class="hit-place">${on ? placeLine(f.hit, units, lang) : missLine(f.hit, units, lang)} · ${range}${offMoa}</p>${short}
-      <div class="hit-body"><canvas></canvas><dl>
+      <div class="hit-body"><button type="button" class="hit-big" title="${tr ? "Resmi büyüt (I)" : "Enlarge the picture (I)"}"><canvas></canvas><span>${tr ? "Büyüt (I)" : "Enlarge (I)"}</span></button><dl>
         ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, f.rangeM > 300 ? 2 : 3, lang)} s`)}
         ${row(tr ? "Nişan hattına göre" : "From line of sight", drop)}
         ${row(tr ? "Rüzgâr" : "Wind", document.body.classList.contains("blind") ? (tr ? "gözcün söyler" : "ask your spotter") : drift)}
@@ -161,6 +217,13 @@ export class ShotUi {
       ${group && detail !== "hit" ? `<p class="hit-group">${group}</p>` : ""}
       ${r.verdict && detail !== "hit" ? `<p class="hit-verdict">${r.verdict}</p>` : ""}
       ${detail === "clicks" ? `<p class="hit-fix"><strong>${r.advice.line}</strong><span>${r.advice.note}</span></p>` : ""}`;
+    if (this.host.locked?.()) {
+      const key = document.createElement("p");
+      key.className = "hit-keys";
+      key.textContent = tr ? "Esc: fare serbest, kart kalır" : "Esc: frees the mouse, the card stays";
+      this.card.querySelector(".hit-body")!.after(key);
+    }
+    this.card.querySelector(".hit-big")!.addEventListener("click", () => this.enlarge());
     this.card.querySelector(".hit-pin")!.addEventListener("click", (e) => {
       this.pinned = !this.pinned;
       (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(this.pinned));
@@ -230,8 +293,7 @@ export class ShotUi {
       ctx.fill();
       ctx.stroke();
     } else {
-      if (this.face?.kind !== target.id) this.face = { kind: target.id, canvas: paperCanvas(target.id as PaperKind) };
-      ctx.drawImage(this.face.canvas, w / 2 - (target.widthM * scale) / 2, h / 2 - (target.heightM * scale) / 2, target.widthM * scale, target.heightM * scale);
+      ctx.drawImage(this.faceOf(r)!, w / 2 - (target.widthM * scale) / 2, h / 2 - (target.heightM * scale) / 2, target.widthM * scale, target.heightM * scale);
     }
     const dot = (s: { xM: number; yM: number }, radius: number, fill: string) => {
       const x = w / 2 + s.xM * scale;
@@ -266,12 +328,20 @@ export class ShotUi {
     });
   }
 
+  private faceOf({ target }: ShotRecord): HTMLCanvasElement | null {
+    if (target.kind === "steel") return null;
+    if (this.face?.kind !== target.id) this.face = { kind: target.id, canvas: paperCanvas(target.id as PaperKind) };
+    return this.face.canvas;
+  }
+
   /** Slow motion behind the bullet, with the side and top drawings running along. */
   watch(): void {
     const record = this.last;
     const world = this.host.world();
     if (!record || !world) return;
     this.hide();
+    this.giveBack = false;
+    this.look.close(true);
     if (document.pointerLockElement) document.exitPointerLock();
     const lang = this.host.lang();
     const tr = lang === "tr";

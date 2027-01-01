@@ -133,7 +133,7 @@ import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphe
 import { explainSession } from "./game/explain";
 import { drawTrajectory } from "./render/diagram";
 import { drawFlight, probeFlight } from "./render/flightDiagram";
-import { paceFor as flightPaceFor, ShotClock, slowness } from "./game/shotClock";
+import { paceFor as flightPaceFor, ShotClock, slowness, trueTime } from "./game/shotClock";
 import { SHOT_FEEL } from "./data/shotFeel";
 import { toggleFeelPanel } from "./feelPanel";
 import { paintFlightHud } from "./render/flightHud";
@@ -142,7 +142,9 @@ import { afterFirstShots } from "./firstVisit";
 import { watchTips } from "./tips";
 import { escapeDoes, unlockPauses } from "./game/escape";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
-import { advice, groupVerdict, length, num } from "./game/hitReport";
+import { advice, groupVerdict, length, missLine, num, placeLine } from "./game/hitReport";
+import { scoreRing } from "./game/scoring";
+import type { Vector3 } from "three";
 import { desktop } from "./desktop";
 import { frameDue, paceFor, presetFor, trackpadGain } from "./game/pace";
 import { type ShotRecord, ShotUi } from "./shotUi";
@@ -247,7 +249,7 @@ let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
-const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard, tools: () => kitTools(state.loadout, session?.distanceM ?? 0) });
+const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard, tools: () => kitTools(state.loadout, session?.distanceM ?? 0), locked: () => aimLocked(), freeMouse: () => freeMouse(), takeMouse: () => void lockAim() });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
 let replayT = 0;
@@ -426,6 +428,8 @@ interface Fired {
 }
 const flights = new ShotClock<Fired>();
 let firedAt = -1e9;
+/** The last place a bullet came to rest, marked on the picture until the next shot. */
+let hitMark: { flight: Flight; spot: Vector3; endS: number; on: boolean; at: number; into: Shot[]; ring: number } | null = null;
 
 function pickTarget(target: ValleyTarget, keepAim = false): void {
   const from = openTarget();
@@ -1160,6 +1164,7 @@ function breakShot(quality: number): void {
   document.body.classList.add("flying");
   world?.shotFired(flight, air, state.tracer ? { ink: state.tracerInk, path: state.flightPath } : null, suppressed, { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
   firedAt = nowMs;
+  hitMark = null;
   shotUi.hide();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
   replaying = true;
@@ -1213,7 +1218,9 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   const steel = paper.kind === "steel";
   session.shots.push(shot);
   syncRange();
-  world?.landed(flight, on);
+  const spot = world?.landed(flight, on);
+  // In the lost-turn mission the player has to find it in the dust.
+  hitMark = spot && (session.stage?.spec.scoring !== "repair" || on === "paper") ? { flight, spot, endS: strikeM ? (flight.points.find((p) => p.x >= strikeM)?.t ?? flight.timeS) : flight.timeS, on: on !== "miss", at: performance.now(), into: session.shots, ring: on === "miss" ? 0 : scoreRing(shot.xM, shot.yM, paper.rings, (rifle.profile.diameterIn * 0.0254) / 2).value } : null;
   playImpact(on === "miss" ? "dirt" : on, strikeM ?? session.distanceM, speedOfSound(currentAir()), steel ? paper.widthM : undefined);
   if (on === "steel") buzz([30, 60, 30]);
   if (session.shots.length >= 2) rememberBestGroup();
@@ -1380,6 +1387,12 @@ function aimByPixels(dx: number, dy: number): void {
   handAim(dx * k, -dy * k);
 }
 
+/** What stands beside the mark: "İSABET 8 · merkezden 4,2 cm sağ". */
+function hitWords(m: NonNullable<typeof hitMark>): string {
+  const where = (m.on ? placeLine : missLine)(m.flight.hit, state.units, lang());
+  return `${m.on ? word("İSABET", "HIT") : word("ISKA", "MISS")}${m.ring ? ` ${m.ring}` : ""} · ${where}`;
+}
+
 /** True while the game itself gives the mouse back. Otherwise the player pressed Esc, which the browser keeps to itself. */
 let freeing = false;
 function freeMouse(): void {
@@ -1409,7 +1422,7 @@ async function lockAim(): Promise<void> {
 }
 
 function pressTrigger(): void {
-  if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || shotUi.enlarged || rangeLoading()) return;
   if (match.on && !match.mayFire) return playDryFire();
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
@@ -3473,6 +3486,7 @@ function run(action: Action): void {
     case "dope": case "computer": case "setup": case "help": return openSheet(action);
     case "newGroup": return newGroup();
     case "lastShot": return shotUi.reopen();
+    case "enlarge": return shotUi.enlarge();
     case "watch": return shotUi.watching ? shotUi.close() : shotUi.watch();
     case "coach":
       coachCollapsed = !coachCollapsed;
@@ -5962,8 +5976,17 @@ function frame(now: number): void {
     }
     if (overlay && !laneView && !shotUi.watching && !world.scouting) {
       const last = flights.latest;
+      if (hitMark && hitMark.into !== session.shots) hitMark = null;
+      const markedS = hitMark ? (now - hitMark.at) / 1000 : 0;
+      const shown = !state.tracer ? null : last ? last.what.flight : hitMark && state.flightPath && markedS < SHOT_FEEL.pathLingerS ? hitMark.flight : null;
       paintFlightHud(overlay, {
-        bullet: last && state.tracer && scopedIn ? { ...world.bulletInGlass(last.what.flight, last.a), slow: slowness(last.a), on: last.a.elapsed > last.a.delayS } : null,
+        scoped: scopedIn,
+        bullet: last && state.tracer ? { ...world.bulletInGlass(last.what.flight, last.a), slow: slowness(last.a), on: last.a.elapsed > last.a.delayS } : null,
+        path: shown ? world.pathInGlass(shown, last ? trueTime(last.a) : hitMark!.endS) : [],
+        pathFade: last ? 1 : 1 - markedS / SHOT_FEEL.pathLingerS,
+        ink: state.tracerInk,
+        hit: hitMark ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, sinceS: markedS, text: hitWords(hitMark) } : null,
+        target: world.scouting || session.stage?.spec.scoring === "repair" ? null : world.targetInGlass(),
         targetM: session.distanceM,
         sinceShotS: scopedIn ? (now - firedAt) / 1000 : 9,
         calm: calmNow(state.access, lessMotion.matches),
@@ -6054,6 +6077,7 @@ window.addEventListener("keydown", (e) => {
     // The same press may already have opened the pause panel.
     const does = escapeDoes({ sheet, watching: shotUi.watching, sinceUnlockMs: performance.now() - escapedAt });
     if (does === "nothing") return;
+    if (shotUi.enlarged) return shotUi.enlarge();
     shotUi.close();
     if (does === "close") openSheet(null);
     else if (does === "pause") openSheet("pause");
@@ -6123,13 +6147,14 @@ document.addEventListener("contextmenu", (e) => {
 });
 document.addEventListener("pointerlockchange", () => {
   document.body.classList.toggle("aiming", aimLocked());
-  if (aimLocked()) return;
+  if (aimLocked()) return shotUi.release();
   dropTrigger();
   const asked = freeing || shotUi.watching;
   freeing = false;
   if (!session || !unlockPauses({ asked, sheet, focused: document.hasFocus() })) return;
-  openSheet("pause");
   escapedAt = performance.now();
+  // Right after a shot Esc is for the card, which nobody can click while the game holds the mouse. The next one pauses.
+  if (!shotUi.hold()) openSheet("pause");
 });
 window.addEventListener("blur", dropTrigger);
 /** The computer goes to sleep: nothing is held, and the break page waits for the player. */

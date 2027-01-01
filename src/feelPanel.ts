@@ -23,6 +23,7 @@ const NAMES: Record<keyof ShotFeel, [tr: string, en: string]> = {
   coreRatio: ["İzin çekirdeği, parlamanın payı", "Core, share of the glow"],
   tail: ["Kuyruk, uçuşun payı", "Tail, share of the flight"],
   pathLingerS: ["Yolun kalma süresi, s", "Path stays, s"],
+  hitWordsS: ["Vuruş yazısı kalır, s", "Words beside the hit stay, s"],
   paperRippleS: ["Kâğıdın titremesi, s", "Shiver of the sheet, s"],
   highlightS: ["Son deliğin halkası, s", "Ring on the last hole, s"],
   cardDelayS: ["Kartın gecikmesi, s", "Card comes after, s"],

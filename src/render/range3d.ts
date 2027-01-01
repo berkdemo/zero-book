@@ -493,9 +493,9 @@ export class RangeWorld {
   }
 
   /** The bullet arrives: hole, dust, paper or sparks at the exact spot. */
-  landed(flight: Flight, on: "steel" | "paper" | "miss"): void {
+  landed(flight: Flight, on: "steel" | "paper" | "miss"): THREE.Vector3 | null {
     if (on !== "miss") this.holedAt = this.seconds();
-    this.showImpact(flight, on);
+    return this.showImpact(flight, on);
   }
 
   /** Nothing in the air any more: the lane was changed or cleared. */
@@ -505,7 +505,7 @@ export class RangeWorld {
 
   /** On open ground a low bullet may meet a rise long before it is level with the target. */
   groundStrike(flight: Flight): { timeS: number; rangeM: number; at: THREE.Vector3 } | null {
-    if (!this.env?.aimAt) return null;
+    if (!this.env) return null;
     const place = this.placer(flight.rangeM);
     for (const p of flight.points) {
       const at = place(p);
@@ -517,36 +517,58 @@ export class RangeWorld {
   /** The bullet as the glass sees it, -1 to 1 across the picture. */
   bulletInGlass(flight: Flight, air: Airborne): { x: number; y: number; rangeM: number; timeS: number } {
     const point = flightAt(flight, trueTime(air));
-    this.scope.updateMatrixWorld();
-    const at = this.stage.localToWorld(this.placer(flight.rangeM)(point)).applyMatrix4(this.scope.matrixWorldInverse);
-    // Beside the glass and behind it the projection turns over, so only the direction is kept there.
-    const depth = Math.max(0.3, -at.z);
-    const k = this.scope.projectionMatrix.elements[5] / depth;
-    return { x: at.x * k, y: at.y * k, rangeM: point.x, timeS: point.t };
+    return { ...this.pointInGlass(this.placer(flight.rangeM)(point)), rangeM: point.x, timeS: point.t };
   }
 
-  private showImpact(flight: Flight, on: "steel" | "paper" | "miss"): void {
-    if (!this.env) return;
+  /** A place on the range as the eye has it now, through the glass or past it. 1 is the edge of the glass, or the top of the window. */
+  pointInGlass(place: THREE.Vector3): { x: number; y: number } {
+    const camera = this.view.scoped === false ? this.wide : this.scope;
+    camera.updateMatrixWorld();
+    const at = this.stage.localToWorld(place.clone()).applyMatrix4(camera.matrixWorldInverse);
+    // Beside the glass and behind it the projection turns over, so only the direction is kept there.
+    const k = camera.projectionMatrix.elements[5] / Math.max(0.3, -at.z);
+    return { x: at.x * k, y: at.y * k };
+  }
+
+  /** The middle of the lit target, to lead a shooter whose glass looks elsewhere. */
+  targetInGlass(): { x: number; y: number } {
+    const rangeM = this.view.distanceM;
+    return this.pointInGlass(this.placer(rangeM)({ x: rangeM, y: 0, z: 0, t: 0, speed: 0 }));
+  }
+
+  /** The way of a bullet up to this moment of its true flight. */
+  pathInGlass(flight: Flight, untilS: number): { x: number; y: number }[] {
+    const place = this.placer(flight.rangeM);
+    const from = flight.timeS * (1.5 / flight.rangeM);
+    if (untilS <= from) return [];
+    // Points stand close together near the rifle, where the way bends most in the picture.
+    return Array.from({ length: 49 }, (_, i) => this.pointInGlass(place(flightAt(flight, from * (untilS / from) ** (i / 48)))));
+  }
+
+  private showImpact(flight: Flight, on: "steel" | "paper" | "miss"): THREE.Vector3 | null {
+    if (!this.env) return null;
     const place = this.placer(flight.rangeM);
     const end = flight.points.length - 1;
     const at = place(flight.points[end]);
     const course = at.clone().sub(place(flight.points[end - 1])).normalize();
     const back = course.clone().negate();
     const now = this.seconds();
+    const spot = at.clone();
     if (on === "steel") {
       this.fx.burst("steel", at.addScaledVector(back, 0.05), back, now, flight.rangeM);
       this.env.swing(flight.hit.xM, flight.hit.yM);
-      return;
+      return spot;
     }
     if (on === "paper") this.fx.burst("paper", at.clone().addScaledVector(back, 0.05), back, now, flight.rangeM);
     const early = on === "miss" ? this.groundStrike(flight) : null;
     if (early) {
       this.fx.burst("dirt", early.at, back, now, -early.at.z);
-      return;
+      return early.at;
     }
     // Paper does not stop a bullet. The dirt behind it does.
     const dirt = this.env.groundBehind(at, course.multiplyScalar(flight.impactMps));
     this.fx.burst("dirt", dirt, back, now, -dirt.z);
+    return on === "paper" ? spot : dirt;
   }
 
   /** Flight coordinates to the world: the line from the glass to the target centre, plus the offsets. */

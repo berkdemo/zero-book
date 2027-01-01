@@ -20,7 +20,9 @@ export const SHOT_FEEL = {
   coreRatio: 0.36,
   /** Length of the tail as a share of the flight. */
   tail: 0.13,
-  pathLingerS: 2.5,
+  pathLingerS: 4,
+  /** The words beside the mark of a hit stay this long. The ring stays until the next shot. */
+  hitWordsS: 6,
 
   paperRippleS: 0.2,
   highlightS: 1.5,
@@ -49,7 +51,8 @@ export const FEEL_RANGE: Record<keyof ShotFeel, [low: number, high: number, step
   haloRatio: [0.01, 0.1, 0.002],
   coreRatio: [0.1, 0.8, 0.02],
   tail: [0, 0.6, 0.01],
-  pathLingerS: [0, 6, 0.1],
+  pathLingerS: [0, 8, 0.1],
+  hitWordsS: [1, 20, 0.5],
   paperRippleS: [0, 1, 0.02],
   highlightS: [0, 6, 0.1],
   cardDelayS: [0, 1, 0.05],

@@ -4080,3 +4080,68 @@ summary {
 .group-pair figcaption {
   font-size: var(--text-sm);
 }
+
+/* The picture on the hit card opens large. */
+.hit-big {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hud-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: zoom-in;
+}
+.hit-big canvas {
+  display: block;
+  margin-bottom: 3px;
+}
+.hit-card .hit-keys {
+  margin-bottom: var(--space-2);
+  color: var(--hud-soft);
+  font-size: var(--text-xs);
+}
+.shot-look {
+  position: fixed;
+  z-index: 60;
+  inset: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  background: #0e1012;
+  color: var(--hud-ink);
+}
+.shot-look[hidden] {
+  display: none;
+}
+.shot-look p {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.shot-look .on {
+  color: #8fd694;
+}
+.shot-look .off {
+  color: #ff9d8a;
+}
+.shot-look canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: none;
+}
+.shot-look-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.shot-look-row .btn:last-child {
+  margin-left: auto;
+}

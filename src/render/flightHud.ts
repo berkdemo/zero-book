@@ -1,17 +1,30 @@
 /** What is written and shaded on the glass while a bullet flies: its label, the way to it, and the eye shadow of the recoil. */
 
-import { SHOT_FEEL } from "../data/shotFeel";
+import { SHOT_FEEL, type TracerInk } from "../data/shotFeel";
 import { flightLabel } from "../game/shotClock";
 import { glassSide, SCOPE_RADIUS } from "./fov";
 
 export interface FlightHud {
   bullet: { x: number; y: number; rangeM: number; timeS: number; slow: number; on: boolean } | null;
+  /** False with the bare eye: then the whole window is the picture. */
+  scoped: boolean;
+  /** Where the bullet has been, oldest first, and how strongly to draw it. */
+  path: { x: number; y: number }[];
+  pathFade: number;
+  ink: TracerInk;
+  /** Where the last bullet came down. */
+  hit: { x: number; y: number; on: boolean; sinceS: number; text: string } | null;
+  /** The target, when nothing else is being shown, so that a glass that looks past it can be led back. */
+  target: { x: number; y: number } | null;
   targetM: number;
   sinceShotS: number;
   /** Less movement asked for. */
   calm: boolean;
   lang: "tr" | "en";
 }
+
+/** Plain colours for the glass, over the lines of the cross. */
+const INK: Record<TracerInk, string> = { red: "#ff2a1a", green: "#25d04a", yellow: "#ffc400" };
 
 /** Where the label stands: right of the bullet, left of it near the rim, and never over the cross. */
 export function labelPlace(x: number, y: number, r: number, wide: number): { x: number; y: number } {
@@ -29,7 +42,7 @@ export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void 
   if (!ctx) return;
   const [w, h] = [canvas.clientWidth, canvas.clientHeight];
   const [cx, cy] = [w / 2, h / 2];
-  const r = glassSide(w, h) * SCOPE_RADIUS;
+  const r = hud.scoped ? glassSide(w, h) * SCOPE_RADIUS : h / 2;
   if (r < 8) return;
 
   if (hud.sinceShotS < SHOT_FEEL.eyeShadowS) {
@@ -52,8 +65,8 @@ export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void 
     ctx.restore();
   }
 
-  const b = hud.bullet;
-  if (!b?.on) return;
+  const b = hud.bullet?.on ? hud.bullet : null;
+  if (!b && !hud.path.length && !hud.hit && !hud.target) return;
   ctx.save();
   const size = Math.max(12, Math.min(16, r * 0.055));
   ctx.font = `600 ${size}px "Source Sans 3", sans-serif`;
@@ -68,30 +81,94 @@ export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void 
     ctx.fillStyle = "#fff";
     ctx.fillText(text, x, y);
   };
-  const [x, y] = [b.x * r, -b.y * r];
-  const far = Math.hypot(x, y);
-  if (far < r * 0.97) {
-    const text = flightLabel(hud.targetM, b.rangeM, b.timeS, hud.lang);
-    // Digits of one width each would need another face, so the box is measured once for the widest text.
-    const at = labelPlace(x, y, r, ctx.measureText(text.replace(/\d/g, "0")).width);
-    say(text, cx + at.x, cy + at.y);
-  } else {
+  const arrow = (x: number, y: number, color: string, text: string) => {
     const a = Math.atan2(y, x);
-    const [ex, ey] = [cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9];
-    ctx.translate(ex, ey);
+    const reach = hud.scoped ? r * 0.9 : Math.min((w / 2 - 30) / Math.max(1e-6, Math.abs(Math.cos(a))), (h / 2 - 70) / Math.max(1e-6, Math.abs(Math.sin(a))));
+    ctx.save();
+    ctx.translate(cx + Math.cos(a) * reach, cy + Math.sin(a) * reach);
     ctx.rotate(a);
     ctx.beginPath();
-    for (const [px, py] of [[12, 0], [-6, -9], [-6, 9]]) ctx.lineTo(px, py);
+    for (const [px, py] of [[14, 0], [-7, -11], [-7, 11]]) ctx.lineTo(px, py);
     ctx.closePath();
     ctx.lineWidth = 3;
     ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = color;
     ctx.fill();
-    ctx.rotate(-a);
-    ctx.translate(-ex, -ey);
-    say(`${hud.lang === "tr" ? "Mermi dürbünün dışında" : "Bullet outside the scope"} / ${Math.round(b.rangeM)} m`, cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.74, "center");
+    ctx.restore();
+    say(text, cx + Math.cos(a) * reach * 0.5, cy + Math.sin(a) * reach * 0.82, "center");
+  };
+  const inside = (x: number, y: number) => (hud.scoped ? Math.hypot(x, y) < r * 0.97 : Math.abs(x) < w / 2 && Math.abs(y) < h / 2);
+
+  if (hud.target && !b && !(hud.hit && hud.hit.sinceS < SHOT_FEEL.hitWordsS) && !inside(hud.target.x * r, -hud.target.y * r)) arrow(hud.target.x * r, -hud.target.y * r, "#fff", hud.lang === "tr" ? "Hedef bu yanda" : "The target is this way");
+
+  if (hud.path.length > 1 || b) {
+    ctx.save();
+    if (hud.scoped) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.clip();
+    }
+    ctx.lineCap = "round";
+    const line = (width: number, color: string, alpha: number) => {
+      ctx.beginPath();
+      for (const p of hud.path) ctx.lineTo(cx + p.x * r, cy - p.y * r);
+      ctx.globalAlpha = alpha * Math.max(0, hud.pathFade);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    };
+    // Dark under bright, so it reads on white paper, on grass and against the sky.
+    line(6, "#000", 0.45);
+    line(3, INK[hud.ink], 0.95);
+    if (b) {
+      const [x, y] = [cx + b.x * r, cy - b.y * r];
+      const dot = Math.max(6, r * 0.03);
+      ctx.globalAlpha = 1;
+      for (const [far, color] of [[dot + 3, "rgba(0, 0, 0, 0.6)"], [dot, INK[hud.ink]], [dot * 0.42, "#fff"]] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, far, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
+
+  if (hud.hit) {
+    const { on, sinceS, text } = hud.hit;
+    const [x, y] = [hud.hit.x * r, -hud.hit.y * r];
+    const color = on ? "#7ee08a" : "#ff6a55";
+    const words = sinceS < SHOT_FEEL.hitWordsS;
+    if (inside(x, y)) {
+      // One ring closes on the place, then stays there until the next shot.
+      const grow = hud.calm ? 0 : Math.max(0, 1 - sinceS / 0.5) * r * 0.22;
+      const ring = Math.max(9, r * 0.045) + grow;
+      for (const [wide, ink] of [[6, "rgba(0, 0, 0, 0.6)"], [3, color]] as const) {
+        ctx.beginPath();
+        ctx.arc(cx + x, cy + y, ring, 0, Math.PI * 2);
+        ctx.lineWidth = wide;
+        ctx.strokeStyle = ink;
+        ctx.stroke();
+      }
+      if (words) {
+        const at = labelPlace(x, y + ring, r, ctx.measureText(text).width);
+        say(text, cx + at.x, cy + Math.max(at.y, y + ring + 22));
+      }
+    } else if (words) arrow(x, y, color, text);
+  }
+
+  if (!b) {
+    ctx.restore();
+    return;
+  }
+  const [x, y] = [b.x * r, -b.y * r];
+  if (inside(x, y)) {
+    const text = flightLabel(hud.targetM, b.rangeM, b.timeS, hud.lang);
+    // Digits of one width each would need another face, so the box is measured once for the widest text.
+    const at = labelPlace(x, y, r, ctx.measureText(text.replace(/\d/g, "0")).width);
+    say(text, cx + at.x, cy + at.y);
+  } else arrow(x, y, "#fff", `${hud.scoped ? (hud.lang === "tr" ? "Mermi dürbünün dışında" : "Bullet outside the scope") : hud.lang === "tr" ? "Mermi" : "Bullet"} / ${Math.round(b.rangeM)} m`);
   if (b.slow > 1.05) say(hud.lang === "tr" ? `${b.slow.toFixed(b.slow < 10 ? 1 : 0).replace(".", ",")} kat yavaş` : `Slowed ${b.slow.toFixed(b.slow < 10 ? 1 : 0)}x`, cx, cy + r * 0.86, "center");
   ctx.restore();
 }

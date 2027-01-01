@@ -180,3 +180,11 @@
 - **The ground stays JPEG unless `ZB_PACK=1`.** The packed files are ready, but nobody has compared them on a real graphics card.
 - **An Edit menu on the Mac.** macOS hands Cmd+C and Cmd+V to an app through its menu; without one a code could not be pasted.
 - **Sleep opens the break page and writes the save.** Nothing is held down and no clock runs on when the lid opens again.
+
+## The hit is seen, and its picture opens large
+
+- The bullet's way, the bullet itself and a ring where it ended are drawn over the glass, above the lines of the cross, because the 3D trail alone was too faint to follow. The ring stays until the next shot. In the lost-turn mission a miss gets no ring: there the player has to find the dust.
+- `I` opens the picture of the hit across the screen while the game holds the mouse. A miss outside the sheet is shown at its true place, so the picture goes as wide as it must.
+- Esc right after a shot frees the mouse and keeps the card. The next Esc pauses.
+- On the club range a low bullet now stops at the ground too, not only in the valley.
+- When the glass looks past the target, an arrow shows which way it is.
