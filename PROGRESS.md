@@ -333,7 +333,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 691, 720 | done | `src/data/maps.ts` holds distances, light, air, wind and heading; `src/data/lands.ts` holds ground, plants, stones and hills as plain data for any engine. |
 | 692, 730, 754, 756 | done | `src/data/lands.test.ts` walks the line of sight from bench and mat to every target of every map; `e2e/maps.cjs` does it again on the loaded range and fires. |
 | 693 | done | Eleven ranges open. Only the owner's own is hidden, it waits for his photographs. |
-| 695 | part | Roof and posts stand. Lane dividers and a rear wall are not built. |
+| 695 | done | Roof, posts, boarded panels between the lanes and a half wall behind the line, all one draw call. Seen from the line, the car park, the side and through the scope; they stay clear of the lane. |
 | 696, 697, 699, 700, 702, 704, 706, 707, 741 | already there | Checked by `e2e/club.cjs` and `e2e/maps.cjs`. |
 | 708 | done | Wyoming high plains, 100–1200 m at 1850 m, 6 m/s. |
 | 709, 746 | done | Arizona, 100–800 m: saguaro, prickly pear, barrel cactus, agave, bleached stone; mirage opens groups 1.6 times as much as on grass at noon. No dry creek bed. |
@@ -647,13 +647,13 @@ Phase 14, checked again:
 | 460 | done | New group changes the sheet: outside the old one drops and a clean one comes up, in the tunnel the rail brings it to the line and back. Nothing waits for it; a shot ends it. |
 | 653 | done | SAFE, SEMI, 5.56 NATO and power numbers only. |
 | 655 | done | Curved, coated lens that mirrors sky and line. |
-| 661 | open | Woven cloth was seen; the squeeze while the breath is held only has a unit test. |
+| 661 | done | Woven cloth; the bag rises when the breath is held (`e2e/bench.cjs`). |
 | 670 | done | Far blur in title and lane pictures only. |
 | 690 | done | `src/data/surfaces.ts` and `src/render/materials.ts`. Older range parts still have their own timber and steel. |
 | 694, 701, 703, 705 | done | Six numbered lanes, tool shed, rack, spares, prone mats with their own stands. |
-| 698 | open | Bottle, notebook and pencil are built on one bench; not yet checked from the wide camera. |
+| 698 | done | Two bottles, a notebook and a pencil on the next bench, seen from the wide camera. |
 | 728 | open | Boards follow the player's units in code; not yet looked at in yards. |
-| 734 | open | The light from noon to dusk was seen; the menu choice and its clock only have unit tests. |
+| 734 | done | 5, 15 or 30 minutes from noon to dusk in the range settings; `e2e/bench.cjs` picks one and sees the sun under way. |
 | 735–737 | done | 20 targets, limits and overlap checked while typing, JSON file out and in. |
 | 740 | open | Three of eleven ranges measured at High, one at Medium (`docs/performance.md`). The machine was too busy for the rest. |
 | 742–744, 747, 748 | done | Drains, gravel, lamps, clubhouse, snow tracks, duckboards. |

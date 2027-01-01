@@ -13,6 +13,10 @@ export interface Ground {
   pad: [number, number];
   /** Posts of the roof, between the lanes so that none stands before a muzzle. */
   posts?: number[];
+  /** Boarded panels between the lanes: x of each. */
+  dividers?: number[];
+  /** Boarded half wall behind the line: x from, x to. The gap is the way in. */
+  rearWall?: [number, number][];
   /** Lamp over every bench, lit at dusk. */
   lamps?: boolean;
   shed?: { x: number; z: number; turnDeg: number };
@@ -46,6 +50,9 @@ export const GROUNDS: Record<string, Ground> = {
     benches: [-2, -1, 0, 1, 2, 3],
     pad: [-10, 12.2],
     posts: [-8.3, -4.8, 4.8, 8, 11.6],
+    // Clear of the spotting scopes, and out of the side view of the shooter.
+    dividers: [-5.25, -2.3, 1.85, 4.8, 8.08],
+    rearWall: [[-8.3, -4.8], [4.8, 8], [8, 11.6]],
     lamps: true,
     shed: { x: 14.2, z: 3.5, turnDeg: -90 },
     rack: { x: 14.6, z: 0.1, turnDeg: -90 },

@@ -410,6 +410,30 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
 
+  // Boards on a frame, each cut a little differently in tone. Waist high: they part the lanes and hide nothing.
+  const boarded = (long: number, high: number, along: "x" | "z", x: number, y: number, z: number) => {
+    const count = Math.round(high / 0.15);
+    for (let i = 0; i < count; i++) {
+      const at = y + (i + 0.5) * (high / count);
+      const board = along === "x" ? box(long, high / count - 0.006, 0.024, timberDark, x, at, z) : box(0.024, high / count - 0.006, long, timberDark, x, at, z);
+      const uv = board.geometry.getAttribute("uv");
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * long * 0.5 + i * 0.31 + x * 0.17, uv.getY(k) * 0.11 + i * 0.27);
+      partings.push(board);
+    }
+    partings.push(along === "x" ? box(long, 0.045, 0.09, timberDark, x, y + high + 0.02, z) : box(0.09, 0.045, long, timberDark, x, y + high + 0.02, z));
+  };
+  const partings: THREE.Mesh[] = [];
+  for (const x of built.dividers ?? []) {
+    boarded(1.25, 0.9, "z", x, 0.12, 0.2);
+    for (const z of [-0.4, 0.8]) partings.push(box(0.07, 1.04, 0.07, timberDark, x, 0.52, z));
+  }
+  for (const [from, to] of built.rearWall ?? []) boarded(to - from, 1.05, "x", (from + to) / 2, 0.1, 3.45);
+  if (partings.length) {
+    const wood = mergeStatic(partings, timberDark);
+    wood.castShadow = true;
+    root.add(wood);
+  }
+
   if (dry && !map.coveredLine) {
     // Shade cloth over the ranch line, on slim posts.
     const cloth = new THREE.MeshStandardMaterial({ color: "#c9b78f", roughness: 0.95, side: THREE.DoubleSide });

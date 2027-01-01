@@ -82,4 +82,5 @@ run(async () => {
     writeFileSync(FILE, `{\n${Object.entries(now).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   }
   process.exit(bad ? 1 : 0);
-});
+// Nine ranges one after another: ten minutes and more where there is no graphics card.
+}, 22);

@@ -5,7 +5,7 @@ const { open, run } = require("./lib.cjs");
 const FILE = join(__dirname, "reticles.json");
 const N = 48;
 /** Mean difference of a picture and of its worst cell, 0 to 255. Letters are drawn a little differently on every machine. */
-const LIMIT = { mean: 0.4, cell: 18 };
+const LIMIT = { mean: 0.3, cell: 18 };
 const KINDS = [
   ["default", { unit: "MOA", plane: "SFP", max: 7, scale: true, name: "Quadplex" }, [2, 4, 7]],
   ["quadplex", { unit: "MOA", plane: "SFP", max: 7, scale: false, name: "Quadplex" }, [2, 4, 7]],
@@ -43,7 +43,8 @@ run(async () => {
     return { cells: out, png: flat.toDataURL() };
   }, [k, mag, N]);
   const apart = (a, b) => {
-    const diff = a.map((v, i) => Math.abs(v - b[i]));
+    // One step of grey is rounding, and every browser rounds the shade at the rim its own way.
+    const diff = a.map((v, i) => Math.max(0, Math.abs(v - b[i]) - 1));
     return { mean: +(diff.reduce((n, v) => n + v, 0) / diff.length).toFixed(2), cell: Math.max(...diff) };
   };
   const same = (d) => d.mean <= LIMIT.mean && d.cell <= LIMIT.cell;
@@ -64,6 +65,7 @@ run(async () => {
   check("another reticle is noticed", !same(apart(now["default-7x"], now["quadplex-7x"])), apart(now["default-7x"], now["quadplex-7x"]));
   const grown = apart(now["ffp-moa-12x"], (await draw(KINDS[2][1], 13.2)).cells);
   check("so are marks a tenth too large", !same(grown), grown);
+  if (process.env.SAY) console.log(grown, apart(now["ffp-moa-5x"], now["ffp-moa-25x"]));
   check("a second-plane cross keeps its size, a first-plane one grows", same(apart(now["quadplex-2x"], now["quadplex-7x"])) && !same(apart(now["ffp-moa-5x"], now["ffp-moa-25x"])));
   await done();
 });
