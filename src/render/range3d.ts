@@ -35,6 +35,7 @@ import { holeTexture, splashTexture, type PaperKind } from "./textures";
 import { SHOT_FEEL, type TracerInk } from "../data/shotFeel";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
 import { trueTime, type Airborne } from "../game/shotClock";
+import { FlashGate } from "../game/access";
 import { bulletMesh, FlightFx } from "./flightFx";
 import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics, type ReticleInk } from "./reticleArt";
 import { SCALE_CROSS, publishedReticle } from "../data/reticles";
@@ -224,6 +225,8 @@ export interface RangeView {
   units?: UnitSystem;
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
+  /** What the player turned down: flash at a muzzle, unsharp surroundings, spilling light. */
+  effects?: { flash: number; depth: boolean; glow: boolean };
   /** Heat shimmer in the glass, MOA. */
   mirage?: number;
   timeOfDay?: TimeOfDay;
@@ -260,6 +263,7 @@ export class RangeWorld {
   private aimCantDeg = 0;
   private life: RangeLife | null = null;
   private fx = new FlightFx();
+  private ownFlashes = new FlashGate();
   private bullet = bulletMesh();
   /** Shots on their way. Their holes are not there yet. */
   /** When the last hole was made, for its ring and the shiver of the sheet. */
@@ -478,7 +482,7 @@ export class RangeWorld {
     const at = this.rifle && !this.view.scoped
       ? this.stage.worldToLocal(this.rifle.localToWorld(this.muzzleAt.clone()))
       : new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2);
-    this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
+    this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds(), (this.life?.flashes ?? this.ownFlashes).open(performance.now() / 1000) ? this.view.effects?.flash ?? 1 : 0);
     if (this.rifle && brass) {
       this.brass.cap = (this.view.quality ?? "high") === "low" ? 20 : 100;
       this.brass.eject(brass.caliber, this.stage.worldToLocal(this.rifle.localToWorld(PORT.clone().sub(BIPOD_HEAD))), brass.manual, this.seconds());
@@ -705,6 +709,7 @@ export class RangeWorld {
       this.body.recoil *= Math.exp(-dt * 7);
       const reload = performance.now() / 1000 - this.reloadAt;
       this.body.reload = reload < 1.8 ? reload / 1.8 : 0;
+      this.life.flash = this.view.effects?.flash ?? 1;
       this.life.showPlayer(scoped || this.scouting?.title ? "none" : this.view.laneView || this.watching || this.scouting ? "body" : "hands");
       this.atBench(() => this.life!.tick(dt, t, this.body));
     }
@@ -833,6 +838,7 @@ export class RangeWorld {
     if (this.post) {
       this.post.render(this.scene, this.wide, w * pr, h * pr, {
         scoped,
+        ...this.view.effects,
         focusM: this.view.laneView && !this.watching ? 2.7 : 40,
         // The far side goes soft only in pictures of the place. Whoever aims, spots or walks sees the targets sharp.
         far: Boolean(this.scouting?.title || (this.view.laneView && !this.watching)),

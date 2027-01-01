@@ -91,6 +91,16 @@ export class ShotUi {
     this.spotUntil = performance.now() + (this.host.tools?.().lookMs ?? SPOT_MS);
   }
 
+  /** The result as one sentence, for a screen reader. */
+  sentence(r: ShotRecord): string {
+    const lang = this.host.lang();
+    const { hit, rangeM } = r.flight;
+    const on = onFace(r.target, hit.xM, hit.yM);
+    const ring = on ? scoreRing(hit.xM, hit.yM, r.target.rings, r.holeRadiusM).value : 0;
+    const what = on ? `${lang === "tr" ? "İsabet" : "Hit"}${ring ? ` ${ring}` : ""}` : lang === "tr" ? "Iska" : "Miss";
+    return `${what}. ${on ? placeLine(hit, this.host.units(), lang) : missLine(hit, this.host.units(), lang)}. ${Math.round(rangeM)} m.`;
+  }
+
   reopen(): void {
     if (!this.last || this.watching) return;
     this.fillCard(this.last);

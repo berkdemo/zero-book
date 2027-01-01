@@ -117,7 +117,7 @@ export class RangeHud {
     const mean = zones.reduce((sum, z) => sum + z.speedMps, 0) / 3;
     this.wind.classList.toggle("folded", this.folded);
     this.wind.innerHTML = `
-      <button type="button" class="wind-fold" aria-expanded="${!this.folded}" aria-label="${tr ? "Rüzgâr kartını aç, kapat" : "Open or close the wind card"}">
+      <button type="button" class="wind-fold" aria-expanded="${!this.folded}" title="${tr ? "Rüzgâr kartını aç, kapat" : "Open or close the wind card"}">
         <span class="dial-slot"></span><strong>${windNumber(mean, lang)} <small>${windUnit()}</small></strong></button>
       <p class="wind-say">${windSentence(zones, lang)}</p>
       <dl>${[tr ? "yakın" : "near", tr ? "orta" : "middle", tr ? "uzak" : "far"].map((name, i) => `<div><dt>${name}</dt><dd>${ms(zones[i])}</dd></div>`).join("")}</dl>

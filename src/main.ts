@@ -16,6 +16,8 @@ import {
   yardsToMeters,
 } from "./ballistics/units";
 import { rangefinder } from "./data/accessories";
+import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
+import { focusFirst, focusNamed, keepTabInside, nameOf, PAD_EXTRA, padKind, padName, speak, stepFocus, type PadKind } from "./focus";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
 import { LESSONS, lessonById } from "./data/lessons";
@@ -79,7 +81,7 @@ import { api, note, online, sendScore, watchErrors } from "./net/api";
 import { loadRights, rights } from "./net/rights";
 import { changed } from "./net/sync";
 import { loc, LOCALES, setLocale, setPseudo } from "./i18n/locale";
-import { stepTitleFocus, titleCamera, titleScreen } from "./titleScreen";
+import { titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
@@ -264,7 +266,8 @@ let usedRangeM: number | null = null;
 let ranged: { shownM: number; bandM: number } | null = null;
 let magazine: Magazine = freshMagazine();
 let windSeed = Math.random() * 1000;
-let sheet: null | "training" | "clean" | "map" | "dope" | "computer" | "dial" | "setup" | "air" | "help" | "pause" = null;
+type Sheet = null | "training" | "clean" | "map" | "dope" | "computer" | "dial" | "setup" | "air" | "help" | "pause";
+let sheet: Sheet = null;
 let menuOpen = false;
 const hud = new RangeHud({
   lang: () => lang(),
@@ -331,12 +334,22 @@ function go(path: string): void {
   location.hash = path;
 }
 
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+lessMotion.addEventListener("change", () => applyDisplay());
+keepTabInside();
 function applyDisplay(): void {
   setReadouts(state.readouts);
   setFinish(finishOf(state.growth.finish, state.growth.finish ? (rights().looks ? 99 : ACHIEVEMENTS.filter((a) => a.got(state)).length) : 0).rgb);
   document.documentElement.classList.toggle("dark", state.dark);
   document.documentElement.classList.toggle("large-text", state.largeText);
-  document.documentElement.classList.toggle("colorblind", state.colorblind);
+  const { access } = state;
+  const root = document.documentElement;
+  root.classList.toggle("contrast", access.contrast);
+  root.classList.toggle("calm", calmNow(access, lessMotion.matches));
+  if (access.vision === "off") delete root.dataset.vision;
+  else root.dataset.vision = access.vision;
+  root.style.setProperty("--ui", String(access.scale));
+  root.dataset.captions = access.captionSize;
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
@@ -1133,7 +1146,7 @@ function breakShot(quality: number): void {
     suppressed,
     bipodLoaded: state.loadout.bipodLoaded,
     recoil: rifle.profile.kickFactor,
-    jump: lessMotion.matches ? 0.15 : 1,
+    jump: Math.min(state.access.kick, calmNow(state.access, lessMotion.matches) ? 0.15 : 1),
     soft: pace === "slowed" ? { peakMoa: SHOT_FEEL.recoilPeakMoa, stiffness: SHOT_FEEL.recoilStiffness } : undefined,
   });
 }
@@ -1207,7 +1220,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
   if (!pairOn() && !match.on && session.kind === "sandbox" && session.shots.length === state.groupSize) {
-    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}) });
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}), ...(state.access.easyTrigger ? { help: true } : {}) });
     state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
     persist();
@@ -1220,6 +1233,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   // In the lost-turn mission the player has to work out from the dust where the shots go.
   if (session.stage?.spec.scoring !== "repair" || on === "paper") shotUi.show(record, Boolean(session.stage?.spec.parS));
   if (pairMoa !== null) pairGroup(pairMoa);
+  if (state.access.speak) speak(shotUi.sentence(record));
   render();
   paintHitCard();
 }
@@ -1369,11 +1383,15 @@ function pressTrigger(): void {
   replay = emptyReplay();
   pressedAt = performance.now();
   beginPress(shooter);
+  // The easy trigger squeezes by itself once it is touched.
+  squeezing = state.access.easyTrigger;
 }
+
+let squeezing = false;
 
 let pressedAt = 0;
 function releaseTrigger(): void {
-  if (!shooter.pressing) return;
+  if (!shooter.pressing || squeezing) return;
   const result = releasePress(shooter, performance.now());
   if (!result.broke) return;
   if (drill === "dry" && session?.kind === "sandbox") breakDry(result.quality);
@@ -1382,6 +1400,7 @@ function releaseTrigger(): void {
 
 /** Losing the window or the pointer must not fire the rifle. */
 function dropTrigger(): void {
+  squeezing = false;
   shooter.pressing = false;
   shooter.trigger = 0;
   shooter.holding = false;
@@ -1421,7 +1440,7 @@ function setMag(next: number): void {
 let shownMag = 0;
 function easeMag(dt: number): void {
   const left = rifle.mag - shownMag;
-  if (!shownMag || lessMotion.matches || Math.abs(left) < 0.01) shownMag = rifle.mag;
+  if (!shownMag || calmNow(state.access, lessMotion.matches) || Math.abs(left) < 0.01) shownMag = rifle.mag;
   else shownMag += left * (1 - Math.exp(-dt / 0.035));
   world?.setMag(shownMag);
 }
@@ -1659,8 +1678,12 @@ function saveZero(): void {
 }
 
 function render(): void {
+  const had = nameOf(document.activeElement);
+  const inSheet = Boolean(document.activeElement?.closest("[role=dialog]"));
   try {
     drawPage();
+    // A redraw must not take the keyboard away from the control just used.
+    if (had && document.activeElement === document.body && !focusNamed(had, (inSheet && document.querySelector("[role=dialog]")) || app) && inSheet) focusFirst(document.querySelector("[role=dialog]"));
   } catch (err) {
     // One broken page must not take the save or the rest of the game with it.
     console.error(err);
@@ -1845,7 +1868,6 @@ function topbar(): HTMLElement {
 
 let titleOn = false;
 let titleMouse = { x: 0, y: 0 };
-const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 document.addEventListener("pointermove", (e) => {
   titleMouse = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 };
 });
@@ -2149,7 +2171,7 @@ function startStageSession(spec: StageSpec, lent?: boolean): void {
   shooter = freshShooter(first.position);
   session = {
     kind: "stage",
-    stage: openStage(spec),
+    stage: openStage(state.access.untimed && spec.parS ? { ...spec, parS: 0 } : spec),
     step: 0,
     distanceM: first.distanceM,
     shots: [],
@@ -2272,9 +2294,13 @@ function bookAttempt(run: StageRun): void {
 /** Books the result once the last bullet is down. */
 function stageOver(run: StageRun): void {
   if (run.inAir) return;
-  const result = resultOf(run);
-  if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
-  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn, state.shotCard === "clicks").then(() => note("daily_done"), () => {});
+  const given = helpUsed(state.access).filter((h) => h !== "clock" || (!run.spec.parS && Boolean(findStage(run.spec.id)?.parS)));
+  const result = { ...resultOf(run), ...(given.length ? { help: given } : {}) };
+  const old = state.stageBest[run.spec.id];
+  // A result without help stands above one with it.
+  if (Boolean(old?.help) === Boolean(result.help) ? better(run.spec, result, old) : !old || !result.help) state.stageBest[run.spec.id] = result;
+  // Shots fired with help stand in a table of their own.
+  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn, state.shotCard === "clicks" || given.length > 0).then(() => note("daily_done"), () => {});
   note("stage_done", run.spec.id);
   playDone();
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
@@ -2630,8 +2656,8 @@ function stageBar(): HTMLElement {
     b.type = "button";
     b.className = `round-btn${on ? " on" : ""}`;
     b.dataset.act = action;
-    b.title = `${label} (${keyName(keyFor(action, state.keys), lang())})`;
-    b.innerHTML = `<span>${icon}<kbd>${keyName(keyFor(action, state.keys), lang())}</kbd></span><em>${label}</em>`;
+    b.title = `${label} (${hint(action)})`;
+    b.innerHTML = `<span>${icon}<kbd>${hint(action)}</kbd></span><em>${label}</em>`;
     b.addEventListener("click", () => run(action));
     bar.append(b);
   };
@@ -2691,7 +2717,7 @@ function fireRow(): HTMLElement {
   fire.type = "button";
   fire.className = "fire-btn fire";
   fire.innerHTML = `${ICONS.fire}<em>${t("fire")}</em>`;
-  fire.title = `${t("holdFire")} (${keyName(keyFor("fire", state.keys), lang())})`;
+  fire.title = `${state.access.easyTrigger ? t("fire") : t("holdFire")} (${hint("fire")})`;
   fire.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     pressTrigger();
@@ -2731,15 +2757,29 @@ function sheetPanel(): HTMLElement | null {
   const body = el("div", "sheet-body");
   body.append(...{ training: trainingRows, clean: boreSheet, map: mapSheet, dope: dopeSheet, computer: computerSheet, dial: dialSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet }[sheet]());
   box.append(head, body);
+  box.setAttribute("aria-label", titles[sheet]);
+  box.tabIndex = -1;
+  if (!READ_WHILE_SHOOTING.has(sheet)) box.setAttribute("aria-modal", "true");
   return box;
 }
 
-function openSheet(next: typeof sheet): void {
+/** Cards one reads and shoots beside. The other panels take the keyboard while they are open. */
+const READ_WHILE_SHOOTING = new Set<Sheet>(["dope", "computer"]);
+/** The control that opened the panel, to go back to. */
+let openedBy: string | null = null;
+function openSheet(next: Sheet): void {
+  if (!sheet) openedBy = nameOf(document.activeElement);
   sheet = sheet === next ? null : next;
   if (aimLocked() && sheet) freeMouse();
   // The hit card lies over the same corner. It comes back with the last-shot key.
   if (sheet) shotUi.hide();
   render();
+  const box = document.querySelector<HTMLElement>(".sheet");
+  if (box && READ_WHILE_SHOOTING.has(sheet)) box.focus({ preventScroll: true });
+  else if (box) {
+    if (!box.contains(document.activeElement)) focusFirst(box);
+  }
+  else if (!focusNamed(openedBy)) (document.activeElement as HTMLElement | null)?.blur();
 }
 
 function slider(label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void): HTMLElement {
@@ -3270,7 +3310,8 @@ function helpSheet(): HTMLElement[] {
     line(word("Fare", "Mouse"), word("Nişan. Önce cama tıkla", "Aim. Click the glass first")) +
     line(word("Tekerlek", "Wheel"), "Zoom") +
     line(word("Sağ tuş", "Right button"), word("Dürbüne gir, çık", "Scope in, out")) +
-    CONTROLS.map((c) => line(keyName(keyFor(c.id, state.keys), lang()), c[lang()])).join("") +
+    CONTROLS.map((c) => line(hint(c.id), c[lang()])).join("") +
+    (inHand ? PAD_EXTRA.map(([tr, en, xbox, ps]) => line(inHand === "xbox" ? xbox : ps, word(tr, en))).join("") : "") +
     line("Esc", word("Fareyi bırak, paneli kapat", "Free the mouse, close the panel"));
   const own = btn(word("Tuşları değiştir", "Change keys"), () => go("/settings"), "quiet");
   return [list, own];
@@ -3825,10 +3866,10 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
     }
   };
   if (state.bestGroup && session && state.bestGroup.distanceM === session.distanceM) {
-    plot(state.bestGroup.shots, state.colorblind ? "#1f4e79" : "#a67c3d", false);
+    plot(state.bestGroup.shots, PALETTES[state.access.vision].old, false);
   }
   plot(prev, "#8a8174", false);
-  plot(shots, state.colorblind ? "#1f4e79" : "#1c1914", true);
+  plot(shots, state.access.vision === "off" ? "#1c1914" : PALETTES[state.access.vision].hit, true);
   if (shots.length) {
     const c = groupCentre(shots);
     const x = w / 2 + (c.xM / span) * w;
@@ -4211,7 +4252,8 @@ function syncRange(): void {
     units: state.units,
     position: shooter.position,
     scoped: scopedIn,
-    mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),
+    mirage: !state.access.mirage ? 0 : session.lessonId === "mirage" ? 0.22 : airMirage(),
+    effects: { flash: state.access.flash, depth: state.access.depth, glow: state.access.glow },
     timeOfDay: hourNow(),
     dusk: hourNow() === "midday" ? duskNow() : undefined,
     night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
@@ -4685,6 +4727,7 @@ function categoryLabel(id: string): string {
 function flagBadge(): HTMLElement {
   const badge = el("span", "ua-flag");
   badge.title = lang() === "tr" ? "Ukrayna" : "Ukraine";
+  badge.setAttribute("role", "img");
   badge.setAttribute("aria-label", lang() === "tr" ? "Ukrayna malı" : "Made in Ukraine");
   return badge;
 }
@@ -4947,7 +4990,7 @@ function settingsCard(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "flightPath" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "dark" | "largeText" | "showFps" | "tracer" | "flightPath" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -4995,9 +5038,8 @@ function settingsCard(): HTMLElement {
       readout(word("Mermi hızı", "Bullet speed"), "bullet", [["mps", "m/s"], ["fps", "fps"]]),
       flip(tr ? "Büyük yazı" : "Large text", "largeText"),
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
-      flip(tr ? "Renk körü paleti" : "Colour-safe palette", "colorblind"),
       priceRow,
-      defaults("units", "readouts", "largeText", "dark", "colorblind"),
+      defaults("units", "readouts", "largeText", "dark"),
     ),
     group(
       tr ? "Atış" : "Shooting",
@@ -5041,10 +5083,40 @@ function settingsCard(): HTMLElement {
       flip(t("guided"), "guided"),
       defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "volume", "levels", "nightListening", "earPro", "captions", "guided"),
     ),
+    group(tr ? "Erişilebilirlik" : "Accessibility", ...accessRows(set, slide), btn(tr ? "Bu bölümü eski hâline getir" : "Reset this section", set(() => (state.access = { ...FRESH_ACCESS })), "quiet")),
     group(tr ? "Tuşlar" : "Keys", ...keyRows()),
   );
   if (desktop) card.append(group(tr ? "Uygulama" : "App", ...appRows(set)));
   return card;
+}
+
+type Slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => HTMLElement;
+function accessRows(set: (change: () => void) => () => void, slide: Slide): HTMLElement[] {
+  const a = state.access;
+  const percent = (v: number) => word(`%${Math.round(v * 100)}`, `${Math.round(v * 100)}%`);
+  const flip = (label: string, key: { [K in keyof Access]: Access[K] extends boolean ? K : never }[keyof Access]) => switchRow(label, a[key], (on) => set(() => (a[key] = on))());
+  return [
+    choiceRow(word("Arayüz boyu", "Interface size"), ["0.9", "1", "1.1", "1.25", "1.5"].map((v) => [v, percent(Number(v))]), String(a.scale), (v) => set(() => (a.scale = Number(v)))()),
+    flip(word("Yüksek karşıtlık", "High contrast"), "contrast"),
+    choiceRow(word("Renk profili", "Colour profile"), [["off", word("normal", "standard")], ["deutan", word("yeşil zayıf (döteranopi)", "weak green (deuteranopia)")], ["protan", word("kırmızı zayıf (protanopi)", "weak red (protanopia)")], ["tritan", word("mavi zayıf (tritanopi)", "weak blue (tritanopia)")]], a.vision, (v) => set(() => (a.vision = v as Access["vision"]))()),
+    choiceRow(word("Az hareket", "Less movement"), [["system", word("bilgisayarın ayarı", "as the computer says")], ["on", word("açık", "on")], ["off", word("kapalı", "off")]], a.calm, (v) => set(() => {
+      a.calm = v as Access["calm"];
+      // Who asks for a still picture is not asking for a shaking hand.
+      if (a.calm === "on") state.rumble = false;
+    })()),
+    slide(word("Atışta görüntünün sıçraması", "Jump of the picture with the shot"), 0, 1, 0.05, a.kick, percent, (v) => (a.kick = v)),
+    slide(word("Namlu alevi", "Muzzle flash"), 0, 1, 0.05, a.flash, percent, (v) => (a.flash = v)),
+    flip(word("Camda hava titremesi", "Heat shimmer in the glass"), "mirage"),
+    flip(word("Çevre bulanıklığı", "Unsharp surroundings"), "depth"),
+    flip(word("Parlak yerlerin ışıması", "Glow of bright places"), "glow"),
+    flip(word("Sonuçları ekran okuyucuya söyle", "Tell results to a screen reader"), "speak"),
+    choiceRow(word("Ses yazılarının boyu", "Size of the sound captions"), [["small", word("küçük", "small")], ["normal", word("normal", "normal")], ["large", word("büyük", "large")]], a.captionSize, (v) => set(() => (a.captionSize = v as Access["captionSize"]))()),
+    flip(word("Nefes: bir bas tut, bir bas bırak", "Breath: press to hold, press to let go"), "breathToggle"),
+    flip(word("Hassas nişan: bir bas aç, bir bas kapat", "Fine aim: press for on, press for off"), "fineToggle"),
+    flip(word("Kolay tetik: tek basış yeter", "Easy trigger: one press is enough"), "easyTrigger"),
+    flip(word("Etaplarda süre yok", "No clock on stages"), "untimed"),
+    text("p", "note", word("Kolay tetik ya da süresiz etap sonucun yanına yazılır ve ortak sıralamaya gönderilmez.", "Easy trigger and stages without a clock are written beside the result and are not sent to shared tables.")),
+  ];
 }
 
 /** Try the mix without going to the range. */
@@ -5350,17 +5422,41 @@ function rumble(): void {
   if (state.rumble) motor?.playEffect("dual-rumble", { duration: 160, strongMagnitude: 1, weakMagnitude: 0.6 }).catch(() => undefined);
 }
 
+/** Set while a gamepad was the last thing used; the names on the buttons follow it. */
+let inHand: PadKind | null = null;
+window.addEventListener("keydown", () => {
+  if (!inHand) return;
+  inHand = null;
+  render();
+});
+const hint = (action: Action): string => (inHand && padName(action, inHand)) || keyName(keyFor(action, state.keys), lang());
+
 function pollGamepad(dt: number): void {
   const pad = navigator.getGamepads?.()[0];
-  if (pad && titleOn) {
+  const active = pad && (pad.buttons.some((b) => b.pressed) || pad.axes.some((v) => Math.abs(v) > 0.3));
+  const kind = active ? padKind(pad.id) : null;
+  if (kind && kind !== inHand) {
+    inHand = kind;
+    render();
+  }
+  // Menus and open panels: the cross walks, A picks, B goes back.
+  if (pad && (!session || (sheet && !READ_WHILE_SHOOTING.has(sheet)))) {
     const now = pad.buttons.map((b) => b.pressed);
-    if (now[12] && !padPrev[12]) stepTitleFocus(-1);
-    if (now[13] && !padPrev[13]) stepTitleFocus(1);
-    if (now[0] && !padPrev[0]) (document.activeElement as HTMLElement | null)?.click?.();
+    const fresh = (i: number) => now[i] && !padPrev[i];
+    for (const [i, dx, dy] of [[12, 0, -1], [13, 0, 1], [14, -1, 0], [15, 1, 0]] as const) if (fresh(i)) stepFocus(dx, dy);
+    if (fresh(0)) (document.activeElement as HTMLElement | null)?.click?.();
+    else if (fresh(1) || (fresh(9) && sheet)) {
+      if (sheet) openSheet(null);
+      else if (!titleOn) go("/");
+    }
     padPrev = now;
+    return;
   }
   if (!pad || !session) return;
-  if (pad.buttons[9]?.pressed && !padPrev[9]) openSheet("pause");
+  if (pad.buttons[9]?.pressed && !padPrev[9]) {
+    padPrev = pad.buttons.map((b) => b.pressed);
+    return openSheet("pause");
+  }
   const pressed = pad.buttons.map((b) => b.pressed);
   const edge = (i: number) => pressed[i] && !padPrev[i];
   if (edge(12)) applyTypedOrDelta(1, 0);
@@ -5372,6 +5468,11 @@ function pollGamepad(dt: number): void {
   if (edge(6)) toggleScope();
   if (edge(3)) setMag(rifle.mag + 0.5);
   if (edge(0)) setMag(rifle.mag - 0.5);
+  if (edge(1)) {
+    if (sheet) openSheet(null);
+    else reload();
+  }
+  if (edge(8)) newGroup();
   // Either stick aims. A pressed stick or X / square holds the breath.
   const { fovDeg } = viewScale();
   const strongest = (a: number, b: number) => (Math.abs(a) > Math.abs(b) ? a : b);
@@ -5382,7 +5483,9 @@ function pollGamepad(dt: number): void {
   );
   leanAim(aim, ((pressed[5] ? 1 : 0) - (pressed[4] ? 1 : 0)) * 14 * dt, lim);
   const holds = Boolean(pressed[2] || pressed[10] || pressed[11]);
-  if (holds !== padHolding) shooter.holding = holds;
+  if (state.access.breathToggle) {
+    if (holds && !padHolding) shooter.holding = !shooter.holding;
+  } else if (holds !== padHolding) shooter.holding = holds;
   padHolding = holds;
   padPrev = pressed;
 }
@@ -5539,6 +5642,10 @@ function frame(now: number): void {
   const dt = Math.min(0.05, past);
   lastFrame = now;
   tickShooter(shooter, dt, now);
+  if (squeezing && (!shooter.pressing || shooter.trigger >= 0.94)) {
+    squeezing = false;
+    releaseTrigger();
+  }
   coolBarrel(barrel, dt);
   pollGamepad(dt);
   applyHeldKeys(dt);
@@ -5573,7 +5680,7 @@ function frame(now: number): void {
   else callouts.hide();
   if (world && titleOn) {
     world.resize();
-    world.showTitle(titleCamera(now / 1000, titleMouse.x, titleMouse.y, lessMotion.matches));
+    world.showTitle(titleCamera(now / 1000, titleMouse.x, titleMouse.y, calmNow(state.access, lessMotion.matches)));
     world.setWind(windNow());
     world.render();
     world.canvas.classList.toggle("up", world.progress().ready);
@@ -5626,7 +5733,7 @@ function frame(now: number): void {
         bullet: last && state.tracer && scopedIn ? { ...world.bulletInGlass(last.what.flight, last.a), slow: slowness(last.a), on: last.a.elapsed > last.a.delayS } : null,
         targetM: session.distanceM,
         sinceShotS: scopedIn ? (now - firedAt) / 1000 : 9,
-        calm: lessMotion.matches,
+        calm: calmNow(state.access, lessMotion.matches),
         lang: lang(),
       });
     }
@@ -5717,11 +5824,22 @@ window.addEventListener("keydown", (e) => {
     return toggleFeelPanel(lang());
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // Inside a panel the same key works the button under the finger.
+  if (field?.closest?.("[role=dialog]") && field.matches("button, a, summary") && (e.code === "Space" || e.code === "Enter")) return;
   const action = actionFor(e.code, state.keys);
   if (!action) return;
   // A focused slider keeps its own arrow keys.
   if (field?.matches?.("input[type='range']") && e.code.startsWith("Arrow")) return;
   e.preventDefault();
+  // A key that stays down by itself: one press on, the next off.
+  const stays = (action === "breath" && state.access.breathToggle) || (action === "fine" && state.access.fineToggle);
+  if (stays) {
+    if (e.repeat) return;
+    if (held.has(action)) held.delete(action);
+    else held.add(action);
+    if (action === "breath") shooter.holding = held.has(action);
+    return;
+  }
   held.add(action);
   if (action === "breath") shooter.holding = true;
   if (action === "fire" && !e.repeat) pressTrigger();
@@ -5731,9 +5849,13 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => {
   const action = actionFor(e.code, state.keys);
   if (!action) return;
+  if ((action === "breath" && state.access.breathToggle) || (action === "fine" && state.access.fineToggle)) return;
   held.delete(action);
   if (action === "breath") shooter.holding = false;
-  if (action === "fire") releaseTrigger();
+  if (action === "fire") {
+    if (shooter.pressing) e.preventDefault();
+    releaseTrigger();
+  }
 });
 document.addEventListener("mousemove", (e) => {
   if (aimLocked()) aimByPixels(e.movementX, e.movementY);
@@ -5770,7 +5892,13 @@ caption.setAttribute("role", "status");
 let captionOff = 0;
 onSoundNote((note) => {
   if (!state.captions) return;
-  caption.textContent = { signal: word("[Başlama sinyali]", "[Start signal]"), steel: word("[Çelik çınladı]", "[Steel rings]"), thud: word("[Tok bir vuruş sesi]", "[A dull hit]"), empty: word("[Boş tetik]", "[Click, empty]") }[note];
+  const [sign, who, what] = {
+    signal: ["▶", word("Atış hakemi", "Range officer"), word("Başlama sinyali", "Start signal")],
+    steel: ["◎", word("Hedef", "Target"), word("Çelik çınladı", "Steel rings")],
+    thud: ["●", word("Hedef", "Target"), word("Tok bir vuruş sesi", "A dull hit")],
+    empty: ["○", word("Tüfek", "Rifle"), word("Boş tetik", "Click, empty")],
+  }[note];
+  caption.replaceChildren(text("b", "", `${sign} ${who}`), document.createTextNode(` ${what}`));
   document.body.append(caption);
   window.clearTimeout(captionOff);
   captionOff = window.setTimeout(() => caption.remove(), 1800);

@@ -180,7 +180,7 @@ body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
   border-radius: var(--radius);
   border: 1px solid var(--brass-deep);
   background: var(--brass);
-  color: var(--ink);
+  color: #1c1914;
   font-weight: 600;
 }
 
@@ -190,6 +190,7 @@ body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
 }
 
 .btn.quiet {
+  color: var(--ink);
   background: var(--paper);
   border-color: var(--walnut);
 }
@@ -274,13 +275,13 @@ body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
   display: grid;
   place-items: center;
   background: var(--olive);
-  color: var(--paper);
+  color: #f3ead7;
   font-weight: 700;
 }
 
 .lesson-item.done .lesson-num {
   background: var(--brass);
-  color: var(--ink);
+  color: #1c1914;
 }
 
 .range-shell {
@@ -437,7 +438,7 @@ textarea {
   padding: 0 var(--space-3);
   border: 1px solid #cbb892;
   border-radius: var(--radius);
-  background: #fffaf0;
+  background: var(--field);
   color: var(--ink);
 }
 
@@ -708,12 +709,6 @@ table.dope td {
 
 .click-log {
   font-weight: 600;
-}
-
-html.colorblind {
-  --marker: #1f4e79;
-  --ok: #1f4e79;
-  --hit: #8a4b12;
 }
 
 .ballistic-card {
@@ -2859,6 +2854,32 @@ canvas.sketch {
   border-radius: 4px;
   translate: -50% 0;
 }
+.caption b { margin-right: 0.4em; }
+html[data-captions="small"] .caption { font-size: 0.875rem; }
+html[data-captions="large"] .caption { font-size: 1.6rem; padding: 10px 20px; }
+
+/* Heard, not seen. */
+.spoken {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* High contrast: solid panels, a border on everything that can be pressed. */
+html.contrast :is(.btn, .card, .stage-card, .sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret-card, .round-btn, .fire-btn, .dist-pick, .caption, .notice, .scout-bar, .title-side, .title-menu button, .side-slider, .setting-row, input, select, textarea) {
+  border: 2px solid currentcolor;
+  backdrop-filter: none;
+}
+html.contrast body[data-area="range"] :is(.sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret-card, .dist-pick, .side-slider, .round-btn),
+html.contrast :is(.caption, .notice, .scout-bar, .title-side, .title-left) {
+  color: #fff;
+  background: #000;
+}
+html.contrast body[data-area="range"] :is(.sheet, .coach, .hit-card, .wind-card, .ammo-card) .muted { color: #fff; }
+html.contrast :focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
 
 /* Title screen: the live range with the menu over its left side. */
 body[data-area="home"] { overflow: hidden auto; }

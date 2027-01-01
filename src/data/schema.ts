@@ -1,5 +1,6 @@
 import type { GearLoadout } from "./gear";
 import type { DuskMinutes } from "../game/daylight";
+import type { Access } from "../game/access";
 import type { ColdShot, Setup } from "../game/training";
 import type { PaceChoice } from "../game/shotClock";
 import type { TracerInk } from "./shotFeel";
@@ -236,7 +237,8 @@ export interface SavedState {
   coriolis: boolean;
   /** Up or down kick of a crosswind at the muzzle. */
   windJump: boolean;
-  colorblind: boolean;
+  /** Size, contrast, colour, motion and help with the hands. */
+  access: Access;
   /** "scale" is the numbered MOA cross. "factory" is the cross etched in the chosen scope. */
   reticleStyle: "scale" | "factory";
   /** The glowing dot that shows the bullet in flight. */

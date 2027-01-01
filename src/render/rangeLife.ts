@@ -3,6 +3,7 @@
  * people talking, a range officer walking the line, cars, bags, brass and bins.
  */
 
+import { FlashGate } from "../game/access";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Position } from "../data/schema";
@@ -25,6 +26,7 @@ interface Neighbour {
   body: Shooter;
   state: BodyState;
   flash: THREE.Sprite;
+  lit?: boolean;
   phase: number;
 }
 
@@ -52,6 +54,9 @@ const PLACED: Record<string, [number, number, number, number?][]> = {
 };
 
 export class RangeLife {
+  /** Strength of the flashes along the line, and never more than three in a second. */
+  flash = 1;
+  flashes = new FlashGate();
   readonly group = new THREE.Group();
   private self: Shooter | null = null;
   private selfParts: THREE.Object3D[] = [];
@@ -115,7 +120,8 @@ export class RangeLife {
       n.state.trigger = 0.25 + 0.75 * Math.max(0, n.state.recoil);
       n.rifle.rotation.set(n.state.recoil * 0.028 + Math.sin(time * 0.7 + n.phase * 9) * 0.0016, Math.sin(time * 0.43 + n.phase * 5) * 0.004, 0);
       n.rifle.position.z = n.rifle.userData.z + n.state.recoil * 0.024;
-      n.flash.visible = n.state.recoil > 0.72;
+      n.flash.visible = n.lit === true && n.state.recoil > 0.72;
+      if (n.flash.visible) n.flash.material.opacity = 0.9 * this.flash;
       n.body.update(n.state);
     }
     for (const walker of this.walkers) walker.mixer.update(dt);
@@ -246,7 +252,9 @@ export class RangeLife {
       lanes.map((s) => ({ calibre: s.calibre, x: s.lane * LANE })),
       (shot) => {
         const who = this.line.find((n) => Math.abs(n.x - shot.x) < 0.1);
-        if (who) who.state.recoil = 1;
+        if (!who) return;
+        who.state.recoil = 1;
+        who.lit = this.flash > 0 && this.flashes.open(performance.now() / 1000);
       },
     );
 
