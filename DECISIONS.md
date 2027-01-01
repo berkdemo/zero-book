@@ -146,3 +146,22 @@
 - **The build without brands hides the names on screen.** They stay inside the file, which the page says.
 - **Seldom opened pages load after the start.** The record for the first download was not raised.
 - **The trigger is timed by the clock, not by pictures.** A slow computer used to make a full press look rushed.
+
+## Third worker
+
+- **Scopes track true.** Earlier catalogue rows carried tracking errors that no maker had published. They are gone; the worn scope in the exercises is an invented example and says so.
+- **Keys:** H hides the panels and U lists the keys, as the backlog asks. They were the other way round. A player's own bindings stay.
+- **A rifle class counts fifteen only with sources.** All eight reached it, so none is reported short.
+- **Federal and CCI coefficients are used as G1**, because the makers do not name the table.
+- **32 sounds at once on every preset**, not 24 and 48: the line never came near either number.
+- **The replay film shows the 3D view only.** The drawings beside it are separate canvases, and a film of the page would need the browser to ask for the screen.
+- **Left out:** the distance tape on the scope, bore sight and collimator, sway levels, stick centring, mouse smoothing, bench height and the printed target. They were begun and taken out again unfinished; no setting for them exists.
+
+## Menus and first visit
+
+- **One door per place.** Rifle, pistol and ranges stand under Range; kit and safe under Gear; progress and real paper under Logbook.
+- **Settings open over the range.** Leaving for a page used to end the group.
+- **Unfinished languages are hidden.** A page half in English helps nobody. An old save keeps its choice.
+- **The owner's build stays as it is**: Turkish, metric, the Saint on the bench. Other starts are build switches, not settings.
+- **The best group is compared like with like**: same kit, same distance.
+- **On a tablet the glass is smaller.** At full size the turret buttons and the trigger were cut off.

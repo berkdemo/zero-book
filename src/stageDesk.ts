@@ -84,6 +84,7 @@ export function stagesPage(host: StageHost): HTMLElement {
     return box;
   });
   const mine = section(say(host, "Poligonlar", "Ranges"), own);
+  if (!own.length) mine.append(text("p", "muted", say(host, "Kendi poligonun yok. Yeni bir tane kur ya da bir arkadaşının kodunu yapıştır.", "No ranges of your own yet. Build one, or paste a friend's code.")));
   const tools = el("div", "row");
   tools.append(btn(say(host, "Yeni poligon kur", "Build a range"), () => host.go("/stage-edit/new")));
   const paste = document.createElement("input");

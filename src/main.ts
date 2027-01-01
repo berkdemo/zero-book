@@ -79,7 +79,7 @@ import { startHunt } from "./hunt/view";
 import { monthlyCourse, rivalSpec, setMonthPlan } from "./game/challenge";
 import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
-import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
+import { ACHIEVEMENTS, bestSame, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { mapPicture, mapsPage } from "./mapsDesk";
 import type { WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
@@ -3953,7 +3953,7 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
   ctx.globalAlpha = 0.75;
   ctx.drawImage(cardFace.canvas, w / 2 - (paper.w / span / 2) * w, h / 2 - (paper.h / span / 2) * h, (paper.w / span) * w, (paper.h / span) * h);
   ctx.globalAlpha = 1;
-  const plot = (list: Shot[], color: string, fill: boolean) => {
+  const plot = (list: { xM: number; yM: number }[], color: string, fill: boolean) => {
     for (const shot of list) {
       const x = w / 2 + (shot.xM / span) * w;
       const y = h / 2 - (shot.yM / span) * h;
@@ -3965,9 +3965,8 @@ function drawGroup(canvas: HTMLCanvasElement, shots: Shot[], prev: Shot[]): void
       else ctx.stroke();
     }
   };
-  if (state.bestGroup && session && state.bestGroup.distanceM === session.distanceM) {
-    plot(state.bestGroup.shots, PALETTES[state.access.vision].old, false);
-  }
+  const best = session && bestSame(state.growth.groups, kitLine(), session.distanceM);
+  if (best) plot(best.holes!.map(([x, y]) => ({ xM: x / 100, yM: y / 100 })), PALETTES[state.access.vision].old, false);
   plot(prev, "#8a8174", false);
   plot(shots, state.access.vision === "off" ? "#1c1914" : PALETTES[state.access.vision].hit, true);
   if (shots.length) {
@@ -4042,13 +4041,29 @@ function groupCard(): HTMLElement {
       box.append(speed);
     }
   }
-  if (state.bestGroup) {
+  if (session && session.prevShots.length > 1 && session.shots.length > 1) {
+    // Same face, same scale, side by side: the eye compares places, not two sets of holes on one sheet.
+    const pair = el("div", "group-pair");
+    for (const [name, shots] of [[word("Önceki grup", "Previous group"), session.prevShots], [word("Bu grup", "This group"), session.shots]] as const) {
+      const figure = document.createElement("figure");
+      const canvas = Object.assign(document.createElement("canvas"), { width: 220, height: 220, className: "group-plot" });
+      drawGroup(canvas, shots, []);
+      const size = shots.length > 1 ? extremeSpreadM(shots) : null;
+      const cap = document.createElement("figcaption");
+      cap.textContent = `${name} · ${size === null ? word(`${shots.length} atış`, `${shots.length} shot${shots.length === 1 ? "" : "s"}`) : `${formatLengthM(size, state.units)} · ${num(offsetToMoa(size, session.distanceM), 2, lang())} MOA`}`;
+      figure.append(canvas, cap);
+      pair.append(figure);
+    }
+    box.append(pair);
+  }
+  const best = session && bestSame(state.growth.groups, kitLine(), session.distanceM);
+  if (best) {
     const ghost = document.createElement("p");
     ghost.className = "muted";
     ghost.textContent =
       lang() === "tr"
-        ? `En iyi grup hayaleti: ${formatLengthM(state.bestGroup.spreadM, state.units)}`
-        : `Best-group ghost: ${formatLengthM(state.bestGroup.spreadM, state.units)}`;
+        ? `Bu takımla bu mesafede en iyi grubun: ${num(best.spreadMoa, 2, "tr")} MOA (boş halkalar)`
+        : `Your best with this kit at this distance: ${num(best.spreadMoa, 2, "en")} MOA (open rings)`;
     box.append(ghost);
   }
   box.append(
@@ -4062,16 +4077,6 @@ function reviewCard(): HTMLElement {
   const title = document.createElement("h3");
   title.textContent = t("progress");
   box.append(title);
-  if (session?.prevShots.length) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 220;
-    canvas.height = 220;
-    canvas.className = "group-plot";
-    drawGroup(canvas, session.shots, session.prevShots);
-    const cap = document.createElement("p");
-    cap.textContent = t("beforeAfter");
-    box.append(cap, canvas);
-  }
   for (const note of analyzeGroup(session?.shots.length ? session.shots : session?.prevShots ?? [])) {
     const p = document.createElement("p");
     p.textContent = note[lang()];
@@ -4628,6 +4633,10 @@ function riflePage(): HTMLElement {
       [["", lang() === "tr" ? "Yok" : "None"], ...shown.cans.map((s) => [s.id, gearLabel(s)] as [string, string])],
       state.loadout.suppressorId ?? "",
     ),
+    btn(word("Dinle: çıplak, sonra susturuculu", "Listen: bare, then suppressed"), () => {
+      unlockAudio();
+      playSample();
+    }, "quiet"),
     gearSelect(
       lang() === "tr" ? "Lazer" : "Laser",
       "laser",
@@ -5184,6 +5193,12 @@ function settingsCard(): HTMLElement {
       slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : percent(v / 100)), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
       choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
       slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
+      ...(desktop ? [] : [btn(tr ? "Görüntüyü bu cihaza göre seç" : "Choose the picture for this machine", () => {
+        measureSoon = true;
+        state.quality = "high";
+        state.renderScale = 0;
+        go("/sandbox");
+      }, "quiet")]),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
       flip(t("guided"), "guided"),
@@ -5728,7 +5743,7 @@ function loop(now: number): void {
   world?.setBudget(pace.target, pace.scale, state.renderScale);
   frame(now);
   tickSpeedTest(now);
-  if (desktop && !state.measured && !speedTest && session && world?.progress().ready) measureMachine();
+  if ((desktop && !state.measured || measureSoon) && !speedTest && session && world?.progress().ready) measureMachine();
 }
 
 /** Seconds each preset is watched, after one and a half to settle. */
@@ -5790,7 +5805,9 @@ function endSpeedTest(done: boolean): void {
 }
 
 /** Picks the preset this machine can hold. Runs once, and again from the settings page. */
+let measureSoon = false;
 function measureMachine(): void {
+  measureSoon = false;
   state.measured = true;
   const ms = world!.measure();
   // The clock measured a full-resolution "high" picture; saving power is a separate choice on top of it.

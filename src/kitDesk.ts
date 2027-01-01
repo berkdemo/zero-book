@@ -143,7 +143,7 @@ export function kitCard(host: KitHost): HTMLElement {
       text("p", "muted", say("Düşüş 100 m sıfıra göre, standart havada.", "Drop is for a 100 m zero in standard air.")),
       figuresTable(other ? [now, { name: other.name, load: other.load }] : [now], state, lang),
       top,
-      list,
+      ...(state.kits.length ? [list] : [text("p", "muted", say("Kayıtlı takımın yok. Şu an taktığın parçaları adıyla saklamak için \"Bu takımı kaydet\" düğmesine bas.", "No kits kept yet. Press \"Save this kit\" to keep what is fitted now under a name."))]),
       said,
       fold("bring", say("Kod ya da dosyadan takım al", "Bring in a kit from a code or a file"), ...bring(host, paint)),
       ...(state.gearLog.length ? [fold("log", say("Ne zaman ne taktın", "What was fitted when"), logTable(state, lang))] : []),

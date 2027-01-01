@@ -8,7 +8,7 @@ import type { SavedState } from "./data/schema";
 import type { StageSpec } from "./data/stages";
 import { WIND_LESSONS, windTest } from "./data/windSchool";
 import type { ZeroedShot } from "./ballistics/solver";
-import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, spreadTrend, streak, trendCuts, windTrend, type Skill, type Trend } from "./game/growth";
+import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, bestWind, spreadTrend, streak, trendCuts, windTrend, type Skill, type Trend } from "./game/growth";
 import { picture } from "./groupBook";
 import { DIVISIONS, division, GOAL_SKILLS, weekGoals, weekMet, weekStart, type Visit } from "./game/goals";
 import { HIDDEN, mapMastery, milestone, rifleMastery } from "./game/mastery";
@@ -219,6 +219,8 @@ export function growthPage(host: GrowthHost): HTMLElement {
   practice.append(...practiceCards(host));
   if (host.visit) page.append(visitCard(host, host.visit));
   page.append(topRow, picks, weekCard(host), practice, showcaseCard(host), charts);
+  const wind = bestWind(state.growth.groups);
+  if (wind !== null) page.append(text("p", "muted", say(`En küçük rüzgâr hatan, arka arkaya beş grupta: ${num(wind, 2, lang)} MOA.`, `Your smallest wind error over five groups in a row: ${num(wind, 2, lang)} MOA.`)));
   if (zero !== null) page.append(text("p", "muted", say(`Tüfeği ilk kez ${zero} mermide sıfırladın.`, `You first zeroed the rifle after ${zero} rounds.`)));
   page.append(career, masteryCard(host), awards);
   return page;

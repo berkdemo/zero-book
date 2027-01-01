@@ -73,6 +73,17 @@ export function trendCuts(log: GroupLog[]): { kits: string[]; ranges: number[] }
   return { kits: often(log.flatMap((g) => (g.kit ? [g.kit] : []))), ranges: often(log.map((g) => g.rangeM)).sort((a, b) => a - b) };
 }
 
+/** The tightest group of three or more with this very kit at this very distance, if its holes were kept. */
+export const bestSame = (log: GroupLog[], kit: string, rangeM: number): GroupLog | null =>
+  log.filter((g) => g.kit === kit && g.rangeM === rangeM && g.shots >= 3 && g.holes).reduce<GroupLog | null>((a, g) => (!a || g.spreadMoa < a.spreadMoa ? g : a), null);
+
+/** The smallest mean wind error over five groups in a row. One lucky group is no record. */
+export function bestWind(log: GroupLog[]): number | null {
+  const off = log.filter((g) => Math.abs(g.crossMps) >= 1 && g.rangeM >= 100).map((g) => Math.abs(g.offXMoa));
+  const fives = off.slice(4).map((_, i) => off.slice(i, i + 5).reduce((s, v) => s + v, 0) / 5);
+  return fives.length ? Math.min(...fives) : null;
+}
+
 export const spreadTrend = (log: GroupLog[]): Trend => trend(log.map((g) => g.spreadMoa));
 /** Only groups shot in a wind that matters tell anything about reading it. */
 export const windTrend = (log: GroupLog[]): Trend => trend(log.filter((g) => Math.abs(g.crossMps) >= 1 && g.rangeM >= 100).map((g) => Math.abs(g.offXMoa)));

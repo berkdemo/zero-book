@@ -3728,7 +3728,7 @@ body[data-area="range"] :is(input, textarea) {
   color: #f4f1ea;
   background: #15181b;
   border: 1px solid #c8a15a;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   translate: -50% 0;
   pointer-events: none;
 }
@@ -4060,4 +4060,23 @@ summary {
 .trend-pick {
   flex-wrap: wrap;
   margin-bottom: var(--space-3);
+}
+
+.group-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.group-pair figure {
+  margin: 0;
+}
+
+.group-pair canvas {
+  width: 100%;
+  height: auto;
+}
+
+.group-pair figcaption {
+  font-size: var(--text-sm);
 }
