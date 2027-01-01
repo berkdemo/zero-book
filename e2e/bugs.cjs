@@ -21,9 +21,12 @@ run(async () => {
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.down("q");
-  await page.waitForTimeout(400);
+  let lean = 0;
+  for (let i = 0; i < 60 && Math.abs(lean) <= 1; i++) {
+    await page.waitForTimeout(200);
+    lean = await page.evaluate(() => window.__zb.aimCantDeg);
+  }
   await page.keyboard.up("q");
-  const lean = await page.evaluate(() => window.__zb.aimCantDeg);
   check("Q leans the rifle", Math.abs(lean) > 1, lean);
   await shoot(2200);
   // It settles on the game's own clock, and a slow runner's clock lags behind.

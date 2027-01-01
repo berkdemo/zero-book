@@ -123,7 +123,7 @@ export class ShotLook {
     const xs = [-target.widthM * 0.6, target.widthM * 0.6, ...points.map((p) => p.xM)];
     const ys = [-target.heightM * 0.6, target.heightM * 0.6, ...points.map((p) => p.yM)];
     const [l, r, b, t] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    this.view = { x: (l + r) / 2, y: (b + t) / 2, scale: Math.min((w - 130) / (r - l), (h - 90) / (t - b)) };
+    this.view = { x: (l + r) / 2, y: (b + t) / 2, scale: Math.max(1, Math.min((w - Math.min(130, w / 3)) / (r - l), (h - Math.min(90, h / 3)) / (t - b))) };
     this.draw();
   }
 
@@ -158,6 +158,7 @@ export class ShotLook {
     const units = this.host.units();
     const tr = lang === "tr";
     const [w, h] = [this.canvas.clientWidth, this.canvas.clientHeight];
+    if (!w || !h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = w * dpr;
     this.canvas.height = h * dpr;

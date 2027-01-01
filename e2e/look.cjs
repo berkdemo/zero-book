@@ -64,5 +64,12 @@ run(async () => {
   await page.locator(".shot-look-row .btn").last().click();
   await page.keyboard.press("Escape");
   check("the next Esc pauses", await until(() => shown(".sheet")));
+  await page.keyboard.press("Escape");
+  await until(async () => !(await shown(".sheet")));
+  // In a low window the picture once had less room than its margins, and the game froze.
+  await page.setViewportSize({ width: 700, height: 330 });
+  await page.evaluate(() => document.querySelector(".hit-big").click());
+  await page.evaluate(() => document.querySelector(".shot-look-row .btn").click());
+  check("a low window does not freeze the picture", await page.evaluate(() => document.querySelector(".shot-look canvas").clientHeight) >= 100);
   await done();
 });

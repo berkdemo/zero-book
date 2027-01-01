@@ -7,9 +7,13 @@ run(async () => {
   await page.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500 });
   await shoot(900);
   await page.keyboard.press("KeyM");
-  const coming = page.waitForEvent("download", { timeout: 60000 }).catch(() => null);
-  await page.locator("button", { hasText: "Videoyu kaydet" }).click();
-  const file = await coming;
+  // A very slow machine may get no picture at all. Then the button says so and offers another try, which is taken here.
+  let file = null;
+  for (let i = 0; i < 3 && !file; i++) {
+    const coming = page.waitForEvent("download", { timeout: 20000 }).catch(() => null);
+    await page.locator("button", { hasText: /^(Videoyu kaydet|Video kaydedilemedi)/ }).click();
+    file = await coming;
+  }
   check("a file arrives", Boolean(file), file ? "" : await page.evaluate(() => [document.querySelector(".flight-panel").innerText, JSON.stringify(window.__zb.watched())]));
   if (!file) return done();
   const film = readFileSync(await file.path());
