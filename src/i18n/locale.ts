@@ -15,6 +15,10 @@ export const LOCALES: Record<Locale, { name: string; words: Record<string, strin
   es: { name: "Español", words: es },
 };
 
+/** Only a finished language may be chosen. None of the four is: a page half in English helps nobody. An old save keeps its choice. */
+export const offered = (chosen: Locale | null): [Locale, (typeof LOCALES)[Locale]][] => (Object.entries(LOCALES) as [Locale, (typeof LOCALES)[Locale]][]).filter(([id]) => FINISHED.has(id) || id === chosen);
+const FINISHED = new Set<Locale>();
+
 let words: Record<string, string> | null = null;
 
 export function setLocale(id: string | null): void {

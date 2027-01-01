@@ -1,7 +1,9 @@
 /** One picture on one page. Pictures carry every letter, the built-in PDF fonts lack ğ, ş, ı and Cyrillic. */
 export function picturePdf(jpeg: Uint8Array, widthPx: number, heightPx: number): Blob {
   const landscape = widthPx > heightPx;
-  const [w, h] = landscape ? [842, 595] : [595, 842];
+  // A picture drawn 8.5 by 11 goes on US Letter, every other on A4.
+  const [long, short] = Math.abs(Math.max(widthPx, heightPx) / Math.min(widthPx, heightPx) - 11 / 8.5) < 0.01 ? [792, 612] : [842, 595];
+  const [w, h] = landscape ? [long, short] : [short, long];
   const enc = new TextEncoder();
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];

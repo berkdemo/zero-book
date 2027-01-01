@@ -4,6 +4,8 @@ export const SCOPE_RADIUS = 0.36;
 
 /** Side of the square the glass is cut for. In an upright window it leaves the panels above and below their room. The `--tube` of the style sheet follows the same rule. */
 export function glassSide(w: number, h: number): number {
+  // A 4:3 tablet on its side: the columns beside the glass need about 170 px each.
+  if (w > h && w / h <= 1.5) return Math.min(h, Math.max(h * 0.6, w * 1.24 - 665));
   return w > h ? h : Math.min(w, Math.max(w * 0.55, (h - 480) / 0.81));
 }
 

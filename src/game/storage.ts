@@ -1,3 +1,4 @@
+import { MARKET } from "../data/market";
 import { DUSK_MINUTES } from "./daylight";
 import { PRESETS, readoutsFrom } from "./readouts";
 import { POWDER_MPS_PER_C } from "./lot";
@@ -118,9 +119,9 @@ function migrateLoadout(parsed: SavedState["loadout"] | undefined): SavedState["
 export function freshState(): SavedState {
   return {
     version: 2,
-    language: "tr",
-    units: "metric",
-    readouts: { ...PRESETS.metric },
+    language: MARKET.language,
+    units: MARKET.units,
+    readouts: { ...PRESETS[MARKET.units] },
     leftHanded: false,
     guided: true,
     dark: false,

@@ -1,5 +1,5 @@
 /** "Gelişim": the day's course, the trends, career and achievements; and the wind school. */
-import { btn, el, text } from "./dom";
+import { btn, choiceRow, el, text } from "./dom";
 import { challengeCard, courseFacts, finishRow, monthCard } from "./challengeDesk";
 import { practiceCards } from "./practiceDesk";
 import { formatRangeM } from "./ballistics/units";
@@ -8,7 +8,7 @@ import type { SavedState } from "./data/schema";
 import type { StageSpec } from "./data/stages";
 import { WIND_LESSONS, windTest } from "./data/windSchool";
 import type { ZeroedShot } from "./ballistics/solver";
-import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, spreadTrend, streak, windTrend, type Skill, type Trend } from "./game/growth";
+import { ACHIEVEMENTS, CAREER, careerAt, dailyChallenge, dayNumber, spreadTrend, streak, trendCuts, windTrend, type Skill, type Trend } from "./game/growth";
 import { picture } from "./groupBook";
 import { DIVISIONS, division, GOAL_SKILLS, weekGoals, weekMet, weekStart, type Visit } from "./game/goals";
 import { HIDDEN, mapMastery, milestone, rifleMastery } from "./game/mastery";
@@ -69,7 +69,7 @@ function trendChart(title: string, unit: string, trend: Trend, lang: Lang, empty
     text("p", "trend-now", f(last)),
     text("p", "muted", c === null ? say("Son grup. Kıyas için on beş grup gerekir.", "Latest group. A comparison needs fifteen.") : `${say("Son on grup öncekilere göre", "Last ten against the ten before")}: ${c > 0 ? "+" : "−"}${f(Math.abs(c))}`),
   );
-  const [w, h, left, right, top, bottom] = [420, 150, 34, 10, 10, 20];
+  const [w, h, left, right, top, bottom] = [420, 162, 34, 10, 22, 20];
   const max = Math.max(1, Math.ceil(Math.max(...p)));
   const x = (i: number) => left + ((w - left - right) * i) / (p.length - 1);
   const y = (v: number) => h - bottom - ((h - top - bottom) * v) / max;
@@ -80,6 +80,9 @@ function trendChart(title: string, unit: string, trend: Trend, lang: Lang, empty
     label.textContent = num(v, max < 3 ? 1 : 0, lang);
     plot.append(label);
   }
+  const axis = svg("text", { x: left, y: top - 7, "text-anchor": "start" });
+  axis.textContent = unit;
+  plot.append(axis);
   const foot = (at: number, words: string, anchor: string) => {
     const n = svg("text", { x: at, y: h - 4, "text-anchor": anchor });
     n.textContent = words;
@@ -150,10 +153,20 @@ export function growthPage(host: GrowthHost): HTMLElement {
   topRow.append(daily, challengeCard(host, today, redraw), monthCard(host), level);
 
   const charts = el("div", "grid cards");
-  charts.append(
-    trendChart(say("Grup açıklığı", "Group size"), "MOA", spreadTrend(state.growth.groups), lang, say("Poligonda iki grup bitince çizgi burada başlar.", "The line starts here after two finished groups on the range.")),
-    trendChart(say("Rüzgâr hatası", "Wind error"), "MOA", windTrend(state.growth.groups), lang, say("En az 1 m/s yan rüzgârda, 100 m ve ötesinde atılan gruplar sayılır.", "Counts groups shot at 100 m or further in at least 1 m/s of crosswind.")),
-  );
+  // One rifle at one distance at a time: a .22 at 50 m says nothing about a .308 at 300.
+  const pick = { kit: "", rangeM: 0 };
+  const cuts = trendCuts(state.growth.groups);
+  const draw = () => {
+    const log = state.growth.groups.filter((g) => (!pick.kit || g.kit === pick.kit) && (!pick.rangeM || g.rangeM === pick.rangeM));
+    charts.replaceChildren(
+      trendChart(say("Grup açıklığı", "Group size"), "MOA", spreadTrend(log), lang, say("Poligonda iki grup bitince çizgi burada başlar.", "The line starts here after two finished groups on the range.")),
+      trendChart(say("Rüzgâr hatası", "Wind error"), "MOA", windTrend(log), lang, say("En az 1 m/s yan rüzgârda, 100 m ve ötesinde atılan gruplar sayılır.", "Counts groups shot at 100 m or further in at least 1 m/s of crosswind.")),
+    );
+  };
+  const picks = el("div", "row trend-pick");
+  if (cuts.kits.length > 1) picks.append(choiceRow(say("Tüfek", "Rifle"), [["", say("hepsi", "all")], ...cuts.kits.map((k): [string, string] => [k, k])], "", (v) => ((pick.kit = v), draw())));
+  if (cuts.ranges.length > 1) picks.append(choiceRow(say("Mesafe", "Distance"), [["0", say("hepsi", "all")], ...cuts.ranges.map((m): [string, string] => [String(m), formatRangeM(m, state.units)])], "0", (v) => ((pick.rangeM = Number(v)), draw())));
+  draw();
   const zero = state.growth.roundsToZero;
 
   const career = el("section", "card");
@@ -205,7 +218,7 @@ export function growthPage(host: GrowthHost): HTMLElement {
   const practice = el("div", "grid cards");
   practice.append(...practiceCards(host));
   if (host.visit) page.append(visitCard(host, host.visit));
-  page.append(topRow, weekCard(host), practice, showcaseCard(host), charts);
+  page.append(topRow, picks, weekCard(host), practice, showcaseCard(host), charts);
   if (zero !== null) page.append(text("p", "muted", say(`Tüfeği ilk kez ${zero} mermide sıfırladın.`, `You first zeroed the rifle after ${zero} rounds.`)));
   page.append(career, masteryCard(host), awards);
   return page;

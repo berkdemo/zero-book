@@ -5,6 +5,13 @@ run(async () => {
   await still();
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")));
   await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  const shots = () => page.evaluate(() => window.__zb.view.shots.length);
+  await page.evaluate(() => (window.__zb.render = window.__zb.draw));
+  await page.keyboard.down("Space"); await page.waitForTimeout(700); await page.keyboard.up("Space");
+  await page.waitForFunction(() => window.__zb.view.shots.length === 1 && !document.body.classList.contains("flying"), null, { timeout: 30000 });
+  await page.evaluate(() => (window.__zb.render = () => {}));
+  await page.keyboard.press("Escape");
   check("Esc pauses", await page.locator(".sheet-pause").count() === 1);
   await page.keyboard.press("F3");
   await page.waitForFunction(() => /draw calls/.test(document.querySelector(".debug-panel").textContent));
@@ -12,6 +19,12 @@ run(async () => {
   await page.keyboard.press("F3");
   await page.locator(".sheet-pause button", { hasText: "Ayarlar" }).click();
   const row = page.locator(".key-row", { hasText: "Şarjör" }).locator("button");
+  await page.locator(".sheet-settings").waitFor();
+  check("the settings have a part for each subject", (await page.locator(".settings-group h2").allInnerTexts()).map((v) => v.toLocaleLowerCase("tr")).join() === "dil ve birimler,atış,kontroller,görüntü,ses,erişilebilirlik,tuşlar,gizlilik", await page.locator(".settings-group h2").allInnerTexts());
+  check("the group on the paper waits behind the settings", (await shots()) === 1, await shots());
+  await page.keyboard.press("Escape");
+  check("Esc goes from the settings back to the pause", await page.locator(".sheet-pause").count() === 1);
+  await page.locator(".sheet-pause button", { hasText: "Ayarlar" }).click();
   await row.click();
   await page.keyboard.press("KeyT");
   check("a key can be changed", (await saved()).keys.reload === "KeyT" && (await row.innerText()) === "T", (await saved()).keys);
@@ -27,8 +40,9 @@ run(async () => {
   await find.fill("");
   check("an empty search shows all", (await seen()) === all);
   await page.getByRole("switch", { name: "Büyük yazı" }).click();
-  await page.locator(".settings-group", { hasText: "Genel" }).getByText("Bu bölümü eski hâline getir").click();
+  await page.locator(".settings-group", { hasText: "Erişilebilirlik" }).getByText("Bu bölümü eski hâline getir").click();
   check("one section goes back alone", !(await saved()).largeText && (await saved()).fpsCap === 60);
+  await page.evaluate(() => (location.hash = "#/settings"));
   await page.reload();
   check("settings survive a restart", (await page.locator("label", { hasText: "En çok kare" }).locator("select").inputValue()) === "60");
   check("no app section in the browser", await page.getByText("Kayıt klasörünü aç").count() === 0);

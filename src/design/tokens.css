@@ -1,3 +1,10 @@
+/*
+ * Roles of type. Headings are Barlow Condensed, all else Source Sans 3.
+ * page title: --text-2xl, display · section: --text-xl, display · card: --text-lg, display
+ * body: --text-md · label and note: --text-sm · key and fine print: --text-xs
+ * readout (distance, turret, score, clock): --text-lg and up, tabular figures everywhere
+ * src/design/tokens.test.ts holds styles.css to these sizes, corners and steps.
+ */
 :root {
   --paper: #f3ead7;
   --paper-2: #e7dcc4;
@@ -12,6 +19,9 @@
   --brass-deep: #7c5a28;
   --marker: #b4332a;
   --sky: #c5d0c4;
+  --cream: #f7f0e0;
+  --panel-solid: #15181b;
+  --on-accent: #16120c;
   --hit: #1f4e79;
   --ok: #2f6b45;
   --warn: #8a4b12;
@@ -35,7 +45,9 @@
   --space-6: calc(32px * var(--ui));
   --space-7: calc(48px * var(--ui));
 
+  --radius-sm: 4px;
   --radius: 6px;
+  --radius-lg: 10px;
   --tap: calc(44px * var(--ui));
   --bar: calc(56px * var(--ui));
   --shadow: 0 1px 0 rgba(28, 25, 20, 0.08);

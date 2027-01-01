@@ -63,6 +63,16 @@ const trend = (points: number[]): Trend => {
   return { points: points.slice(-60), change: before.length >= 5 ? mean(now) - mean(before) : null };
 };
 
+/** What the log can be split by: kits and distances with at least two groups. */
+export function trendCuts(log: GroupLog[]): { kits: string[]; ranges: number[] } {
+  const often = <T>(all: T[]): T[] => {
+    const n = new Map<T, number>();
+    for (const v of all) n.set(v, (n.get(v) ?? 0) + 1);
+    return [...n].filter(([, c]) => c > 1).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  };
+  return { kits: often(log.flatMap((g) => (g.kit ? [g.kit] : []))), ranges: often(log.map((g) => g.rangeM)).sort((a, b) => a - b) };
+}
+
 export const spreadTrend = (log: GroupLog[]): Trend => trend(log.map((g) => g.spreadMoa));
 /** Only groups shot in a wind that matters tell anything about reading it. */
 export const windTrend = (log: GroupLog[]): Trend => trend(log.filter((g) => Math.abs(g.crossMps) >= 1 && g.rangeM >= 100).map((g) => Math.abs(g.offXMoa)));

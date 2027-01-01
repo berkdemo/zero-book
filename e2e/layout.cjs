@@ -1,12 +1,13 @@
 // Nothing may lie over the glass, over another panel or outside the window. Prints one line per size.
 const { open, run } = require("./lib.cjs");
-const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [960, 600], [390, 844], [844, 390]];
+const SIZES = process.argv[2] ? [process.argv[2].split("x").map(Number)] : [[1280, 800], [1920, 1080], [960, 600], [390, 844], [844, 390], [1024, 768], [1180, 820], [820, 1180]];
 run(async () => {
   const { page, check, still, shoot, until, done } = await open("sandbox", { width: SIZES[0][0], height: SIZES[0][1], save: { lastRange: null, access: { scale: Number(process.env.SCALE || 1) } } });
   await still();
   const read = () => page.evaluate(() => {
     const [w, h] = [innerWidth, innerHeight];
-    const r = Math.min(w, h) * 0.36;
+    // The same rule as glassSide(): a tablet on its side gets a smaller glass.
+    const r = (w > h && w / h <= 1.5 ? Math.min(h, Math.max(h * 0.6, w * 1.24 - 665)) : Math.min(w, h)) * 0.36;
     const parts = [".wind-card", ".turret", ".ammo-card", ".fire-row", ".compass", ".zoom", ".parallax", ".stage-bar", ".menu-btn", ".hit-card", ".coach", ".spotter"];
     const boxes = parts.flatMap((sel) => {
       const node = document.querySelector(sel);

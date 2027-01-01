@@ -86,7 +86,7 @@ import { proPage } from "./proDesk";
 import { api, note, online, sendScore, watchErrors } from "./net/api";
 import { loadRights, rights } from "./net/rights";
 import { changed } from "./net/sync";
-import { loc, LOCALES, setLocale, setPseudo } from "./i18n/locale";
+import { loc, type Locale, LOCALES, offered, setLocale, setPseudo } from "./i18n/locale";
 import { titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
@@ -135,6 +135,10 @@ import { paceFor as flightPaceFor, ShotClock, slowness } from "./game/shotClock"
 import { SHOT_FEEL } from "./data/shotFeel";
 import { toggleFeelPanel } from "./feelPanel";
 import { paintFlightHud } from "./render/flightHud";
+import { MARKET } from "./data/market";
+import { afterFirstShots } from "./firstVisit";
+import { watchTips } from "./tips";
+import { escapeDoes, unlockPauses } from "./game/escape";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
 import { advice, groupVerdict, length, num } from "./game/hitReport";
 import { desktop } from "./desktop";
@@ -271,7 +275,7 @@ let usedRangeM: number | null = null;
 let ranged: { shownM: number; bandM: number } | null = null;
 let magazine: Magazine = freshMagazine();
 let windSeed = Math.random() * 1000;
-type Sheet = null | "training" | "clean" | "map" | "dope" | "computer" | "dial" | "setup" | "air" | "help" | "pause";
+type Sheet = null | "training" | "clean" | "map" | "dope" | "computer" | "dial" | "setup" | "air" | "help" | "pause" | "settings";
 let sheet: Sheet = null;
 let menuOpen = false;
 const hud = new RangeHud({
@@ -701,8 +705,24 @@ const callouts = new Callouts(
   () => {
     state.tutorialDone = true;
     persist();
+    askAfterShot = true;
+    firstQuestion();
   },
 );
+/** Set when the pointers of the first visit are over. The question waits for a shot. */
+let askAfterShot = false;
+function firstQuestion(): void {
+  if (!askAfterShot || !state.roundsFired || session?.kind !== "sandbox" || match.on || guestDistanceM !== null) return;
+  askAfterShot = false;
+  afterFirstShots({
+    word, public: MARKET.public,
+    level: (skill) => {
+      state.growth.skill = skill;
+      persist();
+    },
+    take: (kit) => applyLoadout(kit, true),
+  });
+}
 
 /** The other player's range, painted here. The guest's own save is set aside and comes back untouched. */
 let guestDistanceM: number | null = null;
@@ -1238,6 +1258,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
     persist();
     afterGroup();
   }
+  firstQuestion();
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
@@ -1544,6 +1565,7 @@ function afterLessonShot(): void {
   }
 }
 
+let accountOffered = false;
 function completeLesson(id: string): void {
   if (!state.lessonsDone.includes(id)) {
     state.lessonsDone.push(id);
@@ -1551,6 +1573,11 @@ function completeLesson(id: string): void {
   }
   note("lesson_done", id);
   persist();
+  // Offered after something worth keeping, never before, and once in a run of the game.
+  if (online() && !account() && !accountOffered) {
+    accountOffered = true;
+    notices.add({ words: word("Hesap açarsan kaydın başka bilgisayarda da durur.", "With an account your save is on your other computers too."), link: { words: word("Hesap", "Account"), go: () => go("/account") } });
+  }
   if (session) {
     session.message = t("lessonComplete");
     session.review = true;
@@ -1852,18 +1879,21 @@ function topbar(): HTMLElement {
     if (on) b.classList.add("on");
     return b;
   };
-  nav.append(
-    tab(t("train"), "/academy", route.name === "academy" || route.name === "wind" || route.name === "lesson"),
-    tab(t("range"), "/sandbox", route.name === "sandbox"),
-    tab(word("Görevler", "Stages"), "/stages", route.name === "stages" || route.name === "stage" || route.name === "stage-edit"),
-    tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
-    tab(word("Birlikte", "Together"), "/together", route.name === "together"),
-    tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
-    tab(t("gear"), "/rifle", route.name === "rifle" || route.name === "safe"),
-    tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
-    ...(online() ? [tab(word("Çevrimiçi", "Online"), "/online", route.name === "online"), tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
-    tab(t("settings"), "/settings", route.name === "settings"),
-  );
+  const at = route.name;
+  // Six doors, and behind each the rooms that belong to it.
+  const doors: { label: string; path: string; here: Route["name"][]; rooms?: [string, string, Route["name"][]][] }[] = [
+    { label: t("train"), path: "/academy", here: ["academy", "wind", "lesson", "workbook"] },
+    { label: t("range"), path: "/sandbox", here: ["sandbox", "pistol", "maps"], rooms: [[word("Tüfek", "Rifle"), "/sandbox", ["sandbox"]], [word("Tabanca", "Pistol"), "/pistol", ["pistol"]], [word("Poligonlar", "Ranges"), "/maps", ["maps"]]] },
+    { label: word("Görevler", "Stages"), path: "/stages", here: ["stages", "stage", "stage-edit"] },
+    { label: word("Birlikte", "Together"), path: "/together", here: ["together", "online"], rooms: online() ? [[word("Arkadaşınla", "With a friend"), "/together", ["together"]], [word("Çevrimiçi", "Online"), "/online", ["online"]]] : undefined },
+    { label: t("gear"), path: "/rifle", here: ["rifle", "safe"], rooms: [[word("Takım", "Kit"), "/rifle", ["rifle"]], [word("Dolap", "Safe"), "/safe", ["safe"]]] },
+    { label: t("logbook"), path: "/dope", here: ["dope", "paper", "progress"], rooms: [[t("logbook"), "/dope", ["dope"]], [word("Gelişim", "Progress"), "/progress", ["progress"]], [word("Gerçek kâğıt", "Real paper"), "/paper", ["paper"]]] },
+    ...(online() ? [{ label: word("Hesap", "Account"), path: "/account", here: ["account", "pro"] as Route["name"][] }] : []),
+    { label: t("settings"), path: "/settings", here: ["settings"] },
+  ];
+  nav.append(...doors.map((d) => tab(d.label, d.path, d.here.includes(at))));
+  nav.setAttribute("aria-label", word("Ana menü", "Main menu"));
+  const rooms = doors.find((d) => d.here.includes(at))?.rooms;
   const menu = document.createElement("button");
   menu.type = "button";
   menu.className = "menu-btn";
@@ -1875,6 +1905,12 @@ function topbar(): HTMLElement {
     menu.setAttribute("aria-expanded", String(menuOpen));
   });
   bar.append(menu, brand, nav);
+  if (rooms) {
+    const sub = el("nav", "rooms");
+    sub.setAttribute("aria-label", word("Bu bölümde", "In this section"));
+    sub.append(...rooms.map(([label, path, here]) => tab(label, path, here.includes(at))));
+    bar.append(sub);
+  }
   return bar;
 }
 
@@ -2750,6 +2786,7 @@ function sheetPanel(): HTMLElement | null {
     air: word("Hava ve rüzgâr", "Air and wind"),
     help: word("Tuşlar", "Keys"),
     pause: word("Duraklatıldı", "Paused"),
+    settings: t("settings"),
   };
   const head = document.createElement("header");
   const title = document.createElement("h2");
@@ -2762,7 +2799,7 @@ function sheetPanel(): HTMLElement | null {
   close.addEventListener("click", () => openSheet(null));
   head.append(title, close);
   const body = el("div", "sheet-body");
-  body.append(...{ training: trainingRows, clean: boreSheet, map: mapSheet, dope: dopeSheet, computer: computerSheet, dial: dialSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet }[sheet]());
+  body.append(...{ training: trainingRows, clean: boreSheet, map: mapSheet, dope: dopeSheet, computer: computerSheet, dial: dialSheet, setup: setupSheet, air: airSheet, help: helpSheet, pause: pauseSheet, settings: settingsRows }[sheet]());
   box.append(head, body);
   box.setAttribute("aria-label", titles[sheet]);
   box.tabIndex = -1;
@@ -3317,15 +3354,15 @@ function pauseSheet(): HTMLElement[] {
       openSheet(null);
       void lockAim();
     }),
-    ...(match.on ? [] : [btn(word("Yeni grup (N)", "New group (N)"), () => {
+    ...(match.on ? [] : [btn(`${word("Yeni grup", "New group")} (${hint("newGroup")})`, () => {
       openSheet(null);
       newGroup();
     }, "quiet")]),
     ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Antrenman", "Training"), () => openSheet("training"), "quiet")] : []),
-    btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
-    btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
+    btn(`${word("Tuşlar", "Keys")} (${hint("help")})`, () => openSheet("help"), "quiet"),
+    btn(`${word("Panelsiz fotoğraf", "Photo without panels")} (${hint("photo")})`, takePhoto, "quiet"),
     ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
-    btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
+    btn(word("Ayarlar", "Settings"), () => openSheet("settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
 }
@@ -3340,7 +3377,7 @@ function helpSheet(): HTMLElement[] {
     CONTROLS.map((c) => line(hint(c.id), c[lang()])).join("") +
     (inHand ? PAD_EXTRA.map(([tr, en, xbox, ps]) => line(inHand === "xbox" ? xbox : ps, word(tr, en))).join("") : "") +
     line("Esc", word("Fareyi bırak, paneli kapat", "Free the mouse, close the panel"));
-  const own = btn(word("Tuşları değiştir", "Change keys"), () => go("/settings"), "quiet");
+  const own = btn(word("Tuşları değiştir", "Change keys"), () => openSheet("settings"), "quiet");
   return [list, own];
 }
 
@@ -4458,10 +4495,10 @@ async function downloadDope(): Promise<void> {
   const zero = rifle.zeroDistanceM ?? 100;
   const air = currentAir();
   const { atmosphere, zeroAtmosphere } = solverShot();
-  const reach = [25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800];
+  const reach = [25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800].map((d) => (state.units === "us" ? d * 0.9144 : d));
   const rows = buildDopeCard(rifle.profile, zero, reach, 4, { atmosphere, zeroAtmosphere });
   await document.fonts.load('400 28px "Source Sans 3"', "ğışŞ");
-  const sheet = paintDopeSheet(rifle.profile, zero, `${tempText(air.temperatureC)} · ${pressureText(air.pressureHpa, lang())}`, rows, 4, lang());
+  const sheet = paintDopeSheet(rifle.profile, zero, `${tempText(air.temperatureC)} · ${pressureText(air.pressureHpa, lang())}`, rows, 4, lang(), state.units);
   saveFile(await canvasPdf(sheet), "zero-book-dope.pdf");
 }
 
@@ -4965,7 +5002,12 @@ function ballisticCard(): HTMLElement {
 
 function settingsPage(): HTMLElement {
   const page = el("main", "page");
-  page.innerHTML = `<h1>${t("settings")}</h1>`;
+  page.append(text("h1", "", t("settings")), ...settingsRows());
+  return page;
+}
+
+/** The whole settings, for their own page and for the pause on the range, where the group on the paper stays. */
+function settingsRows(): HTMLElement[] {
   const card = settingsCard();
   // The same rows in the other language, only to be searched.
   const now = lang();
@@ -4993,8 +5035,7 @@ function settingsPage(): HTMLElement {
     "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
     "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
   );
-  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), text("p", "muted build-line", buildLine()));
-  return page;
+  return [find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), text("p", "muted build-line", buildLine())];
 }
 
 function settingsCard(): HTMLElement {
@@ -5055,8 +5096,8 @@ function settingsCard(): HTMLElement {
   const card = el("div", "settings");
   card.append(
     group(
-      tr ? "Genel" : "General",
-      choiceRow(tr ? "Dil" : "Language", [["tr", "Türkçe"], ["en", "English"], ...Object.entries(LOCALES).map(([id, l]): [string, string] => [id, `${l.name} (${tr ? "bir kısmı" : "in part"})`])], state.locale ?? state.language, (v) => set(() => {
+      tr ? "Dil ve birimler" : "Language and units",
+      choiceRow(tr ? "Dil" : "Language", [["tr", "Türkçe"], ["en", "English"], ...offered((state.locale ?? null) as Locale | null).map(([id, l]): [string, string] => [id, `${l.name} (${tr ? "bir kısmı" : "in part"})`])], state.locale ?? state.language, (v) => set(() => {
         state.locale = v in LOCALES ? v : null;
         setLocale(state.locale);
         setLanguage((state.language = v === "tr" ? "tr" : "en"));
@@ -5069,22 +5110,11 @@ function settingsCard(): HTMLElement {
       readout(word("Rüzgâr", "Wind"), "wind", [["mps", "m/s"], ["kmh", "km/h"], ["mph", "mph"]]),
       readout(word("Basınç", "Pressure"), "pressure", [["hPa", "hPa"], ["mmHg", "mmHg"], ["inHg", "inHg"]]),
       readout(word("Mermi hızı", "Bullet speed"), "bullet", [["mps", "m/s"], ["fps", "fps"]]),
-      flip(tr ? "Büyük yazı" : "Large text", "largeText"),
-      flip(tr ? "Koyu mod" : "Dark mode", "dark"),
-      priceRow,
-      defaults("units", "readouts", "largeText", "dark"),
+      defaults("units", "readouts"),
     ),
     group(
       tr ? "Atış" : "Shooting",
       choiceRow(t("position"), (["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((id) => [id, t(id)]), state.position, (v) => set(() => (playMove(state.position, v), shooter.position = state.position = v as typeof state.position))()),
-      choiceRow(tr ? "Baskın göz" : "Dominant eye", [["right", t("eyeRight")], ["left", t("eyeLeft")]], state.dominantEye, (v) => set(() => (state.dominantEye = v as "right" | "left"))()),
-      flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
-      choiceRow(tr ? "Nişan aracı" : "Aiming device", [["mouse", tr ? "fare" : "mouse"], ["trackpad", "trackpad"]], state.pointer, (v) => set(() => (state.pointer = v as "mouse" | "trackpad"))()),
-      slide(tr ? "Hassasiyet, dürbünde" : "Sensitivity, scoped", 0.2, 3, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
-      slide(tr ? "Hassasiyet, çıplak gözle" : "Sensitivity, bare eye", 0.2, 3, 0.1, state.wideSensitivity, (v) => num(v, 1, lang()), (v) => (state.wideSensitivity = v)),
-      flip(tr ? "Yukarı aşağı ters" : "Invert up and down", "invertY"),
-      flip(tr ? "Sağ sol ters" : "Invert left and right", "invertX"),
-      flip(tr ? "Titreşim: oyun kolu ve telefon" : "Vibration: gamepad and phone", "rumble"),
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
       flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
       choiceRow(tr ? "Numaralı artının rengi" : "Colour of the numbered cross", [["white", tr ? "Beyaz" : "White"], ["black", tr ? "Siyah" : "Black"], ["yellow", tr ? "Sarı" : "Yellow"]], state.reticleInk, (v) => set(() => (state.reticleInk = v as typeof state.reticleInk))()),
@@ -5097,15 +5127,34 @@ function settingsCard(): HTMLElement {
       choiceRow(tr ? "Atış kartı" : "Shot card", [["clicks", tr ? "sapma ve tık" : "miss and clicks"], ["offset", tr ? "yalnız sapma" : "miss only"], ["hit", tr ? "yalnız vuruş" : "hit only"]], state.shotCard, (v) => set(() => (state.shotCard = v as typeof state.shotCard))()),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
-      defaults("position", "dominantEye", "leftHanded", "pointer", "sensitivity", "wideSensitivity", "invertX", "invertY", "rumble", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "tracerInk", "flightPath", "flightPace", "shotCard", "markers", "instrumentTier"),
+      priceRow,
+      defaults("position", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "tracerInk", "flightPath", "flightPace", "shotCard", "markers", "instrumentTier"),
     ),
     group(
-      tr ? "Görüntü ve ses" : "Picture and sound",
+      tr ? "Kontroller" : "Controls",
+      choiceRow(tr ? "Baskın göz" : "Dominant eye", [["right", t("eyeRight")], ["left", t("eyeLeft")]], state.dominantEye, (v) => set(() => (state.dominantEye = v as "right" | "left"))()),
+      flip(tr ? "Solak düzen" : "Left-handed layout", "leftHanded"),
+      choiceRow(tr ? "Nişan aracı" : "Aiming device", [["mouse", tr ? "fare" : "mouse"], ["trackpad", "trackpad"]], state.pointer, (v) => set(() => (state.pointer = v as "mouse" | "trackpad"))()),
+      slide(tr ? "Hassasiyet, dürbünde" : "Sensitivity, scoped", 0.2, 3, 0.1, state.sensitivity, (v) => num(v, 1, lang()), (v) => (state.sensitivity = v)),
+      slide(tr ? "Hassasiyet, çıplak gözle" : "Sensitivity, bare eye", 0.2, 3, 0.1, state.wideSensitivity, (v) => num(v, 1, lang()), (v) => (state.wideSensitivity = v)),
+      flip(tr ? "Yukarı aşağı ters" : "Invert up and down", "invertY"),
+      flip(tr ? "Sağ sol ters" : "Invert left and right", "invertX"),
+      flip(tr ? "Titreşim: oyun kolu ve telefon" : "Vibration: gamepad and phone", "rumble"),
+      defaults("dominantEye", "leftHanded", "pointer", "sensitivity", "wideSensitivity", "invertX", "invertY", "rumble"),
+    ),
+    group(
+      tr ? "Görüntü" : "Picture",
       choiceRow(tr ? "Görüntü" : "Picture", (["low", "medium", "high", "ultra"] as const).map((q) => [q, PICTURE[q][tr ? 0 : 1]]), state.quality, (v) => set(() => (state.quality = v as typeof state.quality))()),
       slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : percent(v / 100)), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
       choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
       slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
+      flip(tr ? "Koyu mod" : "Dark mode", "dark"),
+      flip(t("guided"), "guided"),
+      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "dark", "guided"),
+    ),
+    group(
+      tr ? "Ses" : "Sound",
       slide(tr ? "Ses" : "Volume", 0, 1, 0.05, state.volume, percent, (v) => { state.volume = v; tuneAudio(); }),
       ...([["own", "Kendi tüfeğin", "Your rifle"], ["others", "Yandaki atıcılar", "Other shooters"], ["impacts", "Vuruşlar", "Hits"], ["ambience", "Çevre", "Surroundings"], ["tools", "Kule ve şarjör", "Turrets and magazine"], ["ui", "Menü", "Menus"]] as const).map(([id, a, b]) =>
         slide(`– ${tr ? a : b}`, 0, 1, 0.05, state.levels[id], percent, (v) => { state.levels[id] = v; tuneAudio(); })),
@@ -5113,14 +5162,35 @@ function settingsCard(): HTMLElement {
       hearRow(),
       earProSelect(),
       flip(tr ? "Sesleri yazıyla göster" : "Write out sounds", "captions"),
-      flip(t("guided"), "guided"),
-      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "volume", "levels", "nightListening", "earPro", "captions", "guided"),
+      defaults("volume", "levels", "nightListening", "earPro", "captions"),
     ),
-    group(tr ? "Erişilebilirlik" : "Accessibility", ...accessRows(set, slide), btn(tr ? "Bu bölümü eski hâline getir" : "Reset this section", set(() => (state.access = { ...FRESH_ACCESS })), "quiet")),
+    group(tr ? "Erişilebilirlik" : "Accessibility", flip(tr ? "Büyük yazı" : "Large text", "largeText"), ...accessRows(set, slide), btn(tr ? "Bu bölümü eski hâline getir" : "Reset this section", set(() => {
+      state.access = { ...FRESH_ACCESS };
+      state.largeText = freshState().largeText;
+    }), "quiet")),
     group(tr ? "Tuşlar" : "Keys", ...keyRows()),
+    ...(online() ? [group(tr ? "Hesap" : "Account", text("p", "", word("Kayıt, arkadaşlar ve skorlar hesabında durur. Hesapsız da her şey oynanır.", "Your save, friends and scores live in your account. Everything can be played without one.")), btn(word("Hesabı aç", "Open the account"), () => go("/account"), "quiet"))] : []),
+    group(tr ? "Gizlilik" : "Privacy", ...privacyRows()),
   );
   if (desktop) card.append(group(tr ? "Uygulama" : "App", ...appRows(set)));
   return card;
+}
+
+/** What is kept, where, and the two things to do with it. */
+function privacyRows(): HTMLElement[] {
+  return [
+    text("p", "", word("Kaydın bu bilgisayarda durur. Kâğıdının fotoğrafı hiçbir yere gönderilmez.", "Your save stays on this computer. A photo of your paper is never sent anywhere.")),
+    text("p", "note", online() ? word("Hesap açarsan kaydın sunucuya da gider. Hesap sayfasında izin verdiysen hatalar ve ekran kartının adı da gönderilir.", "With an account the save goes to the server too. If you allow it on the account page, errors and the name of the graphics card are sent as well.") : word("Bu sürüm internete hiçbir şey göndermez.", "This version sends nothing to the internet.")),
+    btn(word("Kaydı dosyaya yaz", "Write the save to a file"), () => saveFile(new Blob([JSON.stringify(state)], { type: "application/json" }), "zero-book-save.json"), "quiet"),
+    btn(word("Her şeyi sil ve baştan başla", "Delete everything and start over"), () => {
+      if (!window.confirm(word("Bu bilgisayardaki bütün ilerleme, takımlar ve defter silinsin mi? Geri alınamaz.", "Delete all progress, kits and the logbook on this computer? This cannot be undone."))) return;
+      state = freshState();
+      session = null;
+      persist();
+      location.hash = "#/";
+      location.reload();
+    }, "quiet"),
+  ];
 }
 
 type Slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => HTMLElement;
@@ -5817,18 +5887,29 @@ window.addEventListener("hashchange", () => {
   render();
   window.scrollTo(0, 0);
 });
+watchTips();
 let escapedAt = -1e9;
+/** One room up: from a part of a section to its first page, and from there to the title. */
+function goBack(): void {
+  const up: Partial<Record<Route["name"], string>> = { wind: "/academy", workbook: "/academy", "stage-edit": "/stages", safe: "/rifle", paper: "/dope", progress: "/dope", pro: "/account", online: "/together" };
+  go(up[parseHash().name] ?? "/");
+}
 window.addEventListener("keydown", (e) => {
-  if (!session) return;
+  if (!session) {
+    // Outside the range Escape goes one step back, unless something else on the page wants it first.
+    if (e.key === "Escape" && !e.defaultPrevented && parseHash().name !== "home" && !(e.target as HTMLElement | null)?.matches?.("select, textarea, input") && !document.querySelector("dialog[open], .term-box")) goBack();
+    return;
+  }
   const field = e.target as HTMLElement | null;
   if (e.key !== "Escape" && field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.key === "Escape") {
     // The same press may already have opened the pause panel.
-    if (performance.now() - escapedAt < 250) return;
-    const watching = shotUi.watching;
+    const does = escapeDoes({ sheet, watching: shotUi.watching, sinceUnlockMs: performance.now() - escapedAt });
+    if (does === "nothing") return;
     shotUi.close();
-    if (sheet) openSheet(null);
-    else if (!watching && session) openSheet("pause");
+    if (does === "close") openSheet(null);
+    else if (does === "pause") openSheet("pause");
+    else if (does === "back") openSheet("pause");
     return;
   }
   if (e.key === "F3" || (e.code === "KeyD" && e.shiftKey && (e.metaKey || e.ctrlKey))) {
@@ -5898,7 +5979,7 @@ document.addEventListener("pointerlockchange", () => {
   dropTrigger();
   const asked = freeing || shotUi.watching;
   freeing = false;
-  if (asked || !session || sheet || !document.hasFocus()) return;
+  if (!session || !unlockPauses({ asked, sheet, focused: document.hasFocus() })) return;
   openSheet("pause");
   escapedAt = performance.now();
 });

@@ -46,11 +46,11 @@ function chart(title: string, rows: LoadRow[], pick: "dropM" | "driftM", names: 
   const far = rows[rows.length - 1].rangeM;
   const x = (m: number) => left + ((w - left - right) * m) / far;
   const y = (v: number) => top + ((h - top - bottom) * (hi - v)) / Math.max(1e-6, hi - lo);
-  const plot = svg("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": `${title}. ${names.map((n, i) => `${n}: ${length(rows[rows.length - 1][pick][i], units, lang)}`).join(", ")} (${far} m)` });
+  const plot = svg("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": `${title}. ${names.map((n, i) => `${n}: ${length(rows[rows.length - 1][pick][i], units, lang)}`).join(", ")} (${formatRangeM(far, units)})` });
   for (const v of [hi, (hi + lo) / 2, lo]) {
     plot.append(svg("line", { x1: left, x2: w - right, y1: y(v), y2: y(v), class: "grid-line" }), svg("text", { x: left - 5, y: y(v) + 4, "text-anchor": "end" }, `${v < -0.0005 ? "−" : ""}${length(v, units, lang, 0).replace(/ \D+$/, "")}`));
   }
-  for (const m of [0, far / 2, far]) plot.append(svg("text", { x: x(m), y: h - 5, "text-anchor": m === 0 ? "start" : m === far ? "end" : "middle" }, `${Math.round(m)} m`));
+  for (const m of [0, far / 2, far]) plot.append(svg("text", { x: x(m), y: h - 5, "text-anchor": m === 0 ? "start" : m === far ? "end" : "middle" }, formatRangeM(m, units)));
   names.forEach((_, i) => plot.append(svg("polyline", { class: `load-line load-${i}`, points: rows.map((r) => `${x(r.rangeM)},${y(r[pick][i])}`).join(" ") })));
   const rule = svg("line", { y1: top, y2: h - bottom, class: "grid-line", visibility: "hidden" });
   const dots = names.map((_, i) => svg("circle", { r: 4.5, class: `load-dot load-${i}`, visibility: "hidden" }));
@@ -66,7 +66,7 @@ function chart(title: string, rows: LoadRow[], pick: "dropM" | "driftM", names: 
       d.setAttribute("cy", String(y(row[pick][i])));
       d.setAttribute("visibility", "visible");
     });
-    tip.textContent = `${row.rangeM} m: ${row[pick].map((v) => `${v < -0.0005 ? "−" : ""}${length(v, units, lang)}`).join(" / ")}`;
+    tip.textContent = `${formatRangeM(row.rangeM, units)}: ${row[pick].map((v) => `${v < -0.0005 ? "−" : ""}${length(v, units, lang)}`).join(" / ")}`;
   });
   plot.addEventListener("pointerleave", () => {
     for (const n of [rule, ...dots]) n.setAttribute("visibility", "hidden");
@@ -107,7 +107,7 @@ export function comparison(host: { lang: Lang; units: UnitSystem; shot: () => Ze
       .filter((r) => r.rangeM && r.rangeM % every === 0)
       .map((r) => `<tr><th>${r.rangeM}</th>${[...r.dropM, ...r.driftM].map((v) => `<td>${cell(v)}</td>`).join("")}</tr>`)
       .join("")}</tbody>`;
-    out.replaceChildren(legend, chart(say(`Nişan hattından düşüş (${units === "metric" ? "cm" : "inç"})`, `Drop from the line of sight (${units === "metric" ? "cm" : "in"})`), rows, "dropM", names, units, lang), chart(say("4 m/s yan rüzgârda kayma", "Drift in a 4 m/s crosswind"), rows, "driftM", names, units, lang), table);
+    out.replaceChildren(legend, chart(say(`Nişan hattından düşüş (${units === "metric" ? "cm" : "inç"})`, `Drop from the line of sight (${units === "metric" ? "cm" : "in"})`), rows, "dropM", names, units, lang), chart(say(`4 m/s yan rüzgârda kayma (${units === "metric" ? "cm" : "inç"})`, `Drift in a 4 m/s crosswind (${units === "metric" ? "cm" : "in"})`), rows, "driftM", names, units, lang), table);
   };
   const list = loads.map((l) => [l.id, l.name] as [string, string]);
   box.append(
