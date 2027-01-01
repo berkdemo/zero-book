@@ -4125,6 +4125,7 @@ function syncRange(): void {
     laneView,
     sideView,
     exposureEv: state.exposureEv,
+    units: state.units,
     position: shooter.position,
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),

@@ -1,3 +1,5 @@
+import { groundOf } from "../data/grounds";
+import type { UnitSystem } from "../ballistics/units";
 import { windComponents, type WindState } from "../game/wind";
 import type { WindZones } from "../game/windField";
 import * as THREE from "three";
@@ -59,7 +61,7 @@ const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowM
 type TimeOfDay = "morning" | "midday" | "evening" | "night";
 /** x from, x to, z front, z back of what keeps the sky off the ground. */
 type Roof = [number, number, number, number];
-const LINE_ROOF: Roof = [-9.75, 9.75, -0.7, 3.7];
+const lineRoof = (id: string): Roof => [groundOf(id).pad[0] + 0.25, groundOf(id).pad[1] - 0.25, -0.7, 3.7];
 const HUT_ROOF: Roof = [STANDS[0].x - 2.7, STANDS[0].x + 2.7, STANDS[0].z - 1.45, STANDS[0].z + 3.55];
 const NO_ROOF: Roof = [1e6, -1e6, 1e6, -1e6];
 
@@ -180,6 +182,8 @@ export interface RangeView {
   sideView?: boolean;
   /** The player's own brightness, stops. */
   exposureEv?: number;
+  /** The boards at the target lines are written in these. */
+  units?: UnitSystem;
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
   /** Heat shimmer in the glass, MOA. */
@@ -328,6 +332,7 @@ export class RangeWorld {
       this.loadSky();
     }
     if (!this.env) return;
+    this.env.setUnits?.(view.units ?? "metric");
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
     if (distChanged || paperChanged || spotChanged) this.toTarget();
     this.syncFog(view.distanceM);
@@ -1312,10 +1317,14 @@ export class RangeWorld {
     const weather = this.view.weather ?? "clear";
     // Cloud and mist take the sun away and spread its light over the whole sky.
     const veil = { clear: 1, overcast: 0.34, fog: 0.22, rain: 0.3, snow: 0.32 }[weather];
-    setCover(landOf(map.id).snow ? "snow" : weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? LINE_ROOF : NO_ROOF);
+    setCover(landOf(map.id).snow ? "snow" : weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? lineRoof(map.id) : NO_ROOF);
     const moon = tod === "night" ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
     const power = map.sunIntensity * day.power * veil * moon;
     for (const [light, full] of this.roomLights) light.intensity = tod === "night" ? full * 0.05 : full;
+    // Somebody switches the lamps on at dusk. At night the line stays dark, or the eye could not get used to it.
+    const lamps = tod === "evening" ? 1 : 0;
+    this.env?.setLamps?.(lamps);
+    if (map.coveredLine && this.roomLights[2]) this.roomLights[2][0].intensity *= 1 + lamps * 1.6;
     this.stars.visible = tod === "night" && veil === 1;
     this.lamp.removeFromParent();
     this.lamp.target.removeFromParent();

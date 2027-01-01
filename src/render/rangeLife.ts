@@ -42,10 +42,10 @@ const PLACED: Record<string, [number, number, number, number?][]> = {
   "cooler-box": [[4.0, 7.4, 70], [-8.6, 2.2, 90]],
   "ammo-can": [[0.66, 0.42, 15, 0.82], [-2.62, 0.82, -20, 0.82], [4.3, 0.2, 80, 0.82], [6.95, 0.8, 5, 0.82], [-1.5, 1.7, 40], [2.35, 1.5, 100]],
   "cash-duffel-bag": [[1.35, 1.75, 25], [-4.75, 1.9, 100], [4.9, 1.9, -10]],
-  "waste-bin": [[-9.3, 3.9, 180], [8.9, 4, 180]],
+  "waste-bin": [[-9.3, 3.9, 180], [8, 4, 180]],
   "red-folding-bistro-chair": [[-7.6, 3.3, 160], [-5.3, 3.7, 200], [4.2, 5.2, 10], [7.7, 3.2, 170]],
-  "traffic-cone": [[-9.9, 6.6, 0], [9.9, 6.6, 0]],
-  "pine-supply-crate": [[-9.3, 0.9, 5], [9.2, 1.2, -12]],
+  "traffic-cone": [[-9.9, 6.6, 0], [11.3, 6.6, 0]],
+  "pine-supply-crate": [[-9.3, 0.9, 5], [11.55, 1.3, -12]],
   "two-tone-tackle-box": [[1.2, 0.9, 95], [-6.0, 0.3, 80, 0.82]],
   "camera-tripod": [[1.32, 0.35, 0], [-4.75, 0.35, 40], [7.85, 0.45, 15]],
 };
@@ -362,7 +362,7 @@ export class RangeLife {
 
     // Shot sheets leaning on the crates and the end bench.
     const used = new THREE.MeshStandardMaterial({ map: paperTexture("mishen4", true), roughness: 0.85, side: THREE.DoubleSide });
-    for (const [x, z, turn] of [[-8.75, 0.95, 1.2], [8.65, 1.25, -1.1], [-7.35, 0.62, 0.1]]) {
+    for (const [x, z, turn] of [[-8.75, 0.95, 1.2], [11, 1.4, -1.1], [-7.35, 0.62, 0.1]]) {
       const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.594), used);
       sheet.position.set(x, 0.3, z);
       sheet.rotation.set(-0.22, turn, 0, "YXZ");

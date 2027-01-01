@@ -3,12 +3,15 @@
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Land } from "../data/lands";
+import { inside, type Ground } from "../data/grounds";
 import { Planting, thinCards, type PlantPart, type ShadeBox, type Sight } from "./plants";
 
 export type FoliageQuality = "low" | "medium" | "high" | "ultra";
 
 export interface FoliageOptions {
   land: Land;
+  /** What is built here: nothing grows through a floor or before a mat. */
+  built: Ground;
   quality: FoliageQuality;
   /** Dirt lanes to keep bare, metres from the centre line. */
   lanesX: number[];
@@ -80,6 +83,9 @@ function growPlant(material: THREE.Material, grass: boolean, leaf: boolean): voi
   material.customProgramCacheKey = () => `zb-plant-${grass}-${leaf}`;
 }
 
+/** Low growth, listed and shaded like grass. */
+const GRASS = /grass|tuss|clover|flower|heather|moss|reed/;
+
 const modelCache = new Map<string, Promise<PlantPart[]>>();
 
 /** Colour of turned leaves over the leaf photo. The maple brings its own red ones, far too red for a whole wood. */
@@ -107,7 +113,7 @@ function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
         }
         if (autumn && material.side === THREE.DoubleSide) material.color.multiply(new THREE.Color(...(AUTUMN[name.split("@")[0]] ?? [1, 1, 1])));
         material.envMapIntensity = 0.55;
-        if (node.geometry.getAttribute("_wind")) growPlant(material, /grass|tuss/.test(name), material.side === THREE.DoubleSide);
+        if (node.geometry.getAttribute("_wind")) growPlant(material, GRASS.test(name), material.side === THREE.DoubleSide);
         // The files are quantised, so the node transform stays a matrix instead of being baked into the vertices.
         parts.push({ geometry: node.geometry, material, matrix: node.matrixWorld.clone() });
       });
@@ -307,6 +313,16 @@ export class Foliage {
     }
     if (land.tuft) this.plant(this.fixed, land.tuft, tufts, live, land.tuft !== "grass-clump");
 
+    // The mower leaves a strip under the rails, so the grass stands taller and in knots along both fences.
+    const rails: Spot[] = [];
+    for (const side of [-1, 1]) for (let z = 3; z > -330; z -= 0.7) {
+      if (rnd() > thin * (0.25 + patchiness(side * 16, z, 6))) continue;
+      const spot = this.grass(rnd, side * (16.4 + (rnd() - 0.5) * 0.7), z, 0.95 + rnd() * 0.5);
+      if (spot) rails.push({ ...spot, tall: 1.1 + rnd() * 0.35 });
+    }
+    const weed = land.tuft && land.tuft !== "grass-clump" ? land.tuft : land.more.find((m) => GRASS.test(m.model))?.model;
+    if (weed) this.plant(this.fixed, weed, rails, live);
+
     // Trees gather in groups on the flanks. Nothing stands in the lane at any distance.
     const names = land.trees;
     const trees: Spot[][] = [[], [], [], []];
@@ -348,6 +364,8 @@ export class Foliage {
         const z = 4 - rnd() ** 1.35 * 330;
         // Off the slab and the car park.
         if (Math.abs(x) < 18 && z > -3) continue;
+        // Low growth keeps together: where one stands there are more.
+        if (GRASS.test(model) && patchiness(x, z, 8) < 0.3 + rnd() * 0.3) continue;
         spots.push(this.spot(rnd, x, z, size * (0.7 + rnd() * 0.6)));
       }
       this.plant(this.fixed, model, spots, live);
@@ -378,6 +396,7 @@ export class Foliage {
 
   /** Grass keeps off the firing pad and the dirt lanes, and is mown short beside the bullet path. */
   private grass(rnd: () => number, x: number, z: number, size: number): Spot | null {
+    if (inside(this.opt.built.bare, x, z)) return null;
     // The gravel car park stays clear too.
     if (z > 6.2 && z < 16.5 && x > -16 && x < 18) return null;
     const { lanesX } = this.opt;
@@ -399,12 +418,15 @@ export class Foliage {
     if (!spots.length) return;
     // Nothing grows in the sea.
     if (this.opt.land.seaFromM !== undefined) spots = spots.filter((s) => s.y > -0.3);
+    const { bare, open } = this.opt.built;
+    const keep = GRASS.test(model) ? bare : [...bare, ...open];
+    if (keep.length) spots = spots.filter((s) => !inside(keep, s.x, s.z, GRASS.test(model) ? 0 : 0.8));
     const tone = this.opt.land.tones?.[model];
     if (tone) for (const s of spots) s.tint = s.tint.clone().multiply(new THREE.Color(...tone));
     loadLevels(this.loader, model, far)
       .then((levels) => {
         if (!live()) return;
-        const kind = /grass|tuss/.test(model) ? "grass" : /boulder|cactus-large|barrel|agave|log|stump|bank|fern/.test(model) ? "rock" : "tree";
+        const kind = GRASS.test(model) ? "grass" : /boulder|cactus-large|barrel|agave|log|stump|bank|fern/.test(model) ? "rock" : "tree";
         const turn = new THREE.Quaternion();
         const up = new THREE.Vector3(0, 1, 0);
         const matrices = spots.map((s) =>
