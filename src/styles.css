@@ -3640,3 +3640,110 @@ body[data-area="range"] :is(input, textarea) {
 .training-setups { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .training-setups:empty { display: none; }
 .sheet-training h3 { margin: 0; }
+
+/* An online match: the bar sits under the compass, the choices that are not the player's go away. */
+.match .pair-bar,
+.match .dist-pick,
+body.match:not([data-area="range"]) .match-bar {
+  display: none;
+}
+.match-bar {
+  top: 62px;
+  bottom: auto;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.match-clock {
+  font-variant-numeric: tabular-nums;
+}
+.match-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match-board .mine {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.match-bar button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+.match-bar details[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.match-bar summary {
+  cursor: pointer;
+}
+.match-line.poor,
+.match-line.lost {
+  color: #ffc9a8;
+  font-weight: 700;
+}
+.online-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 560px;
+}
+.online .btn {
+  margin: 4px 6px 4px 0;
+}
+.room-code {
+  font: 700 30px/1.2 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+input.room-code {
+  font-size: 22px;
+}
+.match-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.match-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line, #cfc6b0);
+}
+.match-table td:nth-child(n + 3) {
+  white-space: nowrap;
+}
+.match-table td:last-child {
+  text-align: right;
+}
+.match-seats {
+  grid-column: span 2;
+}
+@media (max-width: 760px) {
+  .match-seats {
+    grid-column: auto;
+  }
+  .match-table td:last-child {
+    white-space: normal;
+  }
+}
+.online .stage-card > h2 {
+  margin-top: 0;
+}
+.online .stage-grid {
+  margin-top: 16px;
+}
+.match-talk {
+  min-height: 3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match-sheet {
+  width: min(100%, 320px);
+  background: #fdfbf3;
+  color: #17150f;
+}

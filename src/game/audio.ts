@@ -530,10 +530,26 @@ export function setFiringLine(shooters: Pick<NeighbourShot, "calibre" | "x">[], 
   onNeighbour = heard;
 }
 
+/** In an online match the people beside you are the other players: nobody fires but them. */
+let lineTaken = false;
+let lineAt = 0;
+export function takeLine(on: boolean): void {
+  lineTaken = on;
+}
+/** Another player's shot, heard from the lane beside. Ten at once sound like a few, so nobody drowns the rest. */
+export function lineShot(seat: number): void {
+  if (!live || !beds || document.hidden || !line.length || performance.now() - lineAt < 120) return;
+  lineAt = performance.now();
+  const pick = line[seat % line.length];
+  const shot: NeighbourShot = { ...pick, distanceM: Math.hypot(pick.x, 0.6) };
+  live.mix.neighbour(shot, live.ac.currentTime);
+  onNeighbour?.(shot);
+}
+
 function scheduleNeighbour(inMs = 2500 + Math.random() * 9000): void {
   lifeTimer = window.setTimeout(() => {
     if (!beds) return;
-    if (live && !document.hidden) {
+    if (live && !document.hidden && !lineTaken) {
       const far = Math.random() < 0.3 || !line.length;
       const pick = line[Math.floor(Math.random() * line.length)];
       const calibres: Calibre[] = [".223", ".308", "9mm", "12ga", ".22lr"];

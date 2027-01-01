@@ -504,3 +504,30 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1394 | part | `e2e/account.cjs` against the local server. |
 | 1416, 1425 | part | Desks are split out of `src/main.ts`; the session still lives there. |
 | the rest | not marked yet | |
+
+### Phase 15
+
+Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matchDesk.ts`. How it works: `docs/multiplayer.md`. Checks: `server/live.test.ts` (18), `e2e/online.cjs` (three browsers, one match). Nothing is online anywhere.
+
+| Tasks | State | Note |
+|---|---|---|
+| 1160–1163, 1178, 1179, 1197, 1230, 1231 | done | Node, `ws`, SQLite, one command. Messages are read one by one; the server flies every bullet with the game's own solver. |
+| 1164–1172 | done | Eight seats and eight onlookers a room, public search by kind and range, six-letter codes, passwords, ready, open range, looking on. |
+| 1173, 1174, 1177, 1227, 1229 | done | Five second count on the server's clock; wind from seed and time; the shot flies at once and is checked against the server. |
+| 1175, 1176 | done | 10 a second, eased, held when nothing comes. Stance is sent as one value: matches are shot from the bench. |
+| 1180–1182, 1186, 1187, 1194 | done | Turns or all at once, steel, teams, cups of 8 to 64, results, rematch by majority. |
+| 1183, 1184 | already there | `#/together`: spotter's calls and coach's notes over a direct line, without this server. |
+| 1185, 1225, 1226, 1228 | done | Club rooms; one rifle for all or everybody's own. |
+| 1188–1193, 1207, 1208 | done | Written first, told after; sixty seconds to come back; new host; idle rooms go; stop and restart lose nothing. |
+| 1195, 1196, 1214–1220, 1245 | see `docs/multiplayer-load-test.md` | |
+| 1198, 1199, 1238, 1239 | done | Line quality in the bar, old games told to reload, beat every five seconds. |
+| 1200–1203, 1234, 1240, 1241 | done | Five ready-made lines in the reader's language; writing only for signed-in adults; mute and report. "Block" lasts for the room. |
+| 1204, 1224 | part | Written down; TLS needs a host. |
+| 1205, 1206, 1210–1213, 1223, 1242–1244 | done | |
+| 1209 | part | Two servers on one database file send players to each other. Several machines need a shared database. |
+| 1221 | part | The people on the next lanes fire and recoil when other players shoot. Nobody has a body of their own yet; animation waits for the owner. |
+| 1222 | done | Same distance fall-off and slider as the other shooters, one shot every 120 ms at most. |
+| 1232, 1233 | part | Last twenty matches and the holes of your own shots. The flight is not replayed. |
+| 1235, 1236 | done | A replaced or closed code is refused; five wrong passwords shut the door. |
+| 1237 | done, not seen live | Picks the quickest of several addresses; only one server was ever running. |
+| 1246 | open | Figures at `/v1/live-numbers`; the panel comes with the admin page of Phase 16. |

@@ -2,6 +2,7 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { DatabaseSync } from "node:sqlite";
+import { Live, type LiveOptions } from "./live";
 import { MIGRATIONS } from "./migrations";
 import { boardSpec, divisions, judge, retention, weekDays } from "./rules";
 
@@ -15,6 +16,7 @@ export interface Options {
   /** "test" books pretend money; "off" sells nothing. There is no live mode here. */
   pay: "test" | "off";
   now?: () => number;
+  live?: Partial<LiveOptions>;
 }
 
 type Row = Record<string, string | number | null>;
@@ -42,7 +44,7 @@ export function openDb(path: string): DatabaseSync {
   return db;
 }
 
-export function makeApp(o: Options): { server: Server; db: DatabaseSync } {
+export function makeApp(o: Options): { server: Server; db: DatabaseSync; live: Live } {
   const db = openDb(o.db);
   const now = o.now ?? Date.now;
   const one = (sql: string, ...v: (string | number | null)[]) => db.prepare(sql).get(...v) as Row | undefined;
@@ -97,6 +99,20 @@ export function makeApp(o: Options): { server: Server; db: DatabaseSync } {
   type Handler = (c: { req: IncomingMessage; body: Record<string, unknown>; me: Me | null; path: string[]; query: URLSearchParams; ip: string }) => unknown;
   const routes: Record<string, Handler> = {
     "GET health": () => ({ ok: true, schema: MIGRATIONS.length }),
+    "GET ready": () => {
+      if (!live.ready) throw new Refused(503, "closing");
+      db.prepare("SELECT 1").get();
+      return { ok: true };
+    },
+    "GET matches": ({ me }) =>
+      all("SELECT m.id, m.settings, m.seats, m.at, p.pid, p.place, p.score FROM match_players p JOIN matches m ON m.id = p.match WHERE p.player = ? ORDER BY m.at DESC LIMIT 20", must(me).id).map((r) => ({ ...r, settings: JSON.parse(String(r.settings)), seats: JSON.parse(String(r.seats)) })),
+    "GET matches/:": ({ me, path }) => {
+      const r = one("SELECT m.id, m.settings, m.seed, m.solver, m.seats, m.shots, m.at, p.pid FROM match_players p JOIN matches m ON m.id = p.match WHERE p.player = ? AND m.id = ?", must(me).id, path[1]);
+      if (!r) throw new Refused(404, "match");
+      // Everybody's points, but only your own holes.
+      const shots = (JSON.parse(String(r.shots)) as Record<string, unknown>)[String(r.pid)];
+      return { ...r, settings: JSON.parse(String(r.settings)), seats: JSON.parse(String(r.seats)), shots };
+    },
     "POST accounts": ({ body, ip }) => {
       limit(`new ${ip}`, 5);
       const id = word(12);
@@ -105,6 +121,8 @@ export function makeApp(o: Options): { server: Server; db: DatabaseSync } {
     },
     "GET me": ({ me }) => must(me),
     "PATCH me": ({ me, body }) => {
+      if (typeof body.young === "boolean") run("UPDATE players SET young = ? WHERE id = ?", body.young ? 1 : 0, must(me).id);
+      if (body.name === undefined) return { ok: true };
       run("UPDATE players SET name = ? WHERE id = ?", text(body.name, 2, 24, "name"), must(me).id);
       return { ok: true };
     },
@@ -253,6 +271,10 @@ export function makeApp(o: Options): { server: Server; db: DatabaseSync } {
       if (!one("SELECT 1 AS x FROM receipts WHERE player = ? AND refunded IS NULL", id)) run("UPDATE players SET plan = 'free' WHERE id = ?", id);
       return { ok: true };
     },
+    "GET live-numbers": ({ req }) => {
+      admin(req);
+      return { ...live.numbers, memoryMb: Math.round(process.memoryUsage().rss / 1048576), upS: Math.round(process.uptime()) };
+    },
     "GET stats": ({ req }) => {
       admin(req);
       const day = (t: unknown) => Math.floor(Number(t) / DAY);
@@ -308,5 +330,6 @@ export function makeApp(o: Options): { server: Server; db: DatabaseSync } {
       send(e instanceof Refused ? e.status : e instanceof URIError ? 400 : 500, { error: e instanceof Refused ? e.message : "server" });
     }
   });
-  return { server, db };
+  const live = new Live(server, { db, origins: o.origins, ...o.live });
+  return { server, db, live };
 }

@@ -29,6 +29,7 @@ jobs:
           - sequence hunt night valley club
           - maps
           - flight speed soak
+          - online account
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +40,7 @@ jobs:
           key: range-${{ hashFiles('scripts/range-assets.json') }}
       - run: npm ci
       - run: npm run assets
-      - run: npm run build
+      - run: npm run build && npm run build:server
       # Not a project dependency: only this workflow needs it.
       - run: |
           npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0

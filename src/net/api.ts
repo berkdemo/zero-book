@@ -16,6 +16,15 @@ export interface Account {
 
 export const online = (): boolean => BASE !== "";
 
+/** Servers a match can run on: "Avrupa=https://eu.example,Amerika=https://us.example" at build time, or the one server. */
+export const regions = (): { name: string; url: string }[] => {
+  const list = ((import.meta.env.VITE_ZB_REGIONS as string | undefined) ?? "").split(",").flatMap((r) => {
+    const [name, url] = r.split("=");
+    return url ? [{ name: name.trim(), url: url.trim().replace(/\/$/, "") }] : [];
+  });
+  return list.length ? list : [{ name: "", url: BASE }];
+};
+
 export function account(): Account | null {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "null") as Account | null;

@@ -110,7 +110,7 @@ describe("the API", () => {
   });
   it("moves an old database forward once", () => {
     const d = openDb(":memory:");
-    expect(d.prepare("PRAGMA user_version").get()).toEqual({ user_version: 4 });
+    expect(d.prepare("PRAGMA user_version").get()).toEqual({ user_version: 5 });
     d.close();
   });
 });

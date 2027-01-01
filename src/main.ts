@@ -80,6 +80,8 @@ import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
 import { weeklyEvent, type Zone } from "./net/relay";
+import { MatchDesk } from "./matchDesk";
+import { matchTarget } from "./net/match";
 import { Together } from "./togetherDesk";
 import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
@@ -165,6 +167,7 @@ type Route =
   | { name: "paper" }
   | { name: "pistol" }
   | { name: "together" }
+  | { name: "online" }
   | { name: "progress" }
   | { name: "maps" }
   | { name: "workbook"; id: string }
@@ -304,9 +307,9 @@ function parseHash(): Route {
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
   if (h === "rifle") return { name: "rifle" };
-  if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
+  if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && h === "online") || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
-  if (h && h !== "home" && h !== "account" && h !== "pro") return { name: "missing" };
+  if (h && h !== "home" && h !== "account" && h !== "pro" && h !== "online") return { name: "missing" };
   return { name: "home" };
 }
 
@@ -328,7 +331,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "maps" || route.name === "workbook" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "online" || route.name === "progress" || route.name === "maps" || route.name === "workbook" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -456,6 +459,7 @@ function weatherNow(): Weather {
 
 /** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
 function windNow(): WindZones {
+  if (match.on) return [match.wind(), match.wind(), match.wind()];
   if (guestDistanceM !== null && together.zones) return together.zones.map(([speedMps, clock]) => ({ speedMps, clock })) as WindZones;
   const run = session?.stage;
   // On a stage the wind follows the stage clock, so every attempt and every shooter gets the same one.
@@ -500,7 +504,7 @@ function applyMapWind(): void {
 let adopting = false;
 
 function persist(): void {
-  if (guestDistanceM !== null || adopting) return;
+  if (guestDistanceM !== null || match.on || adopting) return;
   // A stage may be shot with a lent rifle, or with a turret someone else turned. Neither belongs in the save.
   if (!session?.stage) {
     state.profile = rifle.profile;
@@ -665,6 +669,52 @@ const callouts = new Callouts(
 
 /** The other player's range, painted here. The guest's own save is set aside and comes back untouched. */
 let guestDistanceM: number | null = null;
+/** The guest's world from here on is a copy; the player's own save is not touched until `goHome`. */
+function goHome(): void {
+  guestDistanceM = null;
+  state = loadState();
+  session = null;
+  rifle = freshRifle(state.profile, state.zeroDistanceM);
+}
+
+let matchDistanceM = 100;
+const match = new MatchDesk({
+  lang, go,
+  units: () => state.units,
+  render: () => render(),
+  kit: () => {
+    const { rifleId, ammoId, suppressorId } = state.loadout;
+    return { rifleId, ammoId, suppressorId };
+  },
+  enter: (s, kit, watch) => {
+    together.leave();
+    state = structuredClone(state);
+    const loadout = { ...defaultLoadout(), ...kit };
+    const profile = profileFromLoadout(loadout);
+    Object.assign(state, {
+      mapId: s.mapId, valley: null, targetId: matchTarget(s).id, laneTargets: {}, timeOfDay: "midday", weather: "clear", position: "bench", loadout,
+      profile: watch ? { ...profile, magMin: 12, magMax: 45, parallaxFixedM: null } : profile, zeroDistanceM: 100, zeroAir: null, lastRange: null, sinceClean: 0, ...(s.hints ? {} : { shotCard: "hit" as const }),
+    });
+    matchDistanceM = s.distanceM;
+    guestDistanceM = watch ? s.distanceM : null;
+    session = null;
+    drill = "free";
+    if (parseHash().name === "sandbox") startSandbox();
+    else go("/sandbox");
+  },
+  leave: () => {
+    goHome();
+    if (onLine(parseHash())) go("/online");
+  },
+  holes: (shots) => {
+    if (!session) return;
+    flights.clear();
+    session.shots = shots.map((h) => ({ xM: h.xM, yM: h.yM, aimM: { xM: 0, yM: 0 }, dial: "", shooterMoa: 0, cold: false, timeS: 0 }) as unknown as Shot);
+    syncRange();
+  },
+  aim: () => ({ yaw: aimYaw(aim), pitch: aimPitch(aim), press: shooter.pressing }),
+});
+
 const together = new Together({
   lang,
   go,
@@ -721,10 +771,7 @@ const together = new Together({
   },
   leaveGuest: () => {
     if (guestDistanceM === null) return;
-    guestDistanceM = null;
-    state = loadState();
-    session = null;
-    rifle = freshRifle(state.profile, state.zeroDistanceM);
+    goHome();
     if (location.hash === "#/together") render();
     else go("/together");
   },
@@ -820,6 +867,13 @@ function startSandbox(): void {
     session.detail = "";
     rifle.mag = 25;
     rifle.parallaxM = guestDistanceM;
+  }
+  if (match.on) {
+    session.distanceM = matchDistanceM;
+    session.message = word("Maç. Kuleler sıfırda, tüfek 100 m’ye ayarlı. Rüzgâr herkese aynı.", "Match. Turrets at zero, rifle zeroed at 100 m. The wind is the same for all.");
+    session.detail = "";
+    rifle.parallaxM = rifle.profile.parallaxFixedM ?? matchDistanceM;
+    match.sheet();
   }
   resetAim();
   render();
@@ -986,6 +1040,7 @@ function breakShot(quality: number): void {
   const spreadMps = gauss() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
   const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const online = match.on ? match.fire(aimM, rifle.elevClicks, rifle.windClicks) : null;
   const { solved, ...fired } = fireRound(
     rifle,
     session.distanceM,
@@ -1013,6 +1068,7 @@ function breakShot(quality: number): void {
     },
     seeded(seed),
   );
+  if (online) Object.assign(fired, { xM: online.xM, yM: online.yM, timeS: online.timeS });
   lastShot = { solver: SOLVER_VERSION, seed, rangeM: session.distanceM, shot: solved, aimM, hit: { xM: fired.xM, yM: fired.yM, timeS: fired.timeS } };
   magazine.rounds -= 1;
   rumble();
@@ -1030,7 +1086,7 @@ function breakShot(quality: number): void {
   const steel = paper.kind === "steel";
   const on = onFace(paper, shot.xM, shot.yM) ? (steel ? "steel" : "paper") : "miss";
   const suppressed = Boolean(rifle.profile.suppressorPoiMoa);
-  const pace = flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
+  const pace = match.on ? "real" : flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
   const strike = on === "miss" ? world?.groundStrike(flight) : null;
   const into = session.shots;
   const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split }));
@@ -1109,7 +1165,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   };
   if (session.kind === "lesson") afterLessonShot();
   const coldBefore = state.coldShots.length;
-  if (session.kind === "sandbox" && shot.cold && !pairOn()) {
+  if (session.kind === "sandbox" && shot.cold && !pairOn() && !match.on) {
     state.coldShots = keepCold(state.coldShots, { date: new Date().toISOString().slice(0, 10), gear: gearKey(), rangeM: session.distanceM, xM: shot.xM - shot.aimM!.xM, yM: shot.yM - shot.aimM!.yM });
     persist();
   }
@@ -1127,10 +1183,10 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
     const [hot, walk] = [tempText(currentAir().temperatureC + barrel.riseC), num(walkMoa(barrel), 1, lang())];
     session.detail += ` ${word(`Namlu ${hot}. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot}. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
-  if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
+  if (!session.stage && !match.on && session.shots.length >= state.groupSize) session.measuring = true;
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
-  if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
+  if (!pairOn() && !match.on && session.kind === "sandbox" && session.shots.length === state.groupSize) {
     state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}) });
     state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
@@ -1279,6 +1335,7 @@ async function lockAim(): Promise<void> {
 
 function pressTrigger(): void {
   if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  if (match.on && !match.mayFire) return playDryFire();
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
   if (run && !mayFire(run, performance.now())) return;
@@ -1537,7 +1594,7 @@ function refreshTurretReadouts(): void {
 }
 
 function setDistance(m: number): void {
-  if (!session) return;
+  if (!session || match.on) return;
   session.distanceM = m;
   shotUi.reset();
   if (session.shots.length) session.prevShots = session.shots.slice();
@@ -1678,6 +1735,7 @@ function drawPage(): void {
     page.querySelector(".stage-grid")?.append(pairCard(pairHost));
     app.append(page);
   }
+  else if (route.name === "online") app.append(match.page());
   else if (route.name === "progress") app.append(growthPage(growthHost()));
   else if (route.name === "maps") {
     app.append(mapsPage({
@@ -1696,7 +1754,7 @@ function drawPage(): void {
   else if (route.name === "settings") app.append(settingsPage());
   else {
     app.append(rangePage());
-    const bar = route.name === "sandbox" && together.role === "off" ? pairBar(pairHost) : null;
+    const bar = route.name === "sandbox" && together.role === "off" && !match.on ? pairBar(pairHost) : null;
     if (bar) app.append(bar);
   }
   const main = app.querySelector<HTMLElement>("main.page");
@@ -1744,7 +1802,7 @@ function topbar(): HTMLElement {
     tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
     tab(t("gear"), "/rifle", route.name === "rifle"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
-    ...(online() ? [tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
+    ...(online() ? [tab(word("Çevrimiçi", "Online"), "/online", route.name === "online"), tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
     tab(t("settings"), "/settings", route.name === "settings"),
   );
   const menu = document.createElement("button");
@@ -2561,8 +2619,8 @@ function stageBar(): HTMLElement {
     round(ICONS.computer, word("Hesap", "Computer"), "computer", sheet === "computer");
   }
   if (open) round(ICONS.map, word("Harita", "Map"), "map", sheet === "map");
-  round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
-  if (session?.kind === "sandbox") round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
+  if (!match.on) round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
+  if (session?.kind === "sandbox" && !match.on) round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
   if (shotUi.last) round(ICONS.last, word("Son atış", "Last shot"), "lastShot");
   round(ICONS.coach, session?.stage ? word("Etap", "Stage") : session?.kind === "lesson" ? word("Ders", "Lesson") : word("Koç", "Coach"), "coach", !coachCollapsed);
   round(ICONS.help, word("Tuşlar", "Keys"), "help", sheet === "help");
@@ -3167,14 +3225,14 @@ function pauseSheet(): HTMLElement[] {
       openSheet(null);
       void lockAim();
     }),
-    btn(word("Yeni grup (N)", "New group (N)"), () => {
+    ...(match.on ? [] : [btn(word("Yeni grup (N)", "New group (N)"), () => {
       openSheet(null);
       newGroup();
-    }, "quiet"),
-    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Antrenman", "Training"), () => openSheet("training"), "quiet")] : []),
+    }, "quiet")]),
+    ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Antrenman", "Training"), () => openSheet("training"), "quiet")] : []),
     btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
     btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
-    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
+    ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
@@ -3260,7 +3318,7 @@ function run(action: Action): void {
 const pairHost = { lang, go, render, clear: () => (session?.kind === "sandbox" ? newGroup() : render()), groupSize: () => state.groupSize };
 
 function newGroup(): void {
-  if (session?.kind !== "sandbox") return;
+  if (session?.kind !== "sandbox" || match.on) return;
   session.prevShots = session.shots.slice();
   session.shots = [];
   session.marker = null;
@@ -5413,7 +5471,7 @@ function frame(now: number): void {
   if (session) {
     followAim();
     if (guestDistanceM === null) tickAim(aim, shooter, currentSupport(), dt);
-    const led = together.guided(aim.yaw, aim.pitch);
+    const led = match.guided() ?? together.guided(aim.yaw, aim.pitch);
     if (led) Object.assign(aim, led);
     rifle.cantDeg = baseCantDeg + aim.cantDeg;
   }
@@ -5436,6 +5494,7 @@ function frame(now: number): void {
     if (replayT > 2.2) replaying = false;
   }
   together.tick(now);
+  match.tick(now);
   if (session?.kind === "sandbox" && !state.tutorialDone && guestDistanceM === null && !world?.scouting && !sheet && !rangeLoading()) callouts.tick();
   else callouts.hide();
   if (world && titleOn) {
