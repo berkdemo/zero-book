@@ -239,7 +239,10 @@ describe("a cup of eight", () => {
     const won = (b: Bot) => b.got.some((m) => m.k === "cup" && m.won);
     await all[0].until(() => all.some(won), 15000);
     expect(all.filter(won)).toHaveLength(1);
-    expect(all.filter((b) => b.got.some((m) => m.k === "cup" && m.out)).length).toBe(6);
+    // Each player has an own line to the server, so the last loser may hear of it just after the winner.
+    const out = () => all.filter((b) => b.got.some((m) => m.k === "cup" && m.out)).length;
+    await all[0].until(() => out() >= 6);
+    expect(out()).toBe(6);
   }, 20000);
 });
 

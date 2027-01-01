@@ -20,8 +20,14 @@ export function recordCanvas(canvas: HTMLCanvasElement, type: string, over: () =
       const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000 });
       const parts: Blob[] = [];
       recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);
-      recorder.onerror = () => end(null);
-      const close = () => end(parts.length ? new Blob(parts, { type: type.split(";")[0] }) : null);
+      recorder.onerror = (e) => {
+        console.warn(`recording: ${(e as ErrorEvent).error ?? e.type}`);
+        end(null);
+      };
+      const close = () => {
+        if (!parts.length) console.warn(`recording: no picture arrived, ${recorder.state}, ${stream.getTracks().map((t) => t.readyState)}`);
+        end(parts.length ? new Blob(parts, { type: type.split(";")[0] }) : null);
+      };
       recorder.onstop = close;
       recorder.start(250);
       const from = performance.now();

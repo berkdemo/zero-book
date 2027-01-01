@@ -1,13 +1,16 @@
-// A miss as a player sees it, with the drawing on: the bullet's way, the mark where it ended, the large picture by key
+// A miss as a player sees it: the bullet's way, the mark where it ended, the large picture by key
 // while the game holds the mouse, and the card that stays when Esc gives the mouse back.
 const { open, run } = require("./lib.cjs");
 run(async () => {
-  const { page, check, until, done } = await open("sandbox", { width: 1100, height: 700, save: { mapId: "club", distanceM: 50, quality: "low", language: "tr" } });
-  await page.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500 });
+  const { page, check, still, until, done } = await open("sandbox", { width: 1100, height: 700, save: { mapId: "club", distanceM: 50, quality: "low", language: "tr" } });
+  // The glass is painted over the world and goes on without it. Drawing both for minutes starves a shared runner until it gives up.
+  await still();
   const locked = () => page.evaluate(() => Boolean(document.pointerLockElement));
   const shown = (what) => page.evaluate((w) => { const e = document.querySelector(w); return Boolean(e) && !e.hidden; }, what);
   /** Pixels of the red line of the bullet on the glass. */
   const red = () => page.evaluate(() => {
+    // The world's camera turns with its picture.
+    window.__zb.draw();
     const c = document.querySelector("#reticle");
     if (!c) return -1;
     const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
