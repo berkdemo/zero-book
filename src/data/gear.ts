@@ -1,3 +1,4 @@
+import { extrasOf, type GearInstrument, type GearMuzzle, type GearSling, type GearStock, type GearThread } from "./accessories";
 import gear from "./gear.json";
 import sources from "./gear-sources.json";
 import { plainNames } from "./plain";
@@ -143,6 +144,11 @@ export const GEAR = gear as unknown as {
   mounts: GearMount[];
   supports: GearSupport[];
   adapters: GearAdapter[];
+  muzzles: GearMuzzle[];
+  threads: GearThread[];
+  stocks: GearStock[];
+  slings: GearSling[];
+  instruments: GearInstrument[];
 };
 
 export interface GearSource {
@@ -229,6 +235,17 @@ export interface GearLoadout {
   clickMoa: number;
   reticle: string;
   levelId: string | null;
+  /** Muzzle brake, and the adapter between two threads. */
+  muzzleId?: string | null;
+  threadId?: string | null;
+  stockId?: string | null;
+  riserId?: string | null;
+  slingId?: string | null;
+  rangefinderId?: string | null;
+  weatherMeterId?: string | null;
+  chronoId?: string | null;
+  spotterId?: string | null;
+  cameraId?: string | null;
 }
 
 if (import.meta.env.VITE_PLAIN_NAMES) plainNames(GEAR, AMMO_CATALOG, LEVELS);
@@ -287,7 +304,7 @@ export function mountedSuppressor(load: GearLoadout): GearSuppressor | null {
 
 /** Everything that moves the point of impact. Swap one part and the rifle has another zero. */
 export function zeroKey(load: GearLoadout): string {
-  return [load.rifleId, load.scopeId, load.mountId, load.ammoId, load.suppressorId ?? "", load.suppressorId ? load.baffleCount : ""].join("|");
+  return [load.rifleId, load.scopeId, load.mountId, load.ammoId, load.suppressorId ?? "", load.suppressorId ? load.baffleCount : "", ...(load.muzzleId ? [load.muzzleId] : [])].join("|");
 }
 
 export function profileFromLoadout(load: GearLoadout): RifleProfile {
@@ -302,7 +319,9 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
   const laser = GEAR.lasers.find((l) => l.id === load.laserId);
   const box = ammo.muzzleVelocityMps;
   const chrono = load.chronoVelocityMps;
-  const handling = handlingOf(load, rifle, scope, can, ammo);
+  // Whoever describes a rifle by hand has measured the sight on it.
+  const sightHeightIn = rifle.own ? rifle.sightHeightIn : mount.sightHeightIn;
+  const handling = handlingOf(load, rifle, scope, can, ammo, extrasOf(load, rifle, sightHeightIn));
   return {
     ...handling,
     id: rifle.id,
@@ -314,8 +333,7 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
     muzzleVelocityMps: (chrono ?? box) + (can?.velocityDeltaMps ?? 0),
     bc: load.ownBc ?? ammo.bc,
     dragModel: ammo.dragModel,
-    // Whoever describes a rifle by hand has measured the sight on it.
-    sightHeightIn: rifle.own ? rifle.sightHeightIn : mount.sightHeightIn,
+    sightHeightIn,
     twistIn: rifle.twistIn,
     barrelIn: rifle.barrelIn,
     scopeName: `${scope.brand} ${scope.name}${load.reticle ? ` · ${load.reticle}` : ""}`.trim(),

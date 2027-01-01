@@ -29,6 +29,11 @@ export function plainNames(gear: object, ammo: object[], levels: object[]): void
   plainRows(g.lasers, () => "Laser");
   plainRows(g.supports, (r) => `${r.kind} ${r.minHeightIn}-${r.maxHeightIn} in`);
   plainRows(g.adapters, (r) => `${r.attach} adapter`);
+  plainRows(g.muzzles, (r) => `Muzzle brake ${(r.threads as unknown as string[])[0]}`);
+  plainRows(g.threads, () => "Thread adapter");
+  plainRows(g.stocks, (r) => `${r.kind} ${r.cheekIn} in`);
+  plainRows(g.slings, (r) => `${r.attach} sling`);
+  plainRows(g.instruments, (r) => `${r.kind} instrument`);
   plainRows(ammo as Any[], (r) => `${r.caliber} ${r.bulletWeightGr} gr`);
   plainRows(levels as Any[], (r) => `Level, ${r.tube} tube`);
 }

@@ -35,6 +35,8 @@ interface Host {
   units: () => UnitSystem;
   world: () => RangeWorld | null;
   detail: () => "clicks" | "offset" | "hit";
+  /** What the kit adds: a chronograph reads each shot, a spotting scope or a target camera keeps the close look open. */
+  tools?: () => { chrono: boolean; lookMs: number | null };
 }
 
 /** The close look at the target lasts this long. */
@@ -86,7 +88,7 @@ export class ShotUi {
     }
     this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlemci dürbünü" : "Spotting scope"}</span>`;
     this.inset.hidden = false;
-    this.spotUntil = performance.now() + SPOT_MS;
+    this.spotUntil = performance.now() + (this.host.tools?.().lookMs ?? SPOT_MS);
   }
 
   reopen(): void {
@@ -139,6 +141,7 @@ export class ShotUi {
         ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, f.rangeM > 300 ? 2 : 3, lang)} s`)}
         ${row(tr ? "Nişan hattına göre" : "From line of sight", drop)}
         ${row(tr ? "Rüzgâr" : "Wind", document.body.classList.contains("blind") ? (tr ? "gözcün söyler" : "ask your spotter") : drift)}
+        ${this.host.tools?.().chrono ? row(tr ? "Kronograf" : "Chronograph", bulletText(f.muzzleMps)) : ""}
         ${row(tr ? "Çarpma hızı" : "Impact speed", `${bulletText(f.impactMps)}`)}
         ${row(tr ? "Enerji" : "Energy", `${Math.round(f.energyJ)} J`)}
       </dl></div>

@@ -3792,4 +3792,65 @@ input.room-code {
 }
 .account .row {
   flex-wrap: wrap;
+
+.gear-wall summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.gear-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+button.gear-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: auto;
+  padding: 8px;
+  text-align: left;
+  background: #d9d4c7;
+  color: #1c1914;
+  border: 2px solid transparent;
+}
+
+.gear-tile .muted {
+  color: #4f483c;
+}
+
+.gear-tile[aria-pressed="true"] {
+  border-color: #8a5a12;
+}
+
+.gear-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 200;
+}
+
+.extras-notes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.safe-rack {
+  display: block;
+  width: 100%;
+  height: min(62vh, 560px);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.safe-tags {
+  margin: 12px 0;
+}
+
+.safe-tags [aria-pressed="true"] {
+  outline: 2px solid currentcolor;
 }

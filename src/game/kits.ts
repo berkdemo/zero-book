@@ -1,4 +1,5 @@
 /** Saved kits, parts the player describes, and the file and code a kit travels in. Pure rules. */
+import type { InstrumentKind } from "../data/accessories";
 import { AMMO_CATALOG } from "../data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, type GearLoadout, type GearRifle, type GearScope } from "../data/gear";
 import type { AmmoSpec } from "../data/schema";
@@ -102,9 +103,12 @@ export function shelve(parts: OwnPart[]): void {
   }
 }
 
+const tool = (kind: InstrumentKind) => GEAR.instruments.filter((i) => i.kind === kind);
 const PARTS = {
   rifleId: () => GEAR.rifles, scopeId: () => GEAR.scopes, suppressorId: () => GEAR.suppressors, laserId: () => GEAR.lasers, mountId: () => GEAR.mounts,
   ammoId: () => AMMO_CATALOG, bipodId: () => GEAR.supports.filter((s) => s.kind !== "bag"), rearId: () => GEAR.supports.filter((s) => s.kind === "bag"), levelId: () => LEVELS,
+  muzzleId: () => GEAR.muzzles, threadId: () => GEAR.threads, stockId: () => GEAR.stocks.filter((s) => s.kind !== "riser"), riserId: () => GEAR.stocks.filter((s) => s.kind === "riser"), slingId: () => GEAR.slings,
+  rangefinderId: () => tool("range"), weatherMeterId: () => tool("weather"), chronoId: () => tool("chrono"), spotterId: () => tool("spotter"), cameraId: () => tool("camera"),
 } as const satisfies Partial<Record<keyof GearLoadout, () => { id: string }[]>>;
 export type PartKey = keyof typeof PARTS;
 export const PART_KEYS = Object.keys(PARTS) as PartKey[];

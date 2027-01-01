@@ -1,6 +1,6 @@
 // `node e2e/routes.cjs tr`, `en`, `long` (English a third longer) or `zoom` (a 1280 px window at 80, 125 and 150%). Every page of a language in several window sizes: opens, says something and does not run off the side.
 const { open, run } = require("./lib.cjs");
-const PAGES = ["", "academy", "stages", "together", "progress", "maps", "rifle", "dope", "pistol", "paper", "wind", "settings", "lesson/no-such-lesson", "stage/no-such-stage", "no-such-page"];
+const PAGES = ["", "academy", "stages", "together", "progress", "maps", "rifle", "safe", "dope", "pistol", "paper", "wind", "settings", "lesson/no-such-lesson", "stage/no-such-stage", "no-such-page"];
 run(async () => {
   {
     const [language, sizes] = process.argv[2] === "zoom" ? ["tr", [[1600, 900], [1024, 576], [853, 480]]] : process.argv[2] === "long" ? ["en", [[1280, 720]]] : process.argv[2] === "en" ? ["en", [[1280, 720], [390, 844]]] : ["tr", [[1280, 720], [960, 600], [390, 844]]];

@@ -1,5 +1,6 @@
 /** Rules of the open valley: which target the rifle is on, what the calibre can reach, how the wood holds the wind back. */
 
+import type { RangeTool } from "./instruments";
 import { speedOfSound, type Atmosphere } from "../ballistics/atmosphere";
 import { impactFromZero, type LoadSpec } from "../ballistics/solver";
 import type { RifleProfile } from "../data/schema";
@@ -131,13 +132,15 @@ export interface LaserReading {
 }
 
 /** One press of the rangefinder. `luck` runs from 0 to 1 and `slip` from −1 to 1. */
-export function laserReading(trueM: number, tier: "cheap" | "good", weather: Weather, steel: boolean, luck: number, slip: number): LaserReading | null {
-  const reach = laserReachM(tier, weather, steel);
+export function laserReading(trueM: number, tier: "cheap" | "good", weather: Weather, steel: boolean, luck: number, slip: number, tool?: RangeTool | null): LaserReading | null {
+  const clear = laserReachM(tier, weather, steel);
+  // The kit's own rangefinder: its printed reach, cut by the weather in the same way.
+  const reach = tool ? (steel ? tool.reachM : tool.treeM) * (clear / laserReachM(tier, "clear", steel)) : clear;
   if (trueM > reach) return null;
   const share = trueM / reach;
   const mistAt = { clear: 0, overcast: 0, fog: 0.3, rain: 0.16, snow: 0.22 }[weather] * share;
   if (luck < mistAt) return { shownM: Math.round(trueM * (0.15 + 0.5 * (luck / mistAt))), bandM: 1, mist: true };
-  const bandM = Math.max(1, trueM * (tier === "cheap" ? 0.008 : 0.0022) * (weather === "clear" || weather === "overcast" ? 1 : 1.8));
+  const bandM = Math.max(tool?.leastM ?? 1, trueM * (tool?.errorShare ?? (tier === "cheap" ? 0.008 : 0.0022)) * (weather === "clear" || weather === "overcast" ? 1 : 1.8));
   return { shownM: Math.round(trueM + slip * bandM), bandM, mist: false };
 }
 

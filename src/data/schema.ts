@@ -1,3 +1,4 @@
+import type { GearLoadout } from "./gear";
 import type { ColdShot, Setup } from "../game/training";
 import type { PaceChoice } from "../game/shotClock";
 import type { TracerInk } from "./shotFeel";
@@ -44,6 +45,8 @@ export interface AmmoSpec {
   muzzleVelocityMps: number;
   bc: number;
   dragModel: DragModel;
+  /** The maker's figure for the other drag model, when both are printed. */
+  bcAlt?: { bc: number; dragModel: DragModel };
   source?: SourceNote;
   /** Fields without a published figure. */
   unverified?: string[];
@@ -199,28 +202,7 @@ export interface SavedState {
   /** Range markers over the targets of the valley. Until a style is chosen they show with the coach and stay off without. */
   markers: { style: "diamond" | "outline" | "off" | null; light: number };
   groupSize: 2 | 3 | 5;
-  loadout: {
-    rifleId: string;
-    scopeId: string;
-    suppressorId: string | null;
-    laserId: string | null;
-    mountId: string;
-    ammoId: string;
-    chronoVelocityMps: number | null;
-    ownBc?: number | null;
-    baffleCount: number;
-    bipodId: string | null;
-    rearId: string | null;
-    legHeightIn: number;
-    bipodCantDeg: number;
-    groundCantDeg: number;
-    bipodLoaded: boolean;
-    feet: "rubber" | "spike";
-    surface: "bench" | "dirt" | "grass";
-    clickMoa: number;
-    reticle: string;
-    levelId: string | null;
-  };
+  loadout: GearLoadout;
   timeOfDay: "morning" | "midday" | "evening" | "night";
   /** What is on the rifle at night. An empty device means the day scope. */
   night: { device: string; palette: "white" | "black"; light: boolean; moon: MoonChoice };
