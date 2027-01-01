@@ -2,7 +2,7 @@
 
 import { fitBc } from "./ballistics/fit";
 import { dialRadians, sampleAtRange, trajectoryFromZero, type LoadSpec, type ZeroedShot } from "./ballistics/solver";
-import type { UnitSystem } from "./ballistics/units";
+import { formatRangeM, type UnitSystem } from "./ballistics/units";
 import { btn, choiceRow, el, text } from "./dom";
 import { length, num } from "./game/hitReport";
 

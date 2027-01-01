@@ -144,11 +144,11 @@ Open: F11 (live weather), left out for now.
 | 23 | part | Slow replay with path and wind; recordings as files. No video export. |
 | 24 | done | Paper photo log beside the simulator. |
 | 25 | open | Needs the mail service. |
-| 28 | part | Two games on one range (one shoots, the others watch). Everyone shooting at once is not built. |
+| 28 | built, not online | Rooms where everybody shoots at once or in turns (Phase 15), beside the two-player line. Needs a host. |
 | 29 | done | Coach line with notes and recordings. |
 | 32, 37 | test only | Prices are a draft, sales are pretend, nothing is locked. |
 | 33, 35 | part | docs/PARTNERS.md. No brand has been contacted. |
-| 34 | part | Club table, student reports, certificates. Seats need the server. |
+| 34 | built, not online | Seats, classes, reports, certificates. Needs a host. |
 | 36 | part | Every part links to its maker. Affiliate programmes need the owner's accounts. |
 | 38 | part | Mac app done. Steam needs a Steamworks account. |
 | 39 | part | The web version installs on a phone; no separate companion app. |
@@ -519,7 +519,11 @@ Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matc
 | 1183, 1184 | already there | `#/together`: spotter's calls and coach's notes over a direct line, without this server. |
 | 1185, 1225, 1226, 1228 | done | Club rooms; one rifle for all or everybody's own. |
 | 1188–1193, 1207, 1208 | done | Written first, told after; sixty seconds to come back; new host; idle rooms go; stop and restart lose nothing. |
-| 1195, 1196, 1214–1220, 1245 | see `docs/multiplayer-load-test.md` | |
+| 1195 | part | Mean bytes a second for each player are measured, the peak is not. |
+| 1196 | done | Only what changed is sent, and longer messages are compressed. |
+| 1214, 1216–1220 | done | 100 bots for 30 minutes: 1068 matches, none lost. 120 bots: 100 in, 20 waiting. `docs/multiplayer-load-test.md` |
+| 1215 | part | Tick, delay, errors and memory. Processor time of the server alone was not measured. |
+| 1245 | part | 100 players: 828 bytes a second each. Eight in one room was not measured apart. |
 | 1198, 1199, 1238, 1239 | done | Line quality in the bar, old games told to reload, beat every five seconds. |
 | 1200–1203, 1234, 1240, 1241 | done | Five ready-made lines in the reader's language; writing only for signed-in adults; mute and report. "Block" lasts for the room. |
 | 1204, 1224 | part | Written down; TLS needs a host. |
@@ -584,3 +588,35 @@ Phase 14, checked again:
 | 1140 | done | The owner sets the month's far distance and wind at `/admin`; without a server the usual order of months runs. |
 | 1150 | not built | A course about wind belongs to the work on hold. |
 | 1151, 1152 | done | A month's number of groups for a club, added up from the members' saves without names. |
+
+### Leftovers of phases 8 and 9, the Mac list and Unreal
+
+| Task | State | Note |
+|---|---|---|
+| 623 | done | `mixLight` and `src/render/skyBlend.ts`: sun, air, lamps and sky pass into each other in 1.6 s. |
+| 628 | done | SMAA on High and Ultra. TAA weighed and refused, see DECISIONS. |
+| 640 | done | Five or more ground covers on every outdoor range (`src/data/lands.ts`, tested). |
+| 641 | was there | Turn, size and tint are random per plant. |
+| 642 | done | Taller growth along the fences, low growth in clusters, corridor tested. |
+| 645, 646 | done | Single trees on three ridges, woods without stripes, haze that matches the land. Looked at through the glass at 7x on five ranges. |
+| 647, 652 | done | Anodised receiver, phosphate barrel, polymer, steel controls; wear on edges and where hands go. |
+| 653 | done | SAFE, SEMI, 5.56 NATO and power numbers only. |
+| 655 | done | Curved, coated lens that mirrors sky and line. |
+| 661 | done | Woven cloth; the bag narrows, rises and folds while the breath is held. |
+| 670 | done | Far blur in title and lane pictures only. |
+| 690 | done | `src/data/surfaces.ts` and `src/render/materials.ts`. Older range parts still have their own timber and steel. |
+| 694, 698, 701, 703, 705 | done | Six numbered lanes, a bench with bottle, notebook and pencil, tool shed, rack, spares, prone mats with their own stands. |
+| 728 | done | Distance boards in the player's units. |
+| 734 | done | Pause menu, Time of day, Toward dusk. |
+| 735–737 | done | 20 targets, limits and overlap checked while typing, JSON file out and in. |
+| 740 | done, no real card | `docs/performance.md`, `e2e/benchmark.cjs`. |
+| 742–744, 747, 748 | done | Drains, gravel, lamps, clubhouse, snow tracks, duckboards. |
+| 753 | done | `src/data/ambience.ts`. Not judged by ear. |
+| 755 | done | F3 twice: corridor, stands, solids, wind zones. |
+| M2 | part, needs owner | The unsigned route is in `docs/RELEASE.md`. Signing needs the account. |
+| M8 | done, not measured | Speed test in the desktop settings. No MacBook has run it. |
+| M11 | done | Space is the trigger key. Force-click is not reported by Chromium. |
+| M15 | prepared, off | Address only with certificate and `ZB_UPDATES=1`, tested. Nothing published. |
+| M18 | done | Under 5 s on the CI Mac, about 310 MB. KTX2 for the ground textures judged not worth it. |
+| 895 | done | Two or three rifles to scale on the gear page. Schematic shapes. |
+| Unreal data | done | Seven more tables. No editor has imported them. |

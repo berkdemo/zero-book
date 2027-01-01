@@ -48,7 +48,10 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
       w.render = () => {};
     });
   };
+  /** A press while the range still loads or a bullet still flies is no shot. */
+  const free = () => page.waitForFunction(() => (window.__zb?.progress().ready ?? true) && !document.body.classList.contains("flying"), null, { timeout: 60000, polling: 100 });
   const shoot = async (settle = 900) => {
+    await free();
     await page.keyboard.down("Space");
     await page.waitForTimeout(650);
     await page.keyboard.up("Space");
@@ -70,7 +73,7 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
     await browser.close();
     process.exit(failed ? 1 : 0);
   };
-  return { page, check, still, shoot, until, done, close: () => browser.close() };
+  return { page, check, still, free, shoot, until, done, close: () => browser.close() };
 }
 
 let last = null;

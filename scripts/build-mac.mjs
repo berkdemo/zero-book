@@ -14,7 +14,7 @@ if (!existsSync("public/__cursor/assets/range")) run("npm", ["run", "assets"]);
 run("npm", ["run", "build"]);
 rmSync("desktop/web", { recursive: true, force: true });
 cpSync("dist", "desktop/web", { recursive: true });
-for (const unused of ["sw.js", "range/draco"]) rmSync(`desktop/web/${unused}`, { recursive: true, force: true });
+for (const unused of ["sw.js", "_headers"]) rmSync(`desktop/web/${unused}`, { recursive: true, force: true });
 
 if (!existsSync("desktop/node_modules/electron-builder")) run("npm", ["ci", "--no-audit", "--no-fund"], "desktop");
 

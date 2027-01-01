@@ -1,0 +1,1081 @@
+[
+ {
+  "Name": "club",
+  "Seed": 29,
+  "Cover": 1,
+  "Woods": 0.38,
+  "ClearM": 23,
+  "WoodsToM": 1000,
+  "BackRow": true,
+  "Wear": -0.04,
+  "LaneHalfM": 1.15,
+  "Relief": 1,
+  "BoulderCount": 70,
+  "Dry": false,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "grass-clump",
+  "Lanes": [
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3
+  ],
+  "Trees": [
+   {
+    "Model": "sugar-maple",
+    "Size": 0.6
+   },
+   {
+    "Model": "silver-birch",
+    "Size": 0.6
+   },
+   {
+    "Model": "plane-tree",
+    "Size": 0.45
+   },
+   {
+    "Model": "hazel-shrub",
+    "Size": 0.6
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.54,
+   "G": 0.6,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.17,
+   "G": 0.1,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.72,
+   "G": 0.8,
+   "B": 0.66
+  },
+  "Worn": {
+   "R": 0.43,
+   "G": 0.52,
+   "B": 0.3
+  },
+  "LaneTint": {
+   "R": 0.71569,
+   "G": 0.71569,
+   "B": 0.63076
+  },
+  "HillWoods": {
+   "R": 0.03434,
+   "G": 0.08228,
+   "B": 0.02416
+  },
+  "HillMeadow": {
+   "R": 0.20508,
+   "G": 0.28744,
+   "B": 0.08022
+  },
+  "HillHeight": 1,
+  "RidgeDensity": 1,
+  "RidgeConifers": 0.15,
+  "RidgeTreeCm": 1600,
+  "More": [
+   {
+    "Model": "wildflower-patch",
+    "Count": 150,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4400
+   },
+   {
+    "Model": "clover-patch",
+    "Count": 260,
+    "Size": 1.3,
+    "FromCm": 600,
+    "ToCm": 3000
+   },
+   {
+    "Model": "grazed-grass-tussock",
+    "Count": 110,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 3600
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "texas",
+  "Seed": 11,
+  "Cover": 1,
+  "Woods": 0.38,
+  "ClearM": 23,
+  "WoodsToM": 2400,
+  "BackRow": false,
+  "Wear": 0.12,
+  "LaneHalfM": 1.45,
+  "Relief": 1,
+  "BoulderCount": 70,
+  "Dry": true,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "grazed-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "olive-tree",
+    "Size": 0.95
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 1.25
+   },
+   {
+    "Model": "plane-tree",
+    "Size": 0.45
+   },
+   {
+    "Model": "hazel-shrub",
+    "Size": 0.95
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.58,
+   "G": 0.62,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.3,
+   "G": 0.14,
+   "B": -0.06
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.92,
+   "G": 0.84,
+   "B": 0.72
+  },
+  "Worn": {
+   "R": 0.66,
+   "G": 0.6,
+   "B": 0.36
+  },
+  "LaneTint": {
+   "R": 0.54572,
+   "G": 0.6105,
+   "B": 0.50289
+  },
+  "HillWoods": {
+   "R": 0.07421,
+   "G": 0.10224,
+   "B": 0.03434
+  },
+  "HillMeadow": {
+   "R": 0.37626,
+   "G": 0.32314,
+   "B": 0.12214
+  },
+  "HillHeight": 0.62,
+  "RidgeDensity": 0.4,
+  "RidgeConifers": 0.5,
+  "RidgeTreeCm": 800,
+  "More": [
+   {
+    "Model": "thatching-grass-tussock",
+    "Count": 120,
+    "Size": 0.7,
+    "FromCm": 600,
+    "ToCm": 4600
+   },
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 260,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4200
+   },
+   {
+    "Model": "wildflower-patch",
+    "Count": 110,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 4000
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "wyoming",
+  "Seed": 17,
+  "Cover": 0.9,
+  "Woods": 0.24,
+  "ClearM": 23,
+  "WoodsToM": 2400,
+  "BackRow": false,
+  "Wear": 0.12,
+  "LaneHalfM": 1.45,
+  "Relief": 0.8,
+  "BoulderCount": 46,
+  "Dry": true,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "thatching-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.5
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.36
+   },
+   {
+    "Model": "spreading-thornbush",
+    "Size": 0.5
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.42
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.66,
+   "G": 0.64,
+   "B": 0.52
+  },
+  "TintStraw": {
+   "R": 0.3,
+   "G": 0.16,
+   "B": -0.04
+  },
+  "Tones": [
+   {
+    "Model": "meadow-grass-patch",
+    "Color": {
+     "R": 1.55,
+     "G": 1.02,
+     "B": 0.6
+    }
+   }
+  ],
+  "Lawn": {
+   "R": 1.2,
+   "G": 0.84,
+   "B": 0.6
+  },
+  "Worn": {
+   "R": 0.9,
+   "G": 0.66,
+   "B": 0.36
+  },
+  "LaneTint": {
+   "R": 0.54572,
+   "G": 0.6105,
+   "B": 0.50289
+  },
+  "HillWoods": {
+   "R": 0.14703,
+   "G": 0.14413,
+   "B": 0.05951
+  },
+  "HillMeadow": {
+   "R": 0.39157,
+   "G": 0.32314,
+   "B": 0.13287
+  },
+  "HillHeight": 1.25,
+  "RidgeDensity": 0.5,
+  "RidgeConifers": 1,
+  "RidgeTreeCm": 1500,
+  "More": [
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 300,
+    "Size": 0.85,
+    "FromCm": 600,
+    "ToCm": 5000
+   },
+   {
+    "Model": "grazed-grass-tussock",
+    "Count": 200,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4600
+   },
+   {
+    "Model": "heather-clump",
+    "Count": 110,
+    "Size": 1.1,
+    "FromCm": 700,
+    "ToCm": 6000
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "appalachia",
+  "Seed": 37,
+  "Cover": 0.7,
+  "Woods": 0.78,
+  "ClearM": 13,
+  "WoodsToM": 700,
+  "BackRow": true,
+  "Wear": 0.14,
+  "LaneHalfM": 1.3,
+  "Relief": 1.7,
+  "BoulderCount": 60,
+  "Dry": false,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "grass-clump",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "sugar-maple@autumn",
+    "Size": 0.72
+   },
+   {
+    "Model": "european-beech@autumn",
+    "Size": 0.8
+   },
+   {
+    "Model": "silver-birch@autumn",
+    "Size": 0.75
+   },
+   {
+    "Model": "hazel-shrub@autumn",
+    "Size": 0.8
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.7,
+   "G": 0.6,
+   "B": 0.42
+  },
+  "TintStraw": {
+   "R": 0.3,
+   "G": 0.06,
+   "B": -0.08
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.98,
+   "G": 0.7,
+   "B": 0.42
+  },
+  "Worn": {
+   "R": 0.74,
+   "G": 0.46,
+   "B": 0.22
+  },
+  "LaneTint": {
+   "R": 0.48515,
+   "G": 0.40724,
+   "B": 0.29614
+  },
+  "HillWoods": {
+   "R": 0.19462,
+   "G": 0.10224,
+   "B": 0.02519
+  },
+  "HillMeadow": {
+   "R": 0.26225,
+   "G": 0.25415,
+   "B": 0.0648
+  },
+  "HillHeight": 1.1,
+  "RidgeDensity": 1,
+  "RidgeConifers": 0.1,
+  "RidgeTreeCm": 2000,
+  "More": [
+   {
+    "Model": "bracken-fern",
+    "Count": 260,
+    "Size": 0.8,
+    "FromCm": 900,
+    "ToCm": 4000
+   },
+   {
+    "Model": "male-fern",
+    "Count": 90,
+    "Size": 0.7,
+    "FromCm": 1100,
+    "ToCm": 4000
+   },
+   {
+    "Model": "moss-tufts",
+    "Count": 160,
+    "Size": 1.2,
+    "FromCm": 700,
+    "ToCm": 3000
+   },
+   {
+    "Model": "fallen-log",
+    "Count": 12,
+    "Size": 0.8,
+    "FromCm": 1100,
+    "ToCm": 4000
+   },
+   {
+    "Model": "tree-stump",
+    "Count": 16,
+    "Size": 0.8,
+    "FromCm": 800,
+    "ToCm": 3400
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "arizona",
+  "Seed": 41,
+  "Cover": 0.35,
+  "Woods": 0.36,
+  "ClearM": 17,
+  "WoodsToM": 1100,
+  "BackRow": false,
+  "Wear": 0.42,
+  "LaneHalfM": 1.45,
+  "Relief": 1.2,
+  "BoulderCount": 190,
+  "Dry": true,
+  "Patch": "",
+  "Tuft": "thatching-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "spreading-thornbush",
+    "Size": 0.9
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.6
+   },
+   {
+    "Model": "saguaro-cactus-giant",
+    "Size": 1.1
+   },
+   {
+    "Model": "spreading-thornbush",
+    "Size": 0.7
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.78,
+   "G": 0.72,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.24,
+   "G": 0.14,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 1.62,
+   "G": 0.74,
+   "B": 0.92
+  },
+  "Worn": {
+   "R": 1.1,
+   "G": 0.72,
+   "B": 0.66
+  },
+  "LaneTint": {
+   "R": 0.68669,
+   "G": 0.54572,
+   "B": 0.37124
+  },
+  "HillWoods": {
+   "R": 0.19462,
+   "G": 0.10224,
+   "B": 0.05448
+  },
+  "HillMeadow": {
+   "R": 0.43415,
+   "G": 0.25415,
+   "B": 0.12214
+  },
+  "HillHeight": 1.7,
+  "RidgeDensity": 0.12,
+  "RidgeConifers": 0.7,
+  "RidgeTreeCm": 600,
+  "More": [
+   {
+    "Model": "saguaro-cactus-giant",
+    "Count": 46,
+    "Size": 1,
+    "FromCm": 1200,
+    "ToCm": 11000
+   },
+   {
+    "Model": "saguaro-cactus-young",
+    "Count": 40,
+    "Size": 1,
+    "FromCm": 900,
+    "ToCm": 7000
+   },
+   {
+    "Model": "prickly-pear-cactus-large",
+    "Count": 90,
+    "Size": 1,
+    "FromCm": 650,
+    "ToCm": 6000
+   },
+   {
+    "Model": "barrel-cactus",
+    "Count": 70,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4400
+   },
+   {
+    "Model": "agave-rosette",
+    "Count": 80,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 5000
+   },
+   {
+    "Model": "grazed-grass-tussock",
+    "Count": 130,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 4000
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "carpathia",
+  "Seed": 53,
+  "Cover": 1,
+  "Woods": 0.62,
+  "ClearM": 25,
+  "WoodsToM": 1000,
+  "BackRow": true,
+  "Wear": -0.08,
+  "LaneHalfM": 1.15,
+  "Relief": 2.3,
+  "BoulderCount": 80,
+  "Dry": false,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "grass-clump",
+  "Lanes": [
+   -1,
+   0,
+   1
+  ],
+  "Trees": [
+   {
+    "Model": "norway-spruce",
+    "Size": 0.95
+   },
+   {
+    "Model": "norway-spruce",
+    "Size": 0.7
+   },
+   {
+    "Model": "european-beech",
+    "Size": 0.6
+   },
+   {
+    "Model": "young-spruce",
+    "Size": 1
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.5,
+   "G": 0.62,
+   "B": 0.54
+  },
+  "TintStraw": {
+   "R": 0.14,
+   "G": 0.1,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.66,
+   "G": 0.82,
+   "B": 0.6
+  },
+  "Worn": {
+   "R": 0.4,
+   "G": 0.54,
+   "B": 0.28
+  },
+  "LaneTint": {
+   "R": 0.71569,
+   "G": 0.71569,
+   "B": 0.63076
+  },
+  "HillWoods": {
+   "R": 0.016,
+   "G": 0.05127,
+   "B": 0.02315
+  },
+  "HillMeadow": {
+   "R": 0.14703,
+   "G": 0.25415,
+   "B": 0.07227
+  },
+  "HillHeight": 2.6,
+  "RidgeDensity": 1,
+  "RidgeConifers": 0.95,
+  "RidgeTreeCm": 2600,
+  "More": [
+   {
+    "Model": "bracken-fern",
+    "Count": 120,
+    "Size": 0.8,
+    "FromCm": 1400,
+    "ToCm": 4600
+   },
+   {
+    "Model": "wildflower-patch",
+    "Count": 280,
+    "Size": 1,
+    "FromCm": 600,
+    "ToCm": 4400
+   },
+   {
+    "Model": "clover-patch",
+    "Count": 240,
+    "Size": 1.3,
+    "FromCm": 600,
+    "ToCm": 3000
+   },
+   {
+    "Model": "moss-tufts",
+    "Count": 90,
+    "Size": 1.3,
+    "FromCm": 900,
+    "ToCm": 3400
+   },
+   {
+    "Model": "tree-stump",
+    "Count": 14,
+    "Size": 0.9,
+    "FromCm": 1200,
+    "ToCm": 4000
+   },
+   {
+    "Model": "fallen-log",
+    "Count": 8,
+    "Size": 0.9,
+    "FromCm": 1600,
+    "ToCm": 4400
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "anatolia",
+  "Seed": 71,
+  "Cover": 0.75,
+  "Woods": 0.17,
+  "ClearM": 28,
+  "WoodsToM": 2400,
+  "BackRow": false,
+  "Wear": 0.24,
+  "LaneHalfM": 1.45,
+  "Relief": 1.5,
+  "BoulderCount": 240,
+  "Dry": true,
+  "Patch": "",
+  "Tuft": "grazed-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.4
+   },
+   {
+    "Model": "olive-tree",
+    "Size": 0.5
+   },
+   {
+    "Model": "spreading-thornbush",
+    "Size": 0.5
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.3
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.86,
+   "G": 0.76,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.26,
+   "G": 0.14,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 1.42,
+   "G": 0.86,
+   "B": 0.8
+  },
+  "Worn": {
+   "R": 1,
+   "G": 0.76,
+   "B": 0.5
+  },
+  "LaneTint": {
+   "R": 0.62396,
+   "G": 0.521,
+   "B": 0.3467
+  },
+  "HillWoods": {
+   "R": 0.25415,
+   "G": 0.19462,
+   "B": 0.07619
+  },
+  "HillMeadow": {
+   "R": 0.47353,
+   "G": 0.35153,
+   "B": 0.14413
+  },
+  "HillHeight": 1.6,
+  "RidgeDensity": 0.16,
+  "RidgeConifers": 0.5,
+  "RidgeTreeCm": 700,
+  "More": [
+   {
+    "Model": "thatching-grass-tussock",
+    "Count": 130,
+    "Size": 0.55,
+    "FromCm": 600,
+    "ToCm": 5000
+   },
+   {
+    "Model": "heather-clump",
+    "Count": 300,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 5000
+   },
+   {
+    "Model": "wildflower-patch",
+    "Count": 90,
+    "Size": 0.7,
+    "FromCm": 600,
+    "ToCm": 4000
+   },
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 220,
+    "Size": 0.7,
+    "FromCm": 600,
+    "ToCm": 4600
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
+  "Name": "coast",
+  "Seed": 83,
+  "Cover": 0.8,
+  "Woods": 0.3,
+  "ClearM": 26,
+  "WoodsToM": 900,
+  "BackRow": false,
+  "Wear": 0.3,
+  "LaneHalfM": 1.45,
+  "Relief": 0.7,
+  "BoulderCount": 40,
+  "Dry": true,
+  "Patch": "",
+  "Tuft": "thatching-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.7
+   },
+   {
+    "Model": "olive-tree",
+    "Size": 0.6
+   },
+   {
+    "Model": "spreading-thornbush",
+    "Size": 0.6
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 0.5
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.72,
+   "G": 0.76,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.24,
+   "G": 0.12,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 1.95,
+   "G": 1.12,
+   "B": 1.2
+  },
+  "Worn": {
+   "R": 1.45,
+   "G": 1.1,
+   "B": 0.86
+  },
+  "LaneTint": {
+   "R": 0.7913,
+   "G": 0.67244,
+   "B": 0.46778
+  },
+  "HillWoods": {
+   "R": 0.07619,
+   "G": 0.11697,
+   "B": 0.0648
+  },
+  "HillMeadow": {
+   "R": 0.36625,
+   "G": 0.32314,
+   "B": 0.16203
+  },
+  "HillHeight": 0.7,
+  "RidgeDensity": 0.5,
+  "RidgeConifers": 0.25,
+  "RidgeTreeCm": 1000,
+  "More": [
+   {
+    "Model": "heather-clump",
+    "Count": 260,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4400
+   },
+   {
+    "Model": "grazed-grass-tussock",
+    "Count": 200,
+    "Size": 1,
+    "FromCm": 600,
+    "ToCm": 4000
+   },
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 160,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4000
+   },
+   {
+    "Model": "wildflower-patch",
+    "Count": 80,
+    "Size": 0.7,
+    "FromCm": 800,
+    "ToCm": 3600
+   }
+  ],
+  "SeaFromM": 30,
+  "Snow": false,
+  "Unknown": []
+ },
+ {
+  "Name": "snow",
+  "Seed": 61,
+  "Cover": 0.16,
+  "Woods": 0.56,
+  "ClearM": 21,
+  "WoodsToM": 900,
+  "BackRow": true,
+  "Wear": -0.04,
+  "LaneHalfM": 1.15,
+  "Relief": 2,
+  "BoulderCount": 60,
+  "Dry": false,
+  "Patch": "",
+  "Tuft": "thatching-grass-tussock",
+  "Lanes": [],
+  "Trees": [
+   {
+    "Model": "snowy-spruce",
+    "Size": 1.5
+   },
+   {
+    "Model": "snowy-pine",
+    "Size": 1.4
+   },
+   {
+    "Model": "snowy-spruce",
+    "Size": 1
+   },
+   {
+    "Model": "young-spruce",
+    "Size": 0.8
+   }
+  ],
+  "Boulders": [
+   "snowy-boulder",
+   "snowy-boulder",
+   "snowy-boulder"
+  ],
+  "TintGreen": {
+   "R": 0.86,
+   "G": 0.82,
+   "B": 0.7
+  },
+  "TintStraw": {
+   "R": 0.1,
+   "G": 0.06,
+   "B": 0
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.72,
+   "G": 0.8,
+   "B": 0.66
+  },
+  "Worn": {
+   "R": 0.43,
+   "G": 0.52,
+   "B": 0.3
+  },
+  "LaneTint": {
+   "R": 0.71569,
+   "G": 0.71569,
+   "B": 0.63076
+  },
+  "HillWoods": {
+   "R": 0.04519,
+   "G": 0.07227,
+   "B": 0.08022
+  },
+  "HillMeadow": {
+   "R": 0.67244,
+   "G": 0.72306,
+   "B": 0.76052
+  },
+  "HillHeight": 2.8,
+  "RidgeDensity": 1,
+  "RidgeConifers": 1,
+  "RidgeTreeCm": 2400,
+  "More": [
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 150,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 4000
+   },
+   {
+    "Model": "heather-clump",
+    "Count": 120,
+    "Size": 0.9,
+    "FromCm": 700,
+    "ToCm": 4400
+   },
+   {
+    "Model": "grazed-grass-tussock",
+    "Count": 120,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 3600
+   },
+   {
+    "Model": "bracken-fern",
+    "Count": 50,
+    "Size": 0.7,
+    "FromCm": 1200,
+    "ToCm": 4000
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": true,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ }
+]

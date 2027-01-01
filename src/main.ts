@@ -18,6 +18,9 @@ import {
 } from "./ballistics/units";
 import { rangefinder } from "./data/accessories";
 import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
+import { back, leave, visit } from "./game/beta";
+import { diagnosis, type Machine } from "./game/diagnostics";
+import { keepOnComputer, lineNotice, watchLine, workerState } from "./offline";
 import { focusFirst, focusNamed, keepTabInside, nameOf, PAD_EXTRA, padKind, padName, speak, stepFocus, type PadKind } from "./focus";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
@@ -78,12 +81,12 @@ import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { mapPicture, mapsPage } from "./mapsDesk";
-import { workCard, workPage, type WorkHost } from "./workDesk";
+import type { WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
-import { accountPage, comeBack, type AccountHost } from "./accountDesk";
-import { proPage } from "./proDesk";
-import { api, note, online, sendScore, watchErrors } from "./net/api";
+import type { AccountHost } from "./accountDesk";
+import { fetchRest, later } from "./later";
+import { account, api, note, online, sendScore, watchErrors } from "./net/api";
 import { loadRights, rights } from "./net/rights";
 import { changed } from "./net/sync";
 import { loc, type Locale, LOCALES, offered, setLocale, setPseudo } from "./i18n/locale";
@@ -95,12 +98,11 @@ import { weeklyEvent, type Zone } from "./net/relay";
 import { MatchDesk } from "./matchDesk";
 import { matchTarget } from "./net/match";
 import { Together } from "./togetherDesk";
-import { pistolPage } from "./pistolDesk";
-import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
   beginPress,
+  catchUp,
   freshShooter,
   HOLD_S,
   inRespiratoryPause,
@@ -115,7 +117,6 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { changes } from "./game/kits";
-import { closeSafe, safePage } from "./safeDesk";
 import { catalogueCard, extrasCard, kitTools } from "./extrasDesk";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { type TargetPaper, onFace, TARGETS, targetById, type TargetId } from "./data/targets";
@@ -125,6 +126,7 @@ import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
 import { ambienceOf } from "./data/ambience";
+import { speedOf, speedText, type Speed } from "./game/speedTest";
 import { airOnTheWay, Daylight, DUSK_MINUTES } from "./game/daylight";
 import { atmosphereFor, mirageMoa, rangeReading, type AirChoice } from "./game/instruments";
 import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphere";
@@ -197,7 +199,8 @@ type Route =
   | { name: "rifle" }
   | { name: "safe" }
   | { name: "missing" }
-  | { name: "settings" };
+  | { name: "settings" }
+  | { name: "help" };
 
 interface Shot {
   xM: number;
@@ -330,6 +333,7 @@ function parseHash(): Route {
   if (h === "rifle" || h === "safe") return { name: h };
   if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && h === "online") || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
+  if (h === "help") return { name: "help" };
   if (h && h !== "home" && h !== "account" && h !== "pro" && h !== "online") return { name: "missing" };
   return { name: "home" };
 }
@@ -1123,7 +1127,7 @@ function breakShot(quality: number): void {
       mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : airMirage(),
       velocityDeltaMps: (state.powderTempC - 20) * state.powderPerC + state.lotDeltaMps + spreadMps,
       looseMount,
-      trackingError: drill.worn && session.kind === "sandbox" ? WORN_TRACKING : 0,
+      trackingError: drill.worn && !match.on && session.kind === "sandbox" ? WORN_TRACKING : 0,
     },
     seeded(seed),
   );
@@ -1425,6 +1429,7 @@ let squeezing = false;
 let pressedAt = 0;
 function releaseTrigger(): void {
   if (!shooter.pressing || squeezing) return;
+  if (shooter.trigger < 0.82) catchUp(shooter, (performance.now() - pressedAt) / 1000);
   const result = releasePress(shooter, performance.now());
   if (!result.broke) return;
   if (drill.kind === "dry" && session?.kind === "sandbox") breakDry(result.quality);
@@ -1716,6 +1721,29 @@ function saveZero(): void {
   paintCoach();
 }
 
+const supportDesk = later(() => import("./supportDesk"));
+const workDesk = later(() => import("./workDesk"));
+const accountDesk = later(() => import("./accountDesk"));
+const proDesk = later(() => import("./proDesk"));
+const pistolDesk = later(() => import("./pistolDesk"));
+const paperDesk = later(() => import("./paperDesk"));
+const safeDesk = later(() => import("./safeDesk"));
+
+/** The page, or an empty one for the moment its code needs to arrive. */
+function soon<T>(part: ReturnType<typeof later<T>>, draw: (module: T) => HTMLElement): HTMLElement {
+  const module = part.now();
+  if (module) return draw(module);
+  const wait = el("div", "");
+  const where = location.hash;
+  part.ask(
+    () => {
+      if (wait.isConnected && location.hash === where) wait.replaceWith(draw(part.now()!));
+    },
+    () => wait.replaceChildren(text("p", "", word("Bu sayfa indirilemedi. Bağlantına bak.", "This page could not be fetched. Check your connection.")), btn(word("Yeniden dene", "Try again"), render)),
+  );
+  return wait;
+}
+
 function render(): void {
   const had = nameOf(document.activeElement);
   const inSheet = Boolean(document.activeElement?.closest("[role=dialog]"));
@@ -1798,7 +1826,7 @@ function drawPage(): void {
     world = null;
     heldRangeCanvas = null;
   }
-  closeSafe();
+  safeDesk.now()?.closeSafe();
   if (route.name !== "rifle") {
     stage3d?.stop();
     stage3d = null;
@@ -1808,12 +1836,12 @@ function drawPage(): void {
   if (route.name === "home") app.append(homePage());
   else if (route.name === "academy") app.append(academyPage());
   else if (route.name === "dope") app.append(dopePage());
-  else if (route.name === "pistol") app.append(pistolPage({ state, lang, persist, render }));
-  else if (route.name === "paper") app.append(paperPage({ state, lang, persist }));
+  else if (route.name === "pistol") app.append(soon(pistolDesk, (m) => m.pistolPage({ state, lang, persist, render })));
+  else if (route.name === "paper") app.append(soon(paperDesk, (m) => m.paperPage({ state, lang, persist })));
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
-  } else if (route.name === "safe") app.append(safePage(kitHost(), go));
+  } else if (route.name === "safe") app.append(soon(safeDesk, (m) => m.safePage(kitHost(), go)));
   else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
   else if (route.name === "together") {
@@ -1833,17 +1861,25 @@ function drawPage(): void {
       },
     }));
   }
-  else if (route.name === "workbook") app.append(workPage(workHost(), route.id));
+  else if (route.name === "workbook") app.append(soon(workDesk, (m) => m.workPage(workHost(), route.id)));
   else if (route.name === "wind") app.append(windPage(growthHost()));
-  else if (route.name === "account") app.append(accountPage(accountHost()));
-  else if (route.name === "pro") app.append(proPage(accountHost()));
+  else if (route.name === "account") app.append(soon(accountDesk, (m) => m.accountPage(accountHost())));
+  else if (route.name === "pro") app.append(soon(proDesk, (m) => m.proPage(accountHost())));
   else if (route.name === "settings") app.append(settingsPage());
+  else if (route.name === "help") app.append(soon(supportDesk, (m) => m.supportPage({
+    state, lang, word, persist, render, go, diagnosis: () => diagnosis(machine()), device: () => gpuName(), build: `${BUILD.version} ${BUILD.commit}`, last: lastPlayed,
+    send: online() ? async (said) => void (await api("POST", "feedback", { words: said })) : null,
+  })));
   else {
     app.append(rangePage());
     const bar = route.name === "sandbox" && together.role === "off" && !match.on ? pairBar(pairHost) : null;
     if (bar) app.append(bar);
   }
   const main = app.querySelector<HTMLElement>("main.page");
+  if (main && (route.name === "together" || route.name === "account" || route.name === "pro")) {
+    const notice = lineNotice(word);
+    if (notice) main.querySelector("h1")?.after(notice);
+  }
   if (main) markTerms(main, lang());
   titleOn = route.name === "home";
   if (!titleOn && world?.scouting?.title) world.stopScout();
@@ -1889,7 +1925,7 @@ function topbar(): HTMLElement {
     { label: t("gear"), path: "/rifle", here: ["rifle", "safe"], rooms: [[word("Takım", "Kit"), "/rifle", ["rifle"]], [word("Dolap", "Safe"), "/safe", ["safe"]]] },
     { label: t("logbook"), path: "/dope", here: ["dope", "paper", "progress"], rooms: [[t("logbook"), "/dope", ["dope"]], [word("Gelişim", "Progress"), "/progress", ["progress"]], [word("Gerçek kâğıt", "Real paper"), "/paper", ["paper"]]] },
     ...(online() ? [{ label: word("Hesap", "Account"), path: "/account", here: ["account", "pro"] as Route["name"][] }] : []),
-    { label: t("settings"), path: "/settings", here: ["settings"] },
+    { label: t("settings"), path: "/settings", here: ["settings", "help"] },
   ];
   nav.append(...doors.map((d) => tab(d.label, d.path, d.here.includes(at))));
   nav.setAttribute("aria-label", word("Ana menü", "Main menu"));
@@ -2001,7 +2037,7 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, workCard(workHost()), videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
+  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, soon(workDesk, (m) => m.workCard(workHost())), videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
 }
 
@@ -5035,7 +5071,7 @@ function settingsRows(): HTMLElement[] {
     "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
     "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
   );
-  return [find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), text("p", "muted build-line", buildLine())];
+  return [find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), btn(word("Yardım, geri bildirim ve lisanslar", "Help, feedback and licences"), () => go("/help"), "quiet"), text("p", "muted build-line", buildLine())];
 }
 
 function settingsCard(): HTMLElement {
@@ -5259,6 +5295,35 @@ function keyRows(): HTMLElement[] {
 }
 
 /** Which build this is, for the settings page and for a report. */
+/** The last few errors, for the support text. They stay on the page. */
+const lastErrors: string[] = [];
+const keepError = (said: unknown) => {
+  lastErrors.push(String(said));
+  if (lastErrors.length > 5) lastErrors.shift();
+};
+window.addEventListener("error", (e) => keepError(`${e.message} ${e.filename?.split("/").pop() ?? ""}:${e.lineno}`));
+window.addEventListener("unhandledrejection", (e) => keepError((e.reason as Error | undefined)?.message ?? e.reason));
+
+let gpuSeen = "";
+const gpuName = (): string => (gpuSeen = world?.report()?.gpu || gpuSeen);
+
+function lastPlayed(): string {
+  const path = state.lastPlace ?? "";
+  if (path.startsWith("/lesson/")) return lessonById(path.slice(8))?.title[lang()] ?? "";
+  if (path.startsWith("/stage/")) return findStage(path.slice(7))?.name[lang()] ?? "";
+  return state.lastRange ? `${word("serbest atış", "free shooting")}, ${formatRangeM(state.lastRange.distanceM, state.units)}` : word("henüz bir şey yok", "nothing yet");
+}
+
+function machine(): Machine {
+  const a = state.access;
+  return {
+    build: `${BUILD.version} ${BUILD.commit} ${BUILD.date}${desktop ? " app" : ""}`, page: (state.lastPlace ?? "").replace(/^\//, ""), language: state.locale ?? state.language,
+    browser: navigator.userAgent, screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, gpu: gpuName(), preset: state.quality,
+    online: navigator.onLine, worker: workerState(), saveKb: Math.round(JSON.stringify(state).length / 1024), rounds: state.roundsFired, lessons: state.lessonsDone.length,
+    access: Object.keys(FRESH_ACCESS).filter((k) => a[k as keyof Access] !== FRESH_ACCESS[k as keyof Access]), errors: lastErrors,
+  };
+}
+
 const BUILD = { version: desktop?.version ?? __BUILD__.version, commit: __BUILD__.commit, date: __BUILD__.date };
 const buildLine = () => `${word("Sürüm", "Version")} ${BUILD.version} · ${BUILD.commit} · ${BUILD.date}`;
 
@@ -5285,6 +5350,7 @@ function appRows(set: (change: () => void) => () => void): HTMLElement[] {
       state.measured = false;
       go("/sandbox");
     }, "quiet"),
+    btn(word("Hız testi", "Speed test"), startSpeedTest, "quiet"),
     btn(word("Kayıt klasörünü aç", "Open the log folder"), () => desktop!.openLogs(), "quiet"),
     btn(word("Oyunu yeniden başlat", "Restart the game"), () => desktop!.relaunch(), "quiet"),
   ];
@@ -5661,7 +5727,66 @@ function loop(now: number): void {
   lastDrawn = now;
   world?.setBudget(pace.target, pace.scale, state.renderScale);
   frame(now);
-  if (desktop && !state.measured && session && world?.progress().ready) measureMachine();
+  tickSpeedTest(now);
+  if (desktop && !state.measured && !speedTest && session && world?.progress().ready) measureMachine();
+}
+
+/** Seconds each preset is watched, after one and a half to settle. */
+const SPEED_TEST_S = 8;
+let speedTest: { frames: number[]; from: number; last: number; rows: Speed[]; was: typeof state.quality; box: HTMLElement } | null = null;
+
+/** Medium, then high, on the range that is open: real pictures at the display's own pace. Nothing is sent. */
+function startSpeedTest(): void {
+  const box = el("div", "update-note");
+  box.setAttribute("role", "status");
+  speedTest = { frames: [], from: 0, last: 0, rows: [], was: state.quality, box };
+  state.quality = "medium";
+  go("/sandbox");
+}
+
+function tickSpeedTest(now: number): void {
+  const s = speedTest;
+  if (!s) return;
+  if (!session) return endSpeedTest(false);
+  if (!world?.progress().ready) {
+    s.from = 0;
+    return;
+  }
+  if (!s.from) {
+    s.from = now;
+    s.frames.length = 0;
+    s.box.replaceChildren(text("span", "", word(`Hız testi sürüyor: ${s.rows.length + 1} / 2`, `Speed test running: ${s.rows.length + 1} of 2`)));
+    document.body.append(s.box);
+  }
+  // A hidden window stops drawing. That gap is not the machine's speed.
+  if (now - s.from > 1500 && now - s.last < 1000) s.frames.push(now - s.last);
+  s.last = now;
+  if (now - s.from < 1500 + SPEED_TEST_S * 1000) return;
+  const r = world.report()!;
+  s.rows.push({ preset: s.rows.length ? "high" : "medium", ...speedOf(s.frames), resolution: world.pace().resolution, pictureMs: world.measure(), width: r.width, height: r.height });
+  s.from = 0;
+  if (s.rows.length === 2) return endSpeedTest(true);
+  state.quality = "high";
+  syncRange();
+}
+
+function endSpeedTest(done: boolean): void {
+  const s = speedTest!;
+  speedTest = null;
+  state.quality = s.was;
+  persist();
+  s.box.remove();
+  if (!done) return;
+  syncRange();
+  const out = speedText(s.rows, { version: BUILD.version, gpu: world!.report()!.gpu, displayHz: desktop?.displayHz ?? 60, map: rangeMap().name[lang()] });
+  desktop?.log(out.replaceAll("\n", " · "));
+  const box = el("div", "update-note speed-note");
+  box.append(
+    Object.assign(document.createElement("pre"), { textContent: out }),
+    btn(word("Kopyala", "Copy"), () => void navigator.clipboard.writeText(out).catch(() => {})),
+    btn(word("Kapat", "Close"), () => box.remove(), "quiet"),
+  );
+  document.body.append(box);
 }
 
 /** Picks the preset this machine can hold. Runs once, and again from the settings page. */
@@ -5857,9 +5982,11 @@ function frame(now: number): void {
 window.addEventListener("pagehide", () => {
   state.growth.playS = Math.round((state.growth.playS ?? 0) + visitS);
   visitS = 0;
+  leave(state.beta);
   persist();
   rememberRange();
 });
+window.addEventListener("pageshow", (e) => e.persisted && back(state.beta));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberRange();
   pauseAudio(document.hidden);
@@ -6030,8 +6157,13 @@ if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") lo
 applyDisplay();
 render();
 requestAnimationFrame(loop);
+visit(state.beta, new Date().toISOString().slice(0, 10));
+persist();
+watchLine(word, !desktop, () => !session && !titleOn && render());
 note("open");
-void comeBack().then((back) => back && render());
+if (online()) void import("./accountDesk").then((m) => m.comeBack()).then((back) => back && render());
+if (document.readyState === "complete") window.setTimeout(fetchRest, 4000);
+else window.addEventListener("load", () => window.setTimeout(fetchRest, 4000));
 void loadRights();
 if (online()) void api("GET", "month").then(setMonthPlan, () => {});
 watchErrors(BUILD.version, () => world?.report()?.gpu ?? "");
@@ -6069,7 +6201,7 @@ const ownPage = window.self === window.top && !desktop;
 if (!ownPage) {
   // Nothing to register.
 } else if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
-  navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+  keepOnComputer(word).catch(() => undefined);
 } else if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => undefined);
 }

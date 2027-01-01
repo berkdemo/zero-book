@@ -4,7 +4,7 @@
  */
 
 import * as THREE from "three";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
+import type { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
 export interface PostOptions {
@@ -52,6 +52,7 @@ export class Post {
   private blur: THREE.ShaderMaterial;
   private finish: THREE.ShaderMaterial;
   private smaa: SMAAPass | null = null;
+  private gone = false;
   /** The finished picture, read back from the canvas: its tone and grade are already in it, as edges are judged by eye. */
   private done: THREE.FramebufferTexture | null = null;
 
@@ -60,8 +61,12 @@ export class Post {
     private opt: PostOptions,
   ) {
     if (opt.smaa) {
-      this.smaa = new SMAAPass();
-      this.smaa.renderToScreen = true;
+      // It carries two lookup pictures, so only the presets that use it fetch it.
+      void import("three/examples/jsm/postprocessing/SMAAPass.js").then(({ SMAAPass: Pass }) => {
+        if (this.gone) return;
+        this.smaa = new Pass();
+        this.smaa.renderToScreen = true;
+      });
     }
     const hdr = { type: THREE.HalfFloatType, depthBuffer: false };
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: opt.msaa });
@@ -269,8 +274,8 @@ export class Post {
       this.done?.dispose();
       this.done = new THREE.FramebufferTexture(width, height);
       this.done.minFilter = this.done.magFilter = THREE.LinearFilter;
-      this.smaa!.setSize(width, height);
     }
+    this.smaa!.setSize(width, height);
     this.renderer.copyFramebufferToTexture(this.done);
     this.smaa!.render(this.renderer, null as never, { texture: this.done } as never, 0, false);
   }
@@ -289,6 +294,7 @@ export class Post {
     for (const t of [this.main, ...this.shade, ...this.glow]) t.dispose();
     for (const m of [this.aoMat, this.aoBlur, this.bright, this.blur, this.finish]) m.dispose();
     this.quad.dispose();
+    this.gone = true;
     this.smaa?.dispose();
     this.done?.dispose();
   }

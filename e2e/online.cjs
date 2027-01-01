@@ -52,6 +52,7 @@ run(async () => {
   const shoot = async (p, n) => {
     await p.bringToFront();
     for (let i = 0; i < n; i++) {
+      await p.waitForFunction(() => !document.body.classList.contains("flying"), null, { timeout: 30000, polling: 100 });
       await p.keyboard.down("Space");
       await p.waitForTimeout(700);
       await p.keyboard.up("Space");
@@ -60,6 +61,7 @@ run(async () => {
   };
   await a.waitForFunction(() => /atış kaldı/.test(document.querySelector(".match-clock")?.textContent ?? ""), null, { timeout: 15000 });
   await shoot(a, 1);
+  for (const p of [a, w]) await p.waitForFunction(() => window.__zb.view.shots.length === 1, null, { timeout: 15000 });
   const mine = await a.evaluate(() => window.__zb.view.shots.map((s) => [s.xM, s.yM]));
   const seen = await w.evaluate(() => window.__zb.view.shots.map((s) => [s.xM, s.yM]));
   check("my hole is where the server put it", mine.length === 1 && seen.length === 1 && Math.hypot(mine[0][0] - seen[0][0], mine[0][1] - seen[0][1]) < 0.001, { mine, seen });
