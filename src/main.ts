@@ -735,7 +735,7 @@ const match = new MatchDesk({
     matchDistanceM = s.distanceM;
     guestDistanceM = watch ? s.distanceM : null;
     session = null;
-    drill = "free";
+    drill.start("free");
     if (parseHash().name === "sandbox") startSandbox();
     else go("/sandbox");
   },

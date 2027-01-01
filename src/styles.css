@@ -3819,6 +3819,7 @@ input.room-code {
 }
 .account .row {
   flex-wrap: wrap;
+}
 
 .gear-wall summary {
   cursor: pointer;
