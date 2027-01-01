@@ -24,6 +24,7 @@ import { WEAPON_LIGHT, type NightDevice } from "../data/night";
 import { lampLux, moonLux, rowsShown } from "../game/night";
 import { LAYER, type Sight } from "./plants";
 import { SunShadows } from "./shadows";
+import { rifleFirst } from "./loadOrder";
 import { RangeLife, RIFLE_ON_BENCH_Y } from "./rangeLife";
 import { visibilityM, type Weather } from "../game/valley";
 import { Brass } from "./brass";
@@ -362,7 +363,7 @@ export class RangeWorld {
     this.applyQuality("high");
     const ktx = unpacker(this.renderer);
     packedWith(ktx);
-    this.models = new GLTFLoader().setKTX2Loader(ktx as KTX2Loader).setMeshoptDecoder(MeshoptDecoder);
+    this.models = rifleFirst(new GLTFLoader().setKTX2Loader(ktx as KTX2Loader).setMeshoptDecoder(MeshoptDecoder));
     this.loadRifle();
   }
 

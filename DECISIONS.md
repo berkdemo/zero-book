@@ -214,3 +214,11 @@
 - A range can now be `unposted`: its targets have numbers, and the bar, the stage list, the card and the computer do not tell a distance until the player ranges it (F). The card keeps to round distances there and the computer starts at 100 m. After a shot the result names the real distance, because then it teaches.
 - The barricade before the player has its top at 0.82 m, the height of the bench, so the rifle and the line of sight stay where the ballistics put them. On ranges without a bench of the owner's kind the bench still stands in for it.
 - The props are our own shapes with the photographed wood and rock already in the game. No maker's product is copied.
+
+## Order of loading, small plants, switched off buttons (rows 12, 58, 116, 172, 602)
+
+- The rifle goes over the line before the plants and the cars. Nothing waits longer than four seconds for it.
+- A tree narrower than two pixels is left out on every setting. Nearer cuts stay as they were, so the woods on the hills do not thin out.
+- A control that is switched off used to be half transparent and fell to 1.4 to 1. It now has a broken edge, no colour and readable words.
+- The drawer of a lesson stays open while the player turns the turret. It used to close with the first click.
+- The reticle check allows one cell of 21 tones instead of 18: GitHub's machine draws the letters up to 19 apart from where the pictures were stored. The checks that another reticle and marks a tenth too large are noticed still hold.

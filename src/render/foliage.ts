@@ -143,8 +143,8 @@ export function patchiness(x: number, z: number, size: number): number {
   return 0.5 + 0.25 * (a + b);
 }
 
-/** Smallest radius in pixels for the near, middle and far model. Below the last one the plant is left out. */
-export const STEPS = { grass: [90, 28, 8], tree: [330, 48, 0], rock: [90, 5] };
+/** Smallest radius in pixels for the near, middle and far model. Below the last one the plant is left out; for a tree that is two pixels across, on every setting. */
+export const STEPS = { grass: [90, 28, 8], tree: [330, 48, 1], rock: [90, 5] };
 export const DETAIL: Record<FoliageQuality, number> = { low: 0.4, medium: 0.7, high: 1, ultra: 1.6 };
 
 /** Three looks of one plant: the near model, the far model, and the far model with fewer, larger leaves. */

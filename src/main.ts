@@ -170,6 +170,7 @@ import { fitVelocity, pointBlank, VELOCITY_ROOM } from "./ballistics/fit";
 import { drawReticle, RangeWorld } from "./render/range3d";
 import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard } from "./render/reticleArt";
+import { clickBench, type ClickBench } from "./clickBench";
 import { TurretCutaway } from "./render/turretCutaway";
 import { residualCantDeg, supportFactor, type SupportGear } from "./game/support";
 import { glassSide, SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
@@ -253,6 +254,10 @@ let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
+/** The lesson whose drawer the player has opened. */
+let drawerOf: typeof session = null;
+/** The sheets of the click lesson, and where the turret stood when it began. */
+let bench: { view: ClickBench; of: object; from: number } | null = null;
 const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard, tools: () => kitTools(state.loadout, session?.distanceM ?? 0), locked: () => aimLocked(), freeMouse: () => freeMouse(), takeMouse: () => void lockAim() });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
@@ -1758,6 +1763,7 @@ function dialReadout(clicks: number, plus: string, minus: string): string {
 }
 
 function refreshTurretReadouts(): void {
+  if (bench && bench.of === session) bench.view.show(rifle.elevClicks - bench.from);
   const reads = document.querySelectorAll<HTMLButtonElement>(".drum .readout");
   if (reads[0]) reads[0].textContent = dialReadout(rifle.elevClicks, word("yukarı", "up"), word("aşağı", "down"));
   if (reads[1]) reads[1].textContent = dialReadout(rifle.windClicks, word("sağ", "right"), word("sol", "left"));
@@ -2534,6 +2540,12 @@ function rangePage(): HTMLElement {
   if (session?.lessonId === "fifty-hundred" || session?.lessonId === "wind") {
     coach.append(ammoBox());
   }
+  if (session?.lessonId === "clicks") {
+    const view = clickBench({ lang: lang(), units: state.units, unit: rifle.profile.unit, clickValue: rifle.profile.clickValue, dial: (n) => applyTypedOrDelta(n, 0) });
+    bench = { view, of: session, from: bench?.of === session ? bench.from : rifle.elevClicks };
+    view.show(rifle.elevClicks - bench.from);
+    coach.append(view.box);
+  }
   if (session?.lessonId === "turret-turns") coach.append(turretStoryPanel());
   if (session?.lessonId === "fifty-hundred" && session.step === 0) {
     const canvas = document.createElement("canvas");
@@ -2730,7 +2742,11 @@ function rangePage(): HTMLElement {
   drawer.className = "coach-drawer";
   const drawerTitle = document.createElement("summary");
   drawerTitle.textContent = lang() === "tr" ? "Ders ve ölçüm" : "Lesson and measure";
-  drawer.open = false;
+  // Turning the turret builds the panel anew. What the player opened stays open until another lesson.
+  drawer.open = drawerOf !== null && drawerOf === session;
+  drawer.addEventListener("toggle", () => {
+    if (drawer.isConnected) drawerOf = drawer.open ? session : null;
+  });
   drawer.append(drawerTitle);
   const movable = [...coach.children].filter((node) => {
     const elNode = node as HTMLElement;

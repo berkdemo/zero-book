@@ -88,6 +88,36 @@ run(async () => {
   });
   check("rain is heard, snow is the quietest", place.rain > place.clear + 3 && place.snow <= place.clear + 0.5, place);
 
+  // A minute on the range: twelve shots over the wind and the birds. Peaks where the shots are, no holes, no clicks between them.
+  const minute = await page.evaluate(async () => {
+    const { RangeMix } = await import("/src/game/audio.ts");
+    const rate = 44100, ac = new OfflineAudioContext(2, rate * 60, rate), mix = new RangeMix(ac);
+    await mix.load();
+    const scene = { indoor: false, tunnel: false, earPro: "off", windMps: 2, volume: 1, weather: "clear" };
+    mix.setScene(scene);
+    mix.bed(scene);
+    // Each is fired when its time has come, as in the game: only so many sounds may wait or play at once.
+    for (let i = 0; i < 12; i++) void ac.suspend(3 + i * 4.5 - 0.1).then(() => {
+      mix.shot({ distanceM: 100, timeOfFlightS: 0.12, speedOfSoundMps: 343, muzzleVelocityMps: 940, impact: "none", suppressed: false }, 3 + i * 4.5);
+      void ac.resume();
+    });
+    const d = (await ac.startRendering()).getChannelData(0);
+    const tenth = [], jump = [];
+    for (let i = 0; i < 600; i++) {
+      let peak = 0, step = 0;
+      for (let k = i * 4410 + 1; k < (i + 1) * 4410; k++) { peak = Math.max(peak, Math.abs(d[k])); step = Math.max(step, Math.abs(d[k] - d[k - 1])); }
+      tenth.push(peak); jump.push(step);
+    }
+    // The bed comes in softly at the start. What lies two seconds after a shot is the bed alone.
+    const quiet = tenth.map((_, i) => i).filter((i) => i > 20 && i < 590 && (i < 29 || ((i - 30) % 45) > 25));
+    const loud = Array.from({ length: 12 }, (_, i) => Math.max(...tenth.slice(30 + i * 45, 34 + i * 45)));
+    const mid = [...quiet.map((i) => jump[i])].sort((a, b) => a - b)[Math.floor(quiet.length / 2)];
+    return { top: Math.max(...tenth), loud: Math.min(...loud), bed: Math.max(...quiet.map((i) => tenth[i])), hole: Math.min(...quiet.map((i) => tenth[i])), worst: Math.max(...quiet.map((i) => jump[i])), mid };
+  });
+  check("a minute: nothing clips and every shot stands out of the bed", minute.top < 1 && minute.loud > minute.bed * 2, minute);
+  check("a minute: the bed has no hole", minute.hole > 0.0005, minute);
+  check("a minute: no click in the bed", minute.worst < Math.max(0.08, minute.mid * 12), minute);
+
   await page.evaluate(() => (location.hash = "#/settings"));
   const row = page.locator("label", { hasText: "Yandaki atıcılar" }).locator("input");
   await row.evaluate((n) => { n.value = "0.2"; n.dispatchEvent(new Event("input", { bubbles: true })); });

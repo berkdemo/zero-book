@@ -290,7 +290,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 597, 598, 603, 604 | done | End of a lesson, quiet button, clothes, rifle on the bench. "Menü" has its own slider. |
 | 551, 552, 557, 563, 566, 567, 570, 572, 573, 579, 606, 607, 610, 611 | needs recordings | No CC0 recording could be found from here that can be judged without listening. freesound.org asks automated visitors to stay away, so it was not searched. |
 | 596 | not done on purpose | The title has the range itself for a sound. |
-| 602 | part | Six seconds of each weather and every take are measured, not a minute. |
+| 602 | done | A minute of the range with twelve shots is rendered and measured: peaks, holes, clicks. `e2e/sound.cjs`. |
 | 548, 556 | done | `fairWind.test.ts`; a button under the suppressor plays a bare and a suppressed shot through the same mix. |
 | 550, 558, 560, 565, 575, 576, 578 | already there | Every shot is a recording in layers, started at trigger break on the audio clock; bolt, brass and magazine are recorded; ambience differs by range (`src/data/ambience.ts`); five calibres at uneven gaps; quiet talk. The start was not measured to one audio block. |
 | 569, 571 | needs recordings | The power ring and the dry click borrow a recorded click of another part. |
@@ -345,7 +345,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 done: three boats and five buoys, each at least 30° off the line of fire, and an open horizon over the water. |
 | 716 | done | Snowy range at 1650 m and −5 °C, always white. Breath is not drawn. |
 | 717 | done | Concrete tunnel, 25, 50 and 100 m: no wind, no mirage, no weather. 750 (moving rails) is not built. |
-| 718 | part | Plates and gongs run on the Texas ranch and the stage field. No steel area of its own with a reset control. |
+| 718 | there already | The pistol page is the steel area: plates that fall, a stop plate, "Yeniden" sets them up again, no paper lane near. Rifle gongs stand on the Texas ranch and the stage field. |
 | 719 | done | "Etap sahası" (`field`): barricades, a roof, rocks, crossed steel, spools; six targets at 172 to 583 m whose distances are posted nowhere. `e2e/maps.cjs`, `e2e/stages.cjs`. |
 | 751 | done | The boards at the targets carry 1 to 6, and the bar, the stage list and the brief use the same numbers. `e2e/stages.cjs`. |
 | 721 | done | Winter air on every outdoor map; a test fires the same shot in both on five maps. |
@@ -643,7 +643,7 @@ Phase 14, checked again:
 | 642 | done | Taller growth along the fences, low growth in clusters, corridor tested. |
 | 645, 646 | done | Single trees on three ridges, woods without stripes, haze that matches the land. Looked at through the glass at 7x on five ranges. |
 | 647, 652 | done | Anodised receiver, phosphate barrel, polymer, steel controls; wear on edges and where hands go. |
-| 651 | part | 10.3 in legs with rubber feet on an M-LOK head, as on the maker's page. The legs stay at full length: the player cannot set them yet. |
+| 651 | part | 10.3 in legs with rubber feet on an M-LOK head, as on the maker's page. The gear page sets the leg length and shows it. On the range the legs stay at full length, because the height of the bore is part of the ballistics. |
 | 749 | done | Three boats and five buoys on the coast (`boats.ts`). |
 | 750 | waits | People who move: with the animation talk. |
 | 413 | done | A miss leaves a cross where the bullet crossed the plane of the target; a switch in the settings turns it off. |
@@ -750,7 +750,9 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 93 | already there | The 2D range is gone; unknown addresses open the title. |
 | 24 | done | The save of the first release opens with zero, lessons, book and gear (`e2e/release.cjs`). |
 | 71, 83 | done | The centred target stays within 0.2 MOA from 2x to 7x, and nine spots of the view button each take one click (`e2e/glass.cjs`). |
-| 12, 49, 58 | part | 12: lists checked, not every pair. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. |
+| 49 | part | 60 pictures a second needs a real Mac. |
+| 12 | done | Every button, link, field and list on thirteen pages at rest, under the pointer, focused, pressed and switched off, in the light, dark and high contrast themes: 4.5 to 1. `e2e/contrast.cjs`. |
+| 58 | done | "Klik hesabı" has a 3D turret, buttons for one click, and two sheets where the hit walks 0.7 cm at 50 m and 1.5 cm at 100 m. `e2e/clickbench.cjs`. |
 | 9–11 | waits for the owner | Body and hands belong to the animation work. |
 | 27, 48, 57, 59 | not built | 57: the menu works without WebGL, but without a picture. |
 | 41, 42, 44 | blocked | No licensed music or menu recordings. |
@@ -773,7 +775,10 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 148 | done | The contact shade is worked out at half size where it runs, on High and Ultra. Medium goes without, which costs less still. |
 | 149 | done | Low has no chain at all: tone mapping and the card's own edge smoothing. See DECISIONS.md. |
 | 179 | done | Joined still parts no longer work out their place each frame. |
-| 108, 116, 119, 172 | part | Benches, roofs and fences are joined where they share a material. No culling by pixels, no order of loading. |
+| 108 | done | Benches, roofs, fences and still props are joined where they share a material (`src/render/batch.ts`). |
+| 116 | done | Plants and stones under two pixels across are not drawn: grass below 16, stones below 10, trees below 2. Targets and flags are never left out. |
+| 119 | part | No simpler people: on the range they all stand at the firing line, close to the player. |
+| 172 | done | `src/render/loadOrder.ts`: the rifle and the shooter load first, everything else waits for the rifle, four seconds at most. The target is drawn by the game and needs no file. |
 | 114, 117, 120, 121, 124–127, 133, 135–139, 153, 155, 159–162, 173–176, 182 | not built | One bundle, one texture size, one pace for people. 155 and 153 may have come with the other workers. |
 | 150 | needs the owner | Hosting. |
 

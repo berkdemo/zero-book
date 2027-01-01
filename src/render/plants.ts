@@ -172,7 +172,7 @@ export class Planting {
   }
 
   look(layer: number, sight: Sight, detail: number): void {
-    pickPlants(this.field, sight, this.steps.map((step) => step / detail), this.lists);
+    pickPlants(this.field, sight, this.steps.map((step) => (step === 1 ? 1 : step / detail)), this.lists);
     this.lists.forEach((list, level) => this.fill(layer, level, list, false));
   }
 

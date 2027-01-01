@@ -26,7 +26,7 @@ jobs:
           - pistol stages instruments sound weather bench mount resume glass cap
           - routes layout looks controls monkey
           - access
-          - release help
+          - release help clickbench contrast
           - scenes:a scenes:b
           - scenes:c perf:low:glass:club perf:low:bare:club perf:high:glass:club perf:high:bare:club
           - sequence hunt night valley club

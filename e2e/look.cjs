@@ -79,4 +79,5 @@ run(async () => {
   await page.evaluate(() => document.querySelector(".shot-look-row .btn").click());
   check("a low window does not freeze the picture", await page.evaluate(() => document.querySelector(".shot-look canvas").clientHeight) >= 100);
   await done();
-});
+  // Two minutes are usual. One that stands still ends soon enough for the second try.
+}, 6);
