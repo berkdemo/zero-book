@@ -1,0 +1,53 @@
+// The training sheet: dry fire, a locked turret, the cold shot of the day, the same group again, saved lanes.
+const { open, run } = require("./lib.cjs");
+const OUT = process.env.OUT;
+run(async () => {
+  const { page, shoot, still, until, check, done } = await open("sandbox");
+  await still();
+  const shells = () => page.evaluate(() => document.querySelectorAll(".shell:not(.spent)").length);
+  const sheet = async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Antrenman", exact: true }).click();
+    await page.waitForSelector(".sheet-training");
+  };
+  const pick = async (v) => {
+    await sheet();
+    await page.locator(".sheet-training select").first().selectOption(v);
+    await page.click(".sheet-close");
+  };
+  const said = () => page.textContent(".coach-msg");
+  await pick("dry");
+  const full = await shells();
+  await shoot(200);
+  check("dry fire costs no round and reads the trace", (await shells()) === full && /MOA gezdi/.test(await said()), [full, await shells(), await said()]);
+  await pick("hold");
+  await page.keyboard.press("KeyE");
+  await page.keyboard.press("ArrowUp");
+  await page.waitForTimeout(100);
+  const dial = await page.evaluate(() => window.__zb.progress && document.querySelector(".coach-msg").textContent);
+  check("the turret is locked and says what to hold", /Kule kilitli/.test(dial), dial);
+  await pick("cold");
+  await shoot();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")));
+  check("the first shot is written down", (await saved()).coldShots.length === 1, (await saved()).coldShots);
+  await shoot();
+  check("the second is not", (await saved()).coldShots.length === 1);
+  await pick("free");
+  await sheet();
+  check("the mean of cold shots is told", /soğuk atışın ortası/.test(await page.textContent(".sheet-training")));
+  await page.fill(".sheet-training input", "Deneme hattı");
+  await page.getByRole("button", { name: "Bu düzeni kaydet" }).click();
+  if (OUT) await page.screenshot({ path: `${OUT}/training.png` });
+  const before = (await saved()).setups[0];
+  await page.getByRole("button", { name: "Aynı koşullarda yeniden" }).click();
+  check("the same group starts on clean paper", await until(() => page.evaluate(() => !document.querySelector(".sheet"))) && (await page.evaluate(() => document.querySelectorAll(".hole").length)) === 0);
+  await page.evaluate(() => (location.hash = "#/maps"));
+  await page.waitForSelector("[data-map=coast]");
+  await page.evaluate(() => document.querySelector("[data-map=coast]").click());
+  await still();
+  await sheet();
+  await page.getByRole("button", { name: /Deneme hattı/ }).click();
+  await until(() => page.evaluate((id) => window.__zb?.view?.mapId === id, before.mapId));
+  check("a saved lane brings back its range and distance", (await page.evaluate(() => window.__zb.view.mapId)) === before.mapId && (await page.textContent(".dist-readout")) === `${before.distanceM} m`, [before.mapId, before.distanceM]);
+  await done();
+});

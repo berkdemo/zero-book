@@ -202,6 +202,8 @@ export function freshState(): SavedState {
     lessonsDone: [],
     workbook: { level: "standard", done: [], at: {}, missed: [] },
     dope: [],
+    setups: [],
+    coldShots: [],
   };
 }
 

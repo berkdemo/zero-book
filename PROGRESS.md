@@ -437,6 +437,22 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 856, 895 | not done | 3D rack and scale comparison: Unreal. |
 | the rest | not marked yet | |
 
+### Phase 12
+
+| Tasks | State | Note |
+|---|---|---|
+| 901–908, 982–984 | done | Range lessons in `src/data/lessons.ts`, question lessons in `src/data/workbook.ts`. Last group suggests where to begin, three levels of help, "I know these", resume, wrong answers come back. Single range lessons are open at any time, nothing is locked. `e2e/workbook.cjs` |
+| 909, 912–919, 920, 927 (range part), 928, 931, 933–938, 950 | already there | Range lessons: scope, mount, bore, groups, measure, clicks, turret-dir, confirm, suppressor, bipod, loose-mount, npa, cold-confirm, focal-plane, safety. |
+| 921–926 | already there | "Hocamın sıfırı" (`turret-turns`) and 50 to 100 m, checked by `e2e/regress.cjs`. |
+| 910, 911, 927, 929, 930, 932, 939–947, 949, 986–992 | done | Seventeen question lessons with the solver's numbers for the player's own kit, and the five-fault exam. 941–943 are questions; the tools themselves are on the range. |
+| 948 | already there | Side and top view in the Academy. |
+| 951–953 | already there | Free practice: no clock, no stars, endless rounds, groups of 2, 3 or 5, a card after each shot and a verdict on the group. |
+| 954 | done | Tracer, path, wind by number, trace, older holes and the detail of the card can each be turned off. |
+| 955–961 | done | Training sheet in the pause menu: same group again with the same wind, turret and heat; fresh paper; turrets to zero; dry fire with trace; locked turret; first shot of the day; saved lanes. `e2e/training.cjs` |
+| 985 | done | Free practice opens from the end of every question lesson. |
+| 962–981, 993–1006 | not built | Range campaign. Left out after a stop; told to the owner. Stages (`src/data/stages.ts`) cover steel, timed and several-target shooting. |
+| 972, 973 | changed by the owner | Hunting is real hunting with blood. |
+
 ### Phase 18
 
 | Tasks | State | Note |

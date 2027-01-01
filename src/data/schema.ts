@@ -1,3 +1,4 @@
+import type { ColdShot, Setup } from "../game/training";
 import type { PaceChoice } from "../game/shotClock";
 import type { TracerInk } from "./shotFeel";
 import type { MapId } from "./maps";
@@ -309,4 +310,7 @@ export interface SavedState {
   /** Question lessons: how much help, what is finished, where a begun one stands, which questions went wrong. */
   workbook: { level: "guided" | "standard" | "pro"; done: string[]; at: Record<string, { step: number; seed: number }>; missed: string[] };
   dope: DopeEntry[];
+  /** Lanes saved for training, and the first shot of each day's cold barrel. */
+  setups: Setup[];
+  coldShots: ColdShot[];
 }

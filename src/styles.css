@@ -3637,3 +3637,6 @@ body[data-area="range"] :is(input, textarea) {
 .workbook-number input { width: 7em; }
 .workbook-verdict { margin: var(--space-3) 0; max-width: 60ch; }
 .workbook-verdict p { margin: var(--space-2) 0; }
+.training-setups { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.training-setups:empty { display: none; }
+.sheet-training h3 { margin: 0; }
