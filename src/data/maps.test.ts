@@ -3,7 +3,7 @@ import { mapById, openMaps, RANGE_MAPS } from "./maps";
 
 describe("range maps", () => {
   it("opens every range but the owner's own, which waits for his photographs", () => {
-    expect(openMaps().map((m) => m.id)).toEqual(["club", "texas", "valley", "wyoming", "appalachia", "arizona", "carpathia", "anatolia", "coast", "snow", "tunnel"]);
+    expect(openMaps().map((m) => m.id)).toEqual(["club", "texas", "valley", "wyoming", "appalachia", "arizona", "carpathia", "anatolia", "coast", "snow", "tunnel", "field"]);
     expect(RANGE_MAPS.filter((m) => m.status === "planned").map((m) => m.id)).toEqual(["owner"]);
   });
 

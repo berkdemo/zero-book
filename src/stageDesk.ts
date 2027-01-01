@@ -3,6 +3,7 @@ import { windText } from "./game/readouts";
 import { btn, choiceRow, el, labeled, text } from "./dom";
 import { cleanStage, layoutFaults, LOST_TURN, MAX_PARTS, STAGES, STAND_GAP_M, type StagePart, type StageSpec } from "./data/stages";
 import type { OwnRange, SavedState } from "./data/schema";
+import { mapById } from "./data/maps";
 import { TARGETS, targetById } from "./data/targets";
 import { formatRangeM } from "./ballistics/units";
 import { elapsedS, packStage, readStageFile, resultOf, stageFile, unpackStage, type StageResult, type StageRun } from "./game/stageRun";
@@ -14,6 +15,12 @@ export interface StageHost {
   persist: () => void;
   render: () => void;
 }
+
+/** On a range without posted distances the brief gives the number of the target, and finding the rest is the task. */
+const numberOf = (host: StageHost, spec: StageSpec, distanceM: number): string | null => {
+  const map = mapById(spec.mapId);
+  return map.unposted ? say(host, `Hedef ${map.distancesM.indexOf(distanceM) + 1}`, `Target ${map.distancesM.indexOf(distanceM) + 1}`) : null;
+};
 
 const tr = (host: StageHost) => host.state.language === "tr";
 const say = (host: StageHost, a: string, b: string) => (tr(host) ? a : b);
@@ -51,7 +58,7 @@ export function stagesPage(host: StageHost): HTMLElement {
     const best = state.stageBest[spec.id];
     const far = Math.max(...spec.parts.map((p) => p.distanceM));
     const shots = spec.parts.reduce((sum, p) => sum + p.shots, 0);
-    const facts = [formatRangeM(far, state.units), spec.scoring === "repair" ? say(host, "mermi serbest", "free ammo") : say(host, `${shots} atış`, `${shots} shots`), spec.parS ? (spec.parS < 100 ? `${spec.parS} s` : clock(spec.parS)) : say(host, "süre yok", "no clock"), ...(spec.calibers ?? [])];
+    const facts = [mapById(spec.mapId).unposted ? say(host, "mesafe verilmez", "no distances given") : formatRangeM(far, state.units), spec.scoring === "repair" ? say(host, "mermi serbest", "free ammo") : say(host, `${shots} atış`, `${shots} shots`), spec.parS ? (spec.parS < 100 ? `${spec.parS} s` : clock(spec.parS)) : say(host, "süre yok", "no clock"), ...(spec.calibers ?? [])];
     box.append(text("h3", "", spec.name[lang]), text("p", "muted", facts.join(" · ")), text("p", "", spec.brief[lang]));
     if (spec.basis) box.append(text("p", "note", spec.basis[lang]));
     if (best) box.append(text("p", "stage-best", `${say(host, "En iyin", "Your best")}: ${resultLine(host, spec, best)}`));
@@ -357,9 +364,9 @@ export function stagePanel(host: PanelHost, run: StageRun): HTMLElement[] {
       const done = i < run.part || run.state === "done";
       const item = el("li", i === run.part && run.state !== "done" ? "now" : done ? "done" : "");
       const got = spec.scoring === "rings" ? fired.reduce((n, s) => n + s.points, 0) : fired.filter((s) => s.hit).length;
-      item.innerHTML = `<strong>${formatRangeM(part.distanceM, state.units)}</strong> <span></span><em>${fired.length ? `${got} · ` : ""}${fired.length}/${part.shots}</em>`;
+      item.innerHTML = `<strong>${numberOf(host, spec, part.distanceM) ?? formatRangeM(part.distanceM, state.units)}</strong> <span></span><em>${fired.length ? `${got} · ` : ""}${fired.length}/${part.shots}</em>`;
       item.querySelector("span")!.textContent = `${targetById(part.target).name[lang].split(" (")[0]} · ${t(part.position)}`;
-      if (i === run.part && run.state !== "done") item.append(text("small", "", `${say(host, "Kule", "Dial")}: ${host.solution(part.distanceM)}`));
+      if (i === run.part && run.state !== "done" && !mapById(spec.mapId).unposted) item.append(text("small", "", `${say(host, "Kule", "Dial")}: ${host.solution(part.distanceM)}`));
       list.append(item);
     });
     out.push(list);

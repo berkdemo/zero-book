@@ -68,6 +68,7 @@ export class RangeLife {
   private officer: { person: Person; dir: 1 | -1; pause: number } | null = null;
   private gone = false;
   private readonly prone: boolean;
+  private readonly hasBench: (x: number) => boolean;
   /** True once every person and prop is in place, or has failed to load. */
   settled = false;
 
@@ -83,7 +84,10 @@ export class RangeLife {
     private atBench: (sums: () => void) => void = (sums) => sums(),
     /** Half the width people and things may use. A tunnel has no room for five lanes and a car park. */
     private halfM = 20,
+    /** Lanes that have a bench. What lies on one goes where there is one, and nobody sits behind a missing one. */
+    benches: readonly number[] = [-2, -1, 0, 1, 2],
   ) {
+    this.hasBench = (x) => benches.includes(Math.round(x / LANE)) && !(pose === "barricade" && Math.abs(x) < 1);
     this.prone = pose === "prone";
     if (alone) {
       void this.seatPlayer().catch((err) => console.warn("People did not load. Run npm run assets.", err)).then(() => (this.settled = true));
@@ -179,7 +183,7 @@ export class RangeLife {
     this.group.add(this.rearBag);
     const kneeling = this.alone && this.pose === "kneeling";
     // On a bare knee there is nothing to put a bag on.
-    this.rearBag.visible = !kneeling;
+    this.rearBag.visible = !kneeling && (this.alone || this.pose !== "barricade");
     this.selfParts = [person.root, this.prone ? this.mat() : kneeling ? new THREE.Group() : this.stool(this.self!)];
   }
 
@@ -223,7 +227,7 @@ export class RangeLife {
   }
 
   private async fillLine(): Promise<void> {
-    const lanes = LINE.filter((s) => Math.abs(s.lane * LANE) + 1 < this.halfM);
+    const lanes = LINE.filter((s) => Math.abs(s.lane * LANE) + 1 < this.halfM && this.hasBench(s.lane * LANE));
     const glow = new THREE.SpriteMaterial({ color: "#ffd9a0", transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, map: flashTexture() });
     await Promise.all(
       lanes.map(async (spot, i) => {
@@ -294,6 +298,7 @@ export class RangeLife {
       Object.entries(PLACED).map(async ([file, spots]) => {
         const { scene } = await this.loader.loadAsync(`${PROPS}${file}.glb`);
         if (this.prone) spots = spots.filter(([x, , , y]) => !(y && Math.abs(x) < 1));
+        spots = spots.filter(([x, , , y]) => !y || this.hasBench(x));
         if (this.halfM < 20) spots = spots.filter(([x, z]) => Math.abs(x) < this.halfM - 0.5 && z < 5.4);
         if (!spots.length) return;
         if (this.gone) return;
@@ -339,7 +344,7 @@ export class RangeLife {
     const m = new THREE.Matrix4();
     for (let i = 0; i < brass.count; i++) {
       const lane = Math.floor(rnd() * 5) - 2;
-      const onBench = i % 9 === 0;
+      const onBench = i % 9 === 0 && this.hasBench(lane * LANE);
       const x = lane * LANE + 0.35 + (onBench ? rnd() * 0.45 : (rnd() + rnd()) * 0.75);
       const z = onBench ? 0.15 + rnd() * 0.7 : 0.2 + rnd() * 1.9;
       m.makeRotationFromEuler(new THREE.Euler(Math.PI / 2, 0, rnd() * Math.PI * 2)).setPosition(x, onBench ? 0.825 : 0.026, z);

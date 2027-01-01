@@ -23,7 +23,7 @@ run(async () => {
     c.style.cssText = "position:fixed;left:0;top:0;width:960px;height:960px";
     document.body.append(c);
     drawReticle(c, k.unit, 100, mag, 0, null, 0.594, { xM: 0, yM: 0 }, "scope", k.name, k.max, {
-      focalPlane: k.plane, magMax: k.max, eyeOffsetM: 0, eyeRelief: 1, glass: "good", illuminated: false, illum: 0,
+      focalPlane: k.plane, magMax: k.max, eyeOffsetM: 0, eyeRelief: 0.5, glass: "good", illuminated: false, illum: 0,
       scale: k.scale, grid: false, ink: "black", opacity: 1, outline: true, lang: "en",
     });
     const flat = Object.assign(document.createElement("canvas"), { width: N * 8, height: N * 8 });

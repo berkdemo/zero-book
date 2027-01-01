@@ -69,5 +69,25 @@ run(async () => {
   check("a rimfire stage lends a .22", (await text(".stage-panel")).includes(".22 LR"));
   await page.goto(page.url().split("#")[0] + "#/sandbox");
   check("the player's rifle comes back", !(await page.locator("body").innerText()).includes("CZ 457"));
+
+  // The stage field: numbers on the targets, a barricade in place of the bench, and nothing on the page that tells a distance before it is ranged.
+  await page.goto(page.url().split("#")[0] + "#/stage/field-numbers");
+  await page.waitForSelector("#stage-start");
+  await still();
+  const tells = async (m) => new RegExp(`(^|\\D)${m} ?m(\\W|$)`).test(await page.locator("body").innerText()) || (await page.evaluate(() => [...document.querySelectorAll("input")].map((i) => i.value))).includes(String(m));
+  check("the targets go by number", (await text(".stage-list")).includes("Hedef 1") && (await text(".dist-readout")) === "Hedef 1", await text(".stage-list"));
+  check("the page keeps the distances to itself", !(await tells(172)) && !(await tells(318)));
+  for (const key of ["KeyK", "KeyB"]) {
+    await page.keyboard.press(key);
+    await page.waitForSelector(".sheet-table, .solve");
+    check(`${key === "KeyK" ? "the card" : "the computer"} does not tell it either`, !(await tells(172)) && !(await tells(318)));
+    await page.keyboard.press("Escape");
+  }
+  const rests = () => page.evaluate(() => (window.__zb.draw(), [window.__zb.env.ownBarricade.visible, window.__zb.env.ownBench.visible].join()));
+  check("prone has neither bench nor barricade", (await rests()) === "false,false", await rests());
+  // Four shots end the prone part. A shot while he still walks to the next place does not count, so there may be more.
+  await page.locator("#stage-start").click();
+  for (let i = 0; i < 10 && !(await text(".stage-list .now")).includes("Hedef 4"); i++) await shoot(1500);
+  check("the barricade stands in place of the bench", (await rests()) === "true,false", await rests());
   await done();
 });

@@ -96,6 +96,61 @@ function drains(lines: [number, number, number, number][], kit: GroundKit): THRE
   return g;
 }
 
+/** Steps of boards between two posts, the lowest top at the height of a bench. Also stands before the player who shoots from a barricade. */
+export function barricade(kit: Pick<GroundKit, "timber" | "timberDark">): THREE.Group {
+  const g = new THREE.Group();
+  for (const [x, top] of [[-0.75, 0.82], [-0.25, 0.82], [0.25, 0.82], [0.75, 1.15]]) {
+    g.add(box(0.5, 0.04, 0.24, kit.timber, x, top - 0.02, 0));
+    for (let y = 0.1; y < top - 0.1; y += 0.24) g.add(box(0.5, 0.14, 0.025, kit.timber, x, y, -0.08));
+  }
+  for (const [x, top] of [[-0.98, 0.78], [0, 0.78], [0.5, 1.11], [0.98, 1.11]]) g.add(box(0.07, top, 0.09, kit.timberDark, x, top / 2, 0));
+  for (const x of [-0.98, 0.98]) g.add(box(0.09, 0.07, 0.9, kit.timberDark, x, 0.035, 0));
+  return g;
+}
+
+function prop(kind: NonNullable<Ground["props"]>[number]["kind"], kit: GroundKit): THREE.Group {
+  const g = new THREE.Group();
+  if (kind === "barricade") return barricade(kit);
+  if (kind === "roof") {
+    // A piece of roof on a frame, steep enough that a bipod slides.
+    for (const z of [-0.5, 0.5]) {
+      const slope = box(1.5, 0.05, 1.12, kit.timber, 0, 0.72, z);
+      slope.rotation.x = z > 0 ? 0.52 : -0.52;
+      g.add(slope);
+    }
+    for (const x of [-0.68, 0.68]) g.add(box(0.07, 0.95, 0.07, kit.timberDark, x, 0.47, 0), box(0.07, 0.4, 0.07, kit.timberDark, x, 0.2, -0.9), box(0.07, 0.4, 0.07, kit.timberDark, x, 0.2, 0.9));
+  } else if (kind === "trap") {
+    // Three steel angles crossed.
+    for (const [rx, rz] of [[0.95, 0], [-0.5, 0.82], [-0.5, -0.82]]) {
+      const bar = box(0.11, 1.7, 0.11, kit.steel, 0, 0.55, 0);
+      bar.rotation.set(rx, 0, rz);
+      g.add(bar);
+    }
+  } else if (kind === "spools") {
+    for (const [x, r] of [[-0.45, 0.45], [0.5, 0.33]]) {
+      for (const y of [0.03, r * 1.7]) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 28), kit.timber).translateX(x).translateY(y));
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, r * 1.7, 20), kit.timberDark).translateX(x).translateY(r * 0.85));
+    }
+  } else {
+    const stone = kit.photo("dry_ground_rocks", "#b9ad9a", 1);
+    for (const [x, y, z, r, turn] of [[0, 0.28, 0, 0.55, 0.4], [0.75, 0.2, 0.15, 0.4, 1.3], [-0.7, 0.16, 0.2, 0.34, 2.2], [0.25, 0.68, 0.05, 0.3, 0.9]]) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), stone);
+      const p = rock.geometry.getAttribute("position");
+      // Every corner of the same place moves alike, so the faces stay closed.
+      for (let i = 0; i < p.count; i++) {
+        const k = 1 + 0.13 * Math.sin(p.getX(i) * 9.1 + turn * 5) * Math.cos(p.getZ(i) * 8.3 + p.getY(i) * 6.7);
+        p.setXYZ(i, p.getX(i) * k * 1.15, p.getY(i) * k * 0.72, p.getZ(i) * k);
+      }
+      rock.geometry.computeVertexNormals();
+      rock.position.set(x, y, z);
+      rock.rotation.y = turn;
+      g.add(rock);
+    }
+  }
+  g.traverse((n) => (n.castShadow = n.receiveShadow = true));
+  return g;
+}
+
 /** Shelves of angle iron with rolled faces, a stack of sheets, two plates and a paint can. */
 function rack(kit: GroundKit): THREE.Group {
   const g = new THREE.Group();
@@ -388,6 +443,7 @@ export function buildGrounds(ground: Ground, loader: GLTFLoader, kit: GroundKit,
   if (ground.drains) group.add(drains(ground.drains, kit));
   if (ground.rack) put(rack(kit), ground.rack);
   if (ground.spares) put(spares(ground.spares.backers, ground.spares.frames, kit), ground.spares);
+  for (const p of ground.props ?? []) put(prop(p.kind, kit), p, 0);
   if (ground.mats) group.add(mats(ground.mats, kit));
   if (ground.duckboards) group.add(duckboards(ground.duckboards, kit));
   if (ground.tracks) late.add(tracks(ground.tracks, kit.height));

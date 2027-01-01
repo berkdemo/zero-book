@@ -208,3 +208,9 @@
 - **Low without a chain (149):** the row asks for tone mapping and FXAA. The graphics card already smooths the edges of the plain picture, and a second pass would cost a weak machine more than it gives.
 - **Cap of the turret (294, 295):** the paint line and the loose cap change only what the cap shows. Clicks and impact stay, and nothing pretends that the Whiskey3 has a zero stop. The direction of the UP arrow follows the usual American one; the maker's page does not show it.
 - **Eye box (280, 281):** SIG gives no figure for how far the eye may move, so the sizes are ours and the code says so.
+
+## The stage field (rows 719, 751)
+
+- A range can now be `unposted`: its targets have numbers, and the bar, the stage list, the card and the computer do not tell a distance until the player ranges it (F). The card keeps to round distances there and the computer starts at 100 m. After a shot the result names the real distance, because then it teaches.
+- The barricade before the player has its top at 0.82 m, the height of the bench, so the rifle and the line of sight stay where the ballistics put them. On ranges without a bench of the owner's kind the bench still stands in for it.
+- The props are our own shapes with the photographed wood and rock already in the game. No maker's product is copied.

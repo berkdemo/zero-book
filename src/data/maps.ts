@@ -17,6 +17,7 @@ export type MapId =
   | "coast"
   | "snow"
   | "tunnel"
+  | "field"
   | "owner";
 
 export type MapStatus = "open" | "planned";
@@ -29,6 +30,8 @@ export interface RangeMap {
   blurb: { tr: string; en: string };
   /** Distances this range actually offers, metres. */
   distancesM: number[];
+  /** The targets carry numbers instead of distances, counted from the nearest. */
+  unposted?: boolean;
   sky: string;
   fog: string;
   fogNear: number;
@@ -383,6 +386,39 @@ export const RANGE_MAPS: RangeMap[] = [
     humidity: 0.4,
     latitudeDeg: 50,
     headingDeg: 90,
+  },
+  {
+    id: "field",
+    status: "open",
+    name: { tr: "Etap sahası", en: "Stage field" },
+    place: { tr: "Açık saha · altı numaralı hedef · mesafeler yazmaz", en: "Open field · six numbered targets · distances not posted" },
+    blurb: {
+      tr: "Barikat, kaya ve eğik destekler. Hedeflerin yalnız numarası var; mesafeyi sen ölçersin.",
+      en: "Barricades, rocks and slanted rests. The targets carry only a number; you find the distance.",
+    },
+    distancesM: [172, 236, 318, 366, 447, 583],
+    unposted: true,
+    sky: "#93b3cc",
+    fog: "#adbfca",
+    fogNear: 110,
+    fogFar: 860,
+    sun: "#fff2d8",
+    sunIntensity: 1.85,
+    sunPosition: [-48, 40, 20],
+    hemiSky: "#dce8f0",
+    hemiGround: "#565a34",
+    exposure: 1.0,
+    ground: "dry-grass",
+    coveredLine: false,
+    defaultWindMps: 3.5,
+    defaultWindClock: 2,
+    gust: 0.55,
+    heatHaze: 0.35,
+    altitudeM: 410,
+    temperatureC: [12, 26, 21],
+    humidity: 0.45,
+    latitudeDeg: 39,
+    headingDeg: 20,
   },
   {
     id: "owner",

@@ -452,3 +452,5 @@ The owner wants to play. The trainer runs, the tests pass, and the rifle aims fr
 ## 1 January 2027, evening
 
 New on the range: target camera (Setup), turret cap close up with paint line and loose cap ("Kule notu"), spotting scope on key 1, eye box shadow, dust and lamp colour in the tunnel. Checks: `e2e/glass.cjs`, `e2e/cap.cjs`. The club range has call limits in CI (`e2e/perf.cjs`).
+
+New range "Etap sahası" (`field`) with the stage "Numaralı hedefler": props in `src/render/grounds.ts`, `unposted` in `src/data/maps.ts` keeps the distances off the page. Choosing the barricade on any outdoor range now swaps the bench for one.

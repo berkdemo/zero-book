@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { meadowMaterial } from "./ground";
 import { landOf } from "../data/lands";
 import { groundOf } from "../data/grounds";
-import { buildGrounds } from "./grounds";
+import { barricade, buildGrounds } from "./grounds";
 import { formatRangeM, type UnitSystem } from "../ballistics/units";
 import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
@@ -33,6 +33,8 @@ export interface EnvHandles {
   root: THREE.Group;
   active: THREE.Group;
   ownBench: THREE.Group;
+  /** Stands in place of the bench for whoever shoots from a barricade. */
+  ownBarricade?: THREE.Group;
   paper: THREE.Mesh;
   /** Swinging part of the gong. Splash marks hang on it. */
   plate: THREE.Group;
@@ -459,6 +461,12 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const makeBench = benches(timber, timberDark, steelMat);
   for (const lane of built.benches) makeBench(lane === 0 ? ownBench : root, lane);
 
+  const ownBarricade = barricade({ timber, timberDark });
+  ownBarricade.position.z = -0.16;
+  ownBarricade.visible = false;
+  ownBarricade.traverse((n) => (n.castShadow = n.receiveShadow = true));
+  root.add(ownBarricade);
+
   // Bench kit on lane 3.
   const bag = photographed("fabric");
   const bagDark = photographed("fabric", "#b39a72");
@@ -494,7 +502,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   root.add(...marks.map((mark) => mark.root));
 
   // One board at every target line, turned to the bench and larger the farther it stands. All their faces share one picture, so they are one draw.
-  const lines = DISTANCES.filter((d) => map.distancesM.includes(d));
+  const lines = map.unposted ? map.distancesM : DISTANCES.filter((d) => map.distancesM.includes(d));
   const rows = Math.ceil(lines.length / 2);
   const sheet = Object.assign(document.createElement("canvas"), { width: 768, height: 192 * rows });
   const sheetMap = new THREE.CanvasTexture(sheet);
@@ -519,7 +527,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     if (units === written) return;
     written = units;
     lines.forEach((d, i) => {
-      const label = labelTexture(formatRangeM(d, units), "#f3ead7", "#1c1914", 384, 192);
+      const label = labelTexture(map.unposted ? String(i + 1) : formatRangeM(d, units), "#f3ead7", "#1c1914", 384, 192);
       sheet.getContext("2d")!.drawImage(label.image as HTMLCanvasElement, (i % 2) * 384, Math.floor(i / 2) * 192);
       label.dispose();
     });
@@ -546,10 +554,12 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     }
   }
   const cardboard = new THREE.MeshStandardMaterial({ map: cardboardTexture(), roughness: 0.95 });
-  const standWood = mergeStatic(sideWood, timberDark);
-  const standBack = mergeStatic(sideBack, cardboard);
-  standWood.castShadow = standBack.castShadow = true;
-  root.add(standWood, standBack);
+  if (sideWood.length) {
+    const standWood = mergeStatic(sideWood, timberDark);
+    const standBack = mergeStatic(sideBack, cardboard);
+    standWood.castShadow = standBack.castShadow = true;
+    root.add(standWood, standBack);
+  }
   if (quality !== "low" && !land.snow) root.add(buildLitter({ medium: 700, high: 1400, ultra: 2200 }[quality], [-2, 0, 2].map((lane) => lane * LANE), map.distancesM, groundHeight, dry));
   sideFaces.forEach((faces, i) => {
     if (faces.length) root.add(mergeStatic(faces, new THREE.MeshStandardMaterial({ map: paperTexture("mishen4", i === 1), roughness: 0.8 })));
@@ -578,7 +588,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   // Joined meshes have one box for everything, so the bounds are taken before.
   const builtBounds = [ownBench, ...grounds.group.children].map((node) => new THREE.Box3().setFromObject(node));
   joinStill(ownBench);
-  const alone = new Set<THREE.Object3D>([ownBench, grounds.late, boards, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
+  const alone = new Set<THREE.Object3D>([ownBench, ownBarricade, grounds.late, boards, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
   joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
 
   const target = buildTarget({ steel: steelMat, wood: timber, woodDark: timberDark });
@@ -596,6 +606,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     swinging: target.swinging,
     active: target.active,
     ownBench,
+    ownBarricade,
     paper: target.paper,
     plate: target.plate,
     staged: null,

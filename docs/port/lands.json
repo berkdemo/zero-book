@@ -501,6 +501,97 @@
    }
   ]
  },
+ "field": {
+  "seed": 67,
+  "patch": "meadow-grass-patch",
+  "tuft": "grazed-grass-tussock",
+  "cover": 0.8,
+  "trees": [
+   "olive-tree",
+   "juniper-shrub",
+   "plane-tree",
+   "hazel-shrub"
+  ],
+  "sizes": [
+   0.95,
+   1.25,
+   0.45,
+   0.95
+  ],
+  "woods": 0.3,
+  "clearM": 23,
+  "woodsToM": 1100,
+  "backRow": false,
+  "tint": [
+   [
+    0.58,
+    0.62,
+    0.56
+   ],
+   [
+    0.3,
+    0.14,
+    -0.06
+   ]
+  ],
+  "lawn": [
+   0.92,
+   0.84,
+   0.72
+  ],
+  "worn": [
+   0.66,
+   0.6,
+   0.36
+  ],
+  "wear": 0.12,
+  "lanes": [
+   0
+  ],
+  "laneHalfM": 1.6,
+  "laneTint": "#c3cdbc",
+  "hills": [
+   "#4d5a34",
+   "#a59a62",
+   0.62
+  ],
+  "ridge": [
+   0.4,
+   0.5,
+   8
+  ],
+  "relief": 1.15,
+  "boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "boulderCount": 150,
+  "dry": true,
+  "more": [
+   {
+    "model": "thatching-grass-tussock",
+    "count": 120,
+    "from": 6,
+    "to": 46,
+    "size": 0.7
+   },
+   {
+    "model": "red-oat-grass-clump",
+    "count": 260,
+    "from": 6,
+    "to": 42,
+    "size": 0.9
+   },
+   {
+    "model": "wildflower-patch",
+    "count": 110,
+    "from": 6,
+    "to": 40,
+    "size": 0.8
+   }
+  ]
+ },
  "carpathia": {
   "seed": 53,
   "patch": "meadow-grass-patch",

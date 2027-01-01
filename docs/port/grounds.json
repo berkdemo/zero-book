@@ -150,6 +150,56 @@
   ],
   "notesLane": -1
  },
+ "field": {
+  "benches": [
+   0
+  ],
+  "pad": [
+   -10,
+   10
+  ],
+  "posts": [
+   -8,
+   -4.8,
+   4.8,
+   8
+  ],
+  "bare": [],
+  "open": [],
+  "notesLane": -1,
+  "props": [
+   {
+    "kind": "barricade",
+    "x": -3.4,
+    "z": -0.9,
+    "turnDeg": 0
+   },
+   {
+    "kind": "rocks",
+    "x": 3.6,
+    "z": -1.1,
+    "turnDeg": 20
+   },
+   {
+    "kind": "roof",
+    "x": -6.9,
+    "z": -0.8,
+    "turnDeg": 0
+   },
+   {
+    "kind": "trap",
+    "x": 6.9,
+    "z": -1,
+    "turnDeg": 30
+   },
+   {
+    "kind": "spools",
+    "x": 9.4,
+    "z": -0.6,
+    "turnDeg": -15
+   }
+  ]
+ },
  "carpathia": {
   "benches": [
    -2,

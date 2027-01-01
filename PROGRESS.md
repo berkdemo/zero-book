@@ -345,7 +345,9 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 714, 715 | done | Anatolian steppe to 1000 m; coast to 600 m with the sea on the right and 5 m/s from it. 749 done: three boats and five buoys, each at least 30° off the line of fire, and an open horizon over the water. |
 | 716 | done | Snowy range at 1650 m and −5 °C, always white. Breath is not drawn. |
 | 717 | done | Concrete tunnel, 25, 50 and 100 m: no wind, no mirage, no weather. 750 (moving rails) is not built. |
-| 718, 719, 751 | part | Plates, gongs and the stages with props run on the Texas ranch. No field of their own. |
+| 718 | part | Plates and gongs run on the Texas ranch and the stage field. No steel area of its own with a reset control. |
+| 719 | done | "Etap sahası" (`field`): barricades, a roof, rocks, crossed steel, spools; six targets at 172 to 583 m whose distances are posted nowhere. `e2e/maps.cjs`, `e2e/stages.cjs`. |
+| 751 | done | The boards at the targets carry 1 to 6, and the bar, the stage list and the brief use the same numbers. `e2e/stages.cjs`. |
 | 721 | done | Winter air on every outdoor map; a test fires the same shot in both on five maps. |
 | 722 | done | See 666. Nothing falls in the tunnel. |
 | 723, 752 | done | "Poligonlar": a picture taken in the game, distances, altitude, noon air and wind. The same picture lies behind the loading bar (`e2e/pictures.cjs` takes them again). |

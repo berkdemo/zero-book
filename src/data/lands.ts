@@ -133,6 +133,10 @@ export const LANDS: Record<string, Land> = {
       { model: "grazed-grass-tussock", count: 130, from: 6, to: 40, size: 0.8 },
     ],
   },
+  // Rolling pasture kept for matches: shorter grass, stones left where they lay.
+  field: {
+    ...texas, seed: 67, cover: 0.8, woods: 0.3, woodsToM: 1100, lanes: [0], laneHalfM: 1.6, relief: 1.15, boulderCount: 150,
+  },
   // A meadow in the spruce belt of the Ukrainian Carpathians.
   carpathia: {
     ...club, seed: 53,

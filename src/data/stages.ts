@@ -21,7 +21,7 @@ export interface StageSpec {
   brief: { tr: string; en: string };
   /** What is taken from a rule book, and what is not. */
   basis?: { tr: string; en: string };
-  mapId: "club" | "texas";
+  mapId: "club" | "texas" | "field";
   timeOfDay: "morning" | "midday" | "evening";
   weather: Weather;
   windMps: number;
@@ -85,6 +85,17 @@ export const STAGES: StageSpec[] = [
     basis: { tr: "PRS tarzında kendi etabımız.", en: "Our own stage in the PRS style." },
     mapId: "texas", timeOfDay: "morning", weather: "clear", windMps: 2.5, windClock: 4, gust: 0.35, seed: 37, parS: 120, scoring: "hits", pointsPerHit: 1, moveS: 4,
     parts: [part(200, "disc8", "prone", 2), part(300, "steel", "prone", 2), part(400, "steel", "prone", 2), part(500, "gong60", "prone", 2), part(200, "steel", "kneeling", 2)],
+  },
+  {
+    id: "field-numbers",
+    name: { tr: "Numaralı hedefler", en: "Numbered targets" },
+    brief: {
+      tr: "Hedef 1, 3, 4 ve 2, bu sırayla. Mesafeler yazmaz; başlamadan ölç (F). İlk ikisi yatarak, sonrası barikattan. Sekiz atış, iki buçuk dakika.",
+      en: "Targets 1, 3, 4 and 2, in that order. No distances are given; range them first (F). The first two prone, the rest from the barricade. Eight shots in two and a half minutes.",
+    },
+    basis: { tr: "PRS tarzında kendi etabımız.", en: "Our own stage in the PRS style." },
+    mapId: "field", timeOfDay: "midday", weather: "clear", windMps: 3, windClock: 2, gust: 0.4, seed: 71, parS: 150, scoring: "hits", pointsPerHit: 1, moveS: 6,
+    parts: [part(172, "disc8", "prone", 2), part(318, "steel", "prone", 2), part(366, "steel", "barricade", 2), part(236, "disc10", "barricade", 2)],
   },
   {
     id: "f-class-600",
@@ -163,7 +174,7 @@ const POSITIONS: Position[] = ["bench", "prone", "sitting", "kneeling", "standin
 /** Targets one range may have. */
 export const MAX_PARTS = 20;
 /** Where the earth wall stands behind the last target line, metres. */
-export const BACKSTOP_M: Record<StageSpec["mapId"], number> = { club: 300, texas: 2000 };
+export const BACKSTOP_M: Record<StageSpec["mapId"], number> = { club: 300, texas: 2000, field: 583 };
 /** Two frames closer than this would stand in each other. Parts at the very same distance share one frame. */
 export const STAND_GAP_M = 2;
 

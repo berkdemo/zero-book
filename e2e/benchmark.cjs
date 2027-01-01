@@ -13,7 +13,7 @@ const PATH = [
   { name: "from behind", at: [6, 4.5, 15], yaw: 0.35, pitch: -0.14, fov: 65 },
 ];
 run(async () => {
-  const maps = only ?? ["club", "texas", "wyoming", "appalachia", "arizona", "carpathia", "anatolia", "coast", "snow", "tunnel", "valley"];
+  const maps = only ?? ["club", "texas", "wyoming", "appalachia", "arizona", "carpathia", "anatolia", "coast", "snow", "tunnel", "field", "valley"];
   for (const mapId of maps) {
     const { page, still, close } = await open("sandbox", { width: 1280, height: 800, save: { quality: preset, mapId } });
     // A busy machine without a graphics card builds a range for a minute.

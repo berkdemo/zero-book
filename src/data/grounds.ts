@@ -35,6 +35,8 @@ export interface Ground {
   duckboards?: [number, number][][];
   /** Trodden snow: footprints or the two ruts of a sledge. */
   tracks?: { kind: "feet" | "sledge"; points: [number, number][] }[];
+  /** Things to rest a rifle on at other places of the line. */
+  props?: { kind: "barricade" | "roof" | "rocks" | "trap" | "spools"; x: number; z: number; turnDeg: number }[];
   /** Nothing grows here. */
   bare: Plot[];
   /** Nothing taller than grass stands here. */
@@ -64,6 +66,13 @@ export const GROUNDS: Record<string, Ground> = {
     bare: [[-15.4, -10.4, -1, 5.4], [-10.4, 16.2, -2.4, 5.4], [-14.2, -4.8, 16.8, 23], [-16, 18, 4, 7]],
     open: [[-15.6, -10.4, -320, 6], [-18, 20, -3, 24]],
     notesLane: -1,
+  },
+  field: {
+    ...plain, benches: [0], pad: [-10, 10],
+    props: [
+      { kind: "barricade", x: -3.4, z: -0.9, turnDeg: 0 }, { kind: "rocks", x: 3.6, z: -1.1, turnDeg: 20 }, { kind: "roof", x: -6.9, z: -0.8, turnDeg: 0 },
+      { kind: "trap", x: 6.9, z: -1, turnDeg: 30 }, { kind: "spools", x: 9.4, z: -0.6, turnDeg: -15 },
+    ],
   },
   carpathia: {
     ...plain,

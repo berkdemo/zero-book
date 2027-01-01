@@ -709,7 +709,7 @@ export class RangeWorld {
     const crowd = (this.view.quality ?? "high") !== "low";
     const prone = this.view.position === "prone";
     const alone = Boolean(this.env.aimAt);
-    const key = `${this.mapId}/${crowd}/${alone ? this.view.position : prone}`;
+    const key = `${this.mapId}/${crowd}/${alone || this.view.position === "barricade" ? this.view.position : prone}`;
     if (key === this.lifeKey) return;
     this.lifeKey = key;
     this.life?.dispose();
@@ -717,10 +717,13 @@ export class RangeWorld {
     this.life?.group.removeFromParent();
     // Lying down, the bench goes away and the rifle stands on the mat.
     this.rifle.position.y = RIFLE_ON_BENCH_Y - (alone ? restDrop(this.view.position) : prone ? 0.77 : 0);
-    this.env.ownBench.visible = !prone;
+    const rest = this.env.ownBarricade;
+    const standing = Boolean(rest) && this.view.position === "barricade";
+    this.env.ownBench.visible = !prone && !standing;
+    if (rest) rest.visible = standing;
     const { x, y, z } = this.rifle.rotation;
     this.rifle.rotation.set(0, 0, 0);
-    this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums), this.mapId === "tunnel" ? TUNNEL.halfM : undefined);
+    this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums), this.mapId === "tunnel" ? TUNNEL.halfM : undefined, this.mapId === "tunnel" ? undefined : groundOf(this.mapId).benches);
     this.rifle.rotation.set(x, y, z);
     this.stage.add(this.life.group);
   }

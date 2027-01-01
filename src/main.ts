@@ -2801,6 +2801,13 @@ function typeDistance(pick: HTMLElement, read: HTMLElement, distances: number[])
   input.focus();
 }
 
+/** On a range that posts no distances the targets have only a number. Other ranges, and a distance typed by hand: null. */
+function numberedTarget(m: number): string | null {
+  const map = rangeMap();
+  const i = map.unposted ? map.distancesM.findIndex((d) => Math.abs(d - m) < 0.6) : -1;
+  return i < 0 ? null : word(`Hedef ${i + 1}`, `Target ${i + 1}`);
+}
+
 /** Distance, and one round button for everything else. */
 function stageBar(): HTMLElement {
   const tr = lang() === "tr";
@@ -2809,10 +2816,10 @@ function stageBar(): HTMLElement {
   const pick = el("label", "dist-pick");
   const read = document.createElement("strong");
   read.className = "dist-readout";
-  read.textContent = rangeLabel(session?.distanceM ?? 100);
+  read.textContent = numberedTarget(session?.distanceM ?? 100) ?? rangeLabel(session?.distanceM ?? 100);
   const measured = document.createElement("small");
   measured.className = "dist-measured";
-  measured.textContent = ranged ? `${word("ölçüm", "ranged")} ${rangeLabel(ranged.shownM)} ± ${Math.round(ranged.bandM)}` : word("mesafe", "distance");
+  measured.textContent = ranged ? `${word("ölçüm", "ranged")} ${rangeLabel(ranged.shownM)} ± ${Math.round(ranged.bandM)}` : numberedTarget(session?.distanceM ?? 100) ? word("ölçülmedi (F)", "not ranged (F)") : word("mesafe", "distance");
   const select = document.createElement("select");
   select.setAttribute("aria-label", word("Mesafe", "Distance"));
   const open = openTarget();
@@ -2824,8 +2831,8 @@ function stageBar(): HTMLElement {
       option.disabled = !can;
       select.add(option);
     }
-  } else if (session?.stage) select.add(new Option(rangeLabel(session.distanceM), "", true, true));
-  else for (const m of distances) select.add(new Option(rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
+  } else if (session?.stage) select.add(new Option(numberedTarget(session.distanceM) ?? rangeLabel(session.distanceM), "", true, true));
+  else for (const m of distances) select.add(new Option(numberedTarget(m) ?? rangeLabel(m), String(m), false, Boolean(session && Math.abs(session.distanceM - m) < 0.6)));
   select.disabled = Boolean(session?.stage);
   select.addEventListener("change", () => (open ? pickTarget(valleyTarget(select.value)) : select.value === "type" ? typeDistance(pick, read, distances) : setDistance(Number(select.value))));
   if (!open && session?.kind === "sandbox") {
@@ -3319,9 +3326,11 @@ function dopeSheet(): HTMLElement[] {
   const map = rangeMap();
   const table = document.createElement("table");
   table.className = "sheet-table";
-  const now = session?.distanceM;
+  // Where the distances are for the player to find, the card keeps to round ones.
+  const secret = Boolean(map.unposted);
+  const now = secret ? undefined : session?.distanceM;
   const place = openTarget();
-  const list = place ? targetsOf(place.stand).filter((t) => isOpen(t, rifle.profile)).map((t) => t.rangeM) : session?.stage ? [...new Set(session.stage.spec.parts.map((p) => p.distanceM))].sort((a, b) => a - b) : map.distancesM.filter((m) => m <= 1000);
+  const list = secret ? Array.from({ length: 12 }, (_, i) => (i + 1) * 50) : place ? targetsOf(place.stand).filter((t) => isOpen(t, rifle.profile)).map((t) => t.rangeM) : session?.stage ? [...new Set(session.stage.spec.parts.map((p) => p.distanceM))].sort((a, b) => a - b) : map.distancesM.filter((m) => m <= 1000);
   // Every 25 m up to 300 m, where the curve is read closely, then every 100 m.
   const step = state.cardStep;
   const far = Math.max(300, Math.min(1000, Math.max(...list)));
@@ -3344,13 +3353,13 @@ function dopeSheet(): HTMLElement[] {
     persist();
     render();
   };
-  const pickStep = choiceRow(word("Satırlar", "Rows"), [["0", word("bu poligonun mesafeleri", "distances here")], ["25", word("25 m adım", "every 25 m")], ["50", word("50 m adım", "every 50 m")], ["100", word("100 m adım", "every 100 m")]], String(step), (v) => redo(() => (state.cardStep = Number(v) as typeof state.cardStep)));
+  const pickStep = choiceRow(word("Satırlar", "Rows"), [["0", secret ? word("600 m'ye kadar", "up to 600 m") : word("bu poligonun mesafeleri", "distances here")], ["25", word("25 m adım", "every 25 m")], ["50", word("50 m adım", "every 50 m")], ["100", word("100 m adım", "every 100 m")]], String(step), (v) => redo(() => (state.cardStep = Number(v) as typeof state.cardStep)));
   const pickMore = choiceRow(word("Sütunlar", "Columns"), [["", word("kısa", "short")], ["1", word("MOA/MRAD, kayma, hız ve enerji de", "MOA/MRAD, drift, speed and energy too")]], more ? "1" : "", (v) => redo(() => (state.cardFull = Boolean(v))));
   return [pickStep, pickMore, table, note, reachNote(), btn(word("PDF indir", "Download PDF"), downloadDope, "quiet")];
 }
 
 function computerSheet(): HTMLElement[] {
-  const used = usedRangeM ?? ranged?.shownM ?? Math.round(session?.distanceM ?? 100);
+  const used = usedRangeM ?? ranged?.shownM ?? (numberedTarget(session?.distanceM ?? 100) ? 100 : Math.round(session?.distanceM ?? 100));
   const input = document.createElement("input");
   Object.assign(input, { type: "number", min: "25", max: "3200", step: "1", value: String(used) });
   const result = el("div", "solve");
