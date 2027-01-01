@@ -32,7 +32,7 @@ jobs:
           - maps
           - flight film
           - look
-          - speed
+          - speed repeat
           - soak
           - online account
     steps:

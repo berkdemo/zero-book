@@ -424,6 +424,10 @@ export function cardboardTexture(sheet?: [number, number]): THREE.CanvasTexture 
       ctx.shadowOffsetY = 3;
       ctx.fillStyle = "#3a2a18";
       ctx.fillRect((w - pw) / 2, (h - ph) / 2, pw, ph);
+      // Seen while the sheet is changed: clean board where the paper has kept the sun off.
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = "#c2a070";
+      ctx.fillRect((w - pw) / 2 + 2, (h - ph) / 2 + 2, pw - 4, ph - 4);
     }
   }, 256);
 }

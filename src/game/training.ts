@@ -14,7 +14,7 @@ export interface ColdShot {
 }
 
 /** What a saved training lane puts back. */
-export const SETUP_KEYS = ["mapId", "position", "weather", "timeOfDay", "targetId", "groupSize", "bipod", "rearBag", "sling", "tracer", "flightPath", "shotCard", "guided"] as const;
+export const SETUP_KEYS = ["mapId", "position", "weather", "timeOfDay", "targetId", "groupSize", "bipod", "rearBag", "sling", "tracer", "flightPath", "missMark", "shotCard", "guided"] as const;
 export type Setup = Pick<SavedState, (typeof SETUP_KEYS)[number]> & { name: string; distanceM: number; windMps: number; windClock: number };
 
 export const MAX_SETUPS = 20;

@@ -12,7 +12,7 @@ const SAVE = {
 const SLOW = process.env.CI ? 4 : 1;
 
 /** Opens the app and hands back the page and a check function. Any page error fails the run. */
-async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
+async function open(path, { save = {}, width = 1280, height = 800, touch = false, fresh = false, at = null, url = `http://127.0.0.1:${process.env.PORT || 4173}/` } = {}) {
   // BROWSER=firefox or webkit tries another engine; those take no Chromium switches.
   const engine = process.env.BROWSER || "chromium";
   const browser = await playwright[engine].launch(engine === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : engine === "webkit" ? {} : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-features=WebRtcHideLocalIpsWithMdns"] });
@@ -42,6 +42,20 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
   page.on("pageerror", (e) => check(`page error: ${e.message}`, false, e.stack?.split("\n")[1]));
   page.on("response", (r) => r.status() >= 400 && check(`request ${r.status()}`, false, r.url()));
   if (!fresh) await page.addInitScript((s) => localStorage.getItem("zerobook.v2") || localStorage.setItem("zerobook.v2", JSON.stringify(s)), { ...SAVE, ...save });
+  // `at` gives the page a clock of its own and dice that can be set: nothing then depends on the machine or the hour.
+  if (at) {
+    await page.clock.install({ time: at });
+    await page.addInitScript(() => {
+      let a = 1;
+      Math.random = () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      window.__reseed = (n) => (a = n);
+    });
+  }
   await page.goto(`${url}#/${path}`);
   /** Software rendering is slow. Stop drawing once the range is ready; `draw()` paints one frame. */
   const still = async () => {

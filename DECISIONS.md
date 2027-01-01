@@ -192,3 +192,6 @@
 - The bubble level touches its end at a lean of 5 degrees. Makers give no figure. The bubble climbs to the high side; the sentence in the coach had it the wrong way round.
 - A miss that passes the target is marked beside the target and not where it meets the ground far behind: the words tell the distance from the centre at the target. A bullet that hits the ground in front of the target is marked on the ground.
 - Row 473 (wind by height) stays open: it would change the ballistics, which the owner has frozen.
+
+- **New sheet after a group:** the change takes about a second outside and two and a half in the tunnel. It never holds the player up: a shot, another distance or the calm setting puts the clean sheet in place at once.
+- **Mark of a miss:** on by default, because a miss without any trace was the owner's own complaint; the switch is in the settings.

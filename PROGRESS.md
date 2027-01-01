@@ -540,7 +540,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1441 | done | `npm ci` holds the lockfile; two builds of one commit are the same files. |
 | 1442 | done | Web and API must end in 15 minutes; GitHub shows the time of every step. |
 | 1410, 1439 | needs the owner | Hosting for previews; the rule for `main` is set in the repository's settings. |
-| 1390 | part | Shots carry a seed that can be replayed. Browser checks measure from the reticle, so chance does not decide them. |
+| 1390 | done | `e2e/repeat.cjs`: a fixed clock and a fixed seed give the same hole to the last digit in two separate browsers. The other checks measure from the reticle, so chance does not decide them. |
 | 1394 | part | `e2e/account.cjs` against the local server. |
 | 1416, 1425 | part | Desks are split out of `src/main.ts`; the session still lives there. |
 | the rest | not marked yet | |
@@ -640,6 +640,11 @@ Phase 14, checked again:
 | 642 | done | Taller growth along the fences, low growth in clusters, corridor tested. |
 | 645, 646 | done | Single trees on three ridges, woods without stripes, haze that matches the land. Looked at through the glass at 7x on five ranges. |
 | 647, 652 | done | Anodised receiver, phosphate barrel, polymer, steel controls; wear on edges and where hands go. |
+| 651 | part | 10.3 in legs with rubber feet on an M-LOK head, as on the maker's page. The legs stay at full length: the player cannot set them yet. |
+| 749 | done | Three boats and five buoys on the coast (`boats.ts`). |
+| 750 | waits | People who move: with the animation talk. |
+| 413 | done | A miss leaves a cross where the bullet crossed the plane of the target; a switch in the settings turns it off. |
+| 460 | done | New group changes the sheet: outside the old one drops and a clean one comes up, in the tunnel the rail brings it to the line and back. Nothing waits for it; a shot ends it. |
 | 653 | done | SAFE, SEMI, 5.56 NATO and power numbers only. |
 | 655 | done | Curved, coated lens that mirrors sky and line. |
 | 661 | open | Woven cloth was seen; the squeeze while the breath is held only has a unit test. |
@@ -804,7 +809,7 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 435 | done | The large picture lists every shot of the group with its ring and clock. |
 | 414 | done | At most the last 100 marks on a target, drawn with kept meshes. |
 | 441 | done | The top view shows the way without wind, and where the three winds meet when they differ. |
-| 413, 455, 460 | part | 455: the maker gives A2. |
+| 455 | part | 455: the maker gives A2. |
 | 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
 | 412, 446, 461 | not built | |
 

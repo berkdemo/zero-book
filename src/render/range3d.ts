@@ -16,6 +16,7 @@ import { buildValley } from "./valleyEnv";
 import { restDrop, STANDS, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
 import { AIM_Y, isSteel } from "./targetStand";
 import type { Position } from "../data/schema";
+import { FreshSheet } from "./freshSheet";
 import { Hills } from "./hills";
 import { GRADE_GLSL, Post } from "./post";
 import { WEAPON_LIGHT, type NightDevice } from "../data/night";
@@ -256,6 +257,7 @@ export class RangeWorld {
   /** Distance over the ground, metres. On a slope it is a little less than the line of sight. */
   private flatM = 100;
   private holes = new THREE.Group();
+  private sheet = new FreshSheet();
   private pool: THREE.Mesh[] = [];
   private lastRing: THREE.Mesh | null = null;
   private env: EnvHandles | null = null;
@@ -390,6 +392,7 @@ export class RangeWorld {
 
   /** Puts the target in its place and, in the valley, the shooter in front of it. */
   private toTarget(): void {
+    this.sheet.end();
     const { env, view } = this;
     if (!env) return;
     this.flatM = view.distanceM;
@@ -484,6 +487,7 @@ export class RangeWorld {
 
   /** Recoil goes through the body, which rocks back and returns. The bullet leaves in the same instant. */
   shotFired(flight: Flight, air: Airborne, tracer: { ink: TracerInk; path: boolean } | null, suppressed = false, brass?: { caliber: string; manual: boolean }): void {
+    if (this.sheet.end()) this.rebuildHoles();
     this.body.recoil = 1;
     const out = new THREE.Vector3(Math.sin(this.aimYaw), Math.sin(this.aimPitch), -1).normalize();
     const at = this.rifle && !this.view.scoped
@@ -717,6 +721,7 @@ export class RangeWorld {
     this.passHours();
     this.drawDebug();
     this.env.tick(t, this.wind, map.gust);
+    if (this.sheet.tick(this.seconds())) this.rebuildHoles();
     const holed = this.seconds() - this.holedAt;
     if (this.ring) this.ring.visible = holed < SHOT_FEEL.highlightS;
     // The sheet shivers on its board for a moment. Holes hang on it and move along.
@@ -1770,7 +1775,13 @@ export class RangeWorld {
     fog.far = distanceM + 3600;
   }
 
+  /** The range puts up a new sheet. Call it before the shots are cleared. */
+  changeSheet(): void {
+    if (this.env && !isSteel(this.view.paperKind) && this.view.shots.length) this.sheet.start(this.env.paper, this.env.active, this.mapId === "tunnel", this.seconds());
+  }
+
   private rebuildHoles(): void {
+    if (this.sheet.old) return;
     // The marks are kept and used again. Only the last hundred are on the target.
     for (const child of this.holes.children) child.visible = false;
     let used = 0;

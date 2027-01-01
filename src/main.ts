@@ -3508,6 +3508,7 @@ const pairHost = { lang, go, render, clear: () => (session?.kind === "sandbox" ?
 
 function newGroup(): void {
   if (session?.kind !== "sandbox" || match.on) return;
+  if (!calmNow(state.access, lessMotion.matches)) world?.changeSheet();
   session.prevShots = session.shots.slice();
   session.shots = [];
   session.marker = null;
@@ -5134,7 +5135,7 @@ function settingsCard(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "dark" | "largeText" | "showFps" | "tracer" | "flightPath" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "dark" | "largeText" | "showFps" | "tracer" | "flightPath" | "missMark" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -5193,12 +5194,13 @@ function settingsCard(): HTMLElement {
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
       choiceRow(tr ? "İzin rengi" : "Tracer colour", [["red", tr ? "Kırmızı" : "Red"], ["green", tr ? "Yeşil" : "Green"], ["yellow", tr ? "Sarı" : "Yellow"]], state.tracerInk, (v) => set(() => (state.tracerInk = v as typeof state.tracerInk))()),
       flip(tr ? "Vuruştan sonra mermi yolu" : "Path of the bullet after the hit", "flightPath"),
+      flip(tr ? "Iskada işaret" : "Mark a miss", "missMark"),
       choiceRow(tr ? "Mermi uçuşu" : "Bullet flight", [["auto", tr ? "yakında yavaş" : "slow up close"], ["slowed", tr ? "hep yavaş" : "always slow"], ["real", tr ? "gerçek hız" : "real time"]], state.flightPace, (v) => set(() => (state.flightPace = v as typeof state.flightPace))()),
       choiceRow(tr ? "Atış kartı" : "Shot card", [["clicks", tr ? "sapma ve tık" : "miss and clicks"], ["offset", tr ? "yalnız sapma" : "miss only"], ["hit", tr ? "yalnız vuruş" : "hit only"]], state.shotCard, (v) => set(() => (state.shotCard = v as typeof state.shotCard))()),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
       priceRow,
-      defaults("position", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "tracerInk", "flightPath", "flightPace", "shotCard", "markers", "instrumentTier"),
+      defaults("position", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "tracerInk", "flightPath", "missMark", "flightPace", "shotCard", "markers", "instrumentTier"),
     ),
     group(
       tr ? "Kontroller" : "Controls",
@@ -5992,7 +5994,7 @@ function frame(now: number): void {
         path: shown ? world.pathInGlass(shown, last ? trueTime(last.a) : hitMark!.endS) : [],
         pathFade: last ? 1 : 1 - markedS / SHOT_FEEL.pathLingerS,
         ink: state.tracerInk,
-        hit: hitMark ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, steel: hitMark.steel, sinceS: markedS, text: hitWords(hitMark) } : null,
+        hit: hitMark && (hitMark.on || state.missMark) ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, steel: hitMark.steel, sinceS: markedS, text: hitWords(hitMark) } : null,
         target: world.scouting || session.stage?.spec.scoring === "repair" ? null : world.targetInGlass(),
         targetM: session.distanceM,
         leanDeg: state.loadout.levelId ? rifle.cantDeg : null,

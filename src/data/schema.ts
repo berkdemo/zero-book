@@ -247,6 +247,8 @@ export interface SavedState {
   tracerInk: TracerInk;
   /** Dashed path that stays for a moment after the hit. */
   flightPath: boolean;
+  /** A cross in the glass where a bullet that missed crossed the plane of the target. */
+  missMark: boolean;
   flightPace: PaceChoice;
   /** How much the card after a shot gives away. */
   shotCard: "clicks" | "offset" | "hit";
