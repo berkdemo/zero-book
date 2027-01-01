@@ -16,6 +16,8 @@ run(async () => {
   const maps = only ?? ["club", "texas", "wyoming", "appalachia", "arizona", "carpathia", "anatolia", "coast", "snow", "tunnel", "valley"];
   for (const mapId of maps) {
     const { page, still, close } = await open("sandbox", { width: 1280, height: 800, save: { quality: preset, mapId } });
+    // A busy machine without a graphics card builds a range for a minute.
+    page.setDefaultTimeout(240000);
     const t0 = Date.now();
     await still();
     const readyMs = Date.now() - t0;
@@ -26,19 +28,15 @@ run(async () => {
       for (const v of path) {
         w.scouting = v.at ? { at: w.stage.position.clone().set(...v.at).applyMatrix4(w.stage.matrixWorld), yaw: v.yaw + w.stage.rotation.y, pitch: v.pitch, fov: v.fov } : null;
         w.setView({ ...w.view, scoped: v.eye === "glass" });
-        for (let i = 0; i < 1; i++) w.draw();
-        let calls = 0, triangles = 0;
+        // The first picture sets shadows and lists plants, the second is the one that counts.
+        w.draw();
         const from = performance.now();
-        for (let i = 0; i < 2; i++) {
-          w.draw();
-          const r = w.report();
-          calls += r.calls / 2;
-          triangles += r.triangles / 2;
-        }
+        w.draw();
+        const { calls, triangles } = w.report();
         // Reading one pixel back makes the card finish, so the time holds the drawing and not only the asking.
         const gl = w.renderer.getContext();
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-        views.push({ name: v.name, calls: Math.round(calls), triangles: Math.round(triangles), ms: Math.round((performance.now() - from) / 2) });
+        views.push({ name: v.name, calls, triangles, ms: Math.round(performance.now() - from) });
       }
       w.scouting = null;
       w.setView({ ...w.view, scoped });
