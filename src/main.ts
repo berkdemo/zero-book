@@ -17,6 +17,10 @@ import {
 } from "./ballistics/units";
 import { rangefinder } from "./data/accessories";
 import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
+import { back, leave, visit } from "./game/beta";
+import { diagnosis, type Machine } from "./game/diagnostics";
+import { keepOnComputer, lineNotice, watchLine, workerState } from "./offline";
+import { supportPage } from "./supportDesk";
 import { focusFirst, focusNamed, keepTabInside, nameOf, PAD_EXTRA, padKind, padName, speak, stepFocus, type PadKind } from "./focus";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
@@ -187,7 +191,8 @@ type Route =
   | { name: "rifle" }
   | { name: "safe" }
   | { name: "missing" }
-  | { name: "settings" };
+  | { name: "settings" }
+  | { name: "help" };
 
 interface Shot {
   xM: number;
@@ -321,6 +326,7 @@ function parseHash(): Route {
   if (h === "rifle" || h === "safe") return { name: h };
   if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && h === "online") || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
+  if (h === "help") return { name: "help" };
   if (h && h !== "home" && h !== "account" && h !== "pro" && h !== "online") return { name: "missing" };
   return { name: "home" };
 }
@@ -1799,12 +1805,20 @@ function drawPage(): void {
   else if (route.name === "account") app.append(accountPage(accountHost()));
   else if (route.name === "pro") app.append(proPage(accountHost()));
   else if (route.name === "settings") app.append(settingsPage());
+  else if (route.name === "help") app.append(supportPage({
+    state, lang, word, persist, render, go, diagnosis: () => diagnosis(machine()), device: () => gpuName(), build: `${BUILD.version} ${BUILD.commit}`, last: lastPlayed,
+    send: online() ? async (said) => void (await api("POST", "feedback", { words: said })) : null,
+  }));
   else {
     app.append(rangePage());
     const bar = route.name === "sandbox" && together.role === "off" && !match.on ? pairBar(pairHost) : null;
     if (bar) app.append(bar);
   }
   const main = app.querySelector<HTMLElement>("main.page");
+  if (main && (route.name === "together" || route.name === "account" || route.name === "pro")) {
+    const notice = lineNotice(word);
+    if (notice) main.querySelector("h1")?.after(notice);
+  }
   if (main) markTerms(main, lang());
   titleOn = route.name === "home";
   if (!titleOn && world?.scouting?.title) world.stopScout();
@@ -1850,7 +1864,7 @@ function topbar(): HTMLElement {
     tab(t("gear"), "/rifle", route.name === "rifle" || route.name === "safe"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     ...(online() ? [tab(word("Çevrimiçi", "Online"), "/online", route.name === "online"), tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
-    tab(t("settings"), "/settings", route.name === "settings"),
+    tab(t("settings"), "/settings", route.name === "settings" || route.name === "help"),
   );
   const menu = document.createElement("button");
   menu.type = "button";
@@ -4960,7 +4974,7 @@ function settingsPage(): HTMLElement {
     "Yarda ve inç, ABD oyuncuları içindir. MOA gerçek açıdır: 100 yardda 1 MOA yaklaşık 1,05 inçtir. IPHY 100 yardda 1 inç sayar. Dürbün tıkı MOA ise IPHY ile aynı değildir.",
     "Yards and inches are for US players. MOA is a true angle: 1 MOA is about 1.05 inches at 100 yards. IPHY counts 1 inch at 100 yards. A MOA click is not the same as IPHY.",
   );
-  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), text("p", "muted build-line", buildLine()));
+  page.append(find, none, card, unitsNote, text("p", "muted about-note", word("Bu bir eğitim tezgâhı. Gerçek atışta menzil kuralları geçerlidir.", "This is a training bench. Real shooting follows the range rules.")), ...[pastNotices(lang())].filter((n) => n !== null), btn(word("Yardım, geri bildirim ve lisanslar", "Help, feedback and licences"), () => go("/help"), "quiet"), text("p", "muted build-line", buildLine()));
   return page;
 }
 
@@ -5156,6 +5170,35 @@ function keyRows(): HTMLElement[] {
 }
 
 /** Which build this is, for the settings page and for a report. */
+/** The last few errors, for the support text. They stay on the page. */
+const lastErrors: string[] = [];
+const keepError = (said: unknown) => {
+  lastErrors.push(String(said));
+  if (lastErrors.length > 5) lastErrors.shift();
+};
+window.addEventListener("error", (e) => keepError(`${e.message} ${e.filename?.split("/").pop() ?? ""}:${e.lineno}`));
+window.addEventListener("unhandledrejection", (e) => keepError((e.reason as Error | undefined)?.message ?? e.reason));
+
+let gpuSeen = "";
+const gpuName = (): string => (gpuSeen = world?.report()?.gpu || gpuSeen);
+
+function lastPlayed(): string {
+  const path = state.lastPlace ?? "";
+  if (path.startsWith("/lesson/")) return lessonById(path.slice(8))?.title[lang()] ?? "";
+  if (path.startsWith("/stage/")) return findStage(path.slice(7))?.name[lang()] ?? "";
+  return state.lastRange ? `${word("serbest atış", "free shooting")}, ${formatRangeM(state.lastRange.distanceM, state.units)}` : word("henüz bir şey yok", "nothing yet");
+}
+
+function machine(): Machine {
+  const a = state.access;
+  return {
+    build: `${BUILD.version} ${BUILD.commit} ${BUILD.date}${desktop ? " app" : ""}`, page: (state.lastPlace ?? "").replace(/^\//, ""), language: state.locale ?? state.language,
+    browser: navigator.userAgent, screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, gpu: gpuName(), preset: state.quality,
+    online: navigator.onLine, worker: workerState(), saveKb: Math.round(JSON.stringify(state).length / 1024), rounds: state.roundsFired, lessons: state.lessonsDone.length,
+    access: Object.keys(FRESH_ACCESS).filter((k) => a[k as keyof Access] !== FRESH_ACCESS[k as keyof Access]), errors: lastErrors,
+  };
+}
+
 const BUILD = { version: desktop?.version ?? __BUILD__.version, commit: __BUILD__.commit, date: __BUILD__.date };
 const buildLine = () => `${word("Sürüm", "Version")} ${BUILD.version} · ${BUILD.commit} · ${BUILD.date}`;
 
@@ -5770,9 +5813,11 @@ function frame(now: number): void {
 window.addEventListener("pagehide", () => {
   state.growth.playS = Math.round((state.growth.playS ?? 0) + visitS);
   visitS = 0;
+  leave(state.beta);
   persist();
   rememberRange();
 });
+window.addEventListener("pageshow", (e) => e.persisted && back(state.beta));
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) rememberRange();
   pauseAudio(document.hidden);
@@ -5932,6 +5977,9 @@ if (!state.tutorialDone && !state.roundsFired && parseHash().name === "home") lo
 applyDisplay();
 render();
 requestAnimationFrame(loop);
+visit(state.beta, new Date().toISOString().slice(0, 10));
+persist();
+watchLine(word, !desktop, () => !session && !titleOn && render());
 note("open");
 void comeBack().then((back) => back && render());
 void loadRights();
@@ -5971,7 +6019,7 @@ const ownPage = window.self === window.top && !desktop;
 if (!ownPage) {
   // Nothing to register.
 } else if ("serviceWorker" in navigator && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
-  navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+  keepOnComputer(word).catch(() => undefined);
 } else if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => undefined);
 }

@@ -3,6 +3,7 @@ import { PRESETS, readoutsFrom } from "./readouts";
 import { readOwn, shelve } from "./kits";
 import { mapById } from "../data/maps";
 import { FRESH_ACCESS, readAccess } from "./access";
+import { FRESH_BETA, readBeta } from "./beta";
 import { FULL_LEVELS } from "./audio";
 import { defaultLoadout, profileFromLoadout } from "../data/gear";
 import { desktop } from "../desktop";
@@ -65,6 +66,7 @@ export function loadState(): SavedState {
       lastRange: wholeRange(parsed.lastRange) ? parsed.lastRange : null,
       volume: Number.isFinite(parsed.volume) ? parsed.volume : 0.8,
       access: readAccess(parsed.access, Boolean((parsed as { colorblind?: unknown }).colorblind)),
+      beta: readBeta(parsed.beta),
       reticleStyle: parsed.reticleStyle === "factory" ? "factory" : "scale",
       tracer: parsed.tracer !== false,
       tracerInk: parsed.tracerInk === "green" || parsed.tracerInk === "yellow" ? parsed.tracerInk : "red",
@@ -151,6 +153,7 @@ export function freshState(): SavedState {
     earPro: "electronic",
     volume: 0.8,
     access: { ...FRESH_ACCESS },
+    beta: { ...FRESH_BETA },
     reticleStyle: "scale",
     reticleGrid: false,
     reticleInk: "white",

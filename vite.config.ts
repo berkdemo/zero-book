@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
+import { release } from "./scripts/release-plugin";
 import { plainText } from "./src/data/plain";
 
 const commit = () => {
@@ -22,7 +23,7 @@ const plainNames: Plugin = {
 
 export default defineConfig({
   base: "./",
-  plugins: [plainNames],
+  plugins: [plainNames, release],
   define: { __BUILD__: JSON.stringify(build) },
   server: { host: "127.0.0.1", port: 4173 },
   preview: { host: "127.0.0.1", port: 4173 },

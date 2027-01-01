@@ -1,0 +1,13 @@
+# Read by Cloudflare Pages and Netlify. scripts/serve-dist.mjs applies the same lines on a desk.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: frame-ancestors 'self'
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/__cursor/*
+  Cache-Control: public, max-age=86400
+/range/*
+  Cache-Control: public, max-age=86400

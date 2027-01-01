@@ -2869,11 +2869,11 @@ html[data-captions="large"] .caption { font-size: 1.6rem; padding: 10px 20px; }
 }
 
 /* High contrast: solid panels, a border on everything that can be pressed. */
-html.contrast :is(.btn, .card, .stage-card, .sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret-card, .round-btn, .fire-btn, .dist-pick, .caption, .notice, .scout-bar, .title-side, .title-menu button, .side-slider, .setting-row, input, select, textarea) {
+html.contrast :is(.btn, .card, .stage-card, .sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret, .body-meters, .round-btn, .fire-btn, .dist-pick, .caption, .notice, .scout-bar, .title-side, .title-menu button, .side-slider, .setting-row, input, select, textarea) {
   border: 2px solid currentcolor;
   backdrop-filter: none;
 }
-html.contrast body[data-area="range"] :is(.sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret-card, .dist-pick, .side-slider, .round-btn),
+html.contrast body[data-area="range"] :is(.sheet, .coach, .hit-card, .wind-card, .ammo-card, .turret, .body-meters, .dist-pick, .side-slider, .round-btn),
 html.contrast :is(.caption, .notice, .scout-bar, .title-side, .title-left) {
   color: #fff;
   background: #000;
@@ -3693,6 +3693,47 @@ body[data-area="range"] :is(input, textarea) {
 .training-setups { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .training-setups:empty { display: none; }
 .sheet-training h3 { margin: 0; }
+
+.offline-mark {
+  position: fixed;
+  z-index: 65;
+  left: 50%;
+  top: calc(var(--bar) + 8px);
+  margin: 0;
+  padding: 6px 12px;
+  color: #f4f1ea;
+  background: #15181b;
+  border: 1px solid #c8a15a;
+  border-radius: 6px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.support details {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+}
+.support .card {
+  margin-bottom: var(--space-4);
+}
+.support a {
+  color: inherit;
+}
+.support summary {
+  line-height: var(--tap);
+  font-weight: 600;
+  cursor: pointer;
+}
+.support textarea[readonly] {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--text-sm);
+}
+.star-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.star-row .btn {
+  min-width: var(--tap);
+  font-size: var(--text-lg);
+}
 
 /* An online match: the bar sits under the compass, the choices that are not the player's go away. */
 .match .pair-bar,

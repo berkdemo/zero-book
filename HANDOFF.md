@@ -60,7 +60,7 @@ npm run build    # tsc --noEmit && vite build
 
 `npm run dev` is what this workspace uses. Behind a proxy with its own certificate, run the asset script with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=<ca file>`.
 
-The range will look empty if `public/__cursor/assets/range/` is missing. That folder holds HDRIs, glTF/GLB models, and textures. It is listed in `.gitignore` and named in `cursor-app.json` as `"assets": "public/__cursor/assets"`. Decoder scripts stay in git under `public/range/draco/` and `public/range/basis/`. Loaders in `src/render/range3d.ts`, `src/render/rangeEnv.ts`, and `src/render/gearPreview.ts` read media from `./__cursor/assets/range/...`.
+The range will look empty if `public/__cursor/assets/range/` is missing. That folder holds HDRIs, glTF/GLB models, and textures. It is listed in `.gitignore` and named in `cursor-app.json` as `"assets": "public/__cursor/assets"`. The texture decoder stays in git under `public/range/basis/`. Loaders in `src/render/range3d.ts`, `src/render/rangeEnv.ts`, and `src/render/gearPreview.ts` read media from `./__cursor/assets/range/...`.
 
 Local storage key: `zerobook.v2`. A saved state without `version: 2` and a `profile` is discarded. Nothing stands between the first launch and the range.
 
@@ -166,7 +166,7 @@ Shot path: hold the left mouse button, Space, the fire button or the gamepad tri
 | `src/weather/provider.ts` | Manual atmosphere. Live weather is not wired. |
 | `src/import/paperScan.ts`, `src/paperDesk.ts` | Reads a photo of a real target: marks, holes, clicks, log. |
 | `public/__cursor/assets/range/` | Gitignored media. |
-| `public/range/draco/`, `public/range/basis/` | Decoder scripts kept in git. |
+| `public/range/basis/` | Texture decoder kept in git. |
 | `docs/reference/mishen-4-v.jpg` | Owner's real Мішень №4 V photo, reserved for later import. |
 | `CREDITS.md` | Audio and asset licences. |
 
