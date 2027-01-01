@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld("zbDesktop", {
   onBattery: start.onBattery,
   store: (text) => ipcRenderer.send("save", text),
   setPrefs: (prefs) => ipcRenderer.send("prefs", prefs),
+  setLanguage: (language) => ipcRenderer.send("language", language),
   relaunch: () => ipcRenderer.send("relaunch"),
   openLogs: () => ipcRenderer.send("logs"),
   installUpdate: () => ipcRenderer.send("install-update"),

@@ -13,6 +13,7 @@ import { formatRangeM, type UnitSystem } from "../ballistics/units";
 import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
 import { photographed } from "./materials";
+import { picture } from "./pictures";
 import type { PlantLists } from "./plants";
 import { Foliage, type FoliageQuality } from "./foliage";
 import {
@@ -72,12 +73,11 @@ function mat(map: THREE.Texture | null, color: string, rough = 0.9): THREE.MeshS
 }
 
 export function photo(name: string, repeat: number, color = false, repeatY = repeat): THREE.Texture {
-  const tex = new THREE.TextureLoader().load(`./__cursor/assets/range/tex/${name}`);
+  const tex = picture(name.replace(/\.jpg$/, ""));
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeatY);
   tex.anisotropy = 16;
-  tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   if (color) tex.colorSpace = THREE.SRGBColorSpace;
