@@ -1,6 +1,6 @@
 # Zero Book in Unreal Engine 5
 
-What moves over: the ballistics, all gear and target data, the animals (bones, organs, wounds), the valley's shape and woods.
+What moves over: the ballistics, all gear and target data, the animals (bones, organs, wounds), the valley's shape and woods, the other ranges (land, what stands on them, air, sound mix), stages and materials.
 What does not: the three.js picture, the page and its menus. Those are built anew in Unreal.
 
 ## Bring it in
@@ -9,6 +9,22 @@ What does not: the three.js picture, the page and its menus. Those are built ane
 2. Copy `unreal/Plugins/ZeroBook` into the Unreal project's `Plugins` folder and build the project. It has to be a C++ project.
 3. Import each `DT_*.json` as a DataTable. Its row type is `ZeroBook<Name>Row`: `DT_Rifles.json` takes `ZeroBookRiflesRow`.
 4. Landscape, Import from File: `Valley_2017x2017.r16`. Scale and location stand in `Data/ValleyLandscape.json`. `ValleyWood_2017x2017.r8` is a mask for foliage.
+
+### Building a range from the tables
+
+| Table | What to do with it |
+|---|---|
+| `DT_RangeMaps` | One level per row. `ToSun` aims the directional light at noon; distances, altitude and temperatures feed the solver. |
+| `DT_Lands` | Foliage types and their share, tints as linear colours, hill height and ridge trees. Model names are the files of `scripts/range-assets.json`. |
+| `DT_RangeGrounds` | Everything set by hand round the firing line. `Kind` names the Blueprint to place; a plot starts at its near left corner and grows to +X and +Y. Heights come from the landscape. |
+| `DT_Surfaces` | One master material with base colour, roughness, metalness and wear; each row is an instance. |
+| `DT_Ambience` | Mix per range and hour: volume and pitch of the birds, wind, its low-pass, crickets. |
+| `DT_Stages` | Targets in firing order with distance, position, shots, wind and clock. |
+| `DT_RifleShapes` | Schematic solids, muzzle at the origin, butt toward -X. Lengths are the maker's; a length of zero named in `Unknown` was never published. |
+
+The light of an hour and the blend between two hours are in `src/render/range3d.ts` (`DAY`, `mixLight`): sun angle, colour, power, exposure, air. In Unreal that is a curve on the directional light, sky light and height fog.
+
+Still drawn by code alone, so to be built anew: shape of the shared terrain (`landHeight` in `src/render/rangeEnv.ts`, a pure function that can be sampled like the valley's), the far ridges (`hills.ts`), grime and wear shaders.
 
 ## Axes and units
 

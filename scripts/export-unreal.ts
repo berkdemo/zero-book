@@ -12,6 +12,14 @@ import { NIGHT_DEVICES } from "../src/data/night";
 import { TARGETS } from "../src/data/targets";
 import { impactFromZero } from "../src/ballistics/solver";
 import { G1, G7 } from "../src/ballistics/dragTables";
+import { ambienceOf } from "../src/data/ambience";
+import { GEAR } from "../src/data/gear";
+import { GROUNDS, type Plot } from "../src/data/grounds";
+import { LANDS } from "../src/data/lands";
+import { RANGE_MAPS } from "../src/data/maps";
+import { rifleShape } from "../src/data/rifleShape";
+import { STAGES } from "../src/data/stages";
+import { SURFACES } from "../src/data/surfaces";
 import gear from "../src/data/gear.json";
 import sources from "../src/data/gear-sources.json";
 
@@ -71,6 +79,7 @@ function cpp(s: Shape, name: string): string {
   const keys = [...s.fields.keys()].sort().join();
   if (keys === "X,Y,Z") return "FVector";
   if (keys === "X,Y") return "FVector2D";
+  if (keys === "B,G,R") return "FLinearColor";
   if (keys === "En,Tr") return "FZeroBookText";
   const body = fieldsOf(s, name);
   const same = known.get(body);
@@ -125,6 +134,49 @@ table("DT_Animals", Object.entries(BUILDS).map(([id, b]) => ({ id, name: b.name,
 table("DT_Wounds", Object.entries(WOUNDS).map(([id, w]) => ({ id, ...w })));
 table("DT_ValleyStands", STANDS.map((s) => ({ id: s.id, name: s.name, position: s.position, location: place(s.x, valleyHeight(s.x, s.z), s.z) })));
 table("DT_ValleyTargets", VALLEY_TARGETS.map((t) => ({ id: t.id, stand: t.stand, kind: t.kind, rangeM: t.rangeM, slopeDeg: t.slopeDeg, location: place(t.x, valleyHeight(t.x, t.z), t.z) })));
+/** Ranges. X runs from the bench to the targets, Y to the right of the shooter, Z up; the player's bench stands at the origin. */
+const LANE_M = 3.2;
+const linear = ([R, G, B]: readonly number[]) => ({ R, G, B });
+const colorOf = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return linear([c(n >> 16), c((n >> 8) & 255), c(n & 255)].map((v) => Math.round(v * 1e5) / 1e5));
+};
+table("DT_RangeMaps", RANGE_MAPS.map(({ sunPosition: [x, y, z], sun, sky, fog, hemiSky, hemiGround, fogNear, fogFar, temperatureC: [morning, midday, evening], ...m }) => ({
+  ...m, sunColor: colorOf(sun), skyColor: colorOf(sky), fogColor: colorOf(fog), hemiSkyColor: colorOf(hemiSky), hemiGroundColor: colorOf(hemiGround), fogNearCm: cm(fogNear), fogFarCm: cm(fogFar),
+  // The direction towards the sun at noon, as a length-free vector.
+  toSun: place(x / 100, y / 100, z / 100), temperatureMorningC: morning, temperatureMiddayC: midday, temperatureEveningC: evening,
+})));
+table("DT_Surfaces", Object.entries(SURFACES).map(([id, { color, ...s }]) => ({ id, baseColor: colorOf(color), ...s })));
+table("DT_Lands", Object.entries(LANDS).map(([id, { trees, sizes, tint, tones, lawn, worn, hills, ridge, boulders, laneTint, patch, tuft, more, lanes, ...l }]) => ({
+  id, ...l, patch: patch ?? "", tuft: tuft ?? "", lanes,
+  trees: trees.map((model, i) => ({ model, size: sizes[i] })), boulders, tintGreen: linear(tint[0]), tintStraw: linear(tint[1]),
+  tones: Object.entries(tones ?? {}).map(([model, rgb]) => ({ model, color: linear(rgb) })), lawn: linear(lawn), worn: linear(worn), laneTint: colorOf(laneTint),
+  hillWoods: colorOf(hills[0]), hillMeadow: colorOf(hills[1]), hillHeight: hills[2], ridgeDensity: ridge[0], ridgeConifers: ridge[1], ridgeTreeCm: cm(ridge[2]),
+  more: more.map(({ from, to, ...m }) => ({ ...m, fromCm: cm(from), toCm: cm(to) })),
+})));
+/** One row per thing that stands on a range. Yaw is clockwise from above, as in Unreal. */
+const plotOf = ([x0, x1, z0, z1]: Plot) => ({ location: place(x0, 0, z1), sizeXCm: cm(z1 - z0), sizeYCm: cm(x1 - x0) });
+table("DT_RangeGrounds", Object.entries(GROUNDS).flatMap(([map, g]) => {
+  const rows: Row[] = [];
+  const add = (kind: string, row: Row) => rows.push({ id: `${map}_${kind}_${rows.filter((r) => r.kind === kind).length + 1}`, map, kind, yawDeg: 0, sizeXCm: 0, sizeYCm: 0, ...row });
+  for (const lane of g.benches) add("bench", { location: place(lane * LANE_M, 0, 0), plate: lane + 3 });
+  for (const x of g.posts ?? []) add("post", { location: place(x, 0, 0) });
+  for (const x of g.mats ?? []) add("mat", { location: place(x, 0, 0) });
+  for (const kind of ["shed", "rack", "spares"] as const) if (g[kind]) add(kind, { location: place(g[kind].x, 0, g[kind].z), yawDeg: -g[kind].turnDeg });
+  if (g.clubhouse) add("clubhouse", { location: place(g.clubhouse.x, 0, g.clubhouse.z), sizeXCm: cm(g.clubhouse.d), sizeYCm: cm(g.clubhouse.w) });
+  for (const [x0, z0, x1, z1] of g.drains ?? []) add("drain", { points: [place(x0, 0, z0), place(x1, 0, z1)] });
+  for (const line of g.duckboards ?? []) add("duckboards", { points: line.map(([x, z]) => place(x, 0, z)) });
+  for (const t of g.tracks ?? []) add(`track_${t.kind}`, { points: t.points.map(([x, z]) => place(x, 0, z)) });
+  for (const [kind, plots] of [["gravel", g.gravel], ["bare", g.bare], ["open", g.open]] as const) for (const plot of plots ?? []) add(kind, plotOf(plot));
+  return rows;
+}));
+table("DT_Ambience", RANGE_MAPS.filter((m) => m.status === "open").flatMap((m) => (["morning", "midday", "evening", "night"] as const).map((hour, i) => ({ id: `${m.id}_${hour}`, map: m.id, hour, ...ambienceOf(m.id, hour, "clear", m.temperatureC[i % 3]) }))));
+table("DT_Stages", STAGES.map(({ calibers, oneRifle, basis, ...s }) => ({ ...s, calibers: calibers ?? [], oneRifle: oneRifle ?? false, basis: basis ?? { tr: "", en: "" } })));
+table("DT_RifleShapes", GEAR.rifles.map((r) => {
+  const s = rifleShape(r);
+  return { id: r.id, lengthCm: s.lengthM === null ? null : cm(s.lengthM), barrelCm: cm(s.barrelM), solids: s.solids.map((b) => ({ part: b.part, surface: b.surface, round: b.round ?? false, center: { X: -cm((b.x[0] + b.x[1]) / 2), Y: 0, Z: cm((b.y[0] + b.y[1]) / 2) }, sizeXCm: cm(b.x[1] - b.x[0]), sizeYCm: cm(b.wide), sizeZCm: cm(b.y[1] - b.y[0]) })) };
+}));
 table("DT_Sources", Object.entries(sources).map(([id, s]) => ({ id, ...s })));
 
 /** Answers the C++ solver has to match. */

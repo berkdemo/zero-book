@@ -1,0 +1,110 @@
+[
+ {
+  "Name": "anodized",
+  "BaseColor": {
+   "R": 0.01096,
+   "G": 0.01229,
+   "B": 0.0137
+  },
+  "Roughness": 0.44,
+  "Metalness": 0.62,
+  "Wear": 0.7,
+  "Photo": "",
+  "PerM": 0,
+  "Unknown": [
+   "PerM"
+  ]
+ },
+ {
+  "Name": "phosphate",
+  "BaseColor": {
+   "R": 0.01681,
+   "G": 0.01764,
+   "B": 0.0185
+  },
+  "Roughness": 0.72,
+  "Metalness": 0.55,
+  "Wear": 0.35,
+  "Photo": "",
+  "PerM": 0,
+  "Unknown": [
+   "PerM"
+  ]
+ },
+ {
+  "Name": "polymer",
+  "BaseColor": {
+   "R": 0.01229,
+   "G": 0.01298,
+   "B": 0.0137
+  },
+  "Roughness": 0.78,
+  "Metalness": 0.04,
+  "Wear": 0.15,
+  "Photo": "",
+  "PerM": 0,
+  "Unknown": [
+   "PerM"
+  ]
+ },
+ {
+  "Name": "steel",
+  "BaseColor": {
+   "R": 0.04374,
+   "G": 0.04667,
+   "B": 0.04971
+  },
+  "Roughness": 0.34,
+  "Metalness": 0.9,
+  "Wear": 0.9,
+  "Photo": "",
+  "PerM": 0,
+  "Unknown": [
+   "PerM"
+  ]
+ },
+ {
+  "Name": "rubber",
+  "BaseColor": {
+   "R": 0.00518,
+   "G": 0.00518,
+   "B": 0.00518
+  },
+  "Roughness": 0.95,
+  "Metalness": 0,
+  "Wear": 0,
+  "Photo": "",
+  "PerM": 0,
+  "Unknown": [
+   "PerM"
+  ]
+ },
+ {
+  "Name": "fabric",
+  "BaseColor": {
+   "R": 0.5972,
+   "G": 0.47932,
+   "B": 0.28744
+  },
+  "Roughness": 0.92,
+  "Metalness": 0,
+  "Wear": 0,
+  "Photo": "hessian_230",
+  "PerM": 11,
+  "Unknown": []
+ },
+ {
+  "Name": "wood",
+  "BaseColor": {
+   "R": 1,
+   "G": 1,
+   "B": 1
+  },
+  "Roughness": 0.85,
+  "Metalness": 0,
+  "Wear": 0,
+  "Photo": "wood_planks",
+  "PerM": 1,
+  "Unknown": []
+ }
+]
