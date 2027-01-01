@@ -48,6 +48,8 @@ export interface EnvHandles {
   setDistance: (distanceM: number, steel: boolean) => void;
   /** Writes the distance boards in yards or metres. */
   setUnits?: (units: UnitSystem) => void;
+  /** World bounds of what stands on the range, for the debug view. */
+  solids?: () => THREE.Box3[];
   /** Lamps of the covered line, 0 to 1. */
   setLamps?: (level: number) => void;
   tick: (time: number, wind: WindZones, gust: number) => void;
@@ -538,6 +540,8 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     bermOffsetM: BERM_OFFSET_M,
   });
 
+  // Joined meshes have one box for everything, so the bounds are taken before.
+  const builtBounds = [ownBench, ...grounds.group.children].map((node) => new THREE.Box3().setFromObject(node));
   joinStill(ownBench);
   const alone = new Set<THREE.Object3D>([ownBench, grounds.late, ...boards.map((b) => b.board), redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
   joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
@@ -566,6 +570,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     setHeat: target.setHeat,
     setUnits,
     setLamps: grounds.setLamps,
+    solids: () => [...builtBounds, ...[berm, ...grounds.late.children].map((node) => new THREE.Box3().setFromObject(node))].filter((box) => !box.isEmpty() && box.max.y - box.min.y > 0.25),
     setDistance(distanceM, steelOn) {
       const groundY = groundHeight(0, -distanceM);
       target.place(groundY, -distanceM, steelOn);

@@ -2448,6 +2448,12 @@ body.loading .compass {
 .stage-part .btn {
   padding: 0;
 }
+.stage-faults {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  color: var(--hit);
+}
 @media (max-width: 640px) {
   .stage-part {
     grid-template-columns: 1fr 1fr;

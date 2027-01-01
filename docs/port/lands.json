@@ -48,7 +48,8 @@
    -1,
    0,
    1,
-   2
+   2,
+   3
   ],
   "laneHalfM": 1.15,
   "laneTint": "#dcdcd0",
@@ -64,8 +65,30 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 70,
-  "more": [],
-  "dry": false
+  "dry": false,
+  "more": [
+   {
+    "model": "wildflower-patch",
+    "count": 150,
+    "from": 6,
+    "to": 44,
+    "size": 0.9
+   },
+   {
+    "model": "clover-patch",
+    "count": 260,
+    "from": 6,
+    "to": 30,
+    "size": 1.3
+   },
+   {
+    "model": "grazed-grass-tussock",
+    "count": 110,
+    "from": 6,
+    "to": 36,
+    "size": 0.9
+   }
+  ]
  },
  "texas": {
   "seed": 11,
@@ -128,8 +151,30 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 70,
-  "more": [],
-  "dry": true
+  "dry": true,
+  "more": [
+   {
+    "model": "thatching-grass-tussock",
+    "count": 120,
+    "from": 6,
+    "to": 46,
+    "size": 0.7
+   },
+   {
+    "model": "red-oat-grass-clump",
+    "count": 260,
+    "from": 6,
+    "to": 42,
+    "size": 0.9
+   },
+   {
+    "model": "wildflower-patch",
+    "count": 110,
+    "from": 6,
+    "to": 40,
+    "size": 0.8
+   }
+  ]
  },
  "wyoming": {
   "seed": 17,
@@ -192,8 +237,30 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 46,
-  "more": [],
   "dry": true,
+  "more": [
+   {
+    "model": "red-oat-grass-clump",
+    "count": 300,
+    "from": 6,
+    "to": 50,
+    "size": 0.85
+   },
+   {
+    "model": "grazed-grass-tussock",
+    "count": 200,
+    "from": 6,
+    "to": 46,
+    "size": 0.9
+   },
+   {
+    "model": "heather-clump",
+    "count": 110,
+    "from": 7,
+    "to": 60,
+    "size": 1.1
+   }
+  ],
   "tones": {
    "meadow-grass-patch": [
     1.55,
@@ -263,6 +330,7 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 60,
+  "dry": false,
   "more": [
    {
     "model": "bracken-fern",
@@ -270,6 +338,20 @@
     "from": 9,
     "to": 40,
     "size": 0.8
+   },
+   {
+    "model": "male-fern",
+    "count": 90,
+    "from": 11,
+    "to": 40,
+    "size": 0.7
+   },
+   {
+    "model": "moss-tufts",
+    "count": 160,
+    "from": 7,
+    "to": 30,
+    "size": 1.2
    },
    {
     "model": "fallen-log",
@@ -285,8 +367,7 @@
     "to": 34,
     "size": 0.8
    }
-  ],
-  "dry": false
+  ]
  },
  "arizona": {
   "seed": 41,
@@ -349,6 +430,7 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 190,
+  "dry": true,
   "more": [
    {
     "model": "saguaro-cactus-giant",
@@ -384,9 +466,15 @@
     "from": 6,
     "to": 50,
     "size": 0.9
+   },
+   {
+    "model": "grazed-grass-tussock",
+    "count": 130,
+    "from": 6,
+    "to": 40,
+    "size": 0.8
    }
-  ],
-  "dry": true
+  ]
  },
  "carpathia": {
   "seed": 53,
@@ -451,6 +539,7 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 80,
+  "dry": false,
   "more": [
    {
     "model": "bracken-fern",
@@ -458,6 +547,27 @@
     "from": 14,
     "to": 46,
     "size": 0.8
+   },
+   {
+    "model": "wildflower-patch",
+    "count": 280,
+    "from": 6,
+    "to": 44,
+    "size": 1
+   },
+   {
+    "model": "clover-patch",
+    "count": 240,
+    "from": 6,
+    "to": 30,
+    "size": 1.3
+   },
+   {
+    "model": "moss-tufts",
+    "count": 90,
+    "from": 9,
+    "to": 34,
+    "size": 1.3
    },
    {
     "model": "tree-stump",
@@ -473,8 +583,7 @@
     "to": 44,
     "size": 0.9
    }
-  ],
-  "dry": false
+  ]
  },
  "anatolia": {
   "seed": 71,
@@ -537,8 +646,37 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 240,
-  "more": [],
-  "dry": true
+  "dry": true,
+  "more": [
+   {
+    "model": "thatching-grass-tussock",
+    "count": 130,
+    "from": 6,
+    "to": 50,
+    "size": 0.55
+   },
+   {
+    "model": "heather-clump",
+    "count": 300,
+    "from": 6,
+    "to": 50,
+    "size": 0.8
+   },
+   {
+    "model": "wildflower-patch",
+    "count": 90,
+    "from": 6,
+    "to": 40,
+    "size": 0.7
+   },
+   {
+    "model": "red-oat-grass-clump",
+    "count": 220,
+    "from": 6,
+    "to": 46,
+    "size": 0.7
+   }
+  ]
  },
  "coast": {
   "seed": 83,
@@ -601,8 +739,37 @@
    "limestone-boulder-small"
   ],
   "boulderCount": 40,
-  "more": [],
   "dry": true,
+  "more": [
+   {
+    "model": "heather-clump",
+    "count": 260,
+    "from": 6,
+    "to": 44,
+    "size": 0.9
+   },
+   {
+    "model": "grazed-grass-tussock",
+    "count": 200,
+    "from": 6,
+    "to": 40,
+    "size": 1
+   },
+   {
+    "model": "red-oat-grass-clump",
+    "count": 160,
+    "from": 6,
+    "to": 40,
+    "size": 0.9
+   },
+   {
+    "model": "wildflower-patch",
+    "count": 80,
+    "from": 8,
+    "to": 36,
+    "size": 0.7
+   }
+  ],
   "seaFromM": 30
  },
  "snow": {
@@ -664,8 +831,37 @@
    "snowy-boulder"
   ],
   "boulderCount": 60,
-  "more": [],
   "dry": false,
+  "more": [
+   {
+    "model": "red-oat-grass-clump",
+    "count": 150,
+    "from": 6,
+    "to": 40,
+    "size": 0.8
+   },
+   {
+    "model": "heather-clump",
+    "count": 120,
+    "from": 7,
+    "to": 44,
+    "size": 0.9
+   },
+   {
+    "model": "grazed-grass-tussock",
+    "count": 120,
+    "from": 6,
+    "to": 36,
+    "size": 0.8
+   },
+   {
+    "model": "bracken-fern",
+    "count": 50,
+    "from": 12,
+    "to": 40,
+    "size": 0.7
+   }
+  ],
   "snow": true
  }
 }

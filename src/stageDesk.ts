@@ -1,11 +1,11 @@
 /** Everything about stages that is read or edited on a page: the list, the panel beside the glass and the range editor. */
 import { windText } from "./game/readouts";
 import { btn, choiceRow, el, labeled, text } from "./dom";
-import { cleanStage, LOST_TURN, STAGES, type StagePart, type StageSpec } from "./data/stages";
+import { cleanStage, layoutFaults, LOST_TURN, MAX_PARTS, STAGES, STAND_GAP_M, type StagePart, type StageSpec } from "./data/stages";
 import type { OwnRange, SavedState } from "./data/schema";
 import { TARGETS, targetById } from "./data/targets";
 import { formatRangeM } from "./ballistics/units";
-import { elapsedS, packStage, resultOf, unpackStage, type StageResult, type StageRun } from "./game/stageRun";
+import { elapsedS, packStage, readStageFile, resultOf, stageFile, unpackStage, type StageResult, type StageRun } from "./game/stageRun";
 import { t } from "./i18n";
 
 export interface StageHost {
@@ -74,7 +74,7 @@ export function stagesPage(host: StageHost): HTMLElement {
       host.persist();
       host.render();
     }, "quiet");
-    const box = card(spec, [btn(say(host, "Paylaş", "Share"), () => void share(host, range, box), "quiet"), ...(range.mine ? [btn(say(host, "Düzenle", "Edit"), () => host.go(`/stage-edit/${spec.id}`), "quiet")] : []), remove]);
+    const box = card(spec, [btn(say(host, "Paylaş", "Share"), () => void share(host, range, box), "quiet"), btn(say(host, "JSON dosyası", "JSON file"), () => saveFile(range), "quiet"), ...(range.mine ? [btn(say(host, "Düzenle", "Edit"), () => host.go(`/stage-edit/${spec.id}`), "quiet")] : []), remove]);
     if (votes[0]) box.append(text("p", "muted", say(host, `Puan ${dec(host, votes[1] / votes[0], 1)} / 5, ${votes[0]} oy`, `Rated ${dec(host, votes[1] / votes[0], 1)} / 5 by ${votes[0]}`)));
     if (!range.mine) box.append(rater(host, range));
     return box;
@@ -90,7 +90,7 @@ export function stagesPage(host: StageHost): HTMLElement {
     const added = takeCode(host, paste.value);
     if (added) host.render();
     else status.textContent = say(host, "Bu kod okunamadı. Tamamını kopyaladığından emin ol.", "This code could not be read. Make sure you copied all of it.");
-  }, "quiet"));
+  }, "quiet"), fileButton(host, status));
   mine.append(tools, status);
   page.append(mine);
   return page;
@@ -116,8 +116,35 @@ function rater(host: StageHost, range: OwnRange): HTMLElement {
 
 /** Reads a link or a bare code and keeps the range. */
 export function takeCode(host: StageHost, given: string): StageSpec | null {
-  const code = given.trim().split("/stage-in/").pop()!;
-  const read = unpackStage(code);
+  return keep(host, unpackStage(given.trim().split("/stage-in/").pop()!));
+}
+
+/** One range as a file that reads well in any editor: metres, m/s, clock hours. */
+function saveFile(range: OwnRange): void {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([stageFile(range.spec, range.votes)], { type: "application/json" }));
+  a.download = `zero-book-${range.spec.name.en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "range"}.json`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function fileButton(host: StageHost, status: HTMLElement): HTMLElement {
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: ".json,application/json", hidden: true });
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    // A range is a few kilobytes. Anything large is another file.
+    const added = file.size < 100_000 ? keep(host, readStageFile(await file.text())) : null;
+    input.value = "";
+    if (added) host.render();
+    else status.textContent = say(host, "Bu dosyada poligon yok.", "There is no range in this file.");
+  });
+  const box = el("span", "");
+  box.append(btn(say(host, "Dosyadan ekle", "Add from a file"), () => input.click(), "quiet"), input);
+  return box;
+}
+
+function keep(host: StageHost, read: ReturnType<typeof unpackStage>): StageSpec | null {
   const spec = read && cleanStage(read.raw);
   if (!read || !spec) return null;
   const known = host.state.ranges.find((r) => r.spec.id === spec.id);
@@ -187,6 +214,16 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
     select.addEventListener("change", () => set(select.value));
     return labeled(label, select);
   };
+  const warn = el("ul", "stage-faults");
+  warn.setAttribute("role", "status");
+  const check = () => {
+    const faults = layoutFaults(spec);
+    warn.replaceChildren(...faults.map((f) => text("li", "", f.kind === "behind"
+      ? say(host, `${f.part + 1}. hedef toprak setin arkasında kalıyor. Bu arazide en fazla ${f.maxM} m.`, `Target ${f.part + 1} is behind the earth wall. This ground ends at ${f.maxM} m.`)
+      : say(host, `${f.with + 1}. ve ${f.part + 1}. hedefler iç içe. Araya en az ${STAND_GAP_M} m koy ya da ikisine aynı mesafeyi ver.`, `Targets ${f.with + 1} and ${f.part + 1} stand in each other. Leave at least ${STAND_GAP_M} m or give both the same distance.`))));
+    save.disabled = faults.length > 0;
+    add.disabled = spec.parts.length >= MAX_PARTS;
+  };
   const paint = () => {
     list.replaceChildren(
       ...spec.parts.map((part, i) => {
@@ -198,7 +235,10 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
         drop.setAttribute("aria-label", say(host, `${i + 1}. hedefi sil`, `Remove target ${i + 1}`));
         drop.disabled = spec.parts.length < 2;
         row.append(
-          number(part.distanceM, 10, 2000, say(host, "Mesafe, m", "Distance, m"), (v) => (part.distanceM = v)),
+          number(part.distanceM, 10, 2000, say(host, "Mesafe, m", "Distance, m"), (v) => {
+            part.distanceM = v;
+            check();
+          }),
           pick(TARGETS.map((face) => [face.id, face.name[state.language]]), part.target, say(host, "Hedef", "Target"), (v) => (part.target = v as StagePart["target"])),
           pick((["bench", "prone", "sitting", "kneeling", "standing", "barricade"] as const).map((p) => [p, t(p)]), part.position, say(host, "Duruş", "Position"), (v) => (part.position = v as StagePart["position"])),
           number(part.shots, 1, 20, say(host, "Atış", "Shots"), (v) => (part.shots = v)),
@@ -207,10 +247,10 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
         return row;
       }),
     );
+    check();
   };
-  paint();
   const add = btn(say(host, "Hedef ekle", "Add a target"), () => {
-    if (spec.parts.length >= 12) return;
+    if (spec.parts.length >= MAX_PARTS) return;
     spec.parts.push({ ...spec.parts[spec.parts.length - 1] });
     paint();
   }, "quiet");
@@ -222,6 +262,7 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
     host.persist();
     host.go("/stages");
   });
+  paint();
   const row = el("div", "row");
   row.append(save, btn(say(host, "Vazgeç", "Cancel"), () => host.go("/stages"), "quiet"));
   page.append(
@@ -229,9 +270,13 @@ export function editorPage(host: StageHost, id: string): HTMLElement {
     labeled(say(host, "Ad", "Name"), name),
     text("h2", "", say(host, "Hedefler, atış sırasıyla", "Targets, in firing order")),
     list,
+    warn,
     add,
     text("h2", "", say(host, "Arazi ve hava", "Ground and weather")),
-    choiceRow(say(host, "Arazi", "Ground"), [["club", say(host, "Kulüp, 300 m'ye kadar", "Club, up to 300 m")], ["texas", say(host, "Açık arazi, uzun hat", "Open country, long lane")]], spec.mapId, (v) => (spec.mapId = v as StageSpec["mapId"])),
+    choiceRow(say(host, "Arazi", "Ground"), [["club", say(host, "Kulüp, 300 m'ye kadar", "Club, up to 300 m")], ["texas", say(host, "Açık arazi, uzun hat", "Open country, long lane")]], spec.mapId, (v) => {
+      spec.mapId = v as StageSpec["mapId"];
+      check();
+    }),
     choiceRow(say(host, "Saat", "Time"), [["morning", say(host, "Sabah", "Morning")], ["midday", say(host, "Öğle", "Midday")], ["evening", say(host, "Akşam", "Evening")]], spec.timeOfDay, (v) => (spec.timeOfDay = v as StageSpec["timeOfDay"])),
     choiceRow(say(host, "Hava", "Weather"), [["clear", say(host, "Açık", "Clear")], ["overcast", say(host, "Kapalı", "Overcast")], ["fog", say(host, "Sis", "Fog")], ["rain", say(host, "Yağmur", "Rain")], ["snow", say(host, "Kar", "Snow")]], spec.weather, (v) => (spec.weather = v as StageSpec["weather"])),
     range(say(host, "Rüzgâr", "Wind"), 0, 12, 0.5, spec.windMps, (v) => windText(v, host.state.language), (v) => (spec.windMps = v)),
