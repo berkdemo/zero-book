@@ -1,7 +1,7 @@
 // Faults found in the 31 December play-test.
 const { open, run } = require("./lib.cjs");
 run(async () => {
-  const { page, check, still, shoot, done } = await open("sandbox", { save: { showFps: true } });
+  const { page, check, until, still, shoot, done } = await open("sandbox", { save: { showFps: true } });
   await page.waitForFunction(() => window.__zb);
   check("loading screen covers the start", await page.locator(".loading-screen").isVisible());
   const t0 = Date.now();
@@ -26,7 +26,10 @@ run(async () => {
   const lean = await page.evaluate(() => window.__zb.aimCantDeg);
   check("Q leans the rifle", Math.abs(lean) > 1, lean);
   await shoot(2200);
-  const after = await page.evaluate(() => window.__zb.aimCantDeg);
+  // It settles on the game's own clock, and a slow runner's clock lags behind.
+  const level = () => page.evaluate(() => window.__zb.aimCantDeg);
+  await until(async () => Math.abs(await level()) < 0.2);
+  const after = await level();
   check("the rifle settles level after the shot", Math.abs(after) < 0.2, after);
   check("frame rate shows a number", /^\d+ FPS/.test(await page.locator(".fps-badge").innerText()), await page.locator(".fps-badge").innerText());
   await page.evaluate(() => (location.hash = "/settings"));
