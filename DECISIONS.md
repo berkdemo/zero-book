@@ -125,3 +125,12 @@
 - **Nothing is locked and no live key is accepted.** Prices: 5.99 a month, 49 a year, 89 once, 2.99 for colours, all a guess for the owner.
 - **No trial, no countdown, no random reward.** The trial is a number in `tiers.ts`, now zero.
 - **Online play stays free.** A match between a free and a paid player must be the same match.
+
+## Accessibility and release
+
+- **Helped results stay, with a word beside them.** One-press trigger or no clock is written at the result, a result without help stands above it, and shared tables do not get it.
+- **Three flashes a second is one limit for the whole line**, not one for each shooter.
+- **The texture decoder was changed in two places.** It wrote functions as text, which a strict content policy forbids. Opening the policy would have weakened the whole page.
+- **A new web release waits for a yes.** Before, it took over at once and could mix two releases.
+- **Testers hand over a file.** Without a server there is nothing to send to, and nothing leaves by itself.
+- **The investor text has no market figure.** None was found that counts this kind of game.

@@ -584,3 +584,61 @@ Phase 14, checked again:
 | 1140 | done | The owner sets the month's far distance and wind at `/admin`; without a server the usual order of months runs. |
 | 1150 | not built | A course about wind belongs to the work on hold. |
 | 1151, 1152 | done | A month's number of groups for a club, added up from the members' saves without names. |
+
+## Phases 19 and 20 (1444–1546)
+
+Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the unit tests, all in software drawing. After the last merge only tests, types, lint, build and `check-dist` were run again, no browser checks.
+
+| Task | State | Note |
+|---|---|---|
+| 1444–1449 | done | axe: nothing serious or critical on 14 pages in three themes, the range and five panels. Focus stays in a panel and goes back. Results can be told to a screen reader. Interface 90–150%. |
+| 1450–1453 | done | Large text, high contrast, three colour profiles whose pairs are tested for the eyes they are made for; the hit card says İSABET or ISKA in words. |
+| 1454–1456 | done | Less movement, recoil picture, muzzle flash; a gate lets no more than three flashes into a second, tested. |
+| 1457, 1458, 1467 | done | Sound captions with sign, source and size. There is no recorded speech in the game. |
+| 1459, 1461 | there already | Every key can be changed; the left-handed layout moves the panels only. |
+| 1460, 1464, 1465 | done | Breath and fine aim as switches, vibration off with "less movement", one-press trigger written beside the result and kept off shared tables. |
+| 1462, 1463 | done | The cross walks every page and panel, buttons carry the pad's names. Checked with a made-up pad, never with a real one. |
+| 1466 | done | Heat shimmer, unsharp surroundings and glow apart. The game has no motion blur and no colour fringes. |
+| 1468 | done | Stages without a clock, marked beside the result. |
+| 1469 | done | First shots, pause, menu and academy with the keyboard alone. |
+| 1470 | part | Menu, academy, range and pause with the pad alone; not from a completely fresh profile. |
+| 1471–1473 | part | Drafts in `docs/legal/`. A lawyer has to read them. |
+| 1474 | done | Nothing that needs a yes is stored, so there is no box. |
+| 1475–1478, 1490 | there already | Server and account page (Phase 16); listed in `docs/compliance.md`. |
+| 1479, 1487, 1492, 1495 | done | `docs/compliance.md`, `SECURITY.md`. Nothing was sent. |
+| 1480 | part | The names are listed; the review is a lawyer's. |
+| 1481 | done | Help page and store texts. |
+| 1482, 1483, 1484 | done | Every shipped range file is on the list with its source; the unused Draco decoder is out; the build check looks for Unreal material. |
+| 1485 | done | `THIRD-PARTY.txt` in every build. |
+| 1486 | owner decided otherwise | The hunt keeps its blood. No people are shot at. |
+| 1488 | open | Only the rule is written; there are no store pages or paid links yet. |
+| 1489 | open | The mailing list keeps address and time, not the version of the text. Server part. |
+| 1491 | needs the owner | Hosting. A proposal stands in `docs/compliance.md`. |
+| 1493, 1494 | done | Policy in every build without foreign or inline scripts; `scripts/check-dist.mjs` in CI. |
+| 1496 | done | `docs/release-candidate.md`. |
+| 1497, 1499–1501 | done | `e2e/release.cjs`: clean profile, no line, a second release that waits for a yes, notice on the pages for two. |
+| 1498 | part | `public/_headers` and `scripts/serve-dist.mjs` do it on a desk. Hosting is the owner's. |
+| 1502, 1503 | there already | The Mac app. |
+| 1504, 1505 | part | `landing/index.html` in both languages with one picture from the game. Play link and list are off. |
+| 1506 | needs the owner | Shot list in `docs/launch.md`. It has to be recorded on a real Mac. |
+| 1507, 1511 | part | `scripts/store-shots.cjs` exists. Only the title and scope pictures were taken; the Steam images were never made. |
+| 1508, 1509, 1540 | done | `docs/launch.md`, both languages. |
+| 1510 | open | No measurement on a real graphics card. |
+| 1512 | open | Not built; a proposal stands in `docs/launch.md`. |
+| 1513 | part | Steps written, the game runs inside another page. The itch.io page needs the owner. |
+| 1514 | done | Sound, mouse lock, full screen and save inside another page (`e2e/release.cjs`). |
+| 1515 | part | Form with a yes, switched off. |
+| 1516, 1517, 1538, 1539 | done | Help page; nothing is sent by itself. `e2e/help.cjs`. |
+| 1518, 1520, 1522–1524 | done | `docs/beta.md`. No invitation was sent. |
+| 1519 | part | Codes with an end date can be made at `/admin`; taking one back is not there. |
+| 1521 | done | `scripts/beta-board.mjs`, its sums are tested. No real file yet. |
+| 1525–1529 | needs people | Sheets and rules are in `docs/beta.md`; nobody has played. |
+| 1530–1533 | part | `docs/investor.md`. No market figure is given because none was found. Ballastic's page could not be read. The demo route was not played through. |
+| 1534, 1535 | done | `docs/runbook.md`, `landing/maintenance.html`. |
+| 1536, 1537 | needs the owner | `scripts/uptime.mjs` is there; addresses and receivers are not. |
+| 1541 | part | Fresh start and offline return checked; old saves by unit tests, not on the built files. |
+| 1542 | left to the multiplayer work | |
+| 1543 | open | Needs a real graphics card. |
+| 1544 | part | Table in `docs/release-candidate.md`, several points open. |
+| 1545 | open | Only the decoder lines in `HANDOFF.md` were changed. |
+| 1546 | open | No release package. Publishing waits for the owner. |
