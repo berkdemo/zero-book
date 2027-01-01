@@ -63,7 +63,6 @@ export const tr: Record<CopyKey, string> = {
   laneView: "Hat",
   later: "Sonra",
   groupCard: "Grup",
-  beforeAfter: "Önce / sonra",
   progress: "İlerleme",
   closeup: "Son delik",
   steelHit: "Çelik. Ses, mermi vardıktan sonra geri gelir.",

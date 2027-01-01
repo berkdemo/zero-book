@@ -3702,3 +3702,22 @@ button.gear-tile {
 .safe-tags [aria-pressed="true"] {
   outline: 2px solid currentcolor;
 }
+
+.group-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.group-pair figure {
+  margin: 0;
+}
+
+.group-pair canvas {
+  width: 100%;
+  height: auto;
+}
+
+.group-pair figcaption {
+  font-size: 0.85rem;
+}

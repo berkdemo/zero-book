@@ -20,8 +20,9 @@ class Node {
   connect(next: unknown) { this.to.push(next); return next; }
   disconnect() {}
   start() { sources.push(this); }
-  stop() {}
+  stop() { stopped += 1; }
 }
+let stopped = 0;
 const sources: Node[] = [];
 const contexts: { destination: Node }[] = [];
 class Context {
@@ -90,5 +91,9 @@ it("no sound gets past the master volume at nothing", async () => {
   const open = await every();
   expect(open.loud).toBe(open.all);
   vi.useRealTimers();
+  // Sixty hits at once: the oldest give way, so the newest are always heard.
+  stopped = 0;
+  for (let i = 0; i < 60; i++) a.playThud(100);
+  expect(stopped).toBeGreaterThanOrEqual(60 - a.MAX_VOICES);
   vi.unstubAllGlobals();
 });

@@ -61,7 +61,6 @@ export const en = {
   laneView: "Lane",
   later: "Later",
   groupCard: "Group",
-  beforeAfter: "Before / after",
   progress: "Progress",
   closeup: "Last hole",
   steelHit: "Steel. The ring comes back after the bullet arrives.",

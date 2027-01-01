@@ -200,6 +200,9 @@ function softCeiling(ac: BaseAudioContext, from: AudioNode): AudioNode {
   return shaper;
 }
 
+/** Recordings that may sound at once. */
+export const MAX_VOICES = 32;
+
 /** The whole mix on one context, so a test can render it offline and measure it. */
 export class RangeMix {
   private clips = new Map<ClipName, AudioBuffer[]>();
@@ -355,6 +358,18 @@ export class RangeMix {
     return buffer;
   }
 
+  /** Sounds playing now, oldest first. */
+  private voices: AudioBufferSourceNode[] = [];
+
+  /** Too many at once turn to mud and cost a weak machine its breath: the oldest short one goes. */
+  private admit(src: AudioBufferSourceNode): void {
+    this.voices.push(src);
+    src.onended = () => (this.voices = this.voices.filter((v) => v !== src));
+    if (this.voices.length <= MAX_VOICES) return;
+    const old = this.voices.findIndex((v) => !v.loop);
+    if (old >= 0 && this.voices[old] !== src) this.voices.splice(old, 1)[0].stop();
+  }
+
   play(name: ClipName, part: AudioPart, o: PlayOptions): AudioBufferSourceNode | null {
     const takes = this.clips.get(name);
     if (!takes?.length) return null;
@@ -384,6 +399,7 @@ export class RangeMix {
       pan.connect(send).connect(this.tail);
     }
     src.start(o.when);
+    this.admit(src);
     return src;
   }
 
