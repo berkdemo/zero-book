@@ -200,6 +200,7 @@ export function freshState(): SavedState {
     zeroDistanceM: null,
     lastRange: null,
     lessonsDone: [],
+    workbook: { level: "standard", done: [], at: {}, missed: [] },
     dope: [],
   };
 }

@@ -67,6 +67,7 @@ import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { mapPicture, mapsPage } from "./mapsDesk";
+import { workCard, workPage, type WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
 import { accountPage, proPage, type AccountHost } from "./accountDesk";
@@ -164,6 +165,7 @@ type Route =
   | { name: "together" }
   | { name: "progress" }
   | { name: "maps" }
+  | { name: "workbook"; id: string }
   | { name: "wind" }
   | { name: "account" }
   | { name: "pro" }
@@ -278,6 +280,7 @@ let quick = false;
 function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, "");
   if (h.startsWith("lesson/")) return { name: "lesson", id: h.slice(7) };
+  if (h.startsWith("workbook/")) return { name: "workbook", id: h.slice(9) };
   if (h === "academy") return { name: "academy" };
   if (h === "stages") return { name: "stages" };
   if (h.startsWith("stage/")) return { name: "stage", id: h.slice(6) };
@@ -323,7 +326,7 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "maps" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "maps" || route.name === "workbook" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
@@ -1662,6 +1665,7 @@ function drawPage(): void {
       },
     }));
   }
+  else if (route.name === "workbook") app.append(workPage(workHost(), route.id));
   else if (route.name === "wind") app.append(windPage(growthHost()));
   else if (route.name === "account") app.append(accountPage(accountHost()));
   else if (route.name === "pro") app.append(proPage(accountHost()));
@@ -1821,8 +1825,26 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
+  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, workCard(workHost()), videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
+}
+
+/** The rifle in hand, or the owner's own when a slow rimfire or a pistol load would make the questions meaningless. */
+function workHost(): WorkHost {
+  return {
+    state, lang, persist, go, done: playDone,
+    kit: () => {
+      const { profile: p } = state.profile.muzzleVelocityMps > 600 ? state : stsShot();
+      const ammo = AMMO_CATALOG.find((a) => a.id === p.ammoId);
+      return {
+        name: p.name,
+        load: ammo?.name ?? `${p.caliber} ${p.bulletWeightGr} gr`,
+        shot: { load: loadFromProfile(p), sightHeightM: p.sightHeightIn * 0.0254, zeroRangeM: 100 },
+        spin: { weightGr: p.bulletWeightGr, diameterIn: p.diameterIn, twistIn: p.twistIn, muzzleMps: p.muzzleVelocityMps },
+        unit: p.unit, click: p.clickValue, units: state.units,
+      };
+    },
+  };
 }
 
 /** The owner's own load in the air of the maker's box: 100 m zero, centre hold, 2 m/s from the right. */

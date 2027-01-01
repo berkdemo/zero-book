@@ -306,5 +306,7 @@ export interface SavedState {
   /** Mechanical zero currently on the rifle, metres. */
   zeroDistanceM: number | null;
   lessonsDone: string[];
+  /** Question lessons: how much help, what is finished, where a begun one stands, which questions went wrong. */
+  workbook: { level: "guided" | "standard" | "pro"; done: string[]; at: Record<string, { step: number; seed: number }>; missed: string[] };
   dope: DopeEntry[];
 }

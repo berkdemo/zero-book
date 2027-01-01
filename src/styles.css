@@ -3622,3 +3622,18 @@ body[data-area="range"] :is(input, textarea) {
     flex-direction: column;
   }
 }
+
+.workbook-tier, .workbooks > .btn { margin-top: var(--space-3); }
+.workbook-tier { justify-content: space-between; margin-top: var(--space-4); }
+.workbook-tier h3 { margin: 0; }
+.workbooks .lesson-item { grid-template-columns: 1fr auto; }
+.page h2.workbook-question { max-width: 46ch; line-height: 1.35; font-family: inherit; font-size: 1.3rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.workbook-options { display: grid; gap: var(--space-2); justify-items: start; margin: var(--space-3) 0; }
+.workbook-options .btn { text-align: left; white-space: normal; max-width: 60ch; }
+.workbook-options .btn:disabled { opacity: 0.6; }
+.workbook-options .btn.right { opacity: 1; outline: 2px solid var(--brass); }
+.workbook-options .btn.wrong { text-decoration: line-through; }
+.workbook-number { align-items: center; margin: var(--space-3) 0; }
+.workbook-number input { width: 7em; }
+.workbook-verdict { margin: var(--space-3) 0; max-width: 60ch; }
+.workbook-verdict p { margin: var(--space-2) 0; }
