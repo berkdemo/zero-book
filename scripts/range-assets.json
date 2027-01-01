@@ -708,16 +708,6 @@
       "sha256": "c533be92f8e1597a327f0d7f0075f52c8d4b549b90aaa52c9c716de6136372cc"
     },
     {
-      "path": "models/common-reed_1.glb",
-      "url": "https://tevy.dev/models/common-reed/v1/lod1.glb",
-      "sha256": "2f828380660cc87e638e1c360fef6043115ff16dea1e2be61a1c0ac1d294da9c"
-    },
-    {
-      "path": "models/common-reed_2.glb",
-      "url": "https://tevy.dev/models/common-reed/v1/lod2.glb",
-      "sha256": "b1d5e6fc9f3d931a9f5f31a87e447c640c6c8cad6ea995016dd4b0799c300349"
-    },
-    {
       "path": "props/tool-shed.glb",
       "url": "https://tevy.dev/models/tool-shed/v1/lod1.glb",
       "sha256": "0b0af614a12635f57fbbda504eb994a1e92a6f1b74ea12c76c00b6bb5461b6df"

@@ -1,0 +1,901 @@
+[
+ {
+  "Name": "club",
+  "Title": {
+   "Tr": "Kulüp poligonu",
+   "En": "Club range"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Kapalı atış hattı · 25–300 m",
+   "En": "Covered firing line · 25–300 m"
+  },
+  "Blurb": {
+   "Tr": "Ahşap tezgâhlar, numaralı hatlar, kâğıt ve çelik. Varsayılan poligon.",
+   "En": "Wooden benches, numbered lanes, paper and steel. The default range."
+  },
+  "DistancesM": [
+   25,
+   50,
+   100,
+   200,
+   300
+  ],
+  "SunIntensity": 1.72,
+  "Exposure": 1.05,
+  "Ground": "club-grass",
+  "CoveredLine": true,
+  "DefaultWindMps": 1.5,
+  "DefaultWindClock": 3,
+  "Gust": 0.25,
+  "HeatHaze": 0,
+  "AltitudeM": 160,
+  "Humidity": 0.55,
+  "LatitudeDeg": 50,
+  "HeadingDeg": 40,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.47353,
+   "G": 0.56471,
+   "B": 0.57758
+  },
+  "FogColor": {
+   "R": 0.42869,
+   "G": 0.521,
+   "B": 0.59062
+  },
+  "HemiSkyColor": {
+   "R": 0.90466,
+   "G": 0.87137,
+   "B": 0.77582
+  },
+  "HemiGroundColor": {
+   "R": 0.15293,
+   "G": 0.10224,
+   "B": 0.04519
+  },
+  "FogNearCm": 14000,
+  "FogFarCm": 72000,
+  "ToSun": {
+   "X": -24,
+   "Y": -42,
+   "Z": 38
+  },
+  "TemperatureMorningC": 9,
+  "TemperatureMiddayC": 22,
+  "TemperatureEveningC": 16,
+  "Unknown": []
+ },
+ {
+  "Name": "texas",
+  "Title": {
+   "Tr": "Teksas çiftlik hattı",
+   "En": "Texas ranch range"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık hat · 50–2000 m · sıcak, kuru, rüzgârlı",
+   "En": "Open line · 50–2000 m · hot, dry, gusty"
+  },
+  "Blurb": {
+   "Tr": "Toz, soluk ot, sert öğle ışığı. Rüzgâr kulüpten daha canlı.",
+   "En": "Dust, pale grass, hard noon light. The wind is livelier than the club."
+  },
+  "DistancesM": [
+   50,
+   100,
+   200,
+   300,
+   400,
+   600,
+   800,
+   1000,
+   1200,
+   1500,
+   1800,
+   2000
+  ],
+  "SunIntensity": 1.92,
+  "Exposure": 1,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 5,
+  "DefaultWindClock": 3,
+  "Gust": 0.7,
+  "HeatHaze": 0.55,
+  "AltitudeM": 620,
+  "Humidity": 0.35,
+  "LatitudeDeg": 31,
+  "HeadingDeg": 310,
+  "SunColor": {
+   "R": 1,
+   "G": 0.90466,
+   "B": 0.71569
+  },
+  "SkyColor": {
+   "R": 0.2705,
+   "G": 0.45641,
+   "B": 0.65837
+  },
+  "FogColor": {
+   "R": 0.39157,
+   "G": 0.50289,
+   "B": 0.6105
+  },
+  "HemiSkyColor": {
+   "R": 0.71569,
+   "G": 0.82279,
+   "B": 0.90466
+  },
+  "HemiGroundColor": {
+   "R": 0.07421,
+   "G": 0.10224,
+   "B": 0.0319
+  },
+  "FogNearCm": 9000,
+  "FogFarCm": 82000,
+  "ToSun": {
+   "X": -22,
+   "Y": -52,
+   "Z": 38
+  },
+  "TemperatureMorningC": 14,
+  "TemperatureMiddayC": 31,
+  "TemperatureEveningC": 25,
+  "Unknown": []
+ },
+ {
+  "Name": "valley",
+  "Title": {
+   "Tr": "Açık vadi",
+   "En": "Open valley"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "4 × 4 km açık arazi · 130–3000 m · dört atış yeri",
+   "En": "4 × 4 km of open land · 130–3000 m · four firing positions"
+  },
+  "Blurb": {
+   "Tr": "Sırt, orman, nehir, çiftlik ve harabe. Atış yerini sen seçersin, hedefleri arazide sen bulursun.",
+   "En": "Ridges, woods, a river, a farm and ruins. You pick the firing position and find the targets on the land."
+  },
+  "DistancesM": [
+   100,
+   130,
+   151,
+   180,
+   201,
+   240,
+   251,
+   300,
+   350,
+   351,
+   380,
+   400,
+   450,
+   451,
+   460,
+   500,
+   501,
+   550,
+   560,
+   600,
+   601,
+   651,
+   701,
+   750,
+   800,
+   850,
+   901,
+   1000,
+   1100,
+   1200,
+   1400,
+   1500,
+   1600,
+   1800,
+   2001,
+   2203,
+   2500,
+   3003
+  ],
+  "SunIntensity": 1.78,
+  "Exposure": 1,
+  "Ground": "club-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 3,
+  "DefaultWindClock": 9,
+  "Gust": 0.55,
+  "HeatHaze": 0.3,
+  "AltitudeM": 480,
+  "Humidity": 0.55,
+  "LatitudeDeg": 41,
+  "HeadingDeg": 0,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.39676,
+   "G": 0.52712,
+   "B": 0.64448
+  },
+  "FogColor": {
+   "R": 0.39157,
+   "G": 0.50289,
+   "B": 0.6105
+  },
+  "HemiSkyColor": {
+   "R": 0.77582,
+   "G": 0.84687,
+   "B": 0.87137
+  },
+  "HemiGroundColor": {
+   "R": 0.10224,
+   "G": 0.10224,
+   "B": 0.03955
+  },
+  "FogNearCm": 50000,
+  "FogFarCm": 520000,
+  "ToSun": {
+   "X": -30,
+   "Y": -46,
+   "Z": 38
+  },
+  "TemperatureMorningC": 8,
+  "TemperatureMiddayC": 21,
+  "TemperatureEveningC": 15,
+  "Unknown": []
+ },
+ {
+  "Name": "wyoming",
+  "Title": {
+   "Tr": "Wyoming yüksek ova",
+   "En": "Wyoming high plains"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık hat · 100–1200 m · 1850 m yüksekte, sert rüzgâr",
+   "En": "Open line · 100–1200 m · 1850 m up, hard wind"
+  },
+  "Blurb": {
+   "Tr": "Ufka kadar ot. İnce havada mermi daha az düşer, rüzgâr hiç durmaz.",
+   "En": "Grass to the horizon. In thin air the bullet drops less, and the wind never stops."
+  },
+  "DistancesM": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   800,
+   1000,
+   1200
+  ],
+  "SunIntensity": 1.95,
+  "Exposure": 1,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 7,
+  "DefaultWindClock": 3,
+  "Gust": 0.5,
+  "HeatHaze": 0.1,
+  "AltitudeM": 1850,
+  "Humidity": 0.3,
+  "LatitudeDeg": 42,
+  "HeadingDeg": 275,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.39676,
+   "G": 0.55201,
+   "B": 0.71569
+  },
+  "FogColor": {
+   "R": 0.45641,
+   "G": 0.56471,
+   "B": 0.65837
+  },
+  "HemiSkyColor": {
+   "R": 0.73791,
+   "G": 0.82279,
+   "B": 0.90466
+  },
+  "HemiGroundColor": {
+   "R": 0.14413,
+   "G": 0.10224,
+   "B": 0.04231
+  },
+  "FogNearCm": 12000,
+  "FogFarCm": 140000,
+  "ToSun": {
+   "X": -20,
+   "Y": -48,
+   "Z": 40
+  },
+  "TemperatureMorningC": 4,
+  "TemperatureMiddayC": 19,
+  "TemperatureEveningC": 11,
+  "Unknown": []
+ },
+ {
+  "Name": "appalachia",
+  "Title": {
+   "Tr": "Apalaş ormanı",
+   "En": "Appalachian woods"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Orman açıklığı · 50–300 m · dönen rüzgâr",
+   "En": "Woodland clearing · 50–300 m · swirling wind"
+  },
+  "Blurb": {
+   "Tr": "Ekim ayında sık orman. Rüzgâr ağaçların arasında döner, açıklıkta yönü değişir.",
+   "En": "Close woods in October. The wind turns between the trees and changes in the clearing."
+  },
+  "DistancesM": [
+   50,
+   100,
+   200,
+   300
+  ],
+  "SunIntensity": 1.5,
+  "Exposure": 1,
+  "Ground": "club-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 3,
+  "DefaultWindClock": 4,
+  "Gust": 0.8,
+  "HeatHaze": 0,
+  "AltitudeM": 520,
+  "Humidity": 0.7,
+  "LatitudeDeg": 37,
+  "HeadingDeg": 120,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.47353,
+   "G": 0.56471,
+   "B": 0.57758
+  },
+  "FogColor": {
+   "R": 0.48515,
+   "G": 0.53948,
+   "B": 0.521
+  },
+  "HemiSkyColor": {
+   "R": 0.7991,
+   "G": 0.86316,
+   "B": 0.77582
+  },
+  "HemiGroundColor": {
+   "R": 0.04667,
+   "G": 0.07819,
+   "B": 0.03955
+  },
+  "FogNearCm": 9000,
+  "FogFarCm": 62000,
+  "ToSun": {
+   "X": -26,
+   "Y": -40,
+   "Z": 38
+  },
+  "TemperatureMorningC": 5,
+  "TemperatureMiddayC": 15,
+  "TemperatureEveningC": 11,
+  "Unknown": []
+ },
+ {
+  "Name": "arizona",
+  "Title": {
+   "Tr": "Arizona çölü",
+   "En": "Arizona desert"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık hat · 100–800 m · 39 derece, güçlü serap",
+   "En": "Open line · 100–800 m · 39 °C, heavy mirage"
+  },
+  "Blurb": {
+   "Tr": "Saguaro, çakıl ve kaynayan hava. Öğlen hedef camda yüzer.",
+   "En": "Saguaro, gravel and boiling air. At noon the target swims in the glass."
+  },
+  "DistancesM": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   800
+  ],
+  "SunIntensity": 2.05,
+  "Exposure": 0.98,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 3,
+  "DefaultWindClock": 2,
+  "Gust": 0.4,
+  "HeatHaze": 0.8,
+  "AltitudeM": 780,
+  "Humidity": 0.12,
+  "LatitudeDeg": 33,
+  "HeadingDeg": 200,
+  "SunColor": {
+   "R": 1,
+   "G": 0.7991,
+   "B": 0.43415
+  },
+  "SkyColor": {
+   "R": 0.39676,
+   "G": 0.56471,
+   "B": 0.73046
+  },
+  "FogColor": {
+   "R": 0.58408,
+   "G": 0.55201,
+   "B": 0.46778
+  },
+  "HemiSkyColor": {
+   "R": 0.92158,
+   "G": 0.7991,
+   "B": 0.55201
+  },
+  "HemiGroundColor": {
+   "R": 0.37626,
+   "G": 0.14413,
+   "B": 0.0319
+  },
+  "FogNearCm": 12000,
+  "FogFarCm": 140000,
+  "ToSun": {
+   "X": -22,
+   "Y": -40,
+   "Z": 46
+  },
+  "TemperatureMorningC": 22,
+  "TemperatureMiddayC": 39,
+  "TemperatureEveningC": 33,
+  "Unknown": []
+ },
+ {
+  "Name": "carpathia",
+  "Title": {
+   "Tr": "Karpat çayırı",
+   "En": "Carpathian meadow"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Batı Ukrayna · 100–600 m · ladin ormanı",
+   "En": "Western Ukraine · 100–600 m · spruce forest"
+  },
+  "Blurb": {
+   "Tr": "İki yamaç arasında bir çayır. Rüzgâr vadi boyunca eser, sabahları serindir.",
+   "En": "A meadow between two slopes. The wind follows the valley and mornings are cool."
+  },
+  "DistancesM": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600
+  ],
+  "SunIntensity": 1.7,
+  "Exposure": 1.02,
+  "Ground": "club-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 2.5,
+  "DefaultWindClock": 11,
+  "Gust": 0.5,
+  "HeatHaze": 0.05,
+  "AltitudeM": 850,
+  "Humidity": 0.7,
+  "LatitudeDeg": 48.4,
+  "HeadingDeg": 160,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.45079,
+   "G": 0.57758,
+   "B": 0.67244
+  },
+  "FogColor": {
+   "R": 0.42869,
+   "G": 0.53948,
+   "B": 0.60383
+  },
+  "HemiSkyColor": {
+   "R": 0.77582,
+   "G": 0.84687,
+   "B": 0.87137
+  },
+  "HemiGroundColor": {
+   "R": 0.07227,
+   "G": 0.10224,
+   "B": 0.03689
+  },
+  "FogNearCm": 12000,
+  "FogFarCm": 110000,
+  "ToSun": {
+   "X": -24,
+   "Y": -44,
+   "Z": 38
+  },
+  "TemperatureMorningC": 7,
+  "TemperatureMiddayC": 18,
+  "TemperatureEveningC": 13,
+  "Unknown": []
+ },
+ {
+  "Name": "anatolia",
+  "Title": {
+   "Tr": "Anadolu bozkırı",
+   "En": "Anatolian steppe"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık hat · 100–1000 m · 1050 m yüksekte",
+   "En": "Open line · 100–1000 m · 1050 m up"
+  },
+  "Blurb": {
+   "Tr": "Kuru tepeler, dağınık taşlar, geniş görüş. Öğleden sonra rüzgâr yükselir.",
+   "En": "Dry hills, scattered stone, a wide view. The wind gets up after noon."
+  },
+  "DistancesM": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   800,
+   1000
+  ],
+  "SunIntensity": 1.95,
+  "Exposure": 1,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 3,
+  "DefaultWindClock": 10,
+  "Gust": 0.4,
+  "HeatHaze": 0.6,
+  "AltitudeM": 1050,
+  "Humidity": 0.28,
+  "LatitudeDeg": 38.7,
+  "HeadingDeg": 200,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.39676,
+   "G": 0.55201,
+   "B": 0.71569
+  },
+  "FogColor": {
+   "R": 0.53948,
+   "G": 0.55201,
+   "B": 0.47932
+  },
+  "HemiSkyColor": {
+   "R": 0.80695,
+   "G": 0.85499,
+   "B": 0.87137
+  },
+  "HemiGroundColor": {
+   "R": 0.25415,
+   "G": 0.18447,
+   "B": 0.08022
+  },
+  "FogNearCm": 12000,
+  "FogFarCm": 140000,
+  "ToSun": {
+   "X": -20,
+   "Y": -44,
+   "Z": 44
+  },
+  "TemperatureMorningC": 14,
+  "TemperatureMiddayC": 31,
+  "TemperatureEveningC": 25,
+  "Unknown": []
+ },
+ {
+  "Name": "coast",
+  "Title": {
+   "Tr": "Sahil hattı",
+   "En": "Coastal range"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık hat · 100–600 m · denizden yan rüzgâr",
+   "En": "Open line · 100–600 m · crosswind off the sea"
+  },
+  "Blurb": {
+   "Tr": "Kum, seyrek ot ve sağda deniz. Rüzgâr düzgün ama serttir ve hep yandan eser.",
+   "En": "Sand, thin grass and the sea on the right. The wind is even but firm, always from the side."
+  },
+  "DistancesM": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600
+  ],
+  "SunIntensity": 1.85,
+  "Exposure": 0.96,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 5,
+  "DefaultWindClock": 3,
+  "Gust": 0.25,
+  "HeatHaze": 0.2,
+  "AltitudeM": 5,
+  "Humidity": 0.75,
+  "LatitudeDeg": 41.2,
+  "HeadingDeg": 270,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.45641,
+   "G": 0.5972,
+   "B": 0.68669
+  },
+  "FogColor": {
+   "R": 0.54572,
+   "G": 0.63076,
+   "B": 0.65837
+  },
+  "HemiSkyColor": {
+   "R": 0.7913,
+   "G": 0.87137,
+   "B": 0.88792
+  },
+  "HemiGroundColor": {
+   "R": 0.35153,
+   "G": 0.2705,
+   "B": 0.13843
+  },
+  "FogNearCm": 9000,
+  "FogFarCm": 90000,
+  "ToSun": {
+   "X": -24,
+   "Y": -40,
+   "Z": 42
+  },
+  "TemperatureMorningC": 17,
+  "TemperatureMiddayC": 25,
+  "TemperatureEveningC": 21,
+  "Unknown": []
+ },
+ {
+  "Name": "snow",
+  "Title": {
+   "Tr": "Karlı dağ hattı",
+   "En": "Snowy mountain range"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Kapalı atış hattı · 50–500 m · eksi 5 derece",
+   "En": "Covered line · 50–500 m · minus 5 °C"
+  },
+  "Blurb": {
+   "Tr": "Çamlar arasında beyaz bir düzlük. Soğuk barut yavaş yanar, mermi daha alçağa vurur.",
+   "En": "A white flat between pines. Cold powder burns slower and the bullet strikes lower."
+  },
+  "DistancesM": [
+   50,
+   100,
+   200,
+   300,
+   400,
+   500
+  ],
+  "SunIntensity": 1.35,
+  "Exposure": 0.86,
+  "Ground": "club-grass",
+  "CoveredLine": true,
+  "DefaultWindMps": 4,
+  "DefaultWindClock": 9,
+  "Gust": 0.45,
+  "HeatHaze": 0,
+  "AltitudeM": 1650,
+  "Humidity": 0.6,
+  "LatitudeDeg": 48,
+  "HeadingDeg": 15,
+  "SunColor": {
+   "R": 0.7991,
+   "G": 0.85499,
+   "B": 0.90466
+  },
+  "SkyColor": {
+   "R": 0.54572,
+   "G": 0.64448,
+   "B": 0.73046
+  },
+  "FogColor": {
+   "R": 0.6105,
+   "G": 0.68669,
+   "B": 0.7454
+  },
+  "HemiSkyColor": {
+   "R": 0.85499,
+   "G": 0.89627,
+   "B": 0.92158
+  },
+  "HemiGroundColor": {
+   "R": 0.25415,
+   "G": 0.27889,
+   "B": 0.29614
+  },
+  "FogNearCm": 11000,
+  "FogFarCm": 90000,
+  "ToSun": {
+   "X": -24,
+   "Y": -44,
+   "Z": 30
+  },
+  "TemperatureMorningC": -14,
+  "TemperatureMiddayC": -5,
+  "TemperatureEveningC": -9,
+  "Unknown": []
+ },
+ {
+  "Name": "tunnel",
+  "Title": {
+   "Tr": "Kapalı 100 m tünel",
+   "En": "Indoor 100 m tunnel"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Beton tünel · 25, 50 ve 100 m · rüzgâr yok",
+   "En": "Concrete tunnel · 25, 50 and 100 m · no wind"
+  },
+  "Blurb": {
+   "Tr": "Rüzgâr, serap ve güneş yok. Tüfeğin ve mühimmatın ne yaptığını yalnız burada görürsün.",
+   "En": "No wind, no mirage, no sun. The place to see what the rifle and the load do on their own."
+  },
+  "DistancesM": [
+   25,
+   50,
+   100
+  ],
+  "SunIntensity": 0.4,
+  "Exposure": 1,
+  "Ground": "club-grass",
+  "CoveredLine": true,
+  "DefaultWindMps": 0,
+  "DefaultWindClock": 3,
+  "Gust": 0,
+  "HeatHaze": 0,
+  "AltitudeM": 100,
+  "Humidity": 0.4,
+  "LatitudeDeg": 50,
+  "HeadingDeg": 90,
+  "SunColor": {
+   "R": 0.88792,
+   "G": 0.86316,
+   "B": 0.77582
+  },
+  "SkyColor": {
+   "R": 0.02315,
+   "G": 0.02315,
+   "B": 0.02122
+  },
+  "FogColor": {
+   "R": 0.02315,
+   "G": 0.02315,
+   "B": 0.02122
+  },
+  "HemiSkyColor": {
+   "R": 0.69387,
+   "G": 0.65141,
+   "B": 0.55201
+  },
+  "HemiGroundColor": {
+   "R": 0.04231,
+   "G": 0.03955,
+   "B": 0.03434
+  },
+  "FogNearCm": 2000,
+  "FogFarCm": 14000,
+  "ToSun": {
+   "X": -4,
+   "Y": 0,
+   "Z": 8
+  },
+  "TemperatureMorningC": 18,
+  "TemperatureMiddayC": 18,
+  "TemperatureEveningC": 18,
+  "Unknown": []
+ },
+ {
+  "Name": "owner",
+  "Title": {
+   "Tr": "Kendi poligonun",
+   "En": "Your own range"
+  },
+  "Status": "planned",
+  "Place": {
+   "Tr": "Fotoğraf gelince",
+   "En": "When photos arrive"
+  },
+  "Blurb": {
+   "Tr": "Gerçek poligonunun fotoğrafları gelince bu satır açılır. Şimdilik yer tutucu.",
+   "En": "This row opens when photos of the real range arrive. Placeholder for now."
+  },
+  "DistancesM": [
+   50,
+   100,
+   200
+  ],
+  "SunIntensity": 1.2,
+  "Exposure": 1,
+  "Ground": "club-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 2,
+  "DefaultWindClock": 3,
+  "Gust": 0.3,
+  "HeatHaze": 0,
+  "AltitudeM": 160,
+  "Humidity": 0.55,
+  "LatitudeDeg": 50,
+  "HeadingDeg": 0,
+  "SunColor": {
+   "R": 1,
+   "G": 0.87962,
+   "B": 0.64448
+  },
+  "SkyColor": {
+   "R": 0.55834,
+   "G": 0.63076,
+   "B": 0.55201
+  },
+  "FogColor": {
+   "R": 0.55834,
+   "G": 0.63076,
+   "B": 0.55201
+  },
+  "HemiSkyColor": {
+   "R": 0.88792,
+   "G": 0.86316,
+   "B": 0.77582
+  },
+  "HemiGroundColor": {
+   "R": 0.14413,
+   "G": 0.10224,
+   "B": 0.04231
+  },
+  "FogNearCm": 4000,
+  "FogFarCm": 26000,
+  "ToSun": {
+   "X": -16,
+   "Y": -30,
+   "Z": 50
+  },
+  "TemperatureMorningC": 9,
+  "TemperatureMiddayC": 22,
+  "TemperatureEveningC": 16,
+  "Unknown": []
+ }
+]

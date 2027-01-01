@@ -125,3 +125,16 @@
 - **Nothing is locked and no live key is accepted.** Prices: 5.99 a month, 49 a year, 89 once, 2.99 for colours, all a guess for the owner.
 - **No trial, no countdown, no random reward.** The trial is a number in `tiers.ts`, now zero.
 - **Online play stays free.** A match between a free and a paid player must be the same match.
+
+## Light, surfaces and built ranges
+
+- **SMAA over MSAA on High and Ultra, no TAA.** TAA was weighed for Ultra and left out: it mixes earlier pictures in, and thin moving things pay for it. Here those are the reticle, the tracer and grass at 7x. SMAA looks at one picture and is skipped round the glass, which is soft anyway.
+- **Far blur only in title and lane pictures.** With the bare eye the targets used to lose 2.6 px of sharpness beyond 80 m. The near end of the rifle stays soft.
+- **An hour turns into the next in 1.6 s**, and free practice may run from noon to dusk in 5, 15 or 30 minutes. Both lay two sky photos over each other with their suns in one place. Temperature and mirage move with it. Stages keep the hour they were written for.
+- **The same recordings, another mix.** Birds, wind and crickets differ per range and hour through a table (`src/data/ambience.ts`). Crickets are made in code, since no new recording was fetched.
+- **Two targets closer than 2 m cannot be saved**, except at the very same distance, where they share one frame. Ranges that came by link before this rule still open.
+- **Markings on the rifle say what any such rifle says**: SAFE, SEMI, 5.56 NATO and the power numbers. No maker's name, logo or serial.
+- **The scale picture is schematic.** Barrel and overall length are the maker's figures; where no length is published the page says so. Detailed models of sixty rifles do not exist with a clear licence.
+- **Ground textures stay JPEG.** Fifteen files, 21 MB on disk and about 117 MB on the card. The app is about 310 MB against a limit of 3 GB and the title stands in under five seconds, so KTX2 would answer no measured problem. Models already use Meshopt and KTX2.
+- **The updater needs two keys**: `ZB_UPDATES=1` and a certificate. One alone leaves the app without an address.
+- **Space is the trigger on a trackpad.** Chromium does not report force-click, so a key is the option that works.

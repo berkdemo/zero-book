@@ -64,6 +64,10 @@ Pickup, SUV, estate car, cooler, ammo can, duffel bag, tripod, picnic table, bin
 tackle box (`props/*.glb`) come from [tevy.dev](https://tevy.dev/models), CC0. Spotting scopes, rifle cases, brass,
 stools, mats and shade cloths are modelled in `src/render/rangeLife.ts` and `src/render/rangeEnv.ts`.
 
+Tool shed (`props/tool-shed.glb`) and heather, wildflowers, moss, clover, red oat grass and male fern
+(`models/*.glb`): tevy.dev, CC0. The clubhouse, rack, mats, drains, lamps, duckboards, snow tracks and the trees on the far
+ridges are modelled in `src/render/grounds.ts` and `src/render/hills.ts`.
+
 Norway spruce, young spruce, European beech, snowy spruce and pine, snowy boulder, saguaro, prickly pear, barrel cactus,
 agave, thornbush, thatching grass, bracken, fallen log and tree stump (`models/*.glb`): tevy.dev, CC0. The pictures of the
 ranges in `public/range/maps` are taken in the game.

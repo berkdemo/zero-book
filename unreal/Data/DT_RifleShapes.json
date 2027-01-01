@@ -1,0 +1,6970 @@
+[
+ {
+  "Name": "saint-223",
+  "LengthCm": 90.17,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -73.91,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 28.53,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.17,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.17,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "ddm4-v7",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ruger-american-308",
+  "LengthCm": 0,
+  "BarrelCm": 50.8,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -25.4,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 50.8,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -60.8,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -48.6,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 46.4,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -86.3,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -101.8,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -93.8,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -57.05,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -60.8,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "tikka-t3x-308",
+  "LengthCm": 0,
+  "BarrelCm": 56.9,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -28.45,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 56.9,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -66.9,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -53.17,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 49.45,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -92.4,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -107.9,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -99.9,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -63.15,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -66.9,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "bergara-b14-hmr",
+  "LengthCm": 0,
+  "BarrelCm": 50.8,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -25.4,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 50.8,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -60.8,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -48.6,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 46.4,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -86.3,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -101.8,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -93.8,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -57.05,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -60.8,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "remington-700-sps",
+  "LengthCm": 0,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96.46,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -111.96,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -103.96,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "aero-m4e1",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "colt-le6920",
+  "LengthCm": 90.17,
+  "BarrelCm": 40.89,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.45,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.89,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.89,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.39,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.03,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 28.28,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.17,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.17,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.39,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -47.14,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.89,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sig-m400-tread",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ruger-ar556",
+  "LengthCm": 0,
+  "BarrelCm": 40.89,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.45,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.89,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.89,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.39,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.39,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.89,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.89,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.39,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -47.14,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.89,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ddm4-v7-pro",
+  "LengthCm": 0,
+  "BarrelCm": 45.72,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -22.86,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 45.72,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -54.72,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -29.22,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.22,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -94.72,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -86.72,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -62.22,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -51.97,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -54.72,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "saint-victor-308",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "aero-m5",
+  "LengthCm": 0,
+  "BarrelCm": 50.8,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -25.4,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 50.8,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -59.8,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -34.3,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -84.3,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -99.8,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -91.8,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -67.3,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -57.05,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -59.8,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ruger-sfar",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "savage-110-hunter",
+  "LengthCm": 0,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -91.38,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -106.88,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -98.88,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "bergara-b14-hunter",
+  "LengthCm": 0,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -91.38,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -106.88,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -98.88,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ruger-precision-65",
+  "LengthCm": 0,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96.46,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -111.96,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -103.96,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.46,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "savage-110-elite-300",
+  "LengthCm": 0,
+  "BarrelCm": 76.2,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -38.1,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 76.2,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -86.2,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -71.7,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -111.7,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -127.2,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -119.2,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -94.7,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -82.45,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -86.2,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "ai-axsr-338",
+  "LengthCm": 126.49,
+  "BarrelCm": 68.58,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -34.29,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 68.58,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -64.08,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -107.04,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 34.91,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -125.49,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -117.49,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.08,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -74.83,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m107a1",
+  "LengthCm": 144.78,
+  "BarrelCm": 73.66,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -36.83,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 73.66,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -82.66,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -57.16,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -117.72,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 50.12,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -143.78,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -135.78,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -90.16,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -79.91,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -82.66,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "ruger-1022",
+  "LengthCm": 0,
+  "BarrelCm": 46.99,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -23.5,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 46.99,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -55.99,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -30.49,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -80.49,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -95.99,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.99,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -63.49,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -53.24,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -55.99,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "lmt-mars-l",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "bcm-recce16",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "sw-mp15-sport3",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "hk-mr556-a4",
+  "LengthCm": 92.71,
+  "BarrelCm": 41.91,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.96,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 41.91,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -50.91,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -25.41,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -75.81,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29.8,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -91.71,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -83.71,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -58.41,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -48.16,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -50.91,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "iwi-x95",
+  "LengthCm": 66.29,
+  "BarrelCm": 41.91,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.96,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 41.91,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -38.15,
+     "Y": 0,
+     "Z": -2.25
+    },
+    "SizeXCm": 56.29,
+    "SizeYCm": 4.8,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -32.25,
+     "Y": 0,
+     "Z": -12
+    },
+    "SizeXCm": 4.5,
+    "SizeYCm": 3.4,
+    "SizeZCm": 10
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.25,
+     "Y": 0,
+     "Z": -13
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.6,
+    "SizeZCm": 12
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -38.15,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 56.29,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "steyr-aug-a3",
+  "LengthCm": 71.5,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -40.75,
+     "Y": 0,
+     "Z": -2.25
+    },
+    "SizeXCm": 61.5,
+    "SizeYCm": 4.8,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -32.25,
+     "Y": 0,
+     "Z": -12
+    },
+    "SizeXCm": 4.5,
+    "SizeYCm": 3.4,
+    "SizeZCm": 10
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.25,
+     "Y": 0,
+     "Z": -13
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.6,
+    "SizeZCm": 12
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -40.75,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 61.5,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "dd5-v4",
+  "LengthCm": 0,
+  "BarrelCm": 45.72,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -22.86,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 45.72,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -54.72,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -29.22,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.22,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -94.72,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -86.72,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -62.22,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -51.97,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -54.72,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "lmt-mws",
+  "LengthCm": 96.52,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -77.08,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 34.88,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -95.52,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.52,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sig-716i",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "kac-sr25",
+  "LengthCm": 0,
+  "BarrelCm": 40.64,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -20.32,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 40.64,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -24.14,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.14,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -89.64,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -81.64,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -57.14,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -46.89,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -49.64,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "tikka-t3x-hunter",
+  "LengthCm": 108.2,
+  "BarrelCm": 56.9,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -28.45,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 56.9,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -66.9,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -53.17,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 49.45,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -92.05,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 28.31,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -107.2,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -99.2,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -63.15,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sako-s20",
+  "LengthCm": 112.78,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96.37,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 28.82,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -111.78,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -103.78,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sako-90-hunter",
+  "LengthCm": 107.19,
+  "BarrelCm": 56.9,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -28.45,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 56.9,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -66.9,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -53.17,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 49.45,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -91.54,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 27.29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -106.19,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -98.19,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -63.15,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "win-m70-fw",
+  "LengthCm": 107.32,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -91.1,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 28.44,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -106.32,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -98.32,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "browning-xbolt2",
+  "LengthCm": 106.68,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -90.78,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 27.8,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -105.68,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -97.68,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "mauser-m18",
+  "LengthCm": 0,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -91.38,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -106.88,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -98.88,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "blaser-r8",
+  "LengthCm": 0,
+  "BarrelCm": 52.07,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -26.03,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 52.07,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.07,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -49.55,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 47.03,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.57,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -103.07,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -95.07,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -58.32,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.07,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "cz-600-range",
+  "LengthCm": 0,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -96.46,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -111.96,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -103.96,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "tikka-tac-a1",
+  "LengthCm": 113.03,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96.49,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29.07,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -112.03,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -104.03,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.46,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-premier-elite",
+  "LengthCm": 115.06,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -61.54,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -100.05,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 26.02,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -114.06,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -106.06,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -84.54,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -72.29,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sako-trg22",
+  "LengthCm": 115.32,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -61.54,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -100.18,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 26.28,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -114.32,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -106.32,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -84.54,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -72.29,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "sako-trg42",
+  "LengthCm": 120.4,
+  "BarrelCm": 69.09,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -34.54,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 69.09,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -79.09,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -64.59,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -104.24,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 28.31,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -119.4,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -111.4,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.59,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -75.34,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -79.09,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "ai-atx",
+  "LengthCm": 122.68,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -101.32,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 38.72,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -121.68,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -113.68,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.46,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "ai-axmc",
+  "LengthCm": 0,
+  "BarrelCm": 68.58,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -34.29,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 68.58,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -64.08,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -104.08,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -119.58,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -111.58,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.08,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -74.83,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "dt-srs-a2",
+  "LengthCm": 0,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -62.54,
+     "Y": 0,
+     "Z": -2.25
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 4.8,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -53.29,
+     "Y": 0,
+     "Z": -12
+    },
+    "SizeXCm": 4.5,
+    "SizeYCm": 3.4,
+    "SizeZCm": 10
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.29,
+     "Y": 0,
+     "Z": -13
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.6,
+    "SizeZCm": 12
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.54,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "dt-hti",
+  "LengthCm": 115.32,
+  "BarrelCm": 73.66,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -36.83,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 73.66,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -83.82,
+     "Y": 0,
+     "Z": -2.25
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 4.8,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -74.57,
+     "Y": 0,
+     "Z": -12
+    },
+    "SizeXCm": 4.5,
+    "SizeYCm": 3.4,
+    "SizeZCm": 10
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -91.57,
+     "Y": 0,
+     "Z": -13
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.6,
+    "SizeZCm": 12
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -83.82,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "mpa-pmr",
+  "LengthCm": 0,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -61.54,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -101.54,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -117.04,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -109.04,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -84.54,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -72.29,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "christensen-mpr",
+  "LengthCm": 0,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -56.46,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96.46,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -111.96,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -103.96,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -79.46,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -70.96,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "savage-110-tac",
+  "LengthCm": 106.68,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -90.78,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 27.8,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -105.68,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -97.68,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "rem-700-varmint",
+  "LengthCm": 118.11,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -61.54,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -101.58,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29.07,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -117.11,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -109.11,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -72.29,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-mrad",
+  "LengthCm": 125.48,
+  "BarrelCm": 66.04,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -33.02,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 66.04,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -61.54,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -105.26,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 36.44,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -124.48,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -116.48,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -84.54,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -72.29,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -76.04,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m82a1",
+  "LengthCm": 144.78,
+  "BarrelCm": 73.66,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -36.83,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 73.66,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -82.66,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -57.16,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -117.72,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 50.12,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -143.78,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -135.78,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -90.16,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -79.91,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -82.66,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "barrett-m99",
+  "LengthCm": 119.38,
+  "BarrelCm": 73.66,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -36.83,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 73.66,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.88,
+     "Y": 0,
+     "Z": -2.25
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 4.8,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -78.63,
+     "Y": 0,
+     "Z": -12
+    },
+    "SizeXCm": 4.5,
+    "SizeYCm": 3.4,
+    "SizeZCm": 10
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -95.63,
+     "Y": 0,
+     "Z": -13
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.6,
+    "SizeZCm": 12
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -87.88,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 63,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "mcmillan-tac50",
+  "LengthCm": 0,
+  "BarrelCm": 73.66,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -36.83,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 73.66,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -83.66,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -69.16,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -109.16,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -124.66,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -116.66,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -92.16,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -79.91,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -83.66,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "mcmillan-tac338",
+  "LengthCm": 0,
+  "BarrelCm": 68.58,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -34.29,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 68.58,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -64.08,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 51,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -104.08,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -119.58,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -111.58,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -74.83,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -78.58,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "cz-457-mtr",
+  "LengthCm": 0,
+  "BarrelCm": 45.72,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -22.86,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 45.72,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -55.72,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -44.79,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 43.86,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -81.22,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -96.72,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "wood",
+    "Round": false,
+    "Center": {
+     "X": -88.72,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -51.97,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   }
+  ],
+  "Unknown": [
+   "LengthCm"
+  ]
+ },
+ {
+  "Name": "tikka-t1x",
+  "LengthCm": 96.01,
+  "BarrelCm": 55.88,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -27.94,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 55.88,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -52.41,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 48.94,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -85.45,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 17.13,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -95.01,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.01,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -62.13,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -65.88,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "bergara-b14r",
+  "LengthCm": 96.01,
+  "BarrelCm": 45.72,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -22.86,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 45.72,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -55.72,
+     "Y": 0,
+     "Z": 0.1
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 3.4,
+    "SizeZCm": 3.8
+   },
+   {
+    "Part": "handguard",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -44.79,
+     "Y": 0,
+     "Z": -3.2
+    },
+    "SizeXCm": 43.86,
+    "SizeYCm": 4.6,
+    "SizeZCm": 4
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -80.37,
+     "Y": 0,
+     "Z": -3.6
+    },
+    "SizeXCm": 27.29,
+    "SizeYCm": 3.8,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -95.01,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -87.01,
+     "Y": 0,
+     "Z": -6
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 9
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -51.97,
+     "Y": 0,
+     "Z": -6.25
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 4.5
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -55.72,
+     "Y": 0,
+     "Z": 2.4
+    },
+    "SizeXCm": 22,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ },
+ {
+  "Name": "zbroyar-z10",
+  "LengthCm": 114.05,
+  "BarrelCm": 60.96,
+  "Solids": [
+   {
+    "Part": "barrel",
+    "Surface": "phosphate",
+    "Round": true,
+    "Center": {
+     "X": -30.48,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 60.96,
+    "SizeYCm": 1.8,
+    "SizeZCm": 1.8
+   },
+   {
+    "Part": "receiver",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -69.96,
+     "Y": 0,
+     "Z": -1.25
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 3.2,
+    "SizeZCm": 8.5
+   },
+   {
+    "Part": "handguard",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -44.46,
+     "Y": 0,
+     "Z": 0
+    },
+    "SizeXCm": 33,
+    "SizeYCm": 4.6,
+    "SizeZCm": 5.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -96,
+     "Y": 0,
+     "Z": -0.9
+    },
+    "SizeXCm": 32.09,
+    "SizeYCm": 3.8,
+    "SizeZCm": 4.2
+   },
+   {
+    "Part": "stock",
+    "Surface": "rubber",
+    "Round": false,
+    "Center": {
+     "X": -113.05,
+     "Y": 0,
+     "Z": -5.15
+    },
+    "SizeXCm": 2,
+    "SizeYCm": 3.6,
+    "SizeZCm": 12.7
+   },
+   {
+    "Part": "stock",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -105.05,
+     "Y": 0,
+     "Z": -4.9
+    },
+    "SizeXCm": 14,
+    "SizeYCm": 3.4,
+    "SizeZCm": 11.2
+   },
+   {
+    "Part": "grip",
+    "Surface": "polymer",
+    "Round": false,
+    "Center": {
+     "X": -77.46,
+     "Y": 0,
+     "Z": -10.25
+    },
+    "SizeXCm": 4,
+    "SizeYCm": 3,
+    "SizeZCm": 10.5
+   },
+   {
+    "Part": "magazine",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -67.21,
+     "Y": 0,
+     "Z": -12.5
+    },
+    "SizeXCm": 6.5,
+    "SizeYCm": 2.5,
+    "SizeZCm": 15
+   },
+   {
+    "Part": "rail",
+    "Surface": "anodized",
+    "Round": false,
+    "Center": {
+     "X": -69.96,
+     "Y": 0,
+     "Z": 3.4
+    },
+    "SizeXCm": 20,
+    "SizeYCm": 2.1,
+    "SizeZCm": 0.8
+   }
+  ],
+  "Unknown": []
+ }
+]

@@ -344,6 +344,27 @@ export function fitCard(load: GearLoadout, lang: Lang): HTMLElement {
 /** `own` is the part that was in use when the first column was filled, so a new choice above replaces it. */
 const compare: { part: Part; ids: string[]; own: string | null } = { part: "rifle", ids: [], own: null };
 
+/** The chosen rifles drawn to one scale above their table. */
+function scaleFigure(ids: string[], lang: Lang): HTMLElement {
+  const tr = lang === "tr";
+  const rifles = ids.map((id) => GEAR.rifles.find((r) => r.id === id)!);
+  const figure = document.createElement("figure");
+  figure.className = "gear-scale";
+  const canvas = document.createElement("canvas");
+  canvas.tabIndex = 0;
+  const cm = (inch: number) => Math.round(inch * 2.54);
+  const size = (r: (typeof rifles)[number]) => `${r.brand} ${r.name}: ${r.oalIn ? `${cm(r.oalIn)} cm` : tr ? "tüm boyu açıklanmamış" : "overall length not published"}, ${tr ? "namlu" : "barrel"} ${cm(r.barrelIn)} cm`;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", rifles.map(size).join(". "));
+  canvas.style.height = `${100 + rifles.length * 95}px`;
+  const note = document.createElement("figcaption");
+  note.className = "note";
+  note.textContent = `${rifles.map(size).join(" · ")}. ${tr ? "Boylar üreticinin verdiği ölçüde, gövde biçimi şematik. Çizgiler 10 cm." : "Lengths are the maker's figures, the shape between them is schematic. Marks are 10 cm apart."}`;
+  figure.append(canvas, note);
+  import("./render/scaleView").then(({ mountScaleView }) => canvas.isConnected && mountScaleView(canvas, rifles)).catch(() => canvas.remove());
+  return figure;
+}
+
 /** Up to three parts of one kind next to each other. Cells that differ are set in bold. */
 export function compareCard(load: GearLoadout, lang: Lang): HTMLElement {
   const tr = lang === "tr";
@@ -394,7 +415,7 @@ export function compareCard(load: GearLoadout, lang: Lang): HTMLElement {
     const scroll = document.createElement("div");
     scroll.className = "gear-scroll";
     scroll.append(table(chosen.map((row) => row.rows()), chosen.map((row) => row.label), lang));
-    card.replaceChildren(h, bar, scroll);
+    card.replaceChildren(h, bar, ...(compare.part === "rifle" ? [scaleFigure(compare.ids, lang)] : []), scroll);
   };
   paint();
   return card;
