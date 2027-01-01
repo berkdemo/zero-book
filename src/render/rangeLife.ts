@@ -418,6 +418,8 @@ function onePiece(source: THREE.Object3D): THREE.Group {
   const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
   source.traverse((node) => {
     if (!(node instanceof THREE.Mesh) || Array.isArray(node.material)) return;
+    // Nobody reads the lettering on the next bench.
+    if (node.name.startsWith("mark")) return;
     const from = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry;
     const flat = new THREE.BufferGeometry();
     for (const [name, size] of [["position", 3], ["normal", 3], ["uv", 2]] as const) {
@@ -432,7 +434,8 @@ function onePiece(source: THREE.Object3D): THREE.Group {
   const g = new THREE.Group();
   for (const [material, parts] of byMaterial) {
     const mesh = new THREE.Mesh(mergeGeometries(parts), material);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = !(material instanceof THREE.MeshPhysicalMaterial);
+    mesh.receiveShadow = true;
     g.add(mesh);
   }
   return g;

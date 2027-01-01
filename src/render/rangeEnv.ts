@@ -465,28 +465,37 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const marks = [0, 1, 2].map(() => new WindMark(pole, sockMat, clothMat));
   root.add(...marks.map((mark) => mark.root));
 
-  // One board at every target line, turned to the bench and larger the farther it stands.
-  const boards = DISTANCES.filter((d) => map.distancesM.includes(d)).map((d) => {
+  // One board at every target line, turned to the bench and larger the farther it stands. All their faces share one picture, so they are one draw.
+  const lines = DISTANCES.filter((d) => map.distancesM.includes(d));
+  const rows = Math.ceil(lines.length / 2);
+  const sheet = Object.assign(document.createElement("canvas"), { width: 768, height: 192 * rows });
+  const sheetMap = new THREE.CanvasTexture(sheet);
+  sheetMap.colorSpace = THREE.SRGBColorSpace;
+  sheetMap.anisotropy = 8;
+  const boards = mergeStatic(lines.map((d, i) => {
     const size = Math.min(2.6, Math.max(1, d / 260));
     const x = -7.3 - (size - 1) * 0.6;
-    const ink = new THREE.MeshStandardMaterial({ roughness: 0.75 });
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.9 * size, 0.45 * size), ink);
+    const face = new THREE.PlaneGeometry(0.9 * size, 0.45 * size);
+    const uv = face.getAttribute("uv");
+    for (let n = 0; n < uv.count; n++) uv.setXY(n, (uv.getX(n) + (i % 2)) / 2, 1 - (Math.floor(i / 2) + 1 - uv.getY(n)) / rows);
+    const board = new THREE.Mesh(face);
     const boardY = groundHeight(x, -d);
     board.position.set(x, boardY + 1 + 0.22 * size, -d);
     board.rotation.y = Math.atan2(-x, d);
-    root.add(board);
     for (const side of [-1, 1]) root.add(box(0.07 * size, 1.1 + 0.4 * size, 0.05, timberDark, x + side * 0.3 * size, boardY + 0.5 + 0.2 * size, -d - 0.05 - 0.15 * size * Math.sin(board.rotation.y), false));
-    return { d, ink, board };
-  });
+    return board;
+  }), new THREE.MeshStandardMaterial({ map: sheetMap, roughness: 0.75 }));
+  root.add(boards);
   let written: UnitSystem | null = null;
   const setUnits = (units: UnitSystem) => {
     if (units === written) return;
     written = units;
-    for (const { d, ink } of boards) {
-      ink.map?.dispose();
-      ink.map = labelTexture(formatRangeM(d, units), "#f3ead7", "#1c1914", 384, 192);
-      ink.needsUpdate = true;
-    }
+    lines.forEach((d, i) => {
+      const label = labelTexture(formatRangeM(d, units), "#f3ead7", "#1c1914", 384, 192);
+      sheet.getContext("2d")!.drawImage(label.image as HTMLCanvasElement, (i % 2) * 384, Math.floor(i / 2) * 192);
+      label.dispose();
+    });
+    sheetMap.needsUpdate = true;
   };
   setUnits("metric");
 
@@ -541,7 +550,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   // Joined meshes have one box for everything, so the bounds are taken before.
   const builtBounds = [ownBench, ...grounds.group.children].map((node) => new THREE.Box3().setFromObject(node));
   joinStill(ownBench);
-  const alone = new Set<THREE.Object3D>([ownBench, grounds.late, ...boards.map((b) => b.board), redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
+  const alone = new Set<THREE.Object3D>([ownBench, grounds.late, boards, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
   joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
 
   const target = buildTarget({ steel: steelMat, wood: timber, woodDark: timberDark });

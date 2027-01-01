@@ -4,6 +4,7 @@
  */
 
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SURFACES } from "../data/surfaces";
 import { joinStill } from "./batch";
 import { worn } from "./materials";
@@ -28,9 +29,11 @@ export function loadRifleModel(loader: GLTFLoader): Promise<THREE.Group> {
     const rifle = new THREE.Group();
     const carbine = seatCarbine(gltf.scene);
     rifle.add(carbine, scope(), suppressor(), bipod());
+    joinMarks(rifle);
     rifle.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
-      node.castShadow = true;
+      // Lettering of a few millimetres, and a lens inside its tube, throw no shadow anybody could see, and each word would be drawn in every shadow picture.
+      node.castShadow = !node.name.startsWith("mark") && !(node.material instanceof THREE.MeshPhysicalMaterial);
       node.receiveShadow = true;
     });
     return joinStill(rifle, (node) => node === carbine || node.name.startsWith("mark"));
@@ -143,29 +146,53 @@ export function ridged(radius: number, height: number, ridges: number, material:
   return new THREE.Mesh(geo, material);
 }
 
+/** All lettering shares one picture, a row for each word, so a whole rifle's words can be one draw. */
+const ROWS = 16;
+const words: string[] = [];
+let lettering: { canvas: HTMLCanvasElement; map: THREE.CanvasTexture; material: THREE.MeshStandardMaterial } | null = null;
+
 /** Plain engraved letters filled with off-white. Only what every rifle of the kind says; no maker's name or serial. */
 function engraved(text: string, widthM: number): THREE.Mesh {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 64;
-  const ctx = canvas.getContext("2d")!;
-  ctx.font = "600 44px 'Barlow Condensed', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  // A dark lower edge, as light falls into a cut from above.
-  ctx.fillStyle = "rgba(0,0,0,0.8)";
-  ctx.fillText(text, 128, 30);
-  ctx.fillStyle = "#b9b6ab";
-  ctx.fillText(text, 128, 33);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const mark = new THREE.Mesh(
-    new THREE.PlaneGeometry(widthM, widthM / 4),
-    new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.7, metalness: 0.1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-  );
+  if (!lettering) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 64 * ROWS });
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    lettering = { canvas, map, material: new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.7, metalness: 0.1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+  }
+  let row = words.indexOf(text);
+  if (row < 0) {
+    row = words.push(text) - 1;
+    const ctx = lettering.canvas.getContext("2d")!;
+    ctx.font = "600 44px 'Barlow Condensed', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    // A dark lower edge, as light falls into a cut from above.
+    ctx.fillStyle = "rgba(0,0,0,0.8)";
+    ctx.fillText(text, 128, row * 64 + 30);
+    ctx.fillStyle = "#b9b6ab";
+    ctx.fillText(text, 128, row * 64 + 33);
+    lettering.map.needsUpdate = true;
+  }
+  const plane = new THREE.PlaneGeometry(widthM, widthM / 4);
+  const uv = plane.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (row + 1 - uv.getY(i)) / ROWS);
+  const mark = new THREE.Mesh(plane, lettering.material);
   mark.name = `mark ${text}`;
   return mark;
+}
+
+/** Nothing of it moves on its own, so the words of one rifle become one mesh. */
+function joinMarks(rifle: THREE.Group): void {
+  rifle.updateWorldMatrix(true, true);
+  const home = rifle.matrixWorld.clone().invert();
+  const marks: THREE.Mesh[] = [];
+  rifle.traverse((node) => void (node instanceof THREE.Mesh && node.name.startsWith("mark ") && marks.push(node)));
+  if (!marks.length) return;
+  const all = new THREE.Mesh(mergeGeometries(marks.map((m) => m.geometry.applyMatrix4(m.matrixWorld.clone().premultiply(home)))), marks[0].material);
+  all.name = "marks";
+  for (const mark of marks) mark.removeFromParent();
+  rifle.add(all);
 }
 
 /** Selector positions and the chambering, on the left of the receiver where such rifles carry them. */
