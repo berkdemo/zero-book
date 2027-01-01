@@ -256,6 +256,7 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   };
   ctx.font = `700 ${font}px "Source Sans 3", sans-serif`;
   const beside = Math.max(15, radius * 0.05) / 2 + 4;
+  const noteY = radius * 0.6;
   // Zoomed out, the first number alone says little. Four of them in a row do.
   const top = Math.max(NUMBERED_MOA, label * 4);
   // Along the flat arm numbers can touch. Then only every second or fourth one stays.
@@ -264,7 +265,8 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
   for (let moa = label; moa <= top && moa * r.pxPerMoa < radius * 0.8; moa += label) {
     const at = moa * r.pxPerMoa;
     ctx.textAlign = "left";
-    text(shown(moa), beside, at);
+    // The unit and the notes stand on this side; a number behind them could not be read.
+    if (at < noteY - font || at > noteY + (r.note.length + 0.9) * font) text(shown(moa), beside, at);
     text(shown(moa), beside, -at);
     ctx.textAlign = "center";
     if ((moa / label) % flat === 0) {
@@ -281,7 +283,7 @@ export function paintScaleReticle(ctx: CanvasRenderingContext2D, cx: number, cy:
     paintGrid(ctx, radius, r, r.grid.label, text);
     ctx.restore();
   }
-  [r.mrad ? "MIL" : "MOA", ...r.note].forEach((line, i) => text(line, beside, radius * 0.6 + i * font * 1.15));
+  [r.mrad ? "MIL" : "MOA", ...r.note].forEach((line, i) => text(line, beside, noteY + i * font * 1.15));
   ctx.restore();
 }
 

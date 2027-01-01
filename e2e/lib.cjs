@@ -110,15 +110,14 @@ const answered = (work, ms) => {
 };
 
 /** A script that stands still says so and ends, so that the second try still has time. */
-const LIMIT_MS = 11 * 60000;
-const watchdog = () => setTimeout(async () => {
+const watchdog = (minutes) => setTimeout(async () => {
   const alive = last && (await answered(last.evaluate(() => 1).catch(() => 0), 15000));
-  console.log(`FAIL still running after ${LIMIT_MS / 60000} minutes; the page ${alive ? "answers" : "does not answer"}`);
+  console.log(`FAIL still running after ${minutes} minutes; the page ${alive ? "answers" : "does not answer"}`);
   if (alive) await picture();
   process.exit(1);
-}, LIMIT_MS).unref();
+}, minutes * 60000).unref();
 
-const run = (main) => (watchdog(), main()).catch(async (e) => {
+const run = (main, minutes = 11) => (watchdog(minutes), main()).catch(async (e) => {
   console.log(`FAIL ${e.message.split("\n")[0]}`);
   await picture();
   process.exit(1);

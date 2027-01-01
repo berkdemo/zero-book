@@ -33,4 +33,5 @@ run(async () => {
   check("nor does the page", b.nodes <= a.nodes * 1.1 + 20, seen);
   check("memory stays level", b.heapMB <= a.heapMB * 1.4 + 40, seen);
   await done();
-});
+// Four rounds take about a dozen minutes on the shared runner.
+}, Math.max(22, Number(process.argv[2] ?? 3) + 10));

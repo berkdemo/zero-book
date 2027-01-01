@@ -39,7 +39,8 @@ function ask(question: string, answers: [string, () => void][], skip: string, th
   };
   const key = (e: KeyboardEvent) => {
     const i = e.code === "Digit0" ? all.length - 1 : Number(/^Digit([1-9])$/.exec(e.code)?.[1] ?? 0) - 1;
-    if (i < 0 || i >= all.length || (e.target as HTMLElement).matches?.("input, select, textarea")) return;
+    // Behind an open panel the question waits.
+    if (getComputedStyle(bar).visibility === "hidden" || i < 0 || i >= all.length || (e.target as HTMLElement).matches?.("input, select, textarea")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     take(i);
@@ -51,6 +52,20 @@ function ask(question: string, answers: [string, () => void][], skip: string, th
   window.addEventListener("hashchange", shut);
   document.body.append(bar);
 }
+
+/** The question from a gamepad: left and right choose, A takes, B skips. True while it is up and uses these buttons. */
+export function askByPad(fresh: (i: number) => boolean): boolean {
+  const all = [...document.querySelectorAll<HTMLButtonElement>(".ask-bar button")];
+  if (!all.length) return false;
+  const at = all.indexOf(document.activeElement as HTMLButtonElement);
+  const step = Number(fresh(15)) - Number(fresh(14));
+  if (at < 0) all[0].focus();
+  else if (step) all[(at + step + all.length) % all.length].focus();
+  else if (fresh(0)) all[at].click();
+  else if (fresh(1)) all[all.length - 1].click();
+  return true;
+}
+export const ASK_BUTTONS = [0, 1, 14, 15];
 
 export function afterFirstShots(o: { word: Word; public: boolean; level: (s: Skill) => void; take: (kit: GearLoadout) => void }): void {
   const { word } = o;

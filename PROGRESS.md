@@ -333,7 +333,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 691, 720 | done | `src/data/maps.ts` holds distances, light, air, wind and heading; `src/data/lands.ts` holds ground, plants, stones and hills as plain data for any engine. |
 | 692, 730, 754, 756 | done | `src/data/lands.test.ts` walks the line of sight from bench and mat to every target of every map; `e2e/maps.cjs` does it again on the loaded range and fires. |
 | 693 | done | Eleven ranges open. Only the owner's own is hidden, it waits for his photographs. |
-| 694, 695, 698, 701, 703, 705, 742, 744 | part | The club has five numbered benches, roof, posts, table and litter. Six lanes, a shed, a rack, a prone field, drains and a clubhouse are not built. |
+| 695 | part | Roof and posts stand. Lane dividers and a rear wall are not built. |
 | 696, 697, 699, 700, 702, 704, 706, 707, 741 | already there | Checked by `e2e/club.cjs` and `e2e/maps.cjs`. |
 | 708 | done | Wyoming high plains, 100–1200 m at 1850 m, 6 m/s. |
 | 709, 746 | done | Arizona, 100–800 m: saguaro, prickly pear, barrel cactus, agave, bleached stone; mirage opens groups 1.6 times as much as on grass at noon. No dry creek bed. |
@@ -683,7 +683,7 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1466 | done | Heat shimmer, unsharp surroundings and glow apart. The game has no motion blur and no colour fringes. |
 | 1468 | done | Stages without a clock, marked beside the result. |
 | 1469 | done | First shots, pause, menu and academy with the keyboard alone. |
-| 1470 | part | Menu, academy, range and pause with the pad alone; not from a completely fresh profile. |
+| 1470 | done | `e2e/padstart.cjs`: empty save, pointers, first shot, first question, pause, menu, Academy, lesson with the pad alone. It found that the question after the first shot could not be answered with a pad. |
 | 1471–1473 | part | Drafts in `docs/legal/`. A lawyer has to read them. |
 | 1474 | done | Nothing that needs a yes is stored, so there is no box. |
 | 1475–1478, 1490 | there already | Server and account page (Phase 16); listed in `docs/compliance.md`. |
@@ -777,13 +777,16 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 257–265 | already there | `reticleArt.test.ts` counts pixels at several sizes. |
 | 267–273, 276–279, 283, 299, 300, 308, 317, 321, 323, 326, 327 | already there | 308 is a sentence, not a drawing. 327: the drums are drawn, the caps cannot be taken off. |
 | 285 | done | The one scope with a lit reticle has a brightness from 0 to 100. |
-| 280, 281, 286–289, 293–295, 297, 315, 319 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. 319: reticles are counted in pixels, not compared as pictures. |
+| 280, 281, 286–289, 293–295, 297, 315 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. |
+| 319 | done | `e2e/reticles.cjs`: five reticles at three powers against stored pictures; it notices another reticle and marks a tenth too large. |
 | 304 | done | Scopes track true. Only the worn example scope in the exercises does not. |
 | 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
 | 312 | done | The bubble stands on the rim under the glass when a level is mounted, and nowhere else. Looked at. |
-| 302, 311 | part | |
+| 302 | done | The panel shows the turret now and after ("0 → +6"); only the button turns it (`src/dialDesk.ts`). |
+| 311 | part | |
 | 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
-| 307, 310, 313, 314, 316, 331 | not done | Tape, remount mark, bore tools, camera view and inset. |
+| 307, 310, 313, 314, 316 | not done | Tape, remount mark, bore tools and camera view. |
+| 331 | done | The large picture of the hit (key I or a click) shows the sheet with every hole of the group. |
 
 ### Phase 4
 

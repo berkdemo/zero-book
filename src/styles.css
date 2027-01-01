@@ -4177,3 +4177,8 @@ summary {
   gap: 10px;
   margin-top: 10px;
 }
+
+/* A question waits behind an open panel. */
+body:has([role="dialog"]:not([hidden])) .ask-bar {
+  visibility: hidden;
+}

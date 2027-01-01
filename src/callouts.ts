@@ -39,6 +39,13 @@ export class Callouts {
   }
   private skipWord: () => string;
 
+  /** Ends the tour from a gamepad. False when nothing is up. */
+  leave(): boolean {
+    if (!this.box.isConnected) return false;
+    this.end();
+    return true;
+  }
+
   private end(): void {
     this.at = this.steps.length;
     this.box.remove();
@@ -69,6 +76,10 @@ export class Callouts {
       this.skip.textContent = this.skipWord();
       document.body.append(this.box);
     }
+    // A hand that moves from the mouse to a gamepad gets the other words.
+    const [words, skip] = [step.words(), this.skipWord()];
+    if (this.words.textContent !== words) this.words.textContent = words;
+    if (this.skip.textContent !== skip) this.skip.textContent = skip;
     // Beside the control, on the side away from the middle, so it never covers the target.
     const b = this.box.getBoundingClientRect();
     const [w, h] = [window.innerWidth, window.innerHeight];

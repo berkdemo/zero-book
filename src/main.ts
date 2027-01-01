@@ -138,7 +138,7 @@ import { SHOT_FEEL } from "./data/shotFeel";
 import { toggleFeelPanel } from "./feelPanel";
 import { paintFlightHud } from "./render/flightHud";
 import { MARKET } from "./data/market";
-import { afterFirstShots } from "./firstVisit";
+import { ASK_BUTTONS, askByPad, afterFirstShots } from "./firstVisit";
 import { watchTips } from "./tips";
 import { escapeDoes, unlockPauses } from "./game/escape";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
@@ -707,12 +707,12 @@ const moved = (key: keyof typeof tutorial, now: number, by: number): boolean => 
 };
 const callouts = new Callouts(
   [
-    { at: ".compass", words: () => word("Fareyi oynat, tüfek döner. Hedefi camın ortasına getir.", "Move the mouse to swing the rifle. Bring the target to the middle."), done: () => moved("yaw", aim.yaw + aim.pitch, 0.004) },
-    { at: ".side-slider.zoom", words: () => word("Tekerlek yakınlaştırır.", "The wheel zooms."), done: () => moved("mag", rifle.mag, 0.4) },
-    { at: ".fire-btn", words: () => word("Basılı tut, tetik yavaşça gelir. Atış seni şaşırtsın.", "Hold it down and the trigger comes slowly. Let the shot surprise you."), done: () => moved("shots", state.roundsFired, 0.5) },
-    { at: ".turret-col .turret", left: true, words: () => word("Vuruş yana ya da yukarı kaçtıysa kuleyi buradan çevir.", "If the hit is off, turn the turret here."), done: () => moved("clicks", rifle.elevClicks * 1000 + rifle.windClicks, 0.5) },
+    { at: ".compass", words: () => inHand ? word("Çubuğu it, tüfek döner. Hedefi camın ortasına getir.", "Push the stick to swing the rifle. Bring the target to the middle.") : word("Fareyi oynat, tüfek döner. Hedefi camın ortasına getir.", "Move the mouse to swing the rifle. Bring the target to the middle."), done: () => moved("yaw", aim.yaw + aim.pitch, 0.004) },
+    { at: ".side-slider.zoom", words: () => inHand ? word(`${inHand === "xbox" ? "Y / A" : "△ / ✕"} yakınlaştırır, uzaklaştırır.`, `${inHand === "xbox" ? "Y / A" : "△ / ✕"} zooms in and out.`) : word("Tekerlek yakınlaştırır.", "The wheel zooms."), done: () => moved("mag", rifle.mag, 0.4) },
+    { at: ".fire-btn", words: () => (inHand ? `${padName("fire", inHand)}: ` : "") + word("Basılı tut, tetik yavaşça dolar. Dolunca bırak, atış o an çıkar.", "Hold it down while the trigger fills. Let go when it is full: that fires the shot."), done: () => moved("shots", state.roundsFired, 0.5) },
+    { at: ".turret-col .turret", left: true, words: () => inHand ? word("Vuruş yana ya da yukarı kaçtıysa kuleyi ok tuşlarıyla çevir.", "If the hit is off, turn the turret with the arrows of the pad.") : word("Vuruş yana ya da yukarı kaçtıysa kuleyi buradan çevir.", "If the hit is off, turn the turret here."), done: () => moved("clicks", rifle.elevClicks * 1000 + rifle.windClicks, 0.5) },
   ],
-  () => word("Geç (Enter)", "Skip (Enter)"),
+  () => (inHand ? `${word("Geç", "Skip")} (${padName("reload", inHand)})` : word("Geç (Enter)", "Skip (Enter)")),
   () => {
     state.tutorialDone = true;
     persist();
@@ -5659,7 +5659,9 @@ function pollGamepad(dt: number): void {
     return openSheet("pause");
   }
   const pressed = pad.buttons.map((b) => b.pressed);
-  const edge = (i: number) => pressed[i] && !padPrev[i];
+  const fresh = (i: number) => pressed[i] && !padPrev[i];
+  const asked = askByPad(fresh);
+  const edge = (i: number) => fresh(i) && !(asked && ASK_BUTTONS.includes(i));
   if (edge(12)) applyTypedOrDelta(1, 0);
   if (edge(13)) applyTypedOrDelta(-1, 0);
   if (edge(15)) applyTypedOrDelta(0, 1);
@@ -5671,7 +5673,7 @@ function pollGamepad(dt: number): void {
   if (edge(0)) setMag(rifle.mag - 0.5);
   if (edge(1)) {
     if (sheet) openSheet(null);
-    else reload();
+    else if (!callouts.leave()) reload();
   }
   if (edge(8)) newGroup();
   // Either stick aims. A pressed stick or X / square holds the breath.
