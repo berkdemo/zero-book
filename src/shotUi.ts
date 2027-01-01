@@ -1,5 +1,7 @@
 /** What the player sees after a shot: the hit card, and the slow replay with both drawings. */
 
+import { recordCanvas, videoType } from "./film";
+import { saveFile } from "./dope/picturePdf";
 import { bulletText } from "./game/readouts";
 import { offsetToMoa } from "./ballistics/units";
 import { SHOT_FEEL } from "./data/shotFeel";
@@ -307,6 +309,22 @@ export class ShotUi {
     speed.addEventListener("change", () => world.watchControl({ slow: speed.value ? Number(speed.value) : null }));
     actions.prepend(line);
     actions.append(speed);
+    const type = videoType();
+    if (type) {
+      const save = button(tr ? "Videoyu kaydet" : "Save as video", true, () => {
+        save.disabled = true;
+        save.textContent = tr ? "Kaydediliyor…" : "Recording…";
+        play.textContent = tr ? "Durdur" : "Pause";
+        world.watchControl({ t: 0, playing: true });
+        const over = () => Boolean(this.panel.hidden) || !save.isConnected || Boolean(world.watched()?.done);
+        void recordCanvas(world.canvas, type, over).then((film) => {
+          // Closing the replay half way throws the film away.
+          if (film && save.isConnected && !this.panel.hidden) saveFile(film, `zero-book-replay.${type.includes("mp4") ? "mp4" : "webm"}`);
+          save.disabled = false;
+          save.textContent = tr ? "Videoyu kaydet" : "Save as video";
+        });
+      });
+    }
     button(tr ? "Kapat (M)" : "Close (M)", false, () => this.close());
     for (const canvas of this.panel.querySelectorAll("canvas")) {
       probeFlight(canvas, f, (probe) => {

@@ -3,10 +3,14 @@
 What moves over: the ballistics, all gear and target data, the animals (bones, organs, wounds), the valley's shape and woods, the other ranges (land, what stands on them, air, sound mix), stages and materials.
 What does not: the three.js picture, the page and its menus. Those are built anew in Unreal.
 
+## Open the project
+
+`unreal/ZeroBook.uproject` is a C++ project with the plugin already in it. On a Mac it needs Xcode, opened once so that it finishes setting itself up. Double-click the file; when Unreal asks to rebuild the missing modules, say yes. If that fails, open the project from Xcode or read `unreal/Saved/Logs`. It has never been opened by an editor yet: there was no Unreal on the machine that wrote it.
+
 ## Bring it in
 
 1. `npm run export:unreal` writes `unreal/Data/*.json`, the row structs, the drag tables and `unreal/Generated/`.
-2. Copy `unreal/Plugins/ZeroBook` into the Unreal project's `Plugins` folder and build the project. It has to be a C++ project.
+2. For another project, copy `unreal/Plugins/ZeroBook` into its `Plugins` folder and build it. It has to be a C++ project.
 3. Import each `DT_*.json` as a DataTable. Its row type is `ZeroBook<Name>Row`: `DT_Rifles.json` takes `ZeroBookRiflesRow`.
 4. Landscape, Import from File: `Valley_2017x2017.r16`. Scale and location stand in `Data/ValleyLandscape.json`. `ValleyWood_2017x2017.r8` is a mask for foliage.
 

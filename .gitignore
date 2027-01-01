@@ -20,3 +20,12 @@ server/dist-load
 
 # Store pictures, made by scripts/store-shots.cjs
 store
+
+# What the Unreal editor makes for itself
+unreal/Binaries/
+unreal/Intermediate/
+unreal/Saved/
+unreal/DerivedDataCache/
+unreal/Plugins/*/Binaries/
+unreal/Plugins/*/Intermediate/
+unreal/*.xcworkspace
