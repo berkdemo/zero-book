@@ -131,6 +131,7 @@ export function freshState(): SavedState {
     leftHanded: false,
     guided: true,
     bodyMeters: "auto",
+    targetCamera: false,
     dark: false,
     largeText: false,
     dominantEye: "right",

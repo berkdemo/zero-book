@@ -41,6 +41,7 @@ import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
 import { pairSize } from "./game/pair";
 import { pairBar, pairCard, pairGroup, pairOn } from "./pairDesk";
+import { TargetCamera } from "./targetCamera";
 import { paintGroupSheet } from "./render/groupSheet";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
@@ -284,6 +285,13 @@ let windSeed = Math.random() * 1000;
 type Sheet = null | "training" | "clean" | "map" | "dope" | "computer" | "dial" | "setup" | "air" | "help" | "pause" | "settings";
 let sheet: Sheet = null;
 let menuOpen = false;
+const camera = new TargetCamera({
+  lang: () => lang(),
+  on: () => state.targetCamera && Boolean(session) && !session?.stage && !match.on && guestDistanceM === null && !laneView && !shotUi.watching && !world?.scouting,
+  target: () => activeTarget(),
+  shots: () => session?.shots ?? [],
+  holeRadiusM: () => (rifle.profile.diameterIn * 0.0254) / 2,
+});
 const hud = new RangeHud({
   lang: () => lang(),
   zones: () => windNow(),
@@ -2694,7 +2702,7 @@ function assembleRange(shell: HTMLElement, coach: HTMLElement): HTMLElement {
 
   const turret = el("aside", "turret-col");
   turret.append(hud.wind, turretPanel(), hud.ammo, fireRow());
-  shell.append(coach, stage, hud.compass, turret);
+  shell.append(coach, stage, hud.compass, camera.box, turret);
   const open = sheetPanel();
   if (open) shell.append(open);
   // The bar wraps to a different height at each width. The panels above it follow the real height.
@@ -3005,6 +3013,11 @@ function setupSheet(): HTMLElement[] {
   const out: HTMLElement[] = [];
   const view = btn(word("Tezgâhı göster", "Show the bench"), () => run("view"), "quiet");
   out.push(view, reticleToggle(), tracerToggle());
+  if (!session?.stage && !match.on) out.push(switchRow(word("Hedef kamerası", "Target camera"), state.targetCamera, (on) => {
+    state.targetCamera = on;
+    persist();
+    render();
+  }));
   if (rifle.profile.reticle === "Hellfire Quadplex") out.push(slider(word("Artı ışığı", "Reticle light"), 0, 100, 1, Math.round(illum * 100), (v) => `%${v}`, (v) => (illum = v / 100)));
   out.push(
     slider(t("eye"), -8, 8, 1, Math.round(eyeOffsetM * 1000), (v) => `${v} mm`, (v) => (eyeOffsetM = v / 1000)),
@@ -6083,6 +6096,7 @@ function frame(now: number): void {
   if (session) {
     tickMagazine(magazine, performance.now());
     hud.tick(now);
+    camera.tick(now / 1000);
     // A minute in the background is not a minute on the line.
     visitS += Math.min(0.5, Math.max(0, (now - visitAt) / 1000));
     visitAt = now;

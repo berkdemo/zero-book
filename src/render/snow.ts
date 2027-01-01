@@ -17,10 +17,13 @@ export interface Flake {
   size: number;
   color: [number, number, number];
   cover: number;
+  /** Seen only in the light under the lamps of the tunnel. */
+  lamps?: boolean;
 }
 export const SNOWFLAKE: Flake = { count: 3200, fall: 0.9, size: 0.01, color: [0.86, 0.89, 0.93], cover: 0.95 };
 /** Seed fluff over grass and dust over dry ground, in the sun. Small and pale: they tell the wind near the shooter and hide nothing. */
 export const POLLEN: Flake = { count: 2200, fall: 0.05, size: 0.011, color: [0.98, 0.96, 0.8], cover: 0.8 };
+export const LAMP_DUST: Flake = { count: 7000, fall: 0.02, size: 0.01, color: [1, 0.96, 0.86], cover: 0.7, lamps: true };
 export const DUST: Flake = { count: 2200, fall: 0.03, size: 0.009, color: [0.93, 0.85, 0.7], cover: 0.75 };
 
 export class Snow {
@@ -50,6 +53,9 @@ export class Snow {
           moved.xz += 0.22 * vec2(sin(uTime * (0.8 + own) + own * 40.0), cos(uTime * (0.7 + own) + own * 23.0));
           vec3 p = mod(moved - uEye + ${half}, ${BOX.toFixed(1)}) - ${half};
           vFade = (1.0 - length(p) / ${half}) * smoothstep(0.8, 2.4, length(p));
+          ${flake.lamps ? `vec3 in_ = p + uEye;
+          // A pair of lamps every six metres, as tunnelEnv.ts hangs them.
+          vFade *= smoothstep(1.7, 0.2, abs(mod(in_.z - 1.0 + 3.0, 6.0) - 3.0)) * smoothstep(1.2, 0.1, abs(abs(in_.x) - 2.1)) * step(in_.y, 3.0);` : ""}
           vec4 seen = viewMatrix * vec4(p + uEye, 1.0);
           gl_Position = projectionMatrix * seen;
           gl_PointSize = clamp(${flake.size.toFixed(4)} * (1.0 + own) * uSize / max(0.5, -seen.z), 1.0, 9.0);

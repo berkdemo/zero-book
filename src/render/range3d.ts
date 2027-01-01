@@ -31,7 +31,7 @@ import { Rain } from "./rain";
 import { Clouds } from "./clouds";
 import { SkyBlend, type SkySide } from "./skyBlend";
 import { buildDebugView, dropDebugView } from "./debugView";
-import { DUST, POLLEN, Snow, setCover, setMist, takeWeather } from "./snow";
+import { DUST, LAMP_DUST, POLLEN, Snow, setCover, setMist, takeWeather, type Flake } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -262,7 +262,6 @@ export class RangeWorld {
   private flatM = 100;
   private holes = new THREE.Group();
   private sheet = new FreshSheet();
-  private pool: THREE.Mesh[] = [];
   private lastRing: THREE.Mesh | null = null;
   private env: EnvHandles | null = null;
   private models: GLTFLoader | null = null;
@@ -290,7 +289,7 @@ export class RangeWorld {
   private skyFor = "";
   private rain = new Rain();
   private snow = new Snow();
-  private motes: { kind: typeof DUST; field: Snow } | null = null;
+  private motes: { kind: Flake; field: Snow } | null = null;
   private brass = new Brass();
   private taught = -1;
   /** Sky and weather of the closed cloud now overhead. */
@@ -568,8 +567,9 @@ export class RangeWorld {
   /** Pollen or dust in dry air by day, near the shooter and never in the glass. */
   private floatMotes(heightPx: number): void {
     const { mapId, weather = "clear", quality, timeOfDay } = this.view;
-    const on = (quality === "high" || quality === "ultra") && mapId !== "tunnel" && !landOf(mapId).snow && (weather === "clear" || weather === "overcast") && timeOfDay !== "night";
-    const kind = DRY.has(mapId) ? DUST : POLLEN;
+    const inside = mapId === "tunnel";
+    const on = (quality === "high" || quality === "ultra") && (inside || (!landOf(mapId).snow && (weather === "clear" || weather === "overcast") && timeOfDay !== "night"));
+    const kind = inside ? LAMP_DUST : DRY.has(mapId) ? DUST : POLLEN;
     if (on && this.motes?.kind !== kind) {
       if (this.motes) {
         this.motes.field.mesh.removeFromParent();
@@ -1115,6 +1115,7 @@ export class RangeWorld {
     }
     const s = this.sensor;
     s.uSensor.value = device ? (device.kind === "digital" ? 1 : this.view.night?.black ? 3 : 2) : 0;
+    s.uFringe.value = !device && (this.view.quality === "high" || this.view.quality === "ultra") ? 0.004 : 0;
     s.uRows.value = device ? rowsShown(device, this.scouting?.mag ?? this.view.mag) : 1;
     s.uFrame.value = Math.floor((tick / 1000) * (device?.hz ?? 30)) % 997;
     if (fog instanceof THREE.Fog) {
@@ -1138,7 +1139,7 @@ export class RangeWorld {
         Object.assign(shader.uniforms, this.shimmer, this.sensor);
         // Boiling air bends the picture. Its waves run with the crosswind, which is how a shooter reads them.
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;\nuniform float uSensor;\nuniform float uRows;\nuniform float uFrame;\nfloat grain(vec2 p) { return fract(sin(dot(p + uFrame * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }")
+          .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;\nuniform float uSensor;\nuniform float uFringe;\nuniform float uRows;\nuniform float uFrame;\nfloat grain(vec2 p) { return fract(sin(dot(p + uFrame * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }")
           .replace(
             "#include <map_fragment>",
             `vec2 air = vMapUv * vec2(34.0, 58.0);
@@ -1150,8 +1151,15 @@ export class RangeWorld {
               0.7 * sin(air.x + sin(air.y * 0.7 - rise))
             );
             vec2 spot = vMapUv + bend * uShimmer;
+            // Cheap to see, costly to aim through: the colours part only near the rim, and the middle stays as it is.
+            vec2 out_ = vMapUv - 0.5;
+            vec2 part = out_ * uFringe * smoothstep(0.3, 0.5, length(out_));
             if (uSensor > 0.5) spot = (floor(spot * uRows) + 0.5) / uRows;
-            diffuseColor *= texture2D(map, spot);`,
+            vec4 seen = texture2D(map, spot);
+            if (uFringe > 0.0) seen.rb = vec2(texture2D(map, spot + part).r, texture2D(map, spot - part).b);
+            // The sky on the front lens: a faint crescent at the upper rim, never over the target.
+            if (uFringe > 0.0) seen.rgb += vec3(0.018, 0.02, 0.022) * smoothstep(0.42, 0.5, length(out_)) * max(0.0, dot(normalize(out_ + 1e-5), vec2(-0.6, 0.8)));
+            diffuseColor *= seen;`,
           )
           .replace("void main() {", `${GRADE_GLSL}\nvoid main() {`)
           .replace("#include <tonemapping_fragment>", "#include <tonemapping_fragment>\nif (uSensor < 0.5) gl_FragColor.rgb = zbGrade(gl_FragColor.rgb);")
@@ -1200,7 +1208,7 @@ export class RangeWorld {
   }
 
   private sensorAt = 0;
-  private sensor = { uSensor: { value: 0 }, uRows: { value: 1 }, uFrame: { value: 0 } };
+  private sensor = { uSensor: { value: 0 }, uFringe: { value: 0 }, uRows: { value: 1 }, uFrame: { value: 0 } };
 
   /** Light the scene the way the sensor sees it, and hand back the way out. */
   private throughSensor(device: NightDevice, fog: THREE.Fog | null): () => void {
@@ -1813,11 +1821,27 @@ export class RangeWorld {
     if (this.env && !isSteel(this.view.paperKind) && this.view.shots.length) this.sheet.start(this.env.paper, this.env.active, this.mapId === "tunnel", this.seconds());
   }
 
+  /** All marks of one look are one draw, however many there are. */
+  private batches = new Map<THREE.Material, THREE.InstancedMesh>();
+  private stamp(look: THREE.Material, at: THREE.Matrix4): void {
+    let batch = this.batches.get(look);
+    if (!batch) {
+      batch = new THREE.InstancedMesh(MARK, look, MARKS);
+      batch.frustumCulled = false;
+      batch.renderOrder = 2;
+      batch.count = 0;
+      this.batches.set(look, batch);
+    }
+    batch.setMatrixAt(batch.count++, at);
+    batch.instanceMatrix.needsUpdate = true;
+    this.holes.add(batch);
+  }
+
   private rebuildHoles(): void {
     if (this.sheet.old) return;
     // The marks are kept and used again. Only the last hundred are on the target.
-    for (const child of this.holes.children) child.visible = false;
-    let used = 0;
+    for (const batch of this.batches.values()) batch.count = 0;
+    if (this.lastRing) this.lastRing.visible = false;
     this.ring = null;
     if (!this.env) return;
     const { view } = this;
@@ -1841,25 +1865,22 @@ export class RangeWorld {
       const old = shot.dial !== undefined && shot.dial !== view.shots.at(-1)!.dial;
       const overlap = view.shots.slice(0, i).some((other) => Math.hypot(other.xM - shot.xM, other.yM - shot.yM) < r * 1.3);
       const size = steel ? 0.035 : r * (overlap ? 1.5 : 1);
-      const hole = (this.pool[used++] ??= new THREE.Mesh(MARK));
-      hole.visible = true;
-      hole.scale.setScalar(size * 2);
-      hole.material = steel ? this.marks!.splash : old ? this.marks!.old : overlap ? this.marks!.torn : this.marks!.holes[i % 4];
-      hole.position.set(shot.xM, shot.yM, 0.012 + (i - from) * 0.0004);
-      hole.rotation.z = i * 2.4;
-      hole.renderOrder = 2;
-      this.holes.add(hole);
+      const look = steel ? this.marks!.splash : old ? this.marks!.old : overlap ? this.marks!.torn : this.marks!.holes[i % 4];
+      const z = 0.012 + (i - from) * 0.0004;
+      this.stamp(look, AT.compose(SPOT.set(shot.xM, shot.yM, z), TURN.setFromAxisAngle(AHEAD, i * 2.4), SIZE.setScalar(size * 2)));
       if (i < view.shots.length - 1) return;
       const ring = (this.lastRing ??= new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, 28), this.marks!.last));
       ring.visible = true;
       ring.scale.setScalar(size);
-      ring.position.set(shot.xM, shot.yM, hole.position.z + 0.0002);
+      ring.position.set(shot.xM, shot.yM, z + 0.0002);
       ring.renderOrder = 3;
       this.holes.add(ring);
       this.ring = ring;
     });
   }
 }
+
+const [AT, SPOT, TURN, SIZE, AHEAD] = [new THREE.Matrix4(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(0, 0, 1)];
 
 /** Marks on one target at a time, and the square they are all drawn on. */
 const MARKS = 100;

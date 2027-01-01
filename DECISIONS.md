@@ -203,3 +203,5 @@
 - **Bars for breath and trigger (354):** the guided mode shows them, otherwise they stay away unless the setting says "always". The wall sits at the share of the press from which a shot breaks clean.
 - **Unfinished group (33):** kept with the range, and put back only with the same gear, distance, sheet and group size still unfilled. Not in the valley, where the target is chosen anew, nor in matches.
 - **Fluff and dust (482):** on High and Ultra only, near the shooter, hidden in the glass so nothing covers a target.
+- **Lens faults (287, 288):** only the colours part, and only near the rim. Bending the picture would make the marks of the reticle measure wrong away from the middle, so it is left out.
+- **Target camera (316):** off by default, not in matches or stages, and only for paper. It shows the sheet as it was up to two seconds ago and says so.

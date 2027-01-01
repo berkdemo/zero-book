@@ -173,6 +173,8 @@ export interface SavedState {
   guided: boolean;
   /** Bars for air and trigger beside the fire button. Auto: only in the guided mode. */
   bodyMeters: "auto" | "on" | "off";
+  /** A camera by the target sends its picture to the line. */
+  targetCamera: boolean;
   dark: boolean;
   largeText: boolean;
   dominantEye: "right" | "left";

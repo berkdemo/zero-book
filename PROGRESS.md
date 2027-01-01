@@ -322,7 +322,8 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 676 | not done | There are no pictures of Ballastic here that may be used, so there is no comparison and no claim. |
 | 635, 639, 662, 673, 674, 680, 681, 683 | done | Bench tops are boards of two tones with joints, screws and angle irons. Stones, twigs and dry leaves lie in clumps by the line and round the stands (`src/render/litter.ts`). The lanes were stretched four to one and took no shadow: both fixed, every stand throws one. The sheet darkens the cardboard at its edge. Looked at close up on the club range. |
 | 657, 686, 687 | already there | A shot lights nothing but itself; three.js widens roughness by the bend of the surface; the glass is clean. |
-| 684, 685 | part | The tunnel is open: lamps glow and light pools on the floor. No dust in the beams. |
+| 684 | part | The tunnel is open: lamps glow and light pools on the floor. |
+| 685 | done | Dust under the lamps on High and Ultra. |
 | 648–650, 654 | waits | A Saint of its own, moving bolt and magazine: with the Unreal models and the animation talk. |
 | the rest | not marked yet | |
 
@@ -746,7 +747,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 87 | already there | Group figures take every shot of the list; nothing joins holes. |
 | 93 | already there | The 2D range is gone; unknown addresses open the title. |
 | 24 | done | The save of the first release opens with zero, lessons, book and gear (`e2e/release.cjs`). |
-| 12, 49, 58, 71, 83 | part | 12: lists checked, not every pair. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. 71: the zoom is checked, 0.2 MOA is not. 83: not clicked at every point. |
+| 71, 83 | done | The centred target stays within 0.2 MOA from 2x to 7x, and nine spots of the view button each take one click (`e2e/glass.cjs`). |
+| 12, 49, 58 | part | 12: lists checked, not every pair. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. |
 | 9–11 | waits for the owner | Body and hands belong to the animation work. |
 | 27, 48, 57, 59 | not built | 57: the menu works without WebGL, but without a picture. |
 | 41, 42, 44 | blocked | No licensed music or menu recordings. |
@@ -759,7 +761,13 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 104, 110, 111, 113, 115, 129, 134, 142, 144–146, 156, 158, 177, 180 | already there | Glass target follows its size, instanced plants sorted by pixels, per camera lists, shaders built while loading, text written only on change, preview closes its context, shadows refreshed on need. 144 uses live shadows that are kept, not baked ones. |
 | 163 | differs | 32 recordings at once on every preset, oldest first (`mute.test.ts`). |
 | 170 | done | "Choose the picture for this machine" in the settings; the Mac app had its own. Not pressed in a browser. |
-| 103, 105, 106, 108, 109, 116, 119, 148, 149, 166, 172, 178, 179, 181 | part | 103: the wide view is drawn at half size behind the glass. 105: a flat blur takes the place of depth of field. 148: drawn at the same size as the wide view. 166: `e2e/perf.cjs` prints the calls but sets no limit. |
+| 105 | done | Depth of field belongs to pictures of the place only. Around the glass stands a plain blur. |
+| 106 | done | No picture of the range is drawn behind another page (`e2e/glass.cjs`). |
+| 109 | done | All neighbouring sheets, backers and posts are merged into four draws, however many stands there are. |
+| 166 | done | `e2e/perf.cjs` fails the browser run above 300 calls on Low or 1,200 on High. |
+| 178 | done | Holes of one look are one draw: sixty cost no more than eight. |
+| 181 | done | Effects are uniforms set with each picture; only the preset builds the chain anew. |
+| 103, 108, 116, 119, 148, 149, 172, 179 | part | 103: the wide view is drawn at half size behind the glass.  148: drawn at the same size as the wide view. |
 | 114, 117, 120, 121, 124–127, 133, 135–139, 153, 155, 159–162, 173–176, 182 | not built | One bundle, one texture size, one pace for people. 155 and 153 may have come with the other workers. |
 | 150 | needs the owner | Hosting. |
 
@@ -778,7 +786,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 257–265 | already there | `reticleArt.test.ts` counts pixels at several sizes. |
 | 267–273, 276–279, 283, 299, 300, 308, 317, 321, 323, 326, 327 | already there | 308 is a sentence, not a drawing. 327: the drums are drawn, the caps cannot be taken off. |
 | 285 | done | The one scope with a lit reticle has a brightness from 0 to 100. |
-| 280, 281, 286–289, 293–295, 297, 315 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. |
+| 287, 288, 289 | done | Colours part a little near the rim on High and Ultra, a faint sheen on the upper rim, blur around the glass. No distortion: see DECISIONS.md. |
+| 280, 281, 286, 293–295, 297, 315 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. |
 | 319 | done | `e2e/reticles.cjs`: five reticles at three powers against stored pictures; it notices another reticle and marks a tenth too large. |
 | 304 | done | Scopes track true. Only the worn example scope in the exercises does not. |
 | 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
@@ -787,7 +796,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 311 | done | Button "Mount the scope" on the gear page: both rings, eye distance and lean of the cross, seen on the model and through the glass. `e2e/mount.cjs`. |
 | 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
 | 310 | done | See 311: a remounted or replaced scope keeps its zero, shown as not confirmed. |
-| 307, 313, 314, 316 | not done | Tape, bore tools and camera view. |
+| 316 | done | Target camera: a still every two seconds with its age, switched on in Setup (`src/targetCamera.ts`). |
+| 307, 313, 314 | not done | Tape and bore tools. |
 | 331 | done | The large picture of the hit (key I or a click) shows the sheet with every hole of the group. |
 
 ### Phase 4

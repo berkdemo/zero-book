@@ -23,12 +23,12 @@ jobs:
           - aim hud title settings
           - bugs phase0 groups lock goals places mastery workbook training challenge
           - gear safe kits growth practice regress pair
-          - pistol stages instruments sound weather bench mount resume
+          - pistol stages instruments sound weather bench mount resume glass
           - routes layout looks controls monkey
           - access
           - release help
           - scenes:a scenes:b
-          - scenes:c
+          - scenes:c perf:low:glass:club perf:low:bare:club perf:high:glass:club perf:high:bare:club
           - sequence hunt night valley club
           - maps
           - flight film
@@ -60,8 +60,8 @@ jobs:
           bad=0
           for name in ${{ matrix.checks }}; do
             echo "== $name"
-            # "scenes:a" is part a of scenes.
-            set -- "e2e/${name%%:*}.cjs"; case "$name" in *:*) set -- "$@" "${name#*:}";; esac
+            # "scenes:a" is part a of scenes: what stands after each colon becomes an argument.
+            set -- "e2e/${name%%:*}.cjs"; case "$name" in *:*) rest="${name#*:}"; set -- "$@" ${rest//:/ };; esac
             node "$@" || { echo "once more"; node "$@"; } || { echo "::error::$name"; bad=1; }
           done
           exit $bad

@@ -6,6 +6,7 @@ const preset = process.argv[2] || "high";
 const bare = process.argv[3] === "bare";
 const map = process.argv[4] || "texas";
 /** Calls and triangles (millions) allowed on average, 10 % above what was measured when they were set. */
+const LIST = { low: 300, high: 1200 };
 const BUDGET = { low: [190, 1.15], medium: [320, 2], high: [345, 2.8] };
 run(async () => {
   const { page, check, still, done } = await open("sandbox", { width: 900, height: 600, save: { quality: preset, mapId: map } });
@@ -54,7 +55,9 @@ run(async () => {
   const lookups = ["getParameters", "getProgramCacheKey", "getProgram", "onBeforeCompile", "acquireProgram"].reduce((sum, k) => sum + (self.get(k) ?? 0), 0);
   console.log(JSON.stringify({ preset, bare, loadMs, firstMs: Math.round(first), ...seen, scriptMs: Number(script.toFixed(1)), lookupMs: Number(lookups.toFixed(1)) }));
   if (process.env.TOP) console.log(top.join(" · "));
-  const limit = BUDGET[`${preset}${bare ? "-bare" : ""}`];
+  // The backlog's own limit for the club range.
+  if (map === "club" && LIST[preset]) check(`${preset} on the club range stays under ${LIST[preset]} calls`, seen.calls <= LIST[preset], seen.calls);
+  const limit = map === "club" ? null : BUDGET[`${preset}${bare ? "-bare" : ""}`];
   if (limit) check(`${preset}${bare ? " bare eye" : ""} stays in budget`, seen.calls <= limit[0] && seen.triangles <= limit[1], { seen, limit });
   await done();
 });

@@ -5,6 +5,12 @@ run(async () => {
   const { page, check, still, until, done } = await open("sandbox", { width: 1100, height: 700, save: { mapId: "club", distanceM: 50, quality: "low", language: "tr" } });
   // The glass is painted over the world and goes on without it. Drawing both for minutes starves a shared runner until it gives up.
   await still();
+  // And ten pictures a second of the glass are enough to see it work. Sixty kept every core busy, and the runner was shut down twice.
+  await page.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (work) => setTimeout(() => next(work), 90);
+    window.cancelAnimationFrame = (id) => clearTimeout(id);
+  });
   // What the game has heard, not what the browser already knows: the news of a lock comes with the next picture.
   const locked = () => page.evaluate(() => document.body.classList.contains("aiming"));
   const shown = (what) => page.evaluate((w) => { const e = document.querySelector(w); return Boolean(e) && !e.hidden; }, what);

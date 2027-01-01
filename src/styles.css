@@ -4234,3 +4234,40 @@ body:has([role="dialog"]:not([hidden])) .ask-bar {
 .body-meters b.wall {
   background: var(--accent);
 }
+
+.target-camera {
+  position: fixed;
+  z-index: 4;
+  left: 12px;
+  top: 60px;
+  margin: 0;
+  padding: 6px 6px 0;
+  width: min-content;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--hud-ink);
+  pointer-events: none;
+}
+.target-camera[hidden] {
+  display: none;
+}
+.target-camera canvas {
+  display: block;
+  margin: 0 auto;
+}
+.target-camera figcaption {
+  padding: 4px 2px 6px;
+  white-space: pre;
+  font-size: var(--text-xs);
+}
+@media (max-width: 959px), (max-height: 620px) {
+  .target-camera {
+    display: none;
+  }
+}
+/* On a low window the card of the hit reaches up to the camera, and shows more. */
+@media (max-height: 790px) {
+  body:has(.hit-card:not([hidden])) .target-camera {
+    visibility: hidden;
+  }
+}
