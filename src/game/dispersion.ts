@@ -7,6 +7,11 @@ export function gauss(rng: () => number = Math.random): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
+/** A bell curve without the absurd ends: nothing beyond four standard deviations. */
+export function bell(rng: () => number = Math.random): number {
+  return Math.max(-4, Math.min(4, gauss(rng)));
+}
+
 export interface DispersionSpec {
   /** Rifle + ammo, MOA extreme-ish 1-sigma */
   rifleMoa: number;
@@ -24,7 +29,7 @@ export function sampleDispersionM(
   const sigmaMoa = Math.hypot(spec.rifleMoa, spec.shooterMoa);
   const sigmaRad = (sigmaMoa * Math.PI) / (180 * 60);
   const sigmaM = Math.tan(sigmaRad) * rangeM;
-  return { xM: gauss(rng) * sigmaM, yM: gauss(rng) * sigmaM };
+  return { xM: bell(rng) * sigmaM, yM: bell(rng) * sigmaM };
 }
 
 export function groupCentre(shots: { xM: number; yM: number }[]): { xM: number; yM: number } {

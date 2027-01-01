@@ -99,8 +99,6 @@ export interface RifleProfile {
   unit: AngularUnit;
   clickValue: number;
   focalPlane: FocalPlane;
-  /** Fraction of a dial that does not move the impact. Approximate, not a factory spec. */
-  trackingError?: number;
   suppressorPoiMoa?: number;
   laserHeightIn?: number;
   boxVelocityMps?: number;
@@ -289,6 +287,12 @@ export interface SavedState {
   growth: { groups: GroupLog[]; daily: Record<string, number>; windBest: number | null; skill: "beginner" | "mid" | "senior" | null; cleanKills: number; roundsToZero: number | null; real?: RealSession[]; skipped?: { day: number; skills: PracticeSkill[] }; weeks?: Record<string, number>; seen?: number; playS?: number; showcase?: string[]; first?: Attempt[]; rivals?: Rival[]; finish?: string; patient?: boolean };
   powderTempC: number;
   lotDeltaMps: number;
+  /** Number of the box in use. 0: the first one, at the speed on its label. */
+  lot: number;
+  /** What a degree of powder temperature does to the speed, m/s. */
+  powderPerC: number;
+  /** Air of the day the chronograph was read, by load and rifle (`zeroKey`). */
+  chronoDays: Record<string, { date: string; mps: number; temperatureC: number; pressureHpa: number; powderC: number }>;
   pricePerRound: number;
   roundsFired: number;
   bestGroup: { distanceM: number; spreadM: number; shots: { xM: number; yM: number }[] } | null;
