@@ -4356,5 +4356,355 @@
         "weightOz"
       ]
     }
+  ],
+  "muzzles": [
+    {
+      "id": "pa-m11",
+      "brand": "Precision Armament",
+      "name": "M11 Severe-Duty brake",
+      "threads": [
+        "5/8x24"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56",
+        ".308 Win",
+        "6.5 Creedmoor",
+        ".300 Win Mag"
+      ],
+      "weightOz": 5.6,
+      "recoilCut": 0.6,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com M11: 5/8x24, 5.6 oz, 2.675 in, recoil reduction over 60 %. Made for 6.5 mm, 7.62 mm and .338. The .338 version is not offered here because it needs its own bore."
+    },
+    {
+      "id": "pa-hypertap-308",
+      "brand": "Precision Armament",
+      "name": "Hypertap 7.62 Standard",
+      "threads": [
+        "5/8x24",
+        "3/4x24",
+        "11/16x24",
+        "18x1mm",
+        "18x1.5mm"
+      ],
+      "calibers": [
+        ".308 Win",
+        "6.5 Creedmoor",
+        ".300 Win Mag"
+      ],
+      "weightOz": 4.9,
+      "recoilCut": 0.7,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com Hypertap, Standard Body: 5/8x24, 3/4x24, 11/16x24 and metric threads, 4.1 to 4.9 oz, 2.94 in. 70 % with a 147 gr .308, 84 % at best."
+    },
+    {
+      "id": "pa-hypertap-slim",
+      "brand": "Precision Armament",
+      "name": "Hypertap 7.62 Slim",
+      "threads": [
+        "1/2x28",
+        "5/8x24",
+        "15x1mm",
+        "9/16x24"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56",
+        ".308 Win",
+        "6.5 Creedmoor"
+      ],
+      "weightOz": 3,
+      "recoilCut": 0.67,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com Hypertap, Slim Body: 1/2x28, 5/8x24, 15x1mm, 9/16x24, 2.7 to 3.0 oz, 2.54 in. 67 % with a 147 gr .308."
+    },
+    {
+      "id": "pa-efab-556",
+      "brand": "Precision Armament",
+      "name": "EFAB Hybrid 5.56",
+      "threads": [
+        "1/2x28"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "weightOz": 3.5,
+      "recoilCut": 0.45,
+      "verified": false,
+      "unverified": [
+        "recoilCut"
+      ],
+      "source": "precisionarmament.com EFAB 5.56: 1/2x28, 3.5 oz, 2.50 in. The page gives no figure for the recoil, so that share is approximate."
+    },
+    {
+      "id": "surefire-socom-556",
+      "brand": "SureFire",
+      "name": "SOCOM muzzle brake 5.56",
+      "threads": [
+        "1/2x28"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "weightOz": 3.9,
+      "recoilCut": 0.45,
+      "verified": false,
+      "unverified": [
+        "recoilCut"
+      ],
+      "source": "surefire.com SOCOM brake SFMB-556: 1/2-28, 3.9 oz, 2.6 in. The page gives no figure for the recoil, so that share is approximate."
+    }
+  ],
+  "threads": [
+    {
+      "id": "pa-m4-thread",
+      "brand": "Precision Armament",
+      "name": "M4 muzzle thread adapter",
+      "pairs": [
+        [
+          "1/2x28",
+          "5/8x24"
+        ],
+        [
+          "9/16x24",
+          "5/8x24"
+        ]
+      ],
+      "weightOz": 0.5,
+      "verified": false,
+      "unverified": [
+        "weightOz"
+      ],
+      "source": "precisionarmament.com M4 adapter: 1/2x28 to 5/8x24 and 9/16x24 to 5/8x24. Weight is not on the page, so it is approximate."
+    }
+  ],
+  "stocks": [
+    {
+      "id": "magpul-prs-lite",
+      "brand": "Magpul",
+      "name": "PRS Lite stock",
+      "kind": "stock",
+      "fits": "ar",
+      "cheekIn": 0.8,
+      "weightOz": 18.7,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com PRS Lite: 18.7 oz, cheek piece 0.8 in up, for AR-15 and AR-10 tubes."
+    },
+    {
+      "id": "magpul-hunter-700",
+      "brand": "Magpul",
+      "name": "Hunter 700 stock",
+      "kind": "stock",
+      "fits": "bolt",
+      "cheekIn": 0.75,
+      "weightOz": 48,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com Hunter 700: 3.0 lb, drop-in for the Remington 700 short action, 0.25 in riser fitted, risers to 0.75 in."
+    },
+    {
+      "id": "krg-whiskey3-pro",
+      "brand": "KRG",
+      "name": "Whiskey-3 Pro chassis",
+      "kind": "chassis",
+      "fits": "bolt",
+      "cheekIn": 1,
+      "verified": true,
+      "unverified": [],
+      "source": "kineticresearchgroup.com Whiskey-3 Pro: cheek piece 1 in of travel, for Remington 700 short action among others. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-025",
+      "brand": "Magpul",
+      "name": "CTR 0.25\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.25,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.25 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-050",
+      "brand": "Magpul",
+      "name": "CTR 0.50\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.5,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.5 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-075",
+      "brand": "Magpul",
+      "name": "CTR 0.75\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.75,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.75 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    }
+  ],
+  "slings": [
+    {
+      "id": "magpul-ms1",
+      "brand": "Magpul",
+      "name": "MS1 sling",
+      "attach": "two point",
+      "weightOz": 6,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com MS1: 48 to 60 in, 1.25 in webbing, 6.0 oz."
+    },
+    {
+      "id": "magpul-ms4-qd",
+      "brand": "Magpul",
+      "name": "MS4 Dual QD sling GEN2",
+      "attach": "QD",
+      "priceUsd": 84.99,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com MS4 Dual QD GEN2: 48 to 60 in, 1.25 in webbing. Weight is not on the page."
+    }
+  ],
+  "instruments": [
+    {
+      "id": "vortex-cf-1400",
+      "brand": "Vortex",
+      "name": "Crossfire HD 1400",
+      "kind": "range",
+      "reachYd": 1400,
+      "treeYd": 950,
+      "errorYd": 1,
+      "weightOz": 4.8,
+      "priceUsd": 289.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 1400 yd reflective, 950 yd tree, 1 yd at 100 yd, 5x, 4.8 oz."
+    },
+    {
+      "id": "vortex-viper-3000",
+      "brand": "Vortex",
+      "name": "Viper HD 3000",
+      "kind": "range",
+      "reachYd": 3000,
+      "treeYd": 2300,
+      "errorYd": 1,
+      "weightOz": 9.1,
+      "priceUsd": 599.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 3000 yd reflective, 2300 yd tree, 1 yd at 100 yd, 7x, 9.1 oz."
+    },
+    {
+      "id": "vortex-razor-4000",
+      "brand": "Vortex",
+      "name": "Razor HD 4000",
+      "kind": "range",
+      "reachYd": 4000,
+      "treeYd": 2500,
+      "errorYd": 0.5,
+      "weightOz": 9.9,
+      "priceUsd": 729.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 4000 yd reflective, 2500 yd tree, 0.5 yd at 100 yd, 7x, 9.9 oz."
+    },
+    {
+      "id": "kestrel-5700x",
+      "brand": "Kestrel",
+      "name": "5700X Elite",
+      "kind": "weather",
+      "priceUsd": 899,
+      "verified": true,
+      "unverified": [],
+      "source": "kestrelballistics.com 5700X Elite: wind, temperature, humidity, pressure and altitude. Its error is not on that page."
+    },
+    {
+      "id": "kestrel-2700",
+      "brand": "Kestrel",
+      "name": "2700 Ballistics",
+      "kind": "weather",
+      "priceUsd": 219,
+      "verified": true,
+      "unverified": [],
+      "source": "kestrelballistics.com 2700: weather meter with a solver to 875 yd. Its error is not on that page."
+    },
+    {
+      "id": "athlon-velocity-pro",
+      "brand": "Athlon",
+      "name": "Rangecraft Velocity PRO",
+      "kind": "chrono",
+      "priceUsd": 499.99,
+      "verified": true,
+      "unverified": [],
+      "source": "athlonoptics.com Rangecraft Velocity PRO: radar chronograph. Its error is not in the page text."
+    },
+    {
+      "id": "vortex-razor-27-60",
+      "brand": "Vortex",
+      "name": "Razor HD 27-60x85",
+      "kind": "spotter",
+      "magMin": 27,
+      "magMax": 60,
+      "weightOz": 65.6,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 27-60x85, 65.6 oz."
+    },
+    {
+      "id": "vortex-viper-20-60",
+      "brand": "Vortex",
+      "name": "Viper HD 20-60x85",
+      "kind": "spotter",
+      "magMin": 20,
+      "magMax": 60,
+      "weightOz": 76.6,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 20-60x85, 76.6 oz."
+    },
+    {
+      "id": "athlon-cronus-7-42",
+      "brand": "Athlon",
+      "name": "Cronus G2 UHD 7-42x60",
+      "kind": "spotter",
+      "magMin": 7,
+      "magMax": 42,
+      "weightOz": 46.6,
+      "verified": true,
+      "unverified": [],
+      "source": "athlonoptics.com: 7-42x60, 46.6 oz."
+    },
+    {
+      "id": "longshot-marksman",
+      "brand": "Longshot",
+      "name": "Marksman target camera",
+      "kind": "camera",
+      "linkYd": 300,
+      "priceUsd": 499,
+      "verified": true,
+      "unverified": [],
+      "source": "longshotcameras.com: 300 yd, 2688x1512, 9 hours."
+    },
+    {
+      "id": "longshot-lr3",
+      "brand": "Longshot",
+      "name": "LR-3 target camera",
+      "kind": "camera",
+      "linkYd": 3520,
+      "priceUsd": 999,
+      "verified": true,
+      "unverified": [],
+      "source": "longshotcameras.com: 2 miles, 2688x1512, 9 hours."
+    }
   ]
 }

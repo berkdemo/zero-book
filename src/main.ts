@@ -15,6 +15,7 @@ import {
   metersToYards,
   yardsToMeters,
 } from "./ballistics/units";
+import { rangefinder } from "./data/accessories";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
 import { LESSONS, lessonById } from "./data/lessons";
@@ -101,6 +102,8 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { changes } from "./game/kits";
+import { closeSafe, safePage } from "./safeDesk";
+import { catalogueCard, extrasCard, kitTools } from "./extrasDesk";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { type TargetPaper, onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
@@ -145,7 +148,7 @@ import { residualCantDeg, supportFactor, type SupportGear } from "./game/support
 import { glassSide, SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
 import { SCALE_CROSS, publishedReticle } from "./data/reticles";
-import { mountGearPreview } from "./render/gearPreview";
+import { gearStage, type GearStage } from "./render/gearPreview";
 import { btn, choiceRow, el, escapeHtml, labeled, text } from "./dom";
 import { bookShot, better, elapsedS, fireShot, finishStage, lostTurn, mayFire, openStage, repaired, resultOf, startStage, tickStage, type StageRun } from "./game/stageRun";
 import type { StageSpec } from "./data/stages";
@@ -172,6 +175,7 @@ type Route =
   | { name: "account" }
   | { name: "pro" }
   | { name: "rifle" }
+  | { name: "safe" }
   | { name: "missing" }
   | { name: "settings" };
 
@@ -220,7 +224,7 @@ let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
-const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard });
+const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard, tools: () => kitTools(state.loadout, session?.distanceM ?? 0) });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
 let replayT = 0;
@@ -303,7 +307,7 @@ function parseHash(): Route {
   if (h === "dope") return { name: "dope" };
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
-  if (h === "rifle") return { name: "rifle" };
+  if (h === "rifle" || h === "safe") return { name: h };
   if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
   if (h && h !== "home" && h !== "account" && h !== "pro") return { name: "missing" };
@@ -332,7 +336,7 @@ function applyDisplay(): void {
       ? "train"
       : onLine(route)
         ? "range"
-        : route.name === "rifle"
+        : route.name === "rifle" || route.name === "safe"
           ? "gear"
           : route.name === "dope" || route.name === "paper"
             ? "logbook"
@@ -1210,7 +1214,7 @@ function closeVisit(): void {
 }
 
 function supportGear(): SupportGear {
-  return { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling };
+  return { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling || Boolean(state.loadout.slingId) };
 }
 
 function currentSupport(): number {
@@ -1659,8 +1663,11 @@ function drawPage(): void {
     world = null;
     heldRangeCanvas = null;
   }
-  stopGearPreview?.();
-  stopGearPreview = null;
+  closeSafe();
+  if (route.name !== "rifle") {
+    stage3d?.stop();
+    stage3d = null;
+  }
   app.innerHTML = "";
   if (route.name !== "home") app.append(topbar());
   if (route.name === "home") app.append(homePage());
@@ -1671,7 +1678,8 @@ function drawPage(): void {
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
-  } else if (route.name === "stages") app.append(stagesPage(stageHost()));
+  } else if (route.name === "safe") app.append(safePage(kitHost(), go));
+  else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
   else if (route.name === "together") {
     const page = together.page();
@@ -1742,7 +1750,7 @@ function topbar(): HTMLElement {
     tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
     tab(word("Birlikte", "Together"), "/together", route.name === "together"),
     tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
-    tab(t("gear"), "/rifle", route.name === "rifle"),
+    tab(t("gear"), "/rifle", route.name === "rifle" || route.name === "safe"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
     ...(online() ? [tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
     tab(t("settings"), "/settings", route.name === "settings"),
@@ -3197,7 +3205,7 @@ function rangeTarget(): void {
   if (!session) return;
   const target = openTarget();
   if (target) {
-    const back = laserReading(target.rangeM, state.instrumentTier, weatherNow(), activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1);
+    const back = laserReading(target.rangeM, state.instrumentTier, weatherNow(), activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1, rangefinder(state.loadout));
     session.message = !back
       ? word("Lazer cevap almadı. Hedef cihazın menzili dışında ya da hava kapalı.", "The laser got no answer. The target is out of its range, or the air is too thick.")
       : back.mist
@@ -3209,7 +3217,7 @@ function rangeTarget(): void {
       return;
     }
     ranged = { shownM: back.shownM, bandM: back.bandM };
-  } else ranged = rangeReading(session.distanceM, state.instrumentTier);
+  } else ranged = rangeReading(session.distanceM, state.instrumentTier, rangefinder(state.loadout));
   usedRangeM = ranged.shownM;
   playMagRing();
   render();
@@ -4311,12 +4319,13 @@ async function downloadDope(): Promise<void> {
   saveFile(await canvasPdf(sheet), "zero-book-dope.pdf");
 }
 
-let stopGearPreview: (() => void) | null = null;
+let stage3d: GearStage | null = null;
+const kitHost = (): KitHost => ({ state, lang, persist, render, apply: (load) => applyLoadout(load, true) });
 
 function riflePage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("rifle")}</h1>`;
-  const preview = document.createElement("canvas");
+  const preview = stage3d?.canvas ?? document.createElement("canvas");
   preview.className = "gear-preview";
   preview.id = "gear-preview";
   preview.tabIndex = 0;
@@ -4324,9 +4333,16 @@ function riflePage(): HTMLElement {
   preview.setAttribute("aria-label", word("Tüfeğin modeli. Ok tuşları çevirir, + ve − yaklaştırır, Home baştan alır.", "Model of the rifle. Arrow keys turn it, + and − zoom, Home resets."));
   preview.title = word("Sürükle: çevir. Shift ve tekerlek ya da iki parmak: yaklaş. Çift tık: baştan.", "Drag to turn. Shift and wheel, or pinch, to zoom. Double click to reset.");
   page.append(preview);
+  const row = el("div", "row");
+  row.append(btn(word("Silah dolabı", "Gun safe"), () => go("/safe"), "quiet"));
+  page.append(row);
   queueMicrotask(() => {
-    stopGearPreview?.();
-    stopGearPreview = mountGearPreview(preview);
+    if (!preview.isConnected) return;
+    try {
+      (stage3d ??= gearStage(preview)).show(state.loadout);
+    } catch {
+      preview.hidden = true;
+    }
   });
   const note = el("p", "muted");
   note.textContent =
@@ -4505,14 +4521,8 @@ function riflePage(): HTMLElement {
       render();
       return;
     }
+    if (target.name === "rifle") return pickRifle(target.value);
     const next = { ...state.loadout };
-    if (target.name === "rifle") {
-      next.rifleId = target.value;
-      const rifleRow = GEAR.rifles.find((r) => r.id === target.value);
-      if (rifleRow) next.ammoId = rifleRow.ammoId;
-      next.chronoVelocityMps = null;
-      next.ownBc = null;
-    }
     if (target.name === "scope") {
       next.scopeId = target.value;
       const picked = GEAR.scopes.find((s) => s.id === target.value);
@@ -4558,8 +4568,8 @@ function riflePage(): HTMLElement {
         ? `Yeni parti, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
         : `New lot, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
   lot.append(lotNote);
-  const kits: KitHost = { state, lang, persist, render, apply: (load) => applyLoadout(load, true) };
-  page.append(kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
+  const kits = kitHost();
+  page.append(catalogueCard(shown.rifles, state.loadout, lang(), (id) => pickRifle(id)), extrasCard(state.loadout, lang(), applyLoadout), kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
   return page;
 }
 
@@ -4698,6 +4708,12 @@ function gearSelect(label: string, name: string, options: [string, string][] | s
     select.append(opt);
   }
   return labeled(label, select);
+}
+
+/** Another rifle brings its own load, and forgets what was measured with the old one. */
+function pickRifle(id: string): void {
+  const row = GEAR.rifles.find((r) => r.id === id);
+  if (row) applyLoadout({ ...state.loadout, rifleId: id, ammoId: row.ammoId, chronoVelocityMps: null, ownBc: null }, true);
 }
 
 function applyLoadout(next: GearLoadout, clearZero: boolean): void {

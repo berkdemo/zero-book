@@ -29,6 +29,11 @@ In the catalogue but outside these classes: IWI Tavor X95, Steyr AUG A3 M1.
 | mounts | 3 | 0 | 0 | 2 |
 | supports | 13 | 12 | 12 | 11 |
 | adapters | 3 | 3 | 3 | 2 |
+| muzzles | 5 | 5 | 5 | 3 |
+| threads | 1 | 1 | 1 | 0 |
+| stocks | 6 | 6 | 6 | 6 |
+| slings | 2 | 2 | 2 | 2 |
+| instruments | 11 | 11 | 11 | 11 |
 
 ## Sources not opened for a year
 

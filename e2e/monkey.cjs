@@ -4,7 +4,7 @@ const seed = Number(process.env.SEED || Date.now() % 100000);
 let s = seed;
 const roll = (n) => ((s = (s * 1103515245 + 12345) % 2147483648), Math.floor((s / 2147483648) * n));
 const KEYS = "Space ShiftLeft KeyR KeyC KeyV KeyW KeyS KeyA KeyD KeyQ KeyE KeyX KeyZ KeyT KeyY KeyF KeyG KeyK KeyB KeyO KeyN KeyL KeyM KeyJ KeyU KeyH KeyP ArrowUp ArrowDown ArrowLeft ArrowRight Escape Enter Tab".split(" ");
-const PAGES = ["", "sandbox", "academy", "stages", "pistol", "together", "progress", "rifle", "dope", "settings", "paper", "stage/skill-check", "nowhere"];
+const PAGES = ["", "sandbox", "academy", "stages", "pistol", "together", "progress", "rifle", "safe", "dope", "settings", "paper", "stage/skill-check", "nowhere"];
 run(async () => {
   const { page, check, done } = await open("sandbox", { save: { mapId: "club" }, width: 960, height: 600 });
   console.log(`seed ${seed}`);

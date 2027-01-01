@@ -18,6 +18,9 @@ export const BIPOD_HEAD = new THREE.Vector3(0, -0.024, 0.2);
 /** Bore axis above the surface the bipod feet stand on. */
 export const BORE_ABOVE_FEET_M = LEG_M + 0.024;
 
+/** The carbine alone, bore on the origin. The kit preview hangs its own parts on it. */
+export const loadCarbine = (loader: GLTFLoader): Promise<THREE.Group> => loader.loadAsync("./__cursor/assets/range/models/carbine.glb").then((gltf) => seatCarbine(gltf.scene));
+
 export function loadRifleModel(loader: GLTFLoader): Promise<THREE.Group> {
   return loader.loadAsync("./__cursor/assets/range/models/carbine.glb").then((gltf) => {
     const rifle = new THREE.Group();
@@ -96,7 +99,7 @@ function seatCarbine(model: THREE.Group): THREE.Group {
   return seated;
 }
 
-function metal(color: string, roughness: number, metalness = 0.75): THREE.MeshStandardMaterial {
+export function metal(color: string, roughness: number, metalness = 0.75): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ color, roughness, metalness });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
@@ -135,7 +138,7 @@ function metal(color: string, roughness: number, metalness = 0.75): THREE.MeshSt
 }
 
 /** Solid of revolution along Z from [z, radius] pairs. */
-function turned(profile: Array<[number, number]>, material: THREE.Material): THREE.Mesh {
+export function turned(profile: Array<[number, number]>, material: THREE.Material): THREE.Mesh {
   const geo = new THREE.LatheGeometry(
     profile.map(([z, r]) => new THREE.Vector2(r, z)),
     40,
@@ -144,7 +147,7 @@ function turned(profile: Array<[number, number]>, material: THREE.Material): THR
   return new THREE.Mesh(geo, material);
 }
 
-function ridged(radius: number, height: number, ridges: number, material: THREE.Material): THREE.Mesh {
+export function ridged(radius: number, height: number, ridges: number, material: THREE.Material): THREE.Mesh {
   const shape = new THREE.Shape();
   for (let i = 0; i < ridges * 2; i++) {
     const a = (i / (ridges * 2)) * Math.PI * 2;

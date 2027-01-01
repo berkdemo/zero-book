@@ -1589,5 +1589,130 @@
     "url": "https://www.federalpremium.com/rimfire/american-eagle/11-AE+22.html",
     "kind": "maker",
     "checked": "2027-01-01"
+  },
+  "pa-m11": {
+    "url": "https://precisionarmament.com/m11-severe-duty-muzzle-brake/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "pa-hypertap-308": {
+    "url": "https://precisionarmament.com/hypertap-muzzle-brake/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "pa-hypertap-slim": {
+    "url": "https://precisionarmament.com/hypertap-muzzle-brake/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "pa-efab-556": {
+    "url": "https://precisionarmament.com/efab-hybrid-muzzle-brake/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "surefire-socom-556": {
+    "url": "https://www.surefire.com/socom-muzzle-brake/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "pa-m4-thread": {
+    "url": "https://precisionarmament.com/m4-muzzle-thread-adapter/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-prs-lite": {
+    "url": "https://magpul.com/prs-lite-stock.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-hunter-700": {
+    "url": "https://magpul.com/hunter-700-stock-remington-700-short-action.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "krg-whiskey3-pro": {
+    "url": "https://kineticresearchgroup.com/product/whiskey-3-pro-chassis/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-riser-025": {
+    "url": "https://magpul.com/ctr-025in-cheek-riser.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-riser-050": {
+    "url": "https://magpul.com/ctr-050in-cheek-riser.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-riser-075": {
+    "url": "https://magpul.com/ctr-075in-cheek-riser.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-ms1": {
+    "url": "https://magpul.com/ms1-sling.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "magpul-ms4-qd": {
+    "url": "https://magpul.com/ms4-dual-qd-sling-gen-2.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "vortex-cf-1400": {
+    "url": "https://vortexoptics.com/crossfire-hd-1400-laser-rangefinder.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "vortex-viper-3000": {
+    "url": "https://vortexoptics.com/viper-hd-3000-rangefinder.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "vortex-razor-4000": {
+    "url": "https://vortexoptics.com/razor-hd-4000-rangefinder.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "kestrel-5700x": {
+    "url": "https://kestrelballistics.com/kestrel-5700x-elite-weather-meter-with-applied-ballistics",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "kestrel-2700": {
+    "url": "https://kestrelballistics.com/kestrel-2700-ballistics-weather-meter",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "athlon-velocity-pro": {
+    "url": "https://athlonoptics.com/product/rangecraft-velocity-pro-radar-chronograph/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "vortex-razor-27-60": {
+    "url": "https://vortexoptics.com/vortex-razor-hd-27-60x85-spotting-scope-straight.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "vortex-viper-20-60": {
+    "url": "https://vortexoptics.com/vortex-viper-hd-20-60x85-spotting-scope-angled.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "athlon-cronus-7-42": {
+    "url": "https://athlonoptics.com/product/cronus-g2-uhd-7-42x-g2-tactical-spotting-scope/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "longshot-marksman": {
+    "url": "https://longshotcameras.com/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "longshot-lr3": {
+    "url": "https://longshotcameras.com/",
+    "kind": "maker",
+    "checked": "2027-01-01"
   }
 }

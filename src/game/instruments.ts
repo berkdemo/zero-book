@@ -32,7 +32,20 @@ export function instrumentError(trueValue: number, tier: InstrumentTier, kind: "
   return trueValue + wobble * band * (kind === "range" ? Math.max(trueValue, 25) : 1) * (kind === "range" ? 1 : 1);
 }
 
-export function rangeReading(trueM: number, tier: InstrumentTier): { shownM: number; bandM: number } {
+export interface RangeTool {
+  /** Error as a share of the distance, and the least it can be. */
+  errorShare: number;
+  leastM: number;
+  reachM: number;
+  treeM: number;
+}
+
+/** @param tool A rangefinder from the kit. Without one the general cheap or good tool is used. */
+export function rangeReading(trueM: number, tier: InstrumentTier, tool?: RangeTool | null): { shownM: number; bandM: number } {
+  if (tool) {
+    const bandM = Math.max(tool.leastM, trueM * tool.errorShare);
+    return { shownM: Math.round(trueM + Math.sin(trueM * 1.7 + 0.4) * bandM), bandM };
+  }
   const bandM = tier === "cheap" ? Math.max(4, trueM * 0.035) : Math.max(1, trueM * 0.008);
   const shownM = Math.round(instrumentError(trueM, tier, "range"));
   return { shownM, bandM };

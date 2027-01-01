@@ -5,11 +5,12 @@ run(async () => {
   const { page, check, still, done } = await open("rifle");
   const rifles = page.locator('select[name="rifle"]');
   const count = () => rifles.locator("option").count();
+  const all = count();
   check("fifty rifles or more", (await count()) >= 50, await count());
   if (OUT) await page.screenshot({ path: `${OUT}/gear.png`, fullPage: true });
   await page.locator('.gear-filters select[name="caliber"]').selectOption(".338 Lapua");
   const few = await count();
-  check("the calibre filter narrows the list and keeps the rifle in use", few > 1 && few < 15 && (await rifles.inputValue()) === "saint-223", few);
+  check("the calibre filter narrows the list and keeps the rifle in use", few > 1 && few < (await all) / 4 && (await rifles.inputValue()) === "saint-223", few);
   check("the owner's kit fits", (await page.locator(".gear-fit li.no").count()) === 0);
   await rifles.selectOption("ai-axmc").catch(() => check("AXMC is in the list", false));
   check("a .223 can on a .338 is refused", /Uymaz/.test(await page.locator(".gear-fit").innerText()), await page.locator(".gear-fit").innerText());

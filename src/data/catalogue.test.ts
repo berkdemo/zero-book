@@ -6,7 +6,7 @@ import { RETICLES, SCALE_CROSS, publishedReticle, type Mark } from "./reticles";
 import { reticleId } from "../render/reticleArt";
 
 const MODEL = ["sightHeightIn", "trackingError", "velocityDeltaMps", "poiShiftMoa", "heightIn"];
-const parts = [...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors, ...GEAR.lasers, ...GEAR.mounts, ...GEAR.supports, ...GEAR.adapters];
+const parts = [...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors, ...GEAR.lasers, ...GEAR.mounts, ...GEAR.supports, ...GEAR.adapters, ...GEAR.muzzles, ...GEAR.threads, ...GEAR.stocks, ...GEAR.slings, ...GEAR.instruments];
 
 describe("catalogue", () => {
   it("has at least fifty rifles in every class the brief lists", () => {

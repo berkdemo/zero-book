@@ -18,9 +18,11 @@ export interface KitHost {
   render: () => void;
 }
 
-const PART: Record<PartKey, Words> = {
+export const PART: Record<PartKey, Words> = {
   rifleId: { tr: "Tüfek", en: "Rifle" }, scopeId: { tr: "Dürbün", en: "Scope" }, suppressorId: { tr: "Susturucu", en: "Suppressor" }, laserId: { tr: "Lazer", en: "Laser" }, mountId: { tr: "Montaj", en: "Mount" },
   ammoId: { tr: "Mermi", en: "Ammunition" }, bipodId: { tr: "Ön destek", en: "Front support" }, rearId: { tr: "Arka destek", en: "Rear support" }, levelId: { tr: "Su terazisi", en: "Bubble level" },
+  muzzleId: { tr: "Ağız freni", en: "Muzzle brake" }, threadId: { tr: "Diş adaptörü", en: "Thread adapter" }, stockId: { tr: "Dipçik", en: "Stock" }, riserId: { tr: "Yanak yükseltici", en: "Cheek riser" }, slingId: { tr: "Kayış", en: "Sling" },
+  rangefinderId: { tr: "Mesafe ölçer", en: "Rangefinder" }, weatherMeterId: { tr: "Hava ölçer", en: "Weather meter" }, chronoId: { tr: "Kronograf", en: "Chronograph" }, spotterId: { tr: "Gözlem dürbünü", en: "Spotting scope" }, cameraId: { tr: "Hedef kamerası", en: "Target camera" },
 };
 const FAULT: Record<string, Words> = {
   size: { tr: "Dosya bir takım için fazla büyük.", en: "The file is too big for a kit." },

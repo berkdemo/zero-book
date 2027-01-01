@@ -48,7 +48,7 @@ In the catalogue but outside these classes: ${outside.map((r) => `${r.brand} ${r
 ## Other parts
 
 ${head}
-${["scopes", "suppressors", "lasers", "mounts", "supports", "adapters"].filter((k) => gear[k]).map((k) => line(k, gear[k])).join("\n")}
+${["scopes", "suppressors", "lasers", "mounts", "supports", "adapters", "muzzles", "threads", "stocks", "slings", "instruments"].filter((k) => gear[k]).map((k) => line(k, gear[k])).join("\n")}
 
 ## Sources not opened for a year
 
