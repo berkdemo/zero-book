@@ -2277,6 +2277,13 @@ body.loading .compass {
   cursor: pointer;
 }
 
+.spotting .coach,
+.spotting .turret-col,
+.spotting .stage-bar,
+.spotting .side-slider,
+.spotting .hit-card,
+.spotting .turret-face,
+.spotting .compass,
 .scouting .coach,
 .scouting .turret-col,
 .scouting .stage-bar,
@@ -4270,4 +4277,71 @@ body:has([role="dialog"]:not([hidden])) .ask-bar {
   body:has(.hit-card:not([hidden])) .target-camera {
     visibility: hidden;
   }
+}
+
+/* The cap of the turret, large, beside the panel it belongs to. */
+.turret-face {
+  position: fixed;
+  z-index: 4;
+  right: calc(var(--col) + 76px);
+  top: 12px;
+  width: 152px;
+  margin: 0;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--hud-ink);
+  pointer-events: none;
+}
+.turret-face[hidden] {
+  display: none;
+}
+.turret-face figcaption {
+  font-size: var(--text-xs);
+  text-align: center;
+}
+.turret-face text {
+  fill: var(--hud-ink);
+  font: 600 8px var(--font-ui);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.cap-body {
+  fill: #2b2c2e;
+}
+.cap-top {
+  fill: #17181a;
+  stroke: #47494c;
+}
+.cap-ring line {
+  stroke: var(--hud-ink);
+}
+.cap-arrow {
+  fill: none;
+  stroke: var(--hud-ink);
+  stroke-width: 1.6;
+}
+.cap-tip,
+.cap-index {
+  fill: var(--hud-ink);
+}
+.cap-line line {
+  stroke: #ffd23a;
+  stroke-width: 2.4;
+}
+@media (max-width: 959px) {
+  .turret-face {
+    display: none;
+  }
+}
+.cap-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.cap-tools .btn {
+  min-height: 40px;
+  padding: 2px;
+  font-size: var(--text-xs);
+  line-height: 1.1;
 }

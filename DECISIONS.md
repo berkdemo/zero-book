@@ -205,3 +205,6 @@
 - **Fluff and dust (482):** on High and Ultra only, near the shooter, hidden in the glass so nothing covers a target.
 - **Lens faults (287, 288):** only the colours part, and only near the rim. Bending the picture would make the marks of the reticle measure wrong away from the middle, so it is left out.
 - **Target camera (316):** off by default, not in matches or stages, and only for paper. It shows the sheet as it was up to two seconds ago and says so.
+- **Low without a chain (149):** the row asks for tone mapping and FXAA. The graphics card already smooths the edges of the plain picture, and a second pass would cost a weak machine more than it gives.
+- **Cap of the turret (294, 295):** the paint line and the loose cap change only what the cap shows. Clicks and impact stay, and nothing pretends that the Whiskey3 has a zero stop. The direction of the UP arrow follows the usual American one; the maker's page does not show it.
+- **Eye box (280, 281):** SIG gives no figure for how far the eye may move, so the sizes are ours and the code says so.

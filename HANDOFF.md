@@ -448,3 +448,7 @@ Brand names in `gear.json` are for the private trainer.
 4. A fresh Texas sandbox capture after assets load, then the lane view.
 
 The owner wants to play. The trainer runs, the tests pass, and the rifle aims freely. The range has not been compared with Ballastic, nobody has judged the feel on real hardware, and the private publish still needs the owner's confirmation.
+
+## 1 January 2027, evening
+
+New on the range: target camera (Setup), turret cap close up with paint line and loose cap ("Kule notu"), spotting scope on key 1, eye box shadow, dust and lamp colour in the tunnel. Checks: `e2e/glass.cjs`, `e2e/cap.cjs`. The club range has call limits in CI (`e2e/perf.cjs`).

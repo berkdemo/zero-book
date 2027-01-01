@@ -82,6 +82,9 @@ export function joinStill<T extends THREE.Object3D>(root: T, skip: (node: THREE.
     const joined = new THREE.Mesh(merged, material);
     joined.castShadow = cast;
     joined.receiveShadow = receive;
+    // It never moves within its root.
+    joined.matrixAutoUpdate = false;
+    joined.matrixWorldNeedsUpdate = true;
     root.add(joined);
   }
   return root;

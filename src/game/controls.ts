@@ -4,7 +4,7 @@ export type Action =
   | "fire" | "breath" | "reload" | "scope" | "view"
   | "aimLeft" | "aimRight" | "aimUp" | "aimDown" | "cantLeft" | "cantRight" | "fine"
   | "elevUp" | "elevDown" | "windRight" | "windLeft" | "toZero" | "dialElev" | "dialWind"
-  | "map" | "range" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "enlarge" | "watch" | "coach" | "photo" | "hide" | "help";
+  | "map" | "range" | "spotting" | "dope" | "computer" | "setup" | "newGroup" | "lastShot" | "enlarge" | "watch" | "coach" | "photo" | "hide" | "help";
 
 export type KeyMap = Partial<Record<Action, string>>;
 
@@ -36,6 +36,7 @@ export const CONTROLS: Control[] = [
   { id: "dialElev", key: "KeyT", tr: "Yüksekliği sayıyla yaz", en: "Type the elevation" },
   { id: "dialWind", key: "KeyY", tr: "Yanı sayıyla yaz", en: "Type the windage" },
   { id: "range", key: "KeyF", tr: "Mesafe ölç", en: "Range the target" },
+  { id: "spotting", key: "Digit1", tr: "Gözlem dürbünü", en: "Spotting scope" },
   { id: "map", key: "KeyG", tr: "Vadi haritası", en: "Valley map" },
   { id: "dope", key: "KeyK", tr: "Mesafe kartı", en: "Range card" },
   { id: "computer", key: "KeyB", tr: "Balistik hesap", en: "Ballistic computer" },

@@ -41,7 +41,9 @@ import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
 import { pairSize } from "./game/pair";
 import { pairBar, pairCard, pairGroup, pairOn } from "./pairDesk";
+import { SpottingScope } from "./spotting";
 import { TargetCamera } from "./targetCamera";
+import { capReading, capSvg, TurretFace } from "./turretFace";
 import { paintGroupSheet } from "./render/groupSheet";
 import { emptyReplay, type ShotReplay } from "./game/replay";
 import {
@@ -598,6 +600,58 @@ function elevStop(): number {
 
 function storyFirstZero(): number {
   return firstZeroFromStop(elevStop(), 1, clicksPerRev(rifle.profile.clickValue, rifle.profile.moaPerRev ?? 12));
+}
+
+const spotting = new SpottingScope();
+function toggleSpotting(): void {
+  if (!world || !session || openTarget() || match.on || guestDistanceM !== null || shotUi.watching || rangeLoading()) return;
+  if (spotting.on) spotting.close(world);
+  else {
+    openSheet(null);
+    laneView = false;
+    spotting.open(world);
+  }
+  document.body.classList.toggle("spotting", spotting.on);
+  syncRange();
+}
+
+const face = new TurretFace();
+let faceAxis: "elev" | "wind" = "elev";
+/** The cap that was turned last, drawn large beside the panel. */
+function showFace(axis = faceAxis): void {
+  faceAxis = axis;
+  // The lesson about turns asks the player to count them.
+  if (session?.lessonId === "turret-turns" && (session.step ?? 0) < 4) return;
+  const { clickValue, unit } = rifle.profile;
+  const per = clicksPerRev(clickValue, rifle.profile.moaPerRev ?? 12);
+  const clicks = axis === "elev" ? rifle.elevClicks : rifle.windClicks;
+  const { mark, turns, lineOff } = capReading(clicks, per, state.caps[axis]);
+  const name = axis === "elev" ? word("Yükseklik", "Elevation") : word("Yan", "Windage");
+  const line = lineOff === null ? "" : lineOff ? word(` · çizgi ${Math.abs(lineOff)} tık ayrık`, ` · line ${Math.abs(lineOff)} clicks apart`) : word(" · çizgi düz", " · line straight");
+  face.show(capSvg(clicks, per, clickValue, state.caps[axis], axis === "elev" ? "UP" : "R"), `${name}: ${num(mark * clickValue, 1, lang())} ${unit}${session?.stage?.spec.scoring === "repair" ? "" : ` · ${turns} ${word("tur", "turns")}`}${line}`);
+}
+
+/** Paint line and loose cap. Neither moves the point of impact. */
+function capRows(): HTMLElement[] {
+  const now = () => (faceAxis === "elev" ? rifle.elevClicks : rifle.windClicks);
+  const set = (change: Partial<{ zero: number; line: number | null }>) => {
+    state.caps = { ...state.caps, [faceAxis]: { ...state.caps[faceAxis], ...change } };
+    persist();
+    showFace();
+  };
+  const tools = el("div", "cap-tools");
+  const tool = (label: string, what: string, change: () => Partial<{ zero: number; line: number | null }>) => {
+    const b = btn(label, () => set(change()), "quiet");
+    b.title = what;
+    tools.append(b);
+  };
+  tool(word("0'a getir", "Set to 0"), word("Kapağı gevşetip 0'a getirir. Vuruş yeri değişmez.", "Loosens the cap and sets it to 0. The point of impact stays."), () => ({ zero: now() }));
+  tool(word("Çizgi çek", "Draw line"), word("Kapakla gövdeye boya çizgisi çeker", "Draws a paint line across cap and body"), () => ({ line: now() }));
+  tool(word("Çizgiyi sil", "Wipe line"), word("Boya çizgisini siler", "Wipes the paint line"), () => ({ line: null }));
+  return [
+    choiceRow(word("Kapak", "Cap"), [["elev", word("Yükseklik", "Elevation")], ["wind", word("Yan", "Windage")]], faceAxis, (v) => showFace(v as "elev" | "wind")),
+    tools,
+  ];
 }
 
 function capLine(): string {
@@ -1405,6 +1459,7 @@ function aimByPixels(dx: number, dy: number): void {
   const wide = scopedIn && !laneView ? 1 : state.wideSensitivity;
   const touch = state.pointer === "trackpad" ? trackpadGain(Math.hypot(dx, dy)) : 1;
   const k = radiansPerPixel(fovDeg, px, state.sensitivity) * wide * touch;
+  if (spotting.on) return world?.turnSpotting(dx * k, -dy * k);
   handAim(dx * k, -dy * k);
 }
 
@@ -1443,6 +1498,8 @@ async function lockAim(): Promise<void> {
 }
 
 function pressTrigger(): void {
+  // The first press only brings the eye back to the rifle.
+  if (spotting.on) return toggleSpotting();
   if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || shotUi.enlarged || rangeLoading()) return;
   if (match.on && !match.mayFire) return playDryFire();
   const run = session.stage;
@@ -1663,6 +1720,7 @@ function applyTypedOrDelta(dElev: number, dWind: number): void {
   const side = rifle.windClicks;
   applyDial(rifle, dElev, dWind);
   playClick(Math.abs(rifle.elevClicks - before) + Math.abs(rifle.windClicks - side));
+  if (dElev || dWind) showFace(dElev ? "elev" : "wind");
   if (session && (rifle.elevClicks !== before + dElev || rifle.windClicks !== side + dWind)) {
     playThud(0);
     session.message = word("Kule sonuna dayandı. Bu yönde daha fazla dönmez.", "The turret is against its stop. It turns no farther this way.");
@@ -2702,7 +2760,7 @@ function assembleRange(shell: HTMLElement, coach: HTMLElement): HTMLElement {
 
   const turret = el("aside", "turret-col");
   turret.append(hud.wind, turretPanel(), hud.ammo, fireRow());
-  shell.append(coach, stage, hud.compass, camera.box, turret);
+  shell.append(coach, stage, hud.compass, camera.box, face.box, turret);
   const open = sheetPanel();
   if (open) shell.append(open);
   // The bar wraps to a different height at each width. The panels above it follow the real height.
@@ -3500,6 +3558,8 @@ function reload(): void {
 
 /** One action, whether it came from a key, a round button or a gamepad. */
 function run(action: Action): void {
+  // Every other tool needs the eye back at the rifle.
+  if (spotting.on && action !== "spotting" && action !== "photo") toggleSpotting();
   const step = (dElev: number, dWind: number) => applyTypedOrDelta(dElev, dWind);
   switch (action) {
     case "reload": return reload();
@@ -3517,6 +3577,7 @@ function run(action: Action): void {
       return dialBlocked() ? step(0, 0) : openSheet("dial");
     }
     case "range": return rangeTarget();
+    case "spotting": return toggleSpotting();
     case "map": return openTarget() ? openSheet("map") : undefined;
     case "dope": case "computer": case "setup": case "help": return openSheet(action);
     case "newGroup": return newGroup();
@@ -4180,6 +4241,8 @@ function turretPanel(): HTMLElement {
   // Only shown on narrow screens, where the panel would otherwise cover the glass.
   const fold = btn("", () => {
     turretOpen = !turretOpen;
+    face.pin(turretOpen);
+    if (turretOpen) showFace();
     box.classList.toggle("open", turretOpen);
     nameFold();
   }, "quiet");
@@ -4210,6 +4273,7 @@ function turretPanel(): HTMLElement {
   const cap = el("p", "note");
   cap.textContent = capLine();
   moreTurret.append(cap);
+  box.append(...capRows());
   moreTurret.append(
     btn(lang() === "tr" ? "Tık nedir?" : "What is a click?", () => {
       cap.textContent =
@@ -4326,6 +4390,7 @@ function bindScope(canvas: HTMLCanvasElement): void {
 let wheelSum = 0;
 function onAimWheel(e: WheelEvent): void {
   e.preventDefault();
+  if (spotting.on && world) return spotting.zoom(world, -Math.sign(e.deltaY));
   if (!session || !scopedIn || laneView) return;
   // A pinch arrives as a wheel with Ctrl. Fingers send many small steps, a mouse wheel few large ones.
   wheelSum += e.deltaY * (e.ctrlKey ? 5 : 1);
@@ -6053,6 +6118,7 @@ function frame(now: number): void {
         },
       );
     }
+    if (overlay && spotting.on) spotting.paint(overlay, word(`Tekerlek büyütür, fare gezdirir. ${hint("spotting")} ya da Esc ile tüfeğe dön.`, `The wheel zooms, the mouse looks around. ${hint("spotting")} or Esc goes back to the rifle.`));
     if (overlay && !laneView && !shotUi.watching && !world.scouting) {
       const last = flights.latest;
       if (hitMark && hitMark.into !== session.shots) hitMark = null;
@@ -6135,6 +6201,7 @@ window.addEventListener("hashchange", () => {
   sheet = null;
   menuOpen = false;
   if (session?.stage) rifle = freshRifle(state.profile, state.zeroDistanceM);
+  if (spotting.on) toggleSpotting();
   session = null;
   render();
   window.scrollTo(0, 0);
@@ -6155,6 +6222,7 @@ window.addEventListener("keydown", (e) => {
   const field = e.target as HTMLElement | null;
   if (e.key !== "Escape" && field?.matches?.("select, textarea, input:not([type='range'])")) return;
   if (e.key === "Escape") {
+    if (spotting.on) return toggleSpotting();
     if (shotUi.enlarged) return shotUi.enlarge();
     // The same press may already have opened the pause panel.
     const does = escapeDoes({ sheet, watching: shotUi.watching, sinceUnlockMs: performance.now() - escapedAt });

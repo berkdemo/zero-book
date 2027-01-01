@@ -88,6 +88,7 @@ export function loadState(): SavedState {
       roundsFired: Number.isFinite(parsed.roundsFired) ? parsed.roundsFired : 0,
       bestGroup: parsed.bestGroup ?? null,
       turretNotebook: parsed.turretNotebook ?? null,
+      caps: parsed.caps?.elev && parsed.caps.wind ? parsed.caps : { elev: { zero: 0, line: null }, wind: { zero: 0, line: null } },
       profile: profileFromLoadout(migrateLoadout(parsed.loadout)),
     };
   } catch {
@@ -219,6 +220,7 @@ export function freshState(): SavedState {
     roundsFired: 0,
     bestGroup: null,
     turretNotebook: null,
+    caps: { elev: { zero: 0, line: null }, wind: { zero: 0, line: null } },
     profile: profileFromLoadout(defaultLoadout()),
     zeroDistanceM: null,
     lastRange: null,

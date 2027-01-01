@@ -306,6 +306,8 @@ export interface SavedState {
   pricePerRound: number;
   roundsFired: number;
   bestGroup: { distanceM: number; spreadM: number; shots: { xM: number; yM: number }[] } | null;
+  /** How the caps sit: their own zero, and a paint line across cap and body. */
+  caps: Record<"elev" | "wind", { zero: number; line: number | null }>;
   turretNotebook: { turns: number; clicks: number; stop: "down" | "up"; zeroM: number; note: string } | null;
   profile: RifleProfile;
   /** Mechanical zero currently on the rifle, metres. */

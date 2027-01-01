@@ -12,7 +12,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { landOf } from "../data/lands";
 import { mapById, type MapId } from "../data/maps";
 import { buildRange, type EnvHandles } from "./rangeEnv";
-import { buildTunnel, TUNNEL } from "./tunnelEnv";
+import { buildTunnel, LAMP_LIGHT, TUNNEL } from "./tunnelEnv";
 import { buildValley } from "./valleyEnv";
 import { restDrop, STANDS, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand } from "../data/valley";
 import { AIM_Y, isSteel } from "./targetStand";
@@ -254,6 +254,8 @@ export class RangeWorld {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene = new THREE.Scene();
   private wide = new THREE.PerspectiveCamera(50, 1, 0.2, 6000);
+  /** Stands right before the eye where the glass will be laid over. Whatever lies behind it is not coloured in for nothing. */
+  private cover = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ colorWrite: false, fog: false }));
   private scope = new THREE.PerspectiveCamera(8, 1, 0.35, 6000);
   private spotter = new THREE.PerspectiveCamera(8, 1, 0.5, 4000);
   /** The firing point: cameras, rifle, shooter and the target in use. It stands still on the lanes and turns in the valley. */
@@ -352,6 +354,11 @@ export class RangeWorld {
     this.scope.layers.enable(LAYER.glass);
     this.spotter.layers.enable(LAYER.spotter);
     this.stage.add(this.wide, this.scope, this.spotter);
+    this.cover.renderOrder = -1000;
+    this.cover.visible = false;
+    this.cover.frustumCulled = false;
+    this.cover.position.z = -this.wide.near * 1.1;
+    this.wide.add(this.cover);
     this.applyQuality("high");
     const ktx = unpacker(this.renderer);
     packedWith(ktx);
@@ -899,6 +906,9 @@ export class RangeWorld {
     const pr = this.renderer.getPixelRatio();
     this.listPlants(LAYER.wide, this.wide, h * pr * (scoped ? 0.5 : 1));
     if (this.shadows) this.shadows.fit("wide", this.wide, null, this.widePace());
+    // A little smaller than the glass, so its soft surroundings never show the edge.
+    this.cover.visible = scoped && !this.view.laneView && !this.watching;
+    this.cover.scale.setScalar(((glassSide(w, h) * SCOPE_RADIUS * 0.9) / (h / 2)) * Math.tan((this.wide.fov * Math.PI) / 360) * -this.cover.position.z);
     if (this.post) {
       this.post.render(this.scene, this.wide, w * pr, h * pr, {
         scoped,
@@ -908,7 +918,7 @@ export class RangeWorld {
         far: Boolean(this.scouting?.title || (this.view.laneView && !this.watching)),
       });
     } else this.renderer.render(this.scene, this.wide);
-
+    this.cover.visible = false;
   }
 
   /** Point the glass camera where the rifle points. */
@@ -976,6 +986,28 @@ export class RangeWorld {
     const at = this.wide.getWorldPosition(new THREE.Vector3());
     const way = this.wide.getWorldDirection(new THREE.Vector3());
     this.scouting = { at, yaw: Math.atan2(-way.x, -way.z), pitch: Math.asin(way.y), fov: 45 };
+  }
+
+  /** Through the spotting scope on its tripod beside the shooter. It stays where it is; only the head turns a little. */
+  private spotHome = { yaw: 0, pitch: 0 };
+  startSpotting(mag: number): void {
+    // Ahead of the line like the glass of the rifle, so nobody at the next bench stands in the picture.
+    const at = this.stage.localToWorld(new THREE.Vector3(1.1, 1.35, -SCOPE_AHEAD_M));
+    const way = this.stage.localToWorld(new THREE.Vector3(0, (this.env?.active.position.y ?? 0) + AIM_Y, -this.flatM)).sub(at).normalize();
+    this.spotHome = { yaw: Math.atan2(-way.x, -way.z), pitch: Math.asin(way.y) };
+    this.scouting = { at, ...this.spotHome, scoped: true, mag, focusM: this.view.distanceM };
+  }
+
+  /** Right and up in radians. */
+  turnSpotting(right: number, up: number): void {
+    const s = this.scouting;
+    if (!s?.mag) return;
+    s.yaw = this.spotHome.yaw - Math.min(0.12, Math.max(-0.12, this.spotHome.yaw - s.yaw + right));
+    s.pitch = this.spotHome.pitch + Math.min(0.06, Math.max(-0.06, s.pitch - this.spotHome.pitch + up));
+  }
+
+  zoomSpotting(mag: number): void {
+    if (this.scouting?.mag) this.scouting.mag = mag;
   }
 
   zoomPhoto(by: number): void {
@@ -1377,6 +1409,8 @@ export class RangeWorld {
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
     this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars, this.clouds.mesh);
+    // Indoors every light is one of the lamps on the ceiling, so it has their colour.
+    if (map.id === "tunnel") for (const light of [hemi, rifleKey, benchFill, this.plainSun]) light.color.copy(LAMP_LIGHT);
     this.roomLights = [hemi, rifleKey, benchFill].map((l) => [l, l.intensity]);
     this.buildShadows();
     this.env?.dispose();

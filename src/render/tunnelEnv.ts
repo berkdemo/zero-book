@@ -8,6 +8,8 @@ import { labelTexture } from "./textures";
 import { benches, LANE, pbr, type EnvHandles } from "./rangeEnv";
 import type { PlantLists } from "./plants";
 
+/** Colour of the lamps and of all light in the tunnel. */
+export const LAMP_LIGHT = new THREE.Color(1, 0.952, 0.839);
 export const TUNNEL = { halfM: 5.2, heightM: 3.1, endM: 108, backM: 6 };
 
 const NO_PLANTS: PlantLists = { version: 0, look: () => {}, cast: () => {} };
@@ -45,8 +47,8 @@ export function buildTunnel(map: RangeMap): EnvHandles {
   // Ribs, conduit and duct every few metres, lamps between them.
   const steel = new THREE.MeshStandardMaterial({ color: "#6d6a62", roughness: 0.5, metalness: 0.6 });
   const duct = new THREE.MeshStandardMaterial({ color: "#8f9192", roughness: 0.42, metalness: 0.7 });
-  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.1, 2.95, 2.6), fog: false });
-  const pool = new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: "#5b5444" });
+  const glow = new THREE.MeshBasicMaterial({ color: LAMP_LIGHT.clone().multiplyScalar(3.1), fog: false });
+  const pool = new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: LAMP_LIGHT.clone().multiplyScalar(0.1) });
   for (let z = 4; z > -endM + 2; z -= 6) {
     still.add(box(halfM * 2, 0.16, 0.22, steel, 0, heightM - 0.08, z, false));
     for (const x of [-2.1, 2.1]) {

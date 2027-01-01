@@ -322,7 +322,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 676 | not done | There are no pictures of Ballastic here that may be used, so there is no comparison and no claim. |
 | 635, 639, 662, 673, 674, 680, 681, 683 | done | Bench tops are boards of two tones with joints, screws and angle irons. Stones, twigs and dry leaves lie in clumps by the line and round the stands (`src/render/litter.ts`). The lanes were stretched four to one and took no shadow: both fixed, every stand throws one. The sheet darkens the cardboard at its edge. Looked at close up on the club range. |
 | 657, 686, 687 | already there | A shot lights nothing but itself; three.js widens roughness by the bend of the surface; the glass is clean. |
-| 684 | part | The tunnel is open: lamps glow and light pools on the floor. |
+| 684 | done | Every light in the tunnel has the colour of the lamps (`LAMP_LIGHT`). |
 | 685 | done | Dust under the lamps on High and Ultra. |
 | 648–650, 654 | waits | A Saint of its own, moving bolt and magazine: with the Unreal models and the animation talk. |
 | the rest | not marked yet | |
@@ -767,7 +767,11 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 166 | done | `e2e/perf.cjs` fails the browser run above 300 calls on Low or 1,200 on High. |
 | 178 | done | Holes of one look are one draw: sixty cost no more than eight. |
 | 181 | done | Effects are uniforms set with each picture; only the preset builds the chain anew. |
-| 103, 108, 116, 119, 148, 149, 172, 179 | part | 103: the wide view is drawn at half size behind the glass.  148: drawn at the same size as the wide view. |
+| 103 | done | A disc before the eye keeps the land behind the glass from being coloured in, on top of the half size. |
+| 148 | done | The contact shade is worked out at half size where it runs, on High and Ultra. Medium goes without, which costs less still. |
+| 149 | done | Low has no chain at all: tone mapping and the card's own edge smoothing. See DECISIONS.md. |
+| 179 | done | Joined still parts no longer work out their place each frame. |
+| 108, 116, 119, 172 | part | Benches, roofs and fences are joined where they share a material. No culling by pixels, no order of loading. |
 | 114, 117, 120, 121, 124–127, 133, 135–139, 153, 155, 159–162, 173–176, 182 | not built | One bundle, one texture size, one pace for people. 155 and 153 may have come with the other workers. |
 | 150 | needs the owner | Hosting. |
 
@@ -787,7 +791,9 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 267–273, 276–279, 283, 299, 300, 308, 317, 321, 323, 326, 327 | already there | 308 is a sentence, not a drawing. 327: the drums are drawn, the caps cannot be taken off. |
 | 285 | done | The one scope with a lit reticle has a brightness from 0 to 100. |
 | 287, 288, 289 | done | Colours part a little near the rim on High and Ultra, a faint sheen on the upper rim, blur around the glass. No distortion: see DECISIONS.md. |
-| 280, 281, 286, 293–295, 297, 315 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. |
+| 280, 281, 286 | done | `eyeBox()` in `src/render/scopeOptics.ts`: a dark crescent from the side, a dark ring when too near or too far. Both on the range, in Setup. |
+| 293, 294, 295, 297 | done | The cap large beside the panel while it turns: numbers, arrow, mark, whole turns. Paint line and loose cap under "Kule notu" (`src/turretFace.ts`, `e2e/cap.cjs`). |
+| 315 | done | Key 1: spotting scope on its tripod, 20–60×, its own ring (`src/spotting.ts`). Not in matches, and the valley has its own flight camera. |
 | 319 | done | `e2e/reticles.cjs`: five reticles at three powers against stored pictures; it notices another reticle and marks a tenth too large. |
 | 304 | done | Scopes track true. Only the worn example scope in the exercises does not. |
 | 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
