@@ -332,7 +332,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 696, 697, 699, 700, 702, 704, 706, 707, 741 | already there | Checked by `e2e/club.cjs` and `e2e/maps.cjs`. |
 | 708 | done | Wyoming high plains, 100–1200 m at 1850 m, 6 m/s. |
 | 709, 746 | done | Arizona, 100–800 m: saguaro, prickly pear, barrel cactus, agave, bleached stone; mirage opens groups 1.6 times as much as on grass at noon. No dry creek bed. |
-| 710, 745 | part | Appalachian clearing in October, 50–300 m. No winter branches. |
+| 710, 745 | done | Appalachian clearing in October, 50–300 m. At 2 °C and below the trees stand bare and the ferns are gone. |
 | 711 | done as the valley | Uphill and downhill targets with real slopes are in the open valley. |
 | 712 | part | Carpathian meadow with Norway spruce, 100–600 m. Mist only on the valley's river. |
 | 713 | done as the club | Covered concrete line, fields, the default kit, latitude 50° N. |
@@ -794,7 +794,9 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 399, 402, 409–411, 420, 424, 429, 430, 438, 443, 447, 456–459, 463–465 | already there | Seen in the code or on the screen. |
 | 431 | done | Two drawings side by side on the group card, same scale. |
 | 445 | done | The replay switches between a stretched height and the true proportions, and names the factor. |
-| 413, 414, 423, 434, 435, 441, 455, 460 | part | 455: the maker gives A2. |
+| 423 | done | Ring on paper, diamond on steel, cross for a miss, besides the colour. The cross was looked at, the other two share its code. |
+| 434 | done | Under three shots the card says not to turn yet and how many more to fire. |
+| 413, 414, 435, 441, 455, 460 | part | 455: the maker gives A2. |
 | 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
 | 412, 446, 461 | not built | |
 

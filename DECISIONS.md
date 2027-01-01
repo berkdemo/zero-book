@@ -190,3 +190,5 @@
 - When the glass looks past the target, an arrow shows which way it is.
 - A held mouse sometimes reports one false leap of hundreds of pixels. `src/game/jump.ts` drops a move of more than 200 px that did not grow out of the moves before it. A real flick loses at most its first report.
 - The bubble level touches its end at a lean of 5 degrees. Makers give no figure. The bubble climbs to the high side; the sentence in the coach had it the wrong way round.
+- A miss that passes the target is marked beside the target and not where it meets the ground far behind: the words tell the distance from the centre at the target. A bullet that hits the ground in front of the target is marked on the ground.
+- Row 473 (wind by height) stays open: it would change the ballistics, which the owner has frozen.

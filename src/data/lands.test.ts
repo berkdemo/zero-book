@@ -6,7 +6,7 @@ import { impactFromZero } from "../ballistics/solver";
 import { loadFromProfile } from "../game/rifle";
 import { freshState } from "../game/storage";
 import { landHeight } from "../render/rangeEnv";
-import { LANDS } from "./lands";
+import { LANDS, landOf, shedsLeaves } from "./lands";
 import { mapById, openMaps } from "./maps";
 
 const files = new Set((JSON.parse(readFileSync("scripts/range-assets.json", "utf8")) as { files: { path: string }[] }).files.map((f) => f.path));
@@ -51,4 +51,16 @@ it("moves the same shot by the air of the place: high and hot shoots flat, cold 
   expect(drop("wyoming")).toBeGreaterThan(drop("club"));
   expect(drop("arizona")).toBeGreaterThan(drop("coast"));
   for (const id of ["club", "texas", "wyoming", "carpathia", "anatolia"]) expect(drop(id, 28) - drop(id, -6), id).toBeGreaterThan(0.01);
+});
+
+describe("bare trees in the cold", () => {
+  it("changes the wood and leaves the ground, the lanes and the rocks where they are", () => {
+    const [full, bare] = [landOf("appalachia"), landOf("appalachia", true)];
+    expect(bare.trees.every((t) => t.endsWith("@bare"))).toBe(true);
+    for (const key of ["seed", "relief", "lanes", "woods", "clearM", "boulderCount"] as const) expect(bare[key]).toEqual(full[key]);
+  });
+  it("leaves the other ranges alone", () => {
+    expect(shedsLeaves("club")).toBe(false);
+    expect(landOf("club", true)).toEqual(landOf("club"));
+  });
 });

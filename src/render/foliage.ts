@@ -91,10 +91,11 @@ const modelCache = new Map<string, Promise<PlantPart[]>>();
 /** Colour of turned leaves over the leaf photo. The maple brings its own red ones, far too red for a whole wood. */
 const AUTUMN: Record<string, [number, number, number]> = { "sugar-maple": [0.62, 1.75, 1.2], "european-beech": [2.3, 1.1, 0.4], "silver-birch": [2.6, 1.5, 0.3], "hazel-shrub": [1.8, 1.1, 0.4] };
 
-/** `name@autumn_1` takes the turned leaves out of the same file, or colours the green ones. */
+/** `name@autumn_1` takes the turned leaves out of the same file, or colours the green ones. `name@bare_1` leaves them away: trunk, branches and twigs. */
 function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
   const autumn = name.includes("@autumn");
-  const url = `./__cursor/assets/range/models/${name.replace("@autumn", "")}.glb`;
+  const bare = name.includes("@bare");
+  const url = `./__cursor/assets/range/models/${name.replace(/@[a-z]+/, "")}.glb`;
   let hit = modelCache.get(name);
   if (!hit) {
     hit = loader.loadAsync(url).then((gltf) => {
@@ -103,7 +104,7 @@ function loadModel(loader: GLTFLoader, name: string): Promise<PlantPart[]> {
       let turned = false;
       gltf.scene.traverse((node) => (turned ||= autumn && /autumn/.test(node.name)));
       gltf.scene.traverse((node) => {
-        if (!(node instanceof THREE.Mesh) || (turned ? /leaves/.test(node.name) && !/autumn/.test(node.name) : /autumn/.test(node.name))) return;
+        if (!(node instanceof THREE.Mesh) || (bare && /leaves/.test(node.name)) || (turned ? /leaves/.test(node.name) && !/autumn/.test(node.name) : /autumn/.test(node.name))) return;
         const material = node.material as THREE.MeshStandardMaterial;
         if (material.alphaTest > 0) {
           material.side = THREE.DoubleSide;

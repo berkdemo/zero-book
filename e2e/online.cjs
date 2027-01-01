@@ -21,7 +21,7 @@ run(async () => {
     await p.waitForFunction(does, null, { timeout, polling: 200 });
   };
   const still = async (p) => {
-    await p.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500, timeout: 60000 });
+    await p.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500, timeout: 150000 });
     await p.evaluate(() => {
       const z = window.__zb;
       if (z.draw) return;

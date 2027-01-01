@@ -238,6 +238,8 @@ export interface RangeView {
   quality?: QualityPreset;
   /** The firing position and the target in use on the open valley. */
   valley?: { stand: Stand["id"]; target: string };
+  /** The leaves are down. */
+  bare?: boolean;
   weather?: Weather;
 }
 
@@ -367,10 +369,11 @@ export class RangeWorld {
     // The lamp is one more light in every shader.
     if (Boolean(view.night?.light) !== Boolean(this.view.night?.light)) this.built = false;
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
+    const bareChanged = Boolean(view.bare) !== Boolean(this.view.bare);
     this.view = view;
     if (qualityChanged) this.applyQuality(view.quality ?? "high");
     // Planting density belongs to the preset, so a new preset replants the map.
-    if (view.mapId !== this.mapId || qualityChanged) this.loadMap(view.mapId);
+    if (view.mapId !== this.mapId || qualityChanged || bareChanged) this.loadMap(view.mapId);
     else if (timeChanged || (view.weather ?? "clear") !== was) {
       this.lightSun();
       this.loadSky();
@@ -568,7 +571,8 @@ export class RangeWorld {
     // Paper does not stop a bullet. The dirt behind it does.
     const dirt = this.env.groundBehind(at, course.multiplyScalar(flight.impactMps));
     this.fx.burst("dirt", dirt, back, now, -dirt.z);
-    return on === "paper" ? spot : dirt;
+    // A miss is marked where it passes the target, the place its words tell. The dust rises far behind.
+    return spot;
   }
 
   /** Flight coordinates to the world: the line from the glass to the target centre, plus the offsets. */
@@ -1320,7 +1324,7 @@ export class RangeWorld {
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
-    this.hills = new Hills(landOf(map.id).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1));
+    this.hills = new Hills(landOf(map.id, this.view.bare).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1));
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
@@ -1329,7 +1333,7 @@ export class RangeWorld {
     this.buildShadows();
     this.env?.dispose();
     const quality = this.view.quality ?? "high";
-    this.env = valley ? buildValley(this.models, this.renderer!, quality) : map.id === "tunnel" ? buildTunnel(map) : buildRange(map, this.models, quality);
+    this.env = valley ? buildValley(this.models, this.renderer!, quality) : map.id === "tunnel" ? buildTunnel(map) : buildRange(map, this.models, quality, this.view.bare);
     this.listed.clear();
     this.taught = -1;
     this.ready = false;

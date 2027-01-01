@@ -289,9 +289,9 @@ export function benches(timber: THREE.MeshStandardMaterial, timberDark: THREE.Ma
   };
 }
 
-export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: FoliageQuality): EnvHandles {
+export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: FoliageQuality, bare = false): EnvHandles {
   const root = new THREE.Group();
-  const land = landOf(map.id);
+  const land = landOf(map.id, bare);
   const { dry } = land;
   const built = groundOf(map.id);
   const [padFrom, padTo] = built.pad;

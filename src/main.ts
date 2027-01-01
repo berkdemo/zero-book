@@ -72,6 +72,7 @@ import {
   type AimState,
 } from "./game/aim";
 import { cleanSheet } from "./cleanDesk";
+import { BARE_BELOW_C, shedsLeaves } from "./data/lands";
 import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
@@ -430,7 +431,7 @@ interface Fired {
 const flights = new ShotClock<Fired>();
 let firedAt = -1e9;
 /** The last place a bullet came to rest, marked on the picture until the next shot. */
-let hitMark: { flight: Flight; spot: Vector3; endS: number; on: boolean; at: number; into: Shot[]; ring: number } | null = null;
+let hitMark: { flight: Flight; spot: Vector3; endS: number; on: boolean; steel: boolean; at: number; into: Shot[]; ring: number } | null = null;
 
 function pickTarget(target: ValleyTarget, keepAim = false): void {
   const from = openTarget();
@@ -1221,7 +1222,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   syncRange();
   const spot = world?.landed(flight, on);
   // In the lost-turn mission the player has to find it in the dust.
-  hitMark = spot && (session.stage?.spec.scoring !== "repair" || on === "paper") ? { flight, spot, endS: strikeM ? (flight.points.find((p) => p.x >= strikeM)?.t ?? flight.timeS) : flight.timeS, on: on !== "miss", at: performance.now(), into: session.shots, ring: on === "miss" ? 0 : scoreRing(shot.xM, shot.yM, paper.rings, (rifle.profile.diameterIn * 0.0254) / 2).value } : null;
+  hitMark = spot && (session.stage?.spec.scoring !== "repair" || on === "paper") ? { flight, spot, endS: strikeM ? (flight.points.find((p) => p.x >= strikeM)?.t ?? flight.timeS) : flight.timeS, on: on !== "miss", steel: on === "steel", at: performance.now(), into: session.shots, ring: on === "miss" ? 0 : scoreRing(shot.xM, shot.yM, paper.rings, (rifle.profile.diameterIn * 0.0254) / 2).value } : null;
   playImpact(on === "miss" ? "dirt" : on, strikeM ?? session.distanceM, speedOfSound(currentAir()), steel ? paper.widthM : undefined);
   if (on === "steel") buzz([30, 60, 30]);
   if (session.shots.length >= 2) rememberBestGroup();
@@ -4383,6 +4384,7 @@ function syncRange(): void {
     night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
     quality: state.quality,
     weather: weatherNow(),
+    bare: shedsLeaves(state.mapId) && currentAir().temperatureC <= BARE_BELOW_C,
     valley: openTarget() ? state.valley! : undefined,
   });
 }
@@ -5986,7 +5988,7 @@ function frame(now: number): void {
         path: shown ? world.pathInGlass(shown, last ? trueTime(last.a) : hitMark!.endS) : [],
         pathFade: last ? 1 : 1 - markedS / SHOT_FEEL.pathLingerS,
         ink: state.tracerInk,
-        hit: hitMark ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, sinceS: markedS, text: hitWords(hitMark) } : null,
+        hit: hitMark ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, steel: hitMark.steel, sinceS: markedS, text: hitWords(hitMark) } : null,
         target: world.scouting || session.stage?.spec.scoring === "repair" ? null : world.targetInGlass(),
         targetM: session.distanceM,
         leanDeg: state.loadout.levelId ? rifle.cantDeg : null,

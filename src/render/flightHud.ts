@@ -13,7 +13,7 @@ export interface FlightHud {
   pathFade: number;
   ink: TracerInk;
   /** Where the last bullet came down. */
-  hit: { x: number; y: number; on: boolean; sinceS: number; text: string } | null;
+  hit: { x: number; y: number; on: boolean; steel: boolean; sinceS: number; text: string } | null;
   /** The target, when nothing else is being shown, so that a glass that looks past it can be led back. */
   target: { x: number; y: number } | null;
   targetM: number;
@@ -37,6 +37,20 @@ export function labelPlace(x: number, y: number, r: number, wide: number): { x: 
   // Near the middle the numbers of the cross have the room, so the words step out past them.
   if (Math.abs(x) < 46 && lx > 0) lx = Math.max(lx, 50);
   return { x: lx, y: Math.abs(ly) < 30 ? 30 : ly };
+}
+
+function markShape(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, kind: "paper" | "steel" | "miss"): void {
+  if (kind === "paper") ctx.arc(x, y, r, 0, Math.PI * 2);
+  else if (kind === "steel") {
+    for (const [dx, dy] of [[0, -1.25], [1.25, 0], [0, 1.25], [-1.25, 0]]) ctx.lineTo(x + dx * r, y + dy * r);
+    ctx.closePath();
+  } else {
+    // Open in the middle, so the place itself stays in sight.
+    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      ctx.moveTo(x + dx * r * 0.35, y + dy * r * 0.35);
+      ctx.lineTo(x + dx * r, y + dy * r);
+    }
+  }
 }
 
 /** Degrees at which the bubble touches the end of its glass. Makers give no figure, so this is a choice. */
@@ -171,17 +185,17 @@ export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void 
   }
 
   if (hud.hit) {
-    const { on, sinceS, text } = hud.hit;
+    const { on, steel, sinceS, text } = hud.hit;
     const [x, y] = [hud.hit.x * r, -hud.hit.y * r];
     const color = on ? "#7ee08a" : "#ff6a55";
     const words = sinceS < SHOT_FEEL.hitWordsS;
     if (inside(x, y)) {
-      // One ring closes on the place, then stays there until the next shot.
+      // A mark closes on the place, then stays there until the next shot. Its shape tells it without the colour: ring on paper, diamond on steel, cross for a miss.
       const grow = hud.calm ? 0 : Math.max(0, 1 - sinceS / 0.5) * r * 0.22;
       const ring = Math.max(9, r * 0.045) + grow;
       for (const [wide, ink] of [[6, "rgba(0, 0, 0, 0.6)"], [3, color]] as const) {
         ctx.beginPath();
-        ctx.arc(cx + x, cy + y, ring, 0, Math.PI * 2);
+        markShape(ctx, cx + x, cy + y, ring, !on ? "miss" : steel ? "steel" : "paper");
         ctx.lineWidth = wide;
         ctx.strokeStyle = ink;
         ctx.stroke();

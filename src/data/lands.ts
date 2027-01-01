@@ -193,4 +193,20 @@ export const LANDS: Record<string, Land> = {
   },
 };
 
-export const landOf = (mapId: string): Land => LANDS[mapId] ?? LANDS.club;
+/** The ranges whose trees stand bare in the cold, in winter colours. */
+const BARE: Record<string, Partial<Land>> = {
+  appalachia: {
+    trees: ["sugar-maple@bare", "european-beech@bare", "silver-birch@bare", "hazel-shrub@bare"],
+    lawn: [1.05, 0.6, 0.55], worn: [0.72, 0.45, 0.34], tint: [[0.66, 0.5, 0.42], [0.28, 0.1, 0]], hills: ["#5c5044", "#857a62", 1.1],
+    more: [
+      { model: "moss-tufts", count: 160, from: 7, to: 30, size: 1.2 },
+      { model: "fallen-log", count: 12, from: 11, to: 40, size: 0.8 },
+      { model: "tree-stump", count: 16, from: 8, to: 34, size: 0.8 },
+    ],
+  },
+};
+
+/** At this air temperature and below the leaves are down. */
+export const BARE_BELOW_C = 2;
+export const shedsLeaves = (mapId: string): boolean => mapId in BARE;
+export const landOf = (mapId: string, bare = false): Land => ({ ...(LANDS[mapId] ?? LANDS.club), ...(bare ? BARE[mapId] : undefined) });
