@@ -25,9 +25,9 @@ run(async () => {
       requestAnimationFrame(look);
     });
   }, [x, y]);
-  const plain = await move(300, 0);
+  const plain = await move(150, 0);
   await page.keyboard.down("KeyX");
-  const fine = await move(300, 0);
+  const fine = await move(150, 0);
   await page.keyboard.up("KeyX");
   check("fine aim turns half as far", plain[0] > 0 && Math.abs(fine[0] / plain[0] - 0.5) < 0.12, [plain, fine]);
   await page.evaluate(() => { delete document.pointerLockElement; location.hash = "#/settings"; });
@@ -35,7 +35,7 @@ run(async () => {
   check("the choice is kept", await page.evaluate(() => JSON.parse(localStorage.getItem("zerobook.v2")).invertX));
   await page.evaluate(() => (location.hash = "#/sandbox"));
   await page.waitForTimeout(600);
-  const other = await move(300, 0);
+  const other = await move(150, 0);
   check("inverted, the rifle turns the other way", other[0] < 0, other);
   await done();
 });

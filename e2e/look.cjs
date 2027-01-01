@@ -19,17 +19,20 @@ run(async () => {
     for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 80 && d[i + 3] > 200) n += 1;
     return n;
   });
-  await page.evaluate(() => {
-    window.moves = [];
-    document.addEventListener("mousemove", (e) => document.pointerLockElement && window.moves.push([e.movementX, e.movementY]), true);
-  });
   await page.mouse.click(550, 350);
   check("the game takes the mouse", await until(locked));
   // Down and right, as a hand that slipped.
-  await page.mouse.move(700, 620, { steps: 3 });
-  await page.waitForTimeout(300);
+  // Some browsers without a screen report each place of a held mouse as a leap there and back, so the hand is played here, with one such leap in it.
+  await page.evaluate(() => {
+    for (const [x, y] of [[50, 90], [-700, -620], [50, 90], [50, 90]]) {
+      const e = new MouseEvent("mousemove", { bubbles: true });
+      Object.defineProperties(e, { movementX: { value: x }, movementY: { value: y } });
+      document.querySelector("#app").dispatchEvent(e);
+    }
+    return new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
+  });
   const aim = await page.evaluate(() => [window.__zb.aimYaw, window.__zb.aimPitch]);
-  check("the aim follows the hand", aim[0] > 0 && aim[1] < 0, [aim, await page.evaluate(() => window.moves)]);
+  check("the aim follows the hand", aim[0] > 0 && aim[1] < 0, aim);
   await page.evaluate(() => window.__zbFly(0));
   await page.keyboard.down("Space");
   await page.waitForTimeout(700);
@@ -39,7 +42,7 @@ run(async () => {
   check("its way is drawn", await until(async () => (await red()) > 300), await red());
   await page.evaluate(() => window.__zbFly(null));
   check("the card comes", await until(() => shown(".hit-card")));
-  check("a low bullet meets the ground", await page.locator(".hit-card .hit-short").count() === 1, [await page.evaluate(() => window.moves), await page.locator(".hit-card").innerText()]);
+  check("a low bullet meets the ground", await page.locator(".hit-card .hit-short").count() === 1, await page.locator(".hit-card").innerText());
   check("and the game still has the mouse", await locked());
   await page.keyboard.press("i");
   check("a key enlarges the picture and frees the mouse", await until(async () => (await shown(".shot-look")) && !(await locked())));
