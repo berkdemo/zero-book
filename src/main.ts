@@ -15,6 +15,7 @@ import {
   metersToYards,
   yardsToMeters,
 } from "./ballistics/units";
+import { rangefinder } from "./data/accessories";
 import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
 import { back, leave, visit } from "./game/beta";
 import { diagnosis, type Machine } from "./game/diagnostics";
@@ -70,7 +71,7 @@ import { NIGHT_DEVICES, nightDevice, WEAPON_LIGHT } from "./data/night";
 import { johnson, lampLux, moonShare, pixelsOn } from "./game/night";
 import { BUILDS, type Species } from "./hunt/anatomy";
 import { startHunt } from "./hunt/view";
-import { monthlyCourse, rivalSpec } from "./game/challenge";
+import { monthlyCourse, rivalSpec, setMonthPlan } from "./game/challenge";
 import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
@@ -78,14 +79,19 @@ import { mapPicture, mapsPage } from "./mapsDesk";
 import { workCard, workPage, type WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
-import { accountPage, proPage, type AccountHost } from "./accountDesk";
+import { accountPage, comeBack, type AccountHost } from "./accountDesk";
+import { proPage } from "./proDesk";
 import { api, note, online, sendScore, watchErrors } from "./net/api";
+import { loadRights, rights } from "./net/rights";
+import { changed } from "./net/sync";
 import { loc, LOCALES, setLocale, setPseudo } from "./i18n/locale";
 import { titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
 import { paintSketch, type SketchKind } from "./render/sketch";
 import { lessonVideo, videoCard } from "./coachVideoDesk";
 import { weeklyEvent, type Zone } from "./net/relay";
+import { MatchDesk } from "./matchDesk";
+import { matchTarget } from "./net/match";
 import { Together } from "./togetherDesk";
 import { pistolPage } from "./pistolDesk";
 import { paperPage } from "./paperDesk";
@@ -107,13 +113,17 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { changes } from "./game/kits";
+import { closeSafe, safePage } from "./safeDesk";
+import { catalogueCard, extrasCard, kitTools } from "./extrasDesk";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { type TargetPaper, onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playMove, pauseAudio, playPress, playDone, playSample, playImpact, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playMove, pauseAudio, playPress, playDone, playSample, playImpact, playShot, playSide, preloadAudio, setAudioScene, unlockAudio, windHeard } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
+import { ambienceOf } from "./data/ambience";
+import { airOnTheWay, Daylight, DUSK_MINUTES } from "./game/daylight";
 import { atmosphereFor, mirageMoa, rangeReading, type AirChoice } from "./game/instruments";
 import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphere";
 import { explainSession } from "./game/explain";
@@ -151,7 +161,7 @@ import { residualCantDeg, supportFactor, type SupportGear } from "./game/support
 import { glassSide, SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
 import { SCALE_CROSS, publishedReticle } from "./data/reticles";
-import { mountGearPreview } from "./render/gearPreview";
+import { gearStage, type GearStage } from "./render/gearPreview";
 import { btn, choiceRow, el, escapeHtml, labeled, text } from "./dom";
 import { bookShot, better, elapsedS, fireShot, finishStage, lostTurn, mayFire, openStage, repaired, resultOf, startStage, tickStage, type StageRun } from "./game/stageRun";
 import type { StageSpec } from "./data/stages";
@@ -171,6 +181,7 @@ type Route =
   | { name: "paper" }
   | { name: "pistol" }
   | { name: "together" }
+  | { name: "online" }
   | { name: "progress" }
   | { name: "maps" }
   | { name: "workbook"; id: string }
@@ -178,6 +189,7 @@ type Route =
   | { name: "account" }
   | { name: "pro" }
   | { name: "rifle" }
+  | { name: "safe" }
   | { name: "missing" }
   | { name: "settings" }
   | { name: "help" };
@@ -227,7 +239,7 @@ let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
-const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard });
+const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard, tools: () => kitTools(state.loadout, session?.distanceM ?? 0) });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
 let replayT = 0;
@@ -311,11 +323,11 @@ function parseHash(): Route {
   if (h === "dope") return { name: "dope" };
   if (h === "paper") return { name: "paper" };
   if (h === "pistol") return { name: "pistol" };
-  if (h === "rifle") return { name: "rifle" };
-  if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && (h === "account" || h === "pro"))) return { name: h };
+  if (h === "rifle" || h === "safe") return { name: h };
+  if (h === "together" || h === "progress" || h === "maps" || h === "wind" || (online() && h === "online") || (online() && (h === "account" || h === "pro"))) return { name: h };
   if (h === "settings") return { name: "settings" };
   if (h === "help") return { name: "help" };
-  if (h && h !== "home" && h !== "account" && h !== "pro") return { name: "missing" };
+  if (h && h !== "home" && h !== "account" && h !== "pro" && h !== "online") return { name: "missing" };
   return { name: "home" };
 }
 
@@ -333,7 +345,7 @@ lessMotion.addEventListener("change", () => applyDisplay());
 keepTabInside();
 function applyDisplay(): void {
   setReadouts(state.readouts);
-  setFinish(finishOf(state.growth.finish, state.growth.finish ? ACHIEVEMENTS.filter((a) => a.got(state)).length : 0).rgb);
+  setFinish(finishOf(state.growth.finish, state.growth.finish ? (rights().looks ? 99 : ACHIEVEMENTS.filter((a) => a.got(state)).length) : 0).rgb);
   document.documentElement.classList.toggle("dark", state.dark);
   document.documentElement.classList.toggle("large-text", state.largeText);
   const { access } = state;
@@ -347,11 +359,11 @@ function applyDisplay(): void {
   document.documentElement.lang = state.language;
   const route = parseHash();
   const area =
-    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "progress" || route.name === "maps" || route.name === "workbook" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
+    route.name === "academy" || route.name === "pistol" || route.name === "together" || route.name === "online" || route.name === "progress" || route.name === "maps" || route.name === "workbook" || route.name === "wind" || route.name === "account" || route.name === "pro" || route.name === "stages" || route.name === "stage-edit"
       ? "train"
       : onLine(route)
         ? "range"
-        : route.name === "rifle"
+        : route.name === "rifle" || route.name === "safe"
           ? "gear"
           : route.name === "dope" || route.name === "paper"
             ? "logbook"
@@ -379,6 +391,7 @@ function tuneAudio(): void {
     levels: state.levels,
     night: state.nightListening,
     weather: weatherNow(),
+    ambience: ambienceOf(map.id, hourNow(), weatherNow(), map.temperatureC[hourNow() === "midday" ? 1 : hourNow() === "evening" ? 2 : 0]),
   });
 }
 
@@ -460,9 +473,15 @@ function rangeMap(): RangeMap {
   return mapById(session?.kind === "lesson" ? "club" : state.mapId);
 }
 
+const daylight = new Daylight();
+/** How far free practice has come from noon to dusk. Undefined: the hour stands still. */
+function duskNow(): number | undefined {
+  return session?.kind === "sandbox" && !session.stage && state.timeOfDay === "midday" && !indoors() ? daylight.share(state.duskMinutes) : undefined;
+}
+
 /** A stage brings its own hour and weather. */
 function hourNow(): SavedState["timeOfDay"] {
-  return session?.stage?.spec.timeOfDay ?? state.timeOfDay;
+  return session?.stage?.spec.timeOfDay ?? (duskNow() === 1 ? "evening" : state.timeOfDay);
 }
 
 /** In the tunnel there is no weather, no wind and no boiling air. */
@@ -475,6 +494,7 @@ function weatherNow(): Weather {
 
 /** Lessons keep one steady wind, so the numbers on the page stay true. On the range it moves, and the card shows it. */
 function windNow(): WindZones {
+  if (match.on) return [match.wind(), match.wind(), match.wind()];
   if (guestDistanceM !== null && together.zones) return together.zones.map(([speedMps, clock]) => ({ speedMps, clock })) as WindZones;
   const run = session?.stage;
   // On a stage the wind follows the stage clock, so every attempt and every shooter gets the same one.
@@ -491,6 +511,8 @@ function currentAir(): Atmosphere {
   const target = openTarget();
   const map = rangeMap();
   const plain = atmosphereFor(map, hourNow(), target ? { ...choice, altitudeM: choice.altitudeM ?? meanAltitudeM(map.altitudeM, target) } : choice);
+  const dusk = duskNow();
+  if (dusk !== undefined && choice.temperatureC === undefined) plain.temperatureC = airOnTheWay(map, dusk);
   // What the player set by hand stands. The rest follows the weather.
   const moved = weatherAir(weatherNow(), plain.temperatureC, plain.humidity);
   return { ...plain, temperatureC: choice.temperatureC === undefined ? moved.temperatureC : plain.temperatureC, humidity: moved.humidity };
@@ -501,7 +523,7 @@ function airMirage(): number {
   if (weatherNow() !== "clear" || indoors()) return 0;
   // Cold ground hardly boils. A desert at noon boils far more than a meadow.
   const place = currentAir().temperatureC < 5 ? 0.35 : 1 + Math.max(0, rangeMap().heatHaze - 0.55) * 2.4;
-  return mirageMoa(hourNow()) * place;
+  return (mirageMoa(hourNow()) + (mirageMoa("evening") - mirageMoa("midday")) * ((duskNow() ?? 0) % 1)) * place;
 }
 
 function currentEarth(): Earth | undefined {
@@ -519,7 +541,7 @@ function applyMapWind(): void {
 let adopting = false;
 
 function persist(): void {
-  if (guestDistanceM !== null || adopting) return;
+  if (guestDistanceM !== null || match.on || adopting) return;
   // A stage may be shot with a lent rifle, or with a turret someone else turned. Neither belongs in the save.
   if (!session?.stage) {
     state.profile = rifle.profile;
@@ -528,6 +550,7 @@ function persist(): void {
   }
   state.language = getLanguage();
   saveState(state);
+  changed(state);
 }
 
 function lang() {
@@ -684,6 +707,52 @@ const callouts = new Callouts(
 
 /** The other player's range, painted here. The guest's own save is set aside and comes back untouched. */
 let guestDistanceM: number | null = null;
+/** The guest's world from here on is a copy; the player's own save is not touched until `goHome`. */
+function goHome(): void {
+  guestDistanceM = null;
+  state = loadState();
+  session = null;
+  rifle = freshRifle(state.profile, state.zeroDistanceM);
+}
+
+let matchDistanceM = 100;
+const match = new MatchDesk({
+  lang, go,
+  units: () => state.units,
+  render: () => render(),
+  kit: () => {
+    const { rifleId, ammoId, suppressorId } = state.loadout;
+    return { rifleId, ammoId, suppressorId };
+  },
+  enter: (s, kit, watch) => {
+    together.leave();
+    state = structuredClone(state);
+    const loadout = { ...defaultLoadout(), ...kit };
+    const profile = profileFromLoadout(loadout);
+    Object.assign(state, {
+      mapId: s.mapId, valley: null, targetId: matchTarget(s).id, laneTargets: {}, timeOfDay: "midday", weather: "clear", position: "bench", loadout,
+      profile: watch ? { ...profile, magMin: 12, magMax: 45, parallaxFixedM: null } : profile, zeroDistanceM: 100, zeroAir: null, lastRange: null, sinceClean: 0, ...(s.hints ? {} : { shotCard: "hit" as const }),
+    });
+    matchDistanceM = s.distanceM;
+    guestDistanceM = watch ? s.distanceM : null;
+    session = null;
+    drill = "free";
+    if (parseHash().name === "sandbox") startSandbox();
+    else go("/sandbox");
+  },
+  leave: () => {
+    goHome();
+    if (onLine(parseHash())) go("/online");
+  },
+  holes: (shots) => {
+    if (!session) return;
+    flights.clear();
+    session.shots = shots.map((h) => ({ xM: h.xM, yM: h.yM, aimM: { xM: 0, yM: 0 }, dial: "", shooterMoa: 0, cold: false, timeS: 0 }) as unknown as Shot);
+    syncRange();
+  },
+  aim: () => ({ yaw: aimYaw(aim), pitch: aimPitch(aim), press: shooter.pressing }),
+});
+
 const together = new Together({
   lang,
   go,
@@ -740,10 +809,7 @@ const together = new Together({
   },
   leaveGuest: () => {
     if (guestDistanceM === null) return;
-    guestDistanceM = null;
-    state = loadState();
-    session = null;
-    rifle = freshRifle(state.profile, state.zeroDistanceM);
+    goHome();
     if (location.hash === "#/together") render();
     else go("/together");
   },
@@ -771,6 +837,7 @@ function rememberRange(): void {
 }
 
 function startSandbox(): void {
+  daylight.restart();
   rifle = freshRifle(state.profile, state.zeroDistanceM);
   shooter = freshShooter(state.position);
   barrel = freshBarrel(state.sinceClean);
@@ -839,6 +906,13 @@ function startSandbox(): void {
     session.detail = "";
     rifle.mag = 25;
     rifle.parallaxM = guestDistanceM;
+  }
+  if (match.on) {
+    session.distanceM = matchDistanceM;
+    session.message = word("Maç. Kuleler sıfırda, tüfek 100 m’ye ayarlı. Rüzgâr herkese aynı.", "Match. Turrets at zero, rifle zeroed at 100 m. The wind is the same for all.");
+    session.detail = "";
+    rifle.parallaxM = rifle.profile.parallaxFixedM ?? matchDistanceM;
+    match.sheet();
   }
   resetAim();
   render();
@@ -1005,6 +1079,7 @@ function breakShot(quality: number): void {
   const spreadMps = gauss() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
   const seed = Math.floor(Math.random() * 2147483646) + 1;
+  const online = match.on ? match.fire(aimM, rifle.elevClicks, rifle.windClicks) : null;
   const { solved, ...fired } = fireRound(
     rifle,
     session.distanceM,
@@ -1032,6 +1107,7 @@ function breakShot(quality: number): void {
     },
     seeded(seed),
   );
+  if (online) Object.assign(fired, { xM: online.xM, yM: online.yM, timeS: online.timeS });
   lastShot = { solver: SOLVER_VERSION, seed, rangeM: session.distanceM, shot: solved, aimM, hit: { xM: fired.xM, yM: fired.yM, timeS: fired.timeS } };
   magazine.rounds -= 1;
   rumble();
@@ -1049,7 +1125,7 @@ function breakShot(quality: number): void {
   const steel = paper.kind === "steel";
   const on = onFace(paper, shot.xM, shot.yM) ? (steel ? "steel" : "paper") : "miss";
   const suppressed = Boolean(rifle.profile.suppressorPoiMoa);
-  const pace = flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
+  const pace = match.on ? "real" : flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
   const strike = on === "miss" ? world?.groundStrike(flight) : null;
   const into = session.shots;
   const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split }));
@@ -1128,7 +1204,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   };
   if (session.kind === "lesson") afterLessonShot();
   const coldBefore = state.coldShots.length;
-  if (session.kind === "sandbox" && shot.cold && !pairOn()) {
+  if (session.kind === "sandbox" && shot.cold && !pairOn() && !match.on) {
     state.coldShots = keepCold(state.coldShots, { date: new Date().toISOString().slice(0, 10), gear: gearKey(), rangeM: session.distanceM, xM: shot.xM - shot.aimM!.xM, yM: shot.yM - shot.aimM!.yM });
     persist();
   }
@@ -1146,10 +1222,10 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
     const [hot, walk] = [tempText(currentAir().temperatureC + barrel.riseC), num(walkMoa(barrel), 1, lang())];
     session.detail += ` ${word(`Namlu ${hot}. Bu sıcaklıkta vuruş yaklaşık ${walk} MOA yürür ve camda hava titrer. Soğumadan sıfır değiştirme.`, `The barrel is at ${hot}. At this heat the hits walk about ${walk} MOA and the picture shimmers. Do not touch the zero until it cools.`)}`;
   }
-  if (!session.stage && session.shots.length >= state.groupSize) session.measuring = true;
+  if (!session.stage && !match.on && session.shots.length >= state.groupSize) session.measuring = true;
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
-  if (!pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize) {
+  if (!pairOn() && !match.on && session.kind === "sandbox" && session.shots.length === state.groupSize) {
     state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}), ...(state.access.easyTrigger ? { help: true } : {}) });
     state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
@@ -1230,7 +1306,7 @@ function closeVisit(): void {
 }
 
 function supportGear(): SupportGear {
-  return { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling };
+  return { bipod: state.bipod || Boolean(state.loadout.bipodId), rearBag: state.rearBag, sling: state.sling || Boolean(state.loadout.slingId) };
 }
 
 function currentSupport(): number {
@@ -1299,6 +1375,7 @@ async function lockAim(): Promise<void> {
 
 function pressTrigger(): void {
   if (!session || guestDistanceM !== null || session.lessonId === "safety" || shooter.pressing || shotUi.watching || rangeLoading()) return;
+  if (match.on && !match.mayFire) return playDryFire();
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
   if (run && !mayFire(run, performance.now())) return;
@@ -1562,7 +1639,7 @@ function refreshTurretReadouts(): void {
 }
 
 function setDistance(m: number): void {
-  if (!session) return;
+  if (!session || match.on) return;
   session.distanceM = m;
   shotUi.reset();
   if (session.shots.length) session.prevShots = session.shots.slice();
@@ -1688,8 +1765,11 @@ function drawPage(): void {
     world = null;
     heldRangeCanvas = null;
   }
-  stopGearPreview?.();
-  stopGearPreview = null;
+  closeSafe();
+  if (route.name !== "rifle") {
+    stage3d?.stop();
+    stage3d = null;
+  }
   app.innerHTML = "";
   if (route.name !== "home") app.append(topbar());
   if (route.name === "home") app.append(homePage());
@@ -1700,13 +1780,15 @@ function drawPage(): void {
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
-  } else if (route.name === "stages") app.append(stagesPage(stageHost()));
+  } else if (route.name === "safe") app.append(safePage(kitHost(), go));
+  else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
   else if (route.name === "together") {
     const page = together.page();
     page.querySelector(".stage-grid")?.append(pairCard(pairHost));
     app.append(page);
   }
+  else if (route.name === "online") app.append(match.page());
   else if (route.name === "progress") app.append(growthPage(growthHost()));
   else if (route.name === "maps") {
     app.append(mapsPage({
@@ -1729,7 +1811,7 @@ function drawPage(): void {
   }));
   else {
     app.append(rangePage());
-    const bar = route.name === "sandbox" && together.role === "off" ? pairBar(pairHost) : null;
+    const bar = route.name === "sandbox" && together.role === "off" && !match.on ? pairBar(pairHost) : null;
     if (bar) app.append(bar);
   }
   const main = app.querySelector<HTMLElement>("main.page");
@@ -1779,9 +1861,9 @@ function topbar(): HTMLElement {
     tab(word("Tabanca", "Pistol"), "/pistol", route.name === "pistol"),
     tab(word("Birlikte", "Together"), "/together", route.name === "together"),
     tab(word("Gelişim", "Progress"), "/progress", route.name === "progress"),
-    tab(t("gear"), "/rifle", route.name === "rifle"),
+    tab(t("gear"), "/rifle", route.name === "rifle" || route.name === "safe"),
     tab(t("logbook"), "/dope", route.name === "dope" || route.name === "paper"),
-    ...(online() ? [tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
+    ...(online() ? [tab(word("Çevrimiçi", "Online"), "/online", route.name === "online"), tab(word("Hesap", "Account"), "/account", route.name === "account" || route.name === "pro")] : []),
     tab(t("settings"), "/settings", route.name === "settings" || route.name === "help"),
   );
   const menu = document.createElement("button");
@@ -2231,8 +2313,8 @@ function stageOver(run: StageRun): void {
   const old = state.stageBest[run.spec.id];
   // A result without help stands above one with it.
   if (Boolean(old?.help) === Boolean(result.help) ? better(run.spec, result, old) : !old || !result.help) state.stageBest[run.spec.id] = result;
-  // A table is for shots fired the same way, so a helped one stays at home.
-  if (/^(day|duel)-/.test(run.spec.id) && !given.length) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn).then(() => note("daily_done"), () => {});
+  // Shots fired with help stand in a table of their own.
+  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn, state.shotCard === "clicks" || given.length > 0).then(() => note("daily_done"), () => {});
   note("stage_done", run.spec.id);
   playDone();
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
@@ -2601,8 +2683,8 @@ function stageBar(): HTMLElement {
     round(ICONS.computer, word("Hesap", "Computer"), "computer", sheet === "computer");
   }
   if (open) round(ICONS.map, word("Harita", "Map"), "map", sheet === "map");
-  round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
-  if (session?.kind === "sandbox") round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
+  if (!match.on) round(ICONS.setup, word("Ayar", "Setup"), "setup", sheet === "setup");
+  if (session?.kind === "sandbox" && !match.on) round(ICONS.group, word("Yeni grup", "New group"), "newGroup");
   if (shotUi.last) round(ICONS.last, word("Son atış", "Last shot"), "lastShot");
   round(ICONS.coach, session?.stage ? word("Etap", "Stage") : session?.kind === "lesson" ? word("Ders", "Lesson") : word("Koç", "Coach"), "coach", !coachCollapsed);
   round(ICONS.help, word("Tuşlar", "Keys"), "help", sheet === "help");
@@ -2836,6 +2918,7 @@ function setupSheet(): HTMLElement[] {
     ...(open ? [] : [settingRow(t("position"), positionSelect())]),
     supportToggles(),
     settingRow(word("Günün saati", "Time of day"), timeSelect()),
+    ...(state.timeOfDay === "midday" && !indoors() ? [settingRow(word("Akşama doğru", "Toward dusk"), duskSelect())] : []),
     ...(state.timeOfDay === "night" ? nightRows() : []),
     slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, tempText, (v) => {
       state.powderTempC = v;
@@ -3221,14 +3304,14 @@ function pauseSheet(): HTMLElement[] {
       openSheet(null);
       void lockAim();
     }),
-    btn(word("Yeni grup (N)", "New group (N)"), () => {
+    ...(match.on ? [] : [btn(word("Yeni grup (N)", "New group (N)"), () => {
       openSheet(null);
       newGroup();
-    }, "quiet"),
-    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Antrenman", "Training"), () => openSheet("training"), "quiet")] : []),
+    }, "quiet")]),
+    ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Antrenman", "Training"), () => openSheet("training"), "quiet")] : []),
     btn(word("Tuşlar (H)", "Keys (H)"), () => openSheet("help"), "quiet"),
     btn(word("Panelsiz fotoğraf (P)", "Photo without panels (P)"), takePhoto, "quiet"),
-    ...(session?.kind === "sandbox" && guestDistanceM === null ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
+    ...(session?.kind === "sandbox" && guestDistanceM === null && !match.on ? [btn(word("Poligon değiştir", "Change range"), () => go("/maps"), "quiet"), btn(word("Serbest kamera", "Free camera"), freePhoto, "quiet")] : []),
     btn(word("Ayarlar", "Settings"), leave("/settings"), "quiet"),
     btn(word("Ana sayfa", "Home"), leave("/"), "quiet"),
   ];
@@ -3252,7 +3335,7 @@ function rangeTarget(): void {
   if (!session) return;
   const target = openTarget();
   if (target) {
-    const back = laserReading(target.rangeM, state.instrumentTier, weatherNow(), activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1);
+    const back = laserReading(target.rangeM, state.instrumentTier, weatherNow(), activeTarget().kind === "steel", Math.random(), Math.random() * 2 - 1, rangefinder(state.loadout));
     session.message = !back
       ? word("Lazer cevap almadı. Hedef cihazın menzili dışında ya da hava kapalı.", "The laser got no answer. The target is out of its range, or the air is too thick.")
       : back.mist
@@ -3264,7 +3347,7 @@ function rangeTarget(): void {
       return;
     }
     ranged = { shownM: back.shownM, bandM: back.bandM };
-  } else ranged = rangeReading(session.distanceM, state.instrumentTier);
+  } else ranged = rangeReading(session.distanceM, state.instrumentTier, rangefinder(state.loadout));
   usedRangeM = ranged.shownM;
   playMagRing();
   render();
@@ -3315,7 +3398,7 @@ function run(action: Action): void {
 const pairHost = { lang, go, render, clear: () => (session?.kind === "sandbox" ? newGroup() : render()), groupSize: () => state.groupSize };
 
 function newGroup(): void {
-  if (session?.kind !== "sandbox") return;
+  if (session?.kind !== "sandbox" || match.on) return;
   session.prevShots = session.shots.slice();
   session.shots = [];
   session.marker = null;
@@ -4180,11 +4263,13 @@ function syncRange(): void {
     laneView,
     sideView,
     exposureEv: state.exposureEv,
+    units: state.units,
     position: shooter.position,
     scoped: scopedIn,
     mirage: !state.access.mirage ? 0 : session.lessonId === "mirage" ? 0.22 : airMirage(),
     effects: { flash: state.access.flash, depth: state.access.depth, glow: state.access.glow },
     timeOfDay: hourNow(),
+    dusk: hourNow() === "midday" ? duskNow() : undefined,
     night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
     quality: state.quality,
     weather: weatherNow(),
@@ -4367,12 +4452,13 @@ async function downloadDope(): Promise<void> {
   saveFile(await canvasPdf(sheet), "zero-book-dope.pdf");
 }
 
-let stopGearPreview: (() => void) | null = null;
+let stage3d: GearStage | null = null;
+const kitHost = (): KitHost => ({ state, lang, persist, render, apply: (load) => applyLoadout(load, true) });
 
 function riflePage(): HTMLElement {
   const page = el("main", "page");
   page.innerHTML = `<h1>${t("rifle")}</h1>`;
-  const preview = document.createElement("canvas");
+  const preview = stage3d?.canvas ?? document.createElement("canvas");
   preview.className = "gear-preview";
   preview.id = "gear-preview";
   preview.tabIndex = 0;
@@ -4380,9 +4466,16 @@ function riflePage(): HTMLElement {
   preview.setAttribute("aria-label", word("Tüfeğin modeli. Ok tuşları çevirir, + ve − yaklaştırır, Home baştan alır.", "Model of the rifle. Arrow keys turn it, + and − zoom, Home resets."));
   preview.title = word("Sürükle: çevir. Shift ve tekerlek ya da iki parmak: yaklaş. Çift tık: baştan.", "Drag to turn. Shift and wheel, or pinch, to zoom. Double click to reset.");
   page.append(preview);
+  const row = el("div", "row");
+  row.append(btn(word("Silah dolabı", "Gun safe"), () => go("/safe"), "quiet"));
+  page.append(row);
   queueMicrotask(() => {
-    stopGearPreview?.();
-    stopGearPreview = mountGearPreview(preview);
+    if (!preview.isConnected) return;
+    try {
+      (stage3d ??= gearStage(preview)).show(state.loadout);
+    } catch {
+      preview.hidden = true;
+    }
   });
   const note = el("p", "muted");
   note.textContent =
@@ -4561,14 +4654,8 @@ function riflePage(): HTMLElement {
       render();
       return;
     }
+    if (target.name === "rifle") return pickRifle(target.value);
     const next = { ...state.loadout };
-    if (target.name === "rifle") {
-      next.rifleId = target.value;
-      const rifleRow = GEAR.rifles.find((r) => r.id === target.value);
-      if (rifleRow) next.ammoId = rifleRow.ammoId;
-      next.chronoVelocityMps = null;
-      next.ownBc = null;
-    }
     if (target.name === "scope") {
       next.scopeId = target.value;
       const picked = GEAR.scopes.find((s) => s.id === target.value);
@@ -4614,8 +4701,8 @@ function riflePage(): HTMLElement {
         ? `Yeni parti, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
         : `New lot, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
   lot.append(lotNote);
-  const kits: KitHost = { state, lang, persist, render, apply: (load) => applyLoadout(load, true) };
-  page.append(kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
+  const kits = kitHost();
+  page.append(catalogueCard(shown.rifles, state.loadout, lang(), (id) => pickRifle(id)), extrasCard(state.loadout, lang(), applyLoadout), kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
   return page;
 }
 
@@ -4624,25 +4711,27 @@ const gearLabel = (r: { id: string; brand: string; name: string }): string => `$
 function categoryLabel(id: string): string {
   const tr: Record<string, string> = {
     all: "Hepsi",
-    carbine: "Karabina",
+    carbine: "AR-15 ve benzeri",
     spr: "Uzun karabina",
-    battle: "Muharebe",
+    battle: "AR-10 ve benzeri",
     hunting: "Av",
-    precision: "Hassas",
+    precision: "Hassas / PRS",
     magnum: "Magnum",
-    extreme: "Uzak",
+    lapua338: ".338 Lapua",
+    bmg50: ".50 BMG",
     rimfire: "Kenar ateşlemeli",
     own: "Benim girdiklerim",
   };
   const en: Record<string, string> = {
     all: "All",
-    carbine: "Carbine",
+    carbine: "AR-15 and similar",
     spr: "Long carbine",
-    battle: "Battle",
+    battle: "AR-10 and similar",
     hunting: "Hunting",
-    precision: "Precision",
+    precision: "Precision / PRS",
     magnum: "Magnum",
-    extreme: "Long range",
+    lapua338: ".338 Lapua",
+    bmg50: ".50 BMG",
     rimfire: "Rimfire",
     own: "My own",
   };
@@ -4753,6 +4842,12 @@ function gearSelect(label: string, name: string, options: [string, string][] | s
     select.append(opt);
   }
   return labeled(label, select);
+}
+
+/** Another rifle brings its own load, and forgets what was measured with the old one. */
+function pickRifle(id: string): void {
+  const row = GEAR.rifles.find((r) => r.id === id);
+  if (row) applyLoadout({ ...state.loadout, rifleId: id, ammoId: row.ammoId, chronoVelocityMps: null, ownBc: null }, true);
 }
 
 function applyLoadout(next: GearLoadout, clearZero: boolean): void {
@@ -5242,6 +5337,18 @@ function nightRows(): HTMLElement[] {
   return out;
 }
 
+/** Moves the sun while free practice runs. */
+function passDaylight(dt: number): void {
+  const was = duskNow();
+  if (was === undefined || sheet === "pause" || menuOpen || was === 1) return;
+  daylight.tick(dt);
+  if (duskNow() === 1) {
+    syncRange();
+    tuneAudio();
+  }
+  else world!.setDusk(duskNow());
+}
+
 function timeSelect(): HTMLElement {
   const select = document.createElement("select");
   select.setAttribute("aria-label", lang() === "tr" ? "Günün saati" : "Time of day");
@@ -5259,9 +5366,25 @@ function timeSelect(): HTMLElement {
   }
   select.addEventListener("change", () => {
     state.timeOfDay = select.value as typeof state.timeOfDay;
+    daylight.restart();
     persist();
     syncRange();
+    tuneAudio();
     render();
+  });
+  return select;
+}
+
+/** The sun may also move: from noon to dusk while the player trains. */
+function duskSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", word("Öğleden akşama geçiş", "From noon to dusk"));
+  for (const m of DUSK_MINUTES) select.add(new Option(m ? word(`${m} dakikada`, `in ${m} minutes`) : word("Saat dursun", "Hour stands still"), String(m), false, m === state.duskMinutes));
+  select.addEventListener("change", () => {
+    state.duskMinutes = Number(select.value) as typeof state.duskMinutes;
+    daylight.restart();
+    persist();
+    syncRange();
   });
   return select;
 }
@@ -5508,6 +5631,14 @@ function measureMachine(): void {
   syncRange();
 }
 
+/** F3 goes round: off, numbers, numbers with the lines drawn over the range. */
+function cycleDebug(): void {
+  const next = debugPanel.hidden ? 1 : debugLines ? 0 : 2;
+  debugPanel.hidden = next === 0;
+  debugLines = next === 2;
+  world?.setDebug(debugLines);
+}
+let debugLines = false;
 const debugPanel = document.createElement("pre");
 debugPanel.className = "debug-panel";
 debugPanel.hidden = true;
@@ -5521,6 +5652,7 @@ window.setInterval(() => {
     `${r.width}×${r.height} px · ${state.quality}`,
     `${r.calls} draw calls · ${r.triangles.toLocaleString("en")} triangles`,
     `${r.textures} textures · ${r.geometries} geometries · ${r.heapMb} MB heap`,
+    ...(debugLines ? [word("sarı atış hattı · kırmızı hedef yerleri · mavi katı cisimler · yeşil rüzgâr bölgeleri", "yellow firing corridor · red target stands · blue solid bounds · green wind zones")] : []),
   ].join("\n");
 }, 500);
 
@@ -5563,7 +5695,7 @@ function frame(now: number): void {
   if (session) {
     followAim();
     if (guestDistanceM === null) tickAim(aim, shooter, currentSupport(), dt);
-    const led = together.guided(aim.yaw, aim.pitch);
+    const led = match.guided() ?? together.guided(aim.yaw, aim.pitch);
     if (led) Object.assign(aim, led);
     rifle.cantDeg = baseCantDeg + aim.cantDeg;
   }
@@ -5586,6 +5718,7 @@ function frame(now: number): void {
     if (replayT > 2.2) replaying = false;
   }
   together.tick(now);
+  match.tick(now);
   if (session?.kind === "sandbox" && !state.tutorialDone && guestDistanceM === null && !world?.scouting && !sheet && !rangeLoading()) callouts.tick();
   else callouts.hide();
   if (world && titleOn) {
@@ -5601,7 +5734,9 @@ function frame(now: number): void {
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
     world.setWind(windNow());
+    passDaylight(dt);
     world.setBarrelHaze(barrelHaze(barrel, meanCross(windNow())));
+    windHeard(windNow()[0].speedMps);
     world.render();
     shotUi.tick();
     const overlay = document.querySelector<HTMLCanvasElement>("#reticle");
@@ -5726,7 +5861,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "F3" || (e.code === "KeyD" && e.shiftKey && (e.metaKey || e.ctrlKey))) {
     e.preventDefault();
-    debugPanel.hidden = !debugPanel.hidden;
+    cycleDebug();
     return;
   }
   if (e.key === "F4") {
@@ -5846,6 +5981,9 @@ visit(state.beta, new Date().toISOString().slice(0, 10));
 persist();
 watchLine(word, !desktop, () => !session && !titleOn && render());
 note("open");
+void comeBack().then((back) => back && render());
+void loadRights();
+if (online()) void api("GET", "month").then(setMonthPlan, () => {});
 watchErrors(BUILD.version, () => world?.report()?.gpu ?? "");
 if (desktop) {
   document.fonts.ready.then(() => requestAnimationFrame(() => desktop!.titleShown()));
@@ -5861,7 +5999,7 @@ if (desktop) {
       if (value === "settings") go("/settings");
       if (value === "range") go("/sandbox");
       if (value === "lessons") go("/academy");
-      if (value === "debug") debugPanel.hidden = !debugPanel.hidden;
+      if (value === "debug") cycleDebug();
       if (value === "pause" && session) openSheet("pause");
     }
   });

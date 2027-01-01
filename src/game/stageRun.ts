@@ -141,19 +141,41 @@ export function better(spec: StageSpec, a: StageResult, b: StageResult | undefin
   return a.score - b.score || a.xs - b.xs ? (a.score - b.score || a.xs - b.xs) > 0 : a.timeS < b.timeS;
 }
 
+/** What a range is made of, in metres, m/s and clock hours. */
+function plainStage(spec: StageSpec, votes: [count: number, sum: number]) {
+  const { id, name, mapId, timeOfDay, weather, windMps, windClock, gust, seed, parS, scoring, parts } = spec;
+  return { v: 1, id, name: name.tr, mapId, timeOfDay, weather, windMps, windClock, gust, seed, parS, scoring, parts, votes };
+}
+
 /** A stage as one line of text for a link. */
 export function packStage(spec: StageSpec, votes: [count: number, sum: number] = [0, 0]): string {
-  const { id, name, mapId, timeOfDay, weather, windMps, windClock, gust, seed, parS, scoring, parts } = spec;
-  const text = JSON.stringify({ v: 1, id, name: name.tr, mapId, timeOfDay, weather, windMps, windClock, gust, seed, parS, scoring, parts, votes });
+  const text = JSON.stringify(plainStage(spec, votes));
   return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 export function unpackStage(code: string): { raw: unknown; votes: [number, number] } | null {
   try {
     const bin = atob(code.trim().replace(/-/g, "+").replace(/_/g, "/"));
-    const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as { votes?: unknown };
-    const votes = Array.isArray(raw.votes) && raw.votes.length === 2 && raw.votes.every((n) => Number.isInteger(n) && n >= 0 && n < 1e6) ? (raw.votes as [number, number]) : [0, 0];
-    return { raw, votes: votes as [number, number] };
+    return withVotes(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))));
+  } catch {
+    return null;
+  }
+}
+
+function withVotes(raw: { votes?: unknown }): { raw: unknown; votes: [number, number] } {
+  const votes = Array.isArray(raw?.votes) && raw.votes.length === 2 && raw.votes.every((n) => Number.isInteger(n) && n >= 0 && n < 1e6) ? raw.votes : [0, 0];
+  return { raw, votes: votes as [number, number] };
+}
+
+/** The same range as a file for people and other programs. */
+export function stageFile(spec: StageSpec, votes: [count: number, sum: number] = [0, 0]): string {
+  return `${JSON.stringify({ kind: "zero-book-range", ...plainStage(spec, votes) }, null, 2)}\n`;
+}
+
+export function readStageFile(text: string): ReturnType<typeof unpackStage> {
+  try {
+    const raw = JSON.parse(text) as { kind?: unknown; votes?: unknown } | null;
+    return raw?.kind === "zero-book-range" ? withVotes(raw) : null;
   } catch {
     return null;
   }

@@ -22,7 +22,7 @@ jobs:
         checks:
           - aim hud title settings
           - bugs phase0 groups lock goals places mastery workbook training challenge
-          - gear kits growth practice regress pair
+          - gear safe kits growth practice regress pair
           - pistol stages instruments sound weather
           - routes layout monkey
           - access release help
@@ -30,6 +30,7 @@ jobs:
           - sequence hunt night valley club
           - maps
           - flight speed soak
+          - online account
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +41,7 @@ jobs:
           key: range-${{ hashFiles('scripts/range-assets.json') }}
       - run: npm ci
       - run: npm run assets
-      - run: npm run build
+      - run: npm run build && npm run build:server
       # Not a project dependency: only this workflow needs it.
       - run: |
           npm install --prefix "$RUNNER_TEMP/tools" playwright@1.63.0 axe-core@4

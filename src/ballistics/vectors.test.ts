@@ -6,6 +6,8 @@ import { expect, it } from "vitest";
 import { LESSONS } from "../data/lessons";
 import { RANGE_MAPS } from "../data/maps";
 import { LANDS } from "../data/lands";
+import { SURFACES } from "../data/surfaces";
+import { GROUNDS } from "../data/grounds";
 import { ICAO_SEA_LEVEL } from "./atmosphere";
 import { impactFromZero, type ZeroedShot } from "./solver";
 import { spinDriftM } from "./spin";
@@ -48,6 +50,8 @@ const files: Record<string, () => unknown> = {
   "lessons.json": () => LESSONS,
   "maps.json": () => RANGE_MAPS,
   "lands.json": () => LANDS,
+  "grounds.json": () => GROUNDS,
+  "surfaces.json": () => SURFACES,
 };
 
 for (const [name, make] of Object.entries(files)) {

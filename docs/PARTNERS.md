@@ -12,6 +12,8 @@ Send one row per product. Leave a cell empty if you do not publish the figure; t
 
 Pictures and logos: only with a written licence that names Zero Book, the media and the term.
 
+Checked by `checkPartner()` in `src/data/partner.ts`, which holds a row to the same fields and kinds as the catalogue and wants a page with the figures. Ranges come as one file, `zero-book-range`, checked by `checkPack()` there.
+
 How a row enters: `src/data/gear.json` plus its source in `src/data/gear-sources.json`. `npm test` fails if a figure has no source.
 
 Range Edition for clubs: the club table, student report files and certificates are in the app already (Academy page). Seats and central student lists need the server online.

@@ -85,6 +85,17 @@ describe("wind over the lane", () => {
     for (let t = 0; t < 600; t += 7) for (const z of windZones(base, 1, 3, t)) expect(z.speedMps).toBeLessThan(9);
   });
 
+  it("walks a gust down the lane, from the side the wind comes from", () => {
+    // How far the target's wind, moved by so many seconds, is from the bench's.
+    const off = (clock: number, lateS: number) => {
+      let sum = 0;
+      for (let t = 100; t < 400; t++) sum += Math.abs(windZones({ speedMps: 5, clock }, 1, 3, t)[0].speedMps / 0.892 - windZones({ speedMps: 5, clock }, 1, 3, t - lateS)[2].speedMps / 1.252);
+      return sum;
+    };
+    expect(off(12, 13)).toBeLessThan(off(12, 0) * 0.8);
+    expect(off(12, 13)).toBeLessThan(off(12, -13) * 0.8);
+    expect(off(6, -13)).toBeLessThan(off(6, 13) * 0.8);
+  });
   it("says it in one plain sentence", () => {
     expect(meanCross(even)).toBeCloseTo(-4, 6);
     expect(windSentence(even, "tr")).toBe("Belirgin yandan itme, sola");

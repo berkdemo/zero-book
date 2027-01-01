@@ -43,7 +43,7 @@ function isPlain(m: THREE.Material): m is Plain {
   return (
     m.type === "MeshStandardMaterial" && !m.transparent && !m.alphaTest && !m.vertexColors &&
     !(m as Plain).map && !(m as Plain).normalMap && !(m as Plain).roughnessMap && !(m as Plain).metalnessMap && !(m as Plain).emissiveMap &&
-    (m as Plain).envMapIntensity === 1 && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile
+    (m as Plain).envMapIntensity === 1 && (m as Plain).emissive.getHex() === 0 && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile
   );
 }
 

@@ -74,11 +74,21 @@ export const keepRival = (list: Rival[], r: Rival): Rival[] => (list.some((x) =>
 
 export const monthId = (date: Date): string => `month-${date.toISOString().slice(0, 7)}`;
 
+/** What the server's owner may set for a month instead of the usual far distance. Nothing else can change, so every month stays comparable. */
+export interface MonthPlan { id: string; farM: number; windMps: number }
+export const readPlan = (v: unknown): MonthPlan | null => {
+  const p = (v ?? {}) as Partial<MonthPlan>;
+  return /^month-\d{4}-\d{2}$/.test(String(p.id)) && [200, 300, 400].includes(Number(p.farM)) && typeof p.windMps === "number" && p.windMps >= 0 && p.windMps <= 6 ? { id: p.id!, farM: Number(p.farM), windMps: p.windMps } : null;
+};
+let plan: MonthPlan | null = null;
+export const setMonthPlan = (v: unknown): void => void (plan = readPlan(v));
+
 /** One course a month, for everybody with the same lent rifle. Smaller groups win; nothing about the player's own kit counts. */
 export function monthlyCourse(date: Date): StageSpec {
   const [y, m] = [date.getUTCFullYear(), date.getUTCMonth()];
   const n = y * 12 + m;
-  const far = [200, 300, 400][n % 3];
+  const own = plan?.id === monthId(date) ? plan : null;
+  const far = own?.farM ?? [200, 300, 400][n % 3];
   const name = (lang: string) => new Date(Date.UTC(y, m, 1)).toLocaleDateString(lang, { month: "long", timeZone: "UTC" });
   return {
     ...STAGES[0],
@@ -89,7 +99,7 @@ export function monthlyCourse(date: Date): StageSpec {
     mapId: far > 300 ? "texas" : "club",
     timeOfDay: "morning",
     weather: "clear",
-    windMps: 1,
+    windMps: own?.windMps ?? 1,
     windClock: 1 + (n % 12),
     gust: 0.2,
     seed: n % 1000,

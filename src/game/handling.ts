@@ -59,16 +59,17 @@ export function handlingOf(
   scope: GearScope,
   can: GearSuppressor | null,
   ammo: AmmoSpec,
+  extra = { addOz: 0, sway: 1, kick: 1, blastDb: 0 },
 ): Pick<RifleProfile, "swayFactor" | "kickFactor" | "weightKg" | "blastDb" | "manualAction"> {
-  const weightKg = kitWeightKg(load, rifle, scope, can);
+  const weightKg = kitWeightKg(load, rifle, scope, can) + extra.addOz * OZ;
   const recoil = impulse(ammo.bulletWeightGr, ammo.muzzleVelocityMps) / weightKg / (OWNER_IMPULSE / OWNER_KG);
   return {
     weightKg,
     // A heavy rifle moves less under the same pulse and tremor.
-    swayFactor: Math.max(0.7, Math.min(1.15, (OWNER_KG / weightKg) ** 0.3)),
+    swayFactor: Math.max(0.7, Math.min(1.15, (OWNER_KG / weightKg) ** 0.3)) * extra.sway,
     // The free recoil of a .50 is far past what a screen can show, so the spread is pressed together.
-    kickFactor: Math.max(0.35, Math.min(2.2, recoil ** 0.6)),
-    blastDb: blastDb(rifle.caliber, can),
+    kickFactor: Math.max(0.35, Math.min(2.2, recoil ** 0.6 * extra.kick)),
+    blastDb: blastDb(rifle.caliber, can) + extra.blastDb,
     manualAction: rifle.action === "bolt" || rifle.action === "straight-pull",
   };
 }

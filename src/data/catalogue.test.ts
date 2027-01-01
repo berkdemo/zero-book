@@ -6,13 +6,32 @@ import { RETICLES, SCALE_CROSS, publishedReticle, type Mark } from "./reticles";
 import { reticleId } from "../render/reticleArt";
 
 const MODEL = ["sightHeightIn", "trackingError", "velocityDeltaMps", "poiShiftMoa", "heightIn"];
-const parts = [...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors, ...GEAR.lasers, ...GEAR.mounts, ...GEAR.supports, ...GEAR.adapters];
+const parts = [...GEAR.rifles, ...GEAR.scopes, ...GEAR.suppressors, ...GEAR.lasers, ...GEAR.mounts, ...GEAR.supports, ...GEAR.adapters, ...GEAR.muzzles, ...GEAR.threads, ...GEAR.stocks, ...GEAR.slings, ...GEAR.instruments];
 
 describe("catalogue", () => {
   it("has at least fifty rifles in every class the brief lists", () => {
     expect(GEAR.rifles.length).toBeGreaterThanOrEqual(50);
     for (const cal of [".223 Rem / 5.56", ".308 Win", "6.5 Creedmoor", ".300 Win Mag", ".338 Lapua", ".50 BMG", ".22 LR"]) {
       expect(GEAR.rifles.some((r) => r.caliber === cal), cal).toBe(true);
+    }
+  });
+
+  it("has fifteen sourced rifles in each class and forty factory loads", () => {
+    const count: Record<string, number> = {};
+    for (const r of GEAR.rifles) if (r.stock !== "bullpup" || r.category === "bmg50") count[r.category === "spr" ? "carbine" : r.category!] = (count[r.category === "spr" ? "carbine" : r.category!] ?? 0) + 1;
+    for (const c of ["carbine", "battle", "hunting", "precision", "magnum", "lapua338", "bmg50", "rimfire"]) expect(count[c], c).toBeGreaterThanOrEqual(15);
+    const factory = AMMO_CATALOG.filter((a) => !a.unverified?.length && ["maker", "site"].includes(GEAR_SOURCES[a.id].kind));
+    expect(factory.length).toBeGreaterThanOrEqual(40);
+    for (const r of GEAR.rifles) expect(factory.some((a) => a.caliber === r.caliber), r.id).toBe(true);
+  });
+
+  it("uses the G7 figure wherever the maker prints both", () => {
+    const both = AMMO_CATALOG.filter((a) => a.bcAlt);
+    expect(both.length).toBeGreaterThan(5);
+    for (const a of both) {
+      expect([a.dragModel, a.bcAlt!.dragModel], a.id).toEqual(["G7", "G1"]);
+      expect(a.bcAlt!.bc / a.bc, a.id).toBeGreaterThan(1.9);
+      expect(a.bcAlt!.bc / a.bc, a.id).toBeLessThan(2.1);
     }
   });
 

@@ -170,7 +170,7 @@
       "caliber": ".223 Rem / 5.56",
       "barrelIn": 16,
       "twistIn": 8,
-      "weightLb": 7.0,
+      "weightLb": 7,
       "ammoId": "federal-ae223",
       "verified": true,
       "category": "carbine",
@@ -375,7 +375,7 @@
       "weightLb": 16.29,
       "ammoId": "lapua-338-250",
       "verified": true,
-      "category": "extreme",
+      "category": "lapua338",
       "source": "accuracyinternational.com AXSR: .338 LM, 27 in, 1:9.35, 7.39 kg with brake and empty magazine. Sight height approximate.",
       "sightHeightIn": 1.7,
       "action": "bolt",
@@ -395,7 +395,7 @@
       "weightLb": 28.7,
       "ammoId": "hornady-50-750",
       "verified": true,
-      "category": "extreme",
+      "category": "bmg50",
       "source": "barrett.net M107A1: 29 in barrel, 1:15 twist, 28.7 lb. Sight height approximate.",
       "sightHeightIn": 1.7,
       "action": "semi",
@@ -859,7 +859,7 @@
       "weightLb": 13.01,
       "sightHeightIn": 1.7,
       "ammoId": "berger-338-300",
-      "category": "extreme",
+      "category": "lapua338",
       "action": "bolt",
       "stock": "folding chassis",
       "oalIn": 47.4,
@@ -899,7 +899,7 @@
       "weightLb": 16.31,
       "sightHeightIn": 1.7,
       "ammoId": "berger-338-300",
-      "category": "extreme",
+      "category": "lapua338",
       "action": "bolt",
       "stock": "folding chassis",
       "unverified": [
@@ -938,7 +938,7 @@
       "weightLb": 20.05,
       "sightHeightIn": 1.7,
       "ammoId": "hornady-50-750-amax",
-      "category": "extreme",
+      "category": "bmg50",
       "action": "bolt",
       "stock": "bullpup",
       "oalIn": 45.4,
@@ -1045,7 +1045,7 @@
       "weightLb": 14.5,
       "sightHeightIn": 1.7,
       "ammoId": "berger-338-300",
-      "category": "extreme",
+      "category": "lapua338",
       "action": "bolt",
       "stock": "folding chassis",
       "oalIn": 49.4,
@@ -1065,7 +1065,7 @@
       "weightLb": 32.7,
       "sightHeightIn": 1.7,
       "ammoId": "hornady-50-750-amax",
-      "category": "extreme",
+      "category": "bmg50",
       "action": "semi",
       "stock": "fixed",
       "oalIn": 57,
@@ -1085,7 +1085,7 @@
       "weightLb": 23,
       "sightHeightIn": 1.7,
       "ammoId": "hornady-50-750-amax",
-      "category": "extreme",
+      "category": "bmg50",
       "action": "bolt",
       "stock": "bullpup",
       "oalIn": 47,
@@ -1105,7 +1105,7 @@
       "weightLb": 29,
       "sightHeightIn": 1.7,
       "ammoId": "hornady-50-750-amax",
-      "category": "extreme",
+      "category": "bmg50",
       "action": "bolt",
       "stock": "chassis",
       "unverified": [
@@ -1124,7 +1124,7 @@
       "weightLb": 13,
       "sightHeightIn": 1.7,
       "ammoId": "berger-338-300",
-      "category": "extreme",
+      "category": "lapua338",
       "action": "bolt",
       "stock": "synthetic",
       "unverified": [
@@ -1217,6 +1217,1496 @@
       "madeInUkraine": true,
       "source": "The Zbroyar site does not open for this build. Barrel, length and weight are from an encyclopedia page. Twist was not found; 1:10 is the usual twist for the calibre, not a Zbroyar figure.",
       "verified": false
+    },
+    {
+      "id": "ruger-harrier-28600",
+      "brand": "Ruger",
+      "name": "Harrier 28600",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16.1,
+      "twistIn": 8,
+      "weightLb": 6.8,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.87,
+      "thread": "1/2x28",
+      "priceUsd": 749,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 16.1 in, 1:8, 6.8 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-harrier-28601",
+      "brand": "Ruger",
+      "name": "Harrier 28601",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16.1,
+      "twistIn": 8,
+      "weightLb": 6.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.25,
+      "thread": "1/2x28",
+      "priceUsd": 699,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 16.1 in, 1:8, 6.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-m15-16",
+      "brand": "ArmaLite",
+      "name": "M-15 16\" Defensive Sporting",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 7,
+      "weightLb": 6.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.3,
+      "priceUsd": 1199,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 16 in, 1:7, 6.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-rec7-16",
+      "brand": "Barrett",
+      "name": "REC7 DI 16\"",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 16,
+      "twistIn": 7,
+      "weightLb": 6.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "carbine",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 33,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 16 in, 1:7, 6.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-rec7-18",
+      "brand": "Barrett",
+      "name": "REC7 DI 18\"",
+      "caliber": ".223 Rem / 5.56",
+      "barrelIn": 18,
+      "twistIn": 7.7,
+      "weightLb": 7.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-ae223",
+      "category": "spr",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 35.3,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 18 in, 1:7.7, 7.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar10-16",
+      "brand": "ArmaLite",
+      "name": "AR-10 16\" Tactical",
+      "caliber": ".308 Win",
+      "barrelIn": 16,
+      "twistIn": 10,
+      "weightLb": 8.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 39.5,
+      "priceUsd": 2524,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 16 in, 1:10, 8.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar10-18",
+      "brand": "ArmaLite",
+      "name": "AR-10 18\" Tactical",
+      "caliber": ".308 Win",
+      "barrelIn": 18,
+      "twistIn": 10,
+      "weightLb": 8.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 41.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 18 in, 1:10, 8.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar10-20",
+      "brand": "ArmaLite",
+      "name": "AR-10 20\" Tactical",
+      "caliber": ".308 Win",
+      "barrelIn": 20,
+      "twistIn": 10,
+      "weightLb": 10.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 41.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 20 in, 1:10, 10.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar10-22-65",
+      "brand": "ArmaLite",
+      "name": "AR-10 22\" 6.5 Creedmoor",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 22,
+      "twistIn": 8,
+      "weightLb": 10.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "battle",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 43.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 22 in, 1:8, 10.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-supersass2",
+      "brand": "ArmaLite",
+      "name": "AR-10 SuperSASS Gen II",
+      "caliber": ".308 Win",
+      "barrelIn": 20,
+      "twistIn": 10,
+      "weightLb": 11.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 43,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 20 in, 1:10, 11.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar10-comp18",
+      "brand": "ArmaLite",
+      "name": "AR-10 18\" Competition",
+      "caliber": ".308 Win",
+      "barrelIn": 18,
+      "twistIn": 10,
+      "weightLb": 8.8,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 41.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 18 in, 1:10, 8.8 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-rec10-308",
+      "brand": "Barrett",
+      "name": "REC10 .308",
+      "caliber": ".308 Win",
+      "barrelIn": 16,
+      "twistIn": 10,
+      "weightLb": 9,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 34.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 16 in, 1:10, 9 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-rec10-65",
+      "brand": "Barrett",
+      "name": "REC10 6.5 Creedmoor",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 20,
+      "twistIn": 8,
+      "weightLb": 10.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "battle",
+      "action": "semi",
+      "stock": "collapsible",
+      "oalIn": 41.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 20 in, 1:8, 10.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-ridge-308",
+      "brand": "Bergara",
+      "name": "B-14 Ridge .308",
+      "caliber": ".308 Win",
+      "barrelIn": 20,
+      "twistIn": 10,
+      "weightLb": 7.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 39.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 20 in, 1:10, 7.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-sierra-65",
+      "brand": "Bergara",
+      "name": "B-14 Wilderness Sierra 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 20,
+      "twistIn": 8,
+      "weightLb": 7.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 40,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 20 in, 1:8, 7.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-mountain2-308",
+      "brand": "Bergara",
+      "name": "Premier Mountain 2.0 .308",
+      "caliber": ".308 Win",
+      "barrelIn": 22,
+      "twistIn": 10,
+      "weightLb": 6.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 41.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 22 in, 1:10, 6.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-hawkeye-ftw-308",
+      "brand": "Ruger",
+      "name": "Hawkeye FTW Hunter .308",
+      "caliber": ".308 Win",
+      "barrelIn": 22,
+      "twistIn": 10,
+      "weightLb": 7.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 43.75,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 22 in, 1:10, 7.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-hawkeye-hunter-65",
+      "brand": "Ruger",
+      "name": "Hawkeye Hunter 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 22,
+      "twistIn": 8,
+      "weightLb": 7.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "hunting",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 42,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 22 in, 1:8, 7.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-competition-65",
+      "brand": "Bergara",
+      "name": "Premier Competition 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 13.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "chassis",
+      "oalIn": 46.5,
+      "priceUsd": 2999,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 26 in, 1:8, 13.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-hmr-pro-65",
+      "brand": "Bergara",
+      "name": "Premier HMR Pro 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 9.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 44,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:8, 9.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-terrain-65",
+      "brand": "Bergara",
+      "name": "B-14 Wilderness Terrain 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 9.3,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 45,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:8, 9.3 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-elite-65",
+      "brand": "Savage",
+      "name": "110 Elite Precision 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 12.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 26 in, 1:8, 12.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-precision-65",
+      "brand": "Savage",
+      "name": "110 Precision 6.5 CM",
+      "caliber": "6.5 Creedmoor",
+      "barrelIn": 24,
+      "twistIn": 8,
+      "weightLb": 9.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-65-140",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 24 in, 1:8, 9.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-precision-308",
+      "brand": "Ruger",
+      "name": "Precision Rifle .308",
+      "caliber": ".308 Win",
+      "barrelIn": 20,
+      "twistIn": 10,
+      "weightLb": 11.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "federal-gm308m-168",
+      "category": "precision",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 43.25,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 20 in, 1:10, 11.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-hmr-300",
+      "brand": "Bergara",
+      "name": "B-14 HMR .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 10,
+      "weightLb": 9.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 47.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 26 in, 1:10, 9.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-hunter-300",
+      "brand": "Bergara",
+      "name": "B-14 Hunter .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 7.3,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 44,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:10, 7.3 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-ridge-300",
+      "brand": "Bergara",
+      "name": "B-14 Ridge .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 7.7,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 44,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:10, 7.7 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-sierra-300",
+      "brand": "Bergara",
+      "name": "B-14 Wilderness Sierra .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 22,
+      "twistIn": 10,
+      "weightLb": 7.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 43.5,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 22 in, 1:10, 7.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-hmr-cf-300",
+      "brand": "Bergara",
+      "name": "B-14 Wilderness HMR Carbon .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 8.3,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 42,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:10, 8.3 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-terrain-300",
+      "brand": "Bergara",
+      "name": "B-14 Wilderness Terrain .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 10,
+      "weightLb": 10.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 48,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 26 in, 1:10, 10.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-crest-300",
+      "brand": "Bergara",
+      "name": "B-14² Crest .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 22,
+      "twistIn": 10,
+      "weightLb": 7.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 43.5,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 22 in, 1:10, 7.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-hmr-pro-300",
+      "brand": "Bergara",
+      "name": "Premier HMR Pro .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 10,
+      "weightLb": 9.8,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 47.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 26 in, 1:10, 9.8 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-mountain2-300",
+      "brand": "Bergara",
+      "name": "Premier Mountain 2.0 .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 6.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 44,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 24 in, 1:10, 6.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-precision-300",
+      "brand": "Ruger",
+      "name": "Precision Rifle .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 9,
+      "weightLb": 15,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.25,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 26 in, 1:9, 15 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-hawkeye-hunter-300",
+      "brand": "Ruger",
+      "name": "Hawkeye Hunter .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 8.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "wood",
+      "oalIn": 44.75,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 24 in, 1:10, 8.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-hawkeye-ftw-300",
+      "brand": "Ruger",
+      "name": "Hawkeye FTW Hunter .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 8.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 46.25,
+      "thread": "5/8x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 24 in, 1:10, 8.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-tac-300",
+      "brand": "Savage",
+      "name": "110 Core Tactical .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 10,
+      "weightLb": 9.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 24 in, 1:10, 9.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-precision-300",
+      "brand": "Savage",
+      "name": "110 Precision .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 24,
+      "twistIn": 9.3,
+      "weightLb": 11.25,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 24 in, 1:9.3, 11.25 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-mrad-300",
+      "brand": "Barrett",
+      "name": "MRAD .300 WM",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 8,
+      "weightLb": 14.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 26 in, 1:8, 14.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "mcmillan-tac300",
+      "brand": "McMillan",
+      "name": "TAC-300",
+      "caliber": ".300 Win Mag",
+      "barrelIn": 26,
+      "twistIn": 10,
+      "weightLb": 12,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-300-200",
+      "category": "magnum",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 46.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "mcmillanfirearms.com: 26 in, 1:10, 12 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-precision-338",
+      "brand": "Ruger",
+      "name": "Precision Rifle .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9.375,
+      "weightLb": 15,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.25,
+      "thread": "3/4x24",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 26 in, 1:9.375, 15 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-elite-338",
+      "brand": "Savage",
+      "name": "110 Elite Precision .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 30,
+      "twistIn": 9,
+      "weightLb": 14.95,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 30 in, 1:9, 14.95 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-tac-338",
+      "brand": "Savage",
+      "name": "110 Core Tactical .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9,
+      "weightLb": 9.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "synthetic",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 26 in, 1:9, 9.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-magtarget-338",
+      "brand": "Savage",
+      "name": "110 Magnum Target .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9,
+      "weightLb": 12.05,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 26 in, 1:9, 12.05 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-112-magtarget-338",
+      "brand": "Savage",
+      "name": "112 Magnum Target .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9,
+      "weightLb": 12.05,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 26 in, 1:9, 12.05 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110-precision-338",
+      "brand": "Savage",
+      "name": "110 Precision .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 24,
+      "twistIn": 9.3,
+      "weightLb": 11.05,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 24 in, 1:9.3, 11.05 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-impulse-elite-338",
+      "brand": "Savage",
+      "name": "Impulse Elite Precision .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 30,
+      "twistIn": 9.25,
+      "weightLb": 14.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "straight-pull",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 30 in, 1:9.25, 14.9 lb. Savage Impulse is a straight-pull rifle.",
+      "verified": true
+    },
+    {
+      "id": "barrett-mrad-smr-338",
+      "brand": "Barrett",
+      "name": "MRAD SMR .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9.4,
+      "weightLb": 12.3,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "chassis",
+      "oalIn": 48.5,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 26 in, 1:9.4, 12.3 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-mk22-26-338",
+      "brand": "Barrett",
+      "name": "MRAD Mk22 26\" .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 26,
+      "twistIn": 9.4,
+      "weightLb": 14.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 49.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 26 in, 1:9.4, 14.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-mk22-20-338",
+      "brand": "Barrett",
+      "name": "MRAD Mk22 20\" .338 LM",
+      "caliber": ".338 Lapua",
+      "barrelIn": 20,
+      "twistIn": 9.4,
+      "weightLb": 12.9,
+      "sightHeightIn": 1.7,
+      "ammoId": "berger-338-300",
+      "category": "lapua338",
+      "action": "bolt",
+      "stock": "folding chassis",
+      "oalIn": 43.4,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 20 in, 1:9.4, 12.9 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m82a1-20",
+      "brand": "Barrett",
+      "name": "M82A1 20.6\"",
+      "caliber": ".50 BMG",
+      "barrelIn": 20.6,
+      "twistIn": 15,
+      "weightLb": 31.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 48,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 20.6 in, 1:15, 31.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m107a1-20",
+      "brand": "Barrett",
+      "name": "M107A1 20.6\"",
+      "caliber": ".50 BMG",
+      "barrelIn": 20.6,
+      "twistIn": 15,
+      "weightLb": 27.4,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "semi",
+      "stock": "fixed",
+      "oalIn": 48,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 20.6 in, 1:15, 27.4 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m99-32",
+      "brand": "Barrett",
+      "name": "Model 99 32\"",
+      "caliber": ".50 BMG",
+      "barrelIn": 32,
+      "twistIn": 15,
+      "weightLb": 25,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "stock": "fixed",
+      "oalIn": 50,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 32 in, 1:15, 25 lb.",
+      "verified": true
+    },
+    {
+      "id": "barrett-m95",
+      "brand": "Barrett",
+      "name": "Model 95",
+      "caliber": ".50 BMG",
+      "barrelIn": 29,
+      "twistIn": 15,
+      "weightLb": 23.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "stock": "bullpup",
+      "oalIn": 45,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "barrett.net: 29 in, 1:15, 23.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "armalite-ar50a1",
+      "brand": "ArmaLite",
+      "name": "AR-50A1",
+      "caliber": ".50 BMG",
+      "barrelIn": 30,
+      "twistIn": 15,
+      "weightLb": 37.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "oalIn": 58.5,
+      "priceUsd": 4900,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "armalite.com: 30 in, 1:15, 37.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "serbu-bfg50-22",
+      "brand": "Serbu",
+      "name": "BFG-50 22\" Carbine",
+      "caliber": ".50 BMG",
+      "barrelIn": 22,
+      "twistIn": 15,
+      "weightLb": 15.25,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "oalIn": 43,
+      "thread": "1x14",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "serbu.com: 22 in, 1:15, 15.25 lb.",
+      "verified": true
+    },
+    {
+      "id": "serbu-bfg50-29",
+      "brand": "Serbu",
+      "name": "BFG-50 29.5\"",
+      "caliber": ".50 BMG",
+      "barrelIn": 29.5,
+      "twistIn": 15,
+      "weightLb": 18.75,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "oalIn": 51.5,
+      "thread": "1x14",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "serbu.com: 29.5 in, 1:15, 18.75 lb.",
+      "verified": true
+    },
+    {
+      "id": "serbu-bfg50-36",
+      "brand": "Serbu",
+      "name": "BFG-50 36\" Heavy",
+      "caliber": ".50 BMG",
+      "barrelIn": 36,
+      "twistIn": 15,
+      "weightLb": 26.75,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "oalIn": 56.75,
+      "thread": "1x14",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "serbu.com: 36 in, 1:15, 26.75 lb.",
+      "verified": true
+    },
+    {
+      "id": "serbu-bfg50a",
+      "brand": "Serbu",
+      "name": "BFG-50A",
+      "caliber": ".50 BMG",
+      "barrelIn": 26,
+      "twistIn": 15,
+      "weightLb": 23,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "semi",
+      "oalIn": 51.5,
+      "thread": "1x14",
+      "priceUsd": 7720,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "serbu.com: 26 in, 1:15, 23 lb.",
+      "verified": true
+    },
+    {
+      "id": "noreen-ulr2",
+      "brand": "Noreen",
+      "name": "ULR 2.0",
+      "caliber": ".50 BMG",
+      "barrelIn": 30,
+      "twistIn": 15,
+      "weightLb": 24,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "onlylongrange.com: 30 in, 1:15, 24 lb.",
+      "verified": true
+    },
+    {
+      "id": "noreen-ulr2-scout",
+      "brand": "Noreen",
+      "name": "ULR 2.0 Scout",
+      "caliber": ".50 BMG",
+      "barrelIn": 16.5,
+      "twistIn": 15,
+      "weightLb": 18,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "onlylongrange.com: 16.5 in, 1:15, 18 lb.",
+      "verified": true
+    },
+    {
+      "id": "noreen-ulr-mini",
+      "brand": "Noreen",
+      "name": "ULR Mini",
+      "caliber": ".50 BMG",
+      "barrelIn": 16.5,
+      "twistIn": 15,
+      "weightLb": 16.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "hornady-50-750-amax",
+      "category": "bmg50",
+      "action": "bolt",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "onlylongrange.com: 16.5 in, 1:15, 16.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-b14r-carbon",
+      "brand": "Bergara",
+      "name": "B-14R Carbon",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 8.1,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 38,
+      "priceUsd": 1329,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 18 in, 1:16, 8.1 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-b14r-crest",
+      "brand": "Bergara",
+      "name": "B-14R Crest Carbon",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 6.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 37,
+      "priceUsd": 1799,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 18 in, 1:16, 6.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-bmr-steel",
+      "brand": "Bergara",
+      "name": "BMR Steel",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 5.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 36,
+      "priceUsd": 699,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 18 in, 1:16, 5.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-bmr-x-steel",
+      "brand": "Bergara",
+      "name": "BMR-X Steel",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 6.6,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 38,
+      "priceUsd": 799,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 18 in, 1:16, 6.6 lb.",
+      "verified": true
+    },
+    {
+      "id": "bergara-bxr-steel",
+      "brand": "Bergara",
+      "name": "BXR Steel",
+      "caliber": ".22 LR",
+      "barrelIn": 16.5,
+      "twistIn": 16,
+      "weightLb": 5.2,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "semi",
+      "stock": "synthetic",
+      "oalIn": 34.5,
+      "priceUsd": 619,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "bergara.online: 16.5 in, 1:16, 5.2 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-precision-rimfire",
+      "brand": "Ruger",
+      "name": "Precision Rimfire 8400",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 6.8,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "chassis",
+      "oalIn": 38.63,
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 18 in, 1:16, 6.8 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-american-rf-target",
+      "brand": "Ruger",
+      "name": "American Rimfire Target 8348",
+      "caliber": ".22 LR",
+      "barrelIn": 18,
+      "twistIn": 16,
+      "weightLb": 6.7,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "laminate",
+      "oalIn": 37,
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 18 in, 1:16, 6.7 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-american-rf-predator",
+      "brand": "Ruger",
+      "name": "American Rimfire Predator 18309",
+      "caliber": ".22 LR",
+      "barrelIn": 20,
+      "twistIn": 16,
+      "weightLb": 5.8,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "oalIn": 39,
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 20 in, 1:16, 5.8 lb.",
+      "verified": true
+    },
+    {
+      "id": "ruger-1022-competition",
+      "brand": "Ruger",
+      "name": "10/22 Competition 31110",
+      "caliber": ".22 LR",
+      "barrelIn": 16.12,
+      "twistIn": 16,
+      "weightLb": 6,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "semi",
+      "stock": "laminate",
+      "oalIn": 36,
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "ruger.com: 16.12 in, 1:16, 6 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110rf-tactical",
+      "brand": "Savage",
+      "name": "110 RF Core Tactical",
+      "caliber": ".22 LR",
+      "barrelIn": 20,
+      "twistIn": 16,
+      "weightLb": 8.56,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "synthetic",
+      "thread": "1/2x28",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 20 in, 1:16, 8.56 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-110rf-elite",
+      "brand": "Savage",
+      "name": "110 RF Elite Precision",
+      "caliber": ".22 LR",
+      "barrelIn": 22,
+      "twistIn": 16,
+      "weightLb": 12.5,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "bolt",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 22 in, 1:16, 12.5 lb.",
+      "verified": true
+    },
+    {
+      "id": "savage-64-precision",
+      "brand": "Savage",
+      "name": "64 Precision",
+      "caliber": ".22 LR",
+      "barrelIn": 16.5,
+      "twistIn": 16,
+      "weightLb": 5.47,
+      "sightHeightIn": 1.7,
+      "ammoId": "cci-22-sv",
+      "category": "rimfire",
+      "action": "semi",
+      "stock": "chassis",
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "source": "savagearms.com: 16.5 in, 1:16, 5.47 lb.",
+      "verified": true
     }
   ],
   "scopes": [
@@ -2044,7 +3534,7 @@
       "parallaxYd": 100,
       "trackingError": 0,
       "tubeMm": 30,
-      "weightOz": 15.0,
+      "weightOz": 15,
       "parallaxFixed": true,
       "travelMoa": 60,
       "reticles": [
@@ -2208,7 +3698,7 @@
       "id": "surefire-rc2",
       "brand": "SureFire",
       "name": "SOCOM556-RC2",
-      "weightOz": 17.0,
+      "weightOz": 17,
       "lengthIn": 6.4,
       "velocityDeltaMps": 6,
       "poiShiftMoa": 0.5,
@@ -2270,8 +3760,8 @@
       "id": "tbac-ultra7",
       "brand": "Thunder Beast",
       "name": "ULTRA 7 Gen2",
-      "weightOz": 8.0,
-      "lengthIn": 7.0,
+      "weightOz": 8,
+      "lengthIn": 7,
       "velocityDeltaMps": 5,
       "poiShiftMoa": 0.4,
       "verified": true,
@@ -2306,7 +3796,7 @@
         ".300 Win Mag",
         ".338 Lapua"
       ],
-      "diameterCm": 4.0,
+      "diameterCm": 4,
       "db": {
         ".223 Rem / 5.56": 130.6,
         ".308 Win": 136.9,
@@ -2432,7 +3922,7 @@
         ".308 Win",
         ".300 Win Mag"
       ],
-      "diameterCm": 5.0,
+      "diameterCm": 5,
       "reductionDb": 34,
       "unverified": [
         "calibers",
@@ -2523,7 +4013,7 @@
       "id": "crimson-trace",
       "brand": "Crimson Trace",
       "name": "CMR-205 Rail Master Pro",
-      "clickMoa": 1.0,
+      "clickMoa": 1,
       "weightOz": 4.1,
       "heightIn": 1.2,
       "verified": false,
@@ -2865,6 +4355,356 @@
       "unverified": [
         "weightOz"
       ]
+    }
+  ],
+  "muzzles": [
+    {
+      "id": "pa-m11",
+      "brand": "Precision Armament",
+      "name": "M11 Severe-Duty brake",
+      "threads": [
+        "5/8x24"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56",
+        ".308 Win",
+        "6.5 Creedmoor",
+        ".300 Win Mag"
+      ],
+      "weightOz": 5.6,
+      "recoilCut": 0.6,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com M11: 5/8x24, 5.6 oz, 2.675 in, recoil reduction over 60 %. Made for 6.5 mm, 7.62 mm and .338. The .338 version is not offered here because it needs its own bore."
+    },
+    {
+      "id": "pa-hypertap-308",
+      "brand": "Precision Armament",
+      "name": "Hypertap 7.62 Standard",
+      "threads": [
+        "5/8x24",
+        "3/4x24",
+        "11/16x24",
+        "18x1mm",
+        "18x1.5mm"
+      ],
+      "calibers": [
+        ".308 Win",
+        "6.5 Creedmoor",
+        ".300 Win Mag"
+      ],
+      "weightOz": 4.9,
+      "recoilCut": 0.7,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com Hypertap, Standard Body: 5/8x24, 3/4x24, 11/16x24 and metric threads, 4.1 to 4.9 oz, 2.94 in. 70 % with a 147 gr .308, 84 % at best."
+    },
+    {
+      "id": "pa-hypertap-slim",
+      "brand": "Precision Armament",
+      "name": "Hypertap 7.62 Slim",
+      "threads": [
+        "1/2x28",
+        "5/8x24",
+        "15x1mm",
+        "9/16x24"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56",
+        ".308 Win",
+        "6.5 Creedmoor"
+      ],
+      "weightOz": 3,
+      "recoilCut": 0.67,
+      "verified": true,
+      "unverified": [],
+      "source": "precisionarmament.com Hypertap, Slim Body: 1/2x28, 5/8x24, 15x1mm, 9/16x24, 2.7 to 3.0 oz, 2.54 in. 67 % with a 147 gr .308."
+    },
+    {
+      "id": "pa-efab-556",
+      "brand": "Precision Armament",
+      "name": "EFAB Hybrid 5.56",
+      "threads": [
+        "1/2x28"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "weightOz": 3.5,
+      "recoilCut": 0.45,
+      "verified": false,
+      "unverified": [
+        "recoilCut"
+      ],
+      "source": "precisionarmament.com EFAB 5.56: 1/2x28, 3.5 oz, 2.50 in. The page gives no figure for the recoil, so that share is approximate."
+    },
+    {
+      "id": "surefire-socom-556",
+      "brand": "SureFire",
+      "name": "SOCOM muzzle brake 5.56",
+      "threads": [
+        "1/2x28"
+      ],
+      "calibers": [
+        ".223 Rem / 5.56"
+      ],
+      "weightOz": 3.9,
+      "recoilCut": 0.45,
+      "verified": false,
+      "unverified": [
+        "recoilCut"
+      ],
+      "source": "surefire.com SOCOM brake SFMB-556: 1/2-28, 3.9 oz, 2.6 in. The page gives no figure for the recoil, so that share is approximate."
+    }
+  ],
+  "threads": [
+    {
+      "id": "pa-m4-thread",
+      "brand": "Precision Armament",
+      "name": "M4 muzzle thread adapter",
+      "pairs": [
+        [
+          "1/2x28",
+          "5/8x24"
+        ],
+        [
+          "9/16x24",
+          "5/8x24"
+        ]
+      ],
+      "weightOz": 0.5,
+      "verified": false,
+      "unverified": [
+        "weightOz"
+      ],
+      "source": "precisionarmament.com M4 adapter: 1/2x28 to 5/8x24 and 9/16x24 to 5/8x24. Weight is not on the page, so it is approximate."
+    }
+  ],
+  "stocks": [
+    {
+      "id": "magpul-prs-lite",
+      "brand": "Magpul",
+      "name": "PRS Lite stock",
+      "kind": "stock",
+      "fits": "ar",
+      "cheekIn": 0.8,
+      "weightOz": 18.7,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com PRS Lite: 18.7 oz, cheek piece 0.8 in up, for AR-15 and AR-10 tubes."
+    },
+    {
+      "id": "magpul-hunter-700",
+      "brand": "Magpul",
+      "name": "Hunter 700 stock",
+      "kind": "stock",
+      "fits": "bolt",
+      "cheekIn": 0.75,
+      "weightOz": 48,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com Hunter 700: 3.0 lb, drop-in for the Remington 700 short action, 0.25 in riser fitted, risers to 0.75 in."
+    },
+    {
+      "id": "krg-whiskey3-pro",
+      "brand": "KRG",
+      "name": "Whiskey-3 Pro chassis",
+      "kind": "chassis",
+      "fits": "bolt",
+      "cheekIn": 1,
+      "verified": true,
+      "unverified": [],
+      "source": "kineticresearchgroup.com Whiskey-3 Pro: cheek piece 1 in of travel, for Remington 700 short action among others. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-025",
+      "brand": "Magpul",
+      "name": "CTR 0.25\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.25,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.25 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-050",
+      "brand": "Magpul",
+      "name": "CTR 0.50\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.5,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.5 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    },
+    {
+      "id": "magpul-riser-075",
+      "brand": "Magpul",
+      "name": "CTR 0.75\" cheek riser",
+      "kind": "riser",
+      "fits": "collapsible",
+      "cheekIn": 0.75,
+      "fixed": true,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com CTR riser: raises the cheek 0.75 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page."
+    }
+  ],
+  "slings": [
+    {
+      "id": "magpul-ms1",
+      "brand": "Magpul",
+      "name": "MS1 sling",
+      "attach": "two point",
+      "weightOz": 6,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com MS1: 48 to 60 in, 1.25 in webbing, 6.0 oz."
+    },
+    {
+      "id": "magpul-ms4-qd",
+      "brand": "Magpul",
+      "name": "MS4 Dual QD sling GEN2",
+      "attach": "QD",
+      "priceUsd": 84.99,
+      "verified": true,
+      "unverified": [],
+      "source": "magpul.com MS4 Dual QD GEN2: 48 to 60 in, 1.25 in webbing. Weight is not on the page."
+    }
+  ],
+  "instruments": [
+    {
+      "id": "vortex-cf-1400",
+      "brand": "Vortex",
+      "name": "Crossfire HD 1400",
+      "kind": "range",
+      "reachYd": 1400,
+      "treeYd": 950,
+      "errorYd": 1,
+      "weightOz": 4.8,
+      "priceUsd": 289.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 1400 yd reflective, 950 yd tree, 1 yd at 100 yd, 5x, 4.8 oz."
+    },
+    {
+      "id": "vortex-viper-3000",
+      "brand": "Vortex",
+      "name": "Viper HD 3000",
+      "kind": "range",
+      "reachYd": 3000,
+      "treeYd": 2300,
+      "errorYd": 1,
+      "weightOz": 9.1,
+      "priceUsd": 599.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 3000 yd reflective, 2300 yd tree, 1 yd at 100 yd, 7x, 9.1 oz."
+    },
+    {
+      "id": "vortex-razor-4000",
+      "brand": "Vortex",
+      "name": "Razor HD 4000",
+      "kind": "range",
+      "reachYd": 4000,
+      "treeYd": 2500,
+      "errorYd": 0.5,
+      "weightOz": 9.9,
+      "priceUsd": 729.99,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 4000 yd reflective, 2500 yd tree, 0.5 yd at 100 yd, 7x, 9.9 oz."
+    },
+    {
+      "id": "kestrel-5700x",
+      "brand": "Kestrel",
+      "name": "5700X Elite",
+      "kind": "weather",
+      "priceUsd": 899,
+      "verified": true,
+      "unverified": [],
+      "source": "kestrelballistics.com 5700X Elite: wind, temperature, humidity, pressure and altitude. Its error is not on that page."
+    },
+    {
+      "id": "kestrel-2700",
+      "brand": "Kestrel",
+      "name": "2700 Ballistics",
+      "kind": "weather",
+      "priceUsd": 219,
+      "verified": true,
+      "unverified": [],
+      "source": "kestrelballistics.com 2700: weather meter with a solver to 875 yd. Its error is not on that page."
+    },
+    {
+      "id": "athlon-velocity-pro",
+      "brand": "Athlon",
+      "name": "Rangecraft Velocity PRO",
+      "kind": "chrono",
+      "priceUsd": 499.99,
+      "verified": true,
+      "unverified": [],
+      "source": "athlonoptics.com Rangecraft Velocity PRO: radar chronograph. Its error is not in the page text."
+    },
+    {
+      "id": "vortex-razor-27-60",
+      "brand": "Vortex",
+      "name": "Razor HD 27-60x85",
+      "kind": "spotter",
+      "magMin": 27,
+      "magMax": 60,
+      "weightOz": 65.6,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 27-60x85, 65.6 oz."
+    },
+    {
+      "id": "vortex-viper-20-60",
+      "brand": "Vortex",
+      "name": "Viper HD 20-60x85",
+      "kind": "spotter",
+      "magMin": 20,
+      "magMax": 60,
+      "weightOz": 76.6,
+      "verified": true,
+      "unverified": [],
+      "source": "vortexoptics.com: 20-60x85, 76.6 oz."
+    },
+    {
+      "id": "athlon-cronus-7-42",
+      "brand": "Athlon",
+      "name": "Cronus G2 UHD 7-42x60",
+      "kind": "spotter",
+      "magMin": 7,
+      "magMax": 42,
+      "weightOz": 46.6,
+      "verified": true,
+      "unverified": [],
+      "source": "athlonoptics.com: 7-42x60, 46.6 oz."
+    },
+    {
+      "id": "longshot-marksman",
+      "brand": "Longshot",
+      "name": "Marksman target camera",
+      "kind": "camera",
+      "linkYd": 300,
+      "priceUsd": 499,
+      "verified": true,
+      "unverified": [],
+      "source": "longshotcameras.com: 300 yd, 2688x1512, 9 hours."
+    },
+    {
+      "id": "longshot-lr3",
+      "brand": "Longshot",
+      "name": "LR-3 target camera",
+      "kind": "camera",
+      "linkYd": 3520,
+      "priceUsd": 999,
+      "verified": true,
+      "unverified": [],
+      "source": "longshotcameras.com: 2 miles, 2688x1512, 9 hours."
     }
   ]
 }

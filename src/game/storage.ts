@@ -1,3 +1,4 @@
+import { DUSK_MINUTES } from "./daylight";
 import { PRESETS, readoutsFrom } from "./readouts";
 import { readOwn, shelve } from "./kits";
 import { mapById } from "../data/maps";
@@ -55,6 +56,7 @@ export function loadState(): SavedState {
       readouts: readoutsFrom(parsed.readouts, parsed.units === "us" ? "us" : "metric"),
       groupSize: parsed.groupSize === 2 || parsed.groupSize === 3 ? parsed.groupSize : 5,
       loadout: migrateLoadout(parsed.loadout),
+      duskMinutes: DUSK_MINUTES.find((m) => m === parsed.duskMinutes) ?? 0,
       timeOfDay: parsed.timeOfDay === "morning" || parsed.timeOfDay === "evening" || parsed.timeOfDay === "night" ? parsed.timeOfDay : "midday",
       instrumentTier: parsed.instrumentTier === "cheap" ? "cheap" : "good",
       // Saves from before lane targets carry the old defaults: the grid paper and a talking coach.
@@ -145,6 +147,7 @@ export function freshState(): SavedState {
     groupSize: 5,
     loadout: defaultLoadout(),
     timeOfDay: "midday",
+    duskMinutes: 0,
     night: { device: "stellar-sq50", palette: "white", light: false, moon: "today" },
     instrumentTier: "good",
     earPro: "electronic",

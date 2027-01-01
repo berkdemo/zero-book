@@ -2443,6 +2443,12 @@ body.loading .compass {
 .stage-part .btn {
   padding: 0;
 }
+.stage-faults {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  color: var(--hit);
+}
 @media (max-width: 640px) {
   .stage-part {
     grid-template-columns: 1fr 1fr;
@@ -2807,6 +2813,32 @@ canvas.sketch {
 .board {
   max-height: 320px;
   overflow: auto;
+}
+.board .mine {
+  font-weight: 700;
+}
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.avatars .btn {
+  margin: 0;
+  padding: 6px;
+}
+.avatars .btn[aria-pressed="true"] {
+  outline: 2px solid var(--accent, #d9a441);
+}
+.tiers,
+.class-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tiers :is(td, th),
+.class-table :is(td, th) {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  text-align: left;
 }
 .account input[type="checkbox"] {
   justify-self: start;
@@ -3701,4 +3733,192 @@ body[data-area="range"] :is(input, textarea) {
 .star-row .btn {
   min-width: var(--tap);
   font-size: var(--text-lg);
+}
+
+/* An online match: the bar sits under the compass, the choices that are not the player's go away. */
+.match .pair-bar,
+.match .dist-pick,
+body.match:not([data-area="range"]) .match-bar {
+  display: none;
+}
+.match-bar {
+  top: 62px;
+  bottom: auto;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.match-clock {
+  font-variant-numeric: tabular-nums;
+}
+.match-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match-board .mine {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.match-bar button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+.match-bar details[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.match-bar summary {
+  cursor: pointer;
+}
+.match-line.poor,
+.match-line.lost {
+  color: #ffc9a8;
+  font-weight: 700;
+}
+.online-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 560px;
+}
+.online .btn {
+  margin: 4px 6px 4px 0;
+}
+.room-code {
+  font: 700 30px/1.2 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+input.room-code {
+  font-size: 22px;
+}
+.match-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.match-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line, #cfc6b0);
+}
+.match-table td:nth-child(n + 3) {
+  white-space: nowrap;
+}
+.match-table td:last-child {
+  text-align: right;
+}
+.match-seats {
+  grid-column: span 2;
+}
+@media (max-width: 760px) {
+  .match-seats {
+    grid-column: auto;
+  }
+  .match-table td:last-child {
+    white-space: normal;
+  }
+}
+.online .stage-card > h2 {
+  margin-top: 0;
+}
+.online .stage-grid {
+  margin-top: 16px;
+}
+.match-talk {
+  min-height: 3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.match-sheet {
+  width: min(100%, 320px);
+  background: #fdfbf3;
+  color: #17150f;
+}
+.account label {
+  margin-top: var(--space-3);
+}
+.account label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.account .grid > .card {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.account .grid + .grid {
+  margin-top: var(--space-4);
+}
+.account .row {
+  flex-wrap: wrap;
+
+.gear-wall summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.gear-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+button.gear-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: auto;
+  padding: 8px;
+  text-align: left;
+  background: #d9d4c7;
+  color: #1c1914;
+  border: 2px solid transparent;
+}
+
+.gear-tile .muted {
+  color: #4f483c;
+}
+
+.gear-tile[aria-pressed="true"] {
+  border-color: #8a5a12;
+}
+
+.gear-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 200;
+}
+
+.extras-notes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.safe-rack {
+  display: block;
+  width: 100%;
+  height: min(62vh, 560px);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.safe-tags {
+  margin: 12px 0;
+}
+
+.safe-tags [aria-pressed="true"] {
+  outline: 2px solid currentcolor;
 }

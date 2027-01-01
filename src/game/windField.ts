@@ -9,13 +9,24 @@ export type WindZones = [near: WindState, mid: WindState, far: WindState];
 const wave = (seed: number, t: number) =>
   (Math.sin(t * 0.21 + seed * 12.9898) + 0.6 * Math.sin(t * 0.47 + seed * 78.233) + 0.4 * Math.sin(t * 0.09 + seed * 37.719)) / 2;
 
+/** Metres between the middles of two zones. Real lanes differ; the eye only needs to see that a gust takes some seconds to pass. */
+const ZONE_M = 33;
+
+/** Seconds after the bench at which a gust reaches a zone. A headwind comes to the target first, so the number is negative. */
+export function gustDelayS(base: WindState, zone: number): number {
+  const { headMps } = windComponents(base);
+  return Math.max(-20, Math.min(20, (-zone * ZONE_M * Math.sign(headMps)) / Math.max(1.5, Math.abs(headMps)))) * Math.min(1, Math.abs(headMps) / 0.5);
+}
+
 /** @param gust 0 to 1. At 0 the wind is the same everywhere and never changes. */
 export function windZones(base: WindState, gust: number, seed: number, timeS: number): WindZones {
   return [0, 1, 2].map((zone) => {
     const own = seed + zone * 3.7;
+    // The same gust walks down the lane; a smaller part of the change belongs to the place alone.
+    const gusting = 0.7 * wave(seed + 1.7, timeS - gustDelayS(base, zone)) + 0.3 * wave(own, timeS);
     // Grass and berms hold the wind back at the bench. Out in the open it runs a little stronger.
     const reach = 1 + gust * (zone - 0.6) * 0.18;
-    const speedMps = Math.max(0, base.speedMps * reach * (1 + gust * 0.45 * wave(own, timeS)));
+    const speedMps = Math.max(0, base.speedMps * reach * (1 + gust * 0.45 * gusting));
     const clock = (((base.clock + gust * 1.1 * wave(own + 9.1, timeS * 0.7)) % 12) + 12) % 12;
     return { speedMps, clock };
   }) as WindZones;
