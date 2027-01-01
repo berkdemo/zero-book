@@ -21,7 +21,6 @@ run(async () => {
     await p.waitForFunction(does, null, { timeout, polling: 200 });
   };
   const still = async (p) => {
-    await p.bringToFront();
     await p.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500, timeout: 60000 });
     await p.evaluate(() => {
       const z = window.__zb;
@@ -31,6 +30,7 @@ run(async () => {
     });
   };
   const shot = async (name, p) => process.env.OUT && p.screenshot({ path: `${process.env.OUT}/${name}.png` });
+  for (const p of [a, b, w]) await p.setViewportSize({ width: 960, height: 600 });
   await shot("door", a);
   await a.getByLabel("Masadaki adın").fill("Ayşe");
   await a.getByRole("button", { name: "Kur", exact: true }).click();
@@ -52,7 +52,8 @@ run(async () => {
   await b.locator(".match-table").getByText("hazır", { exact: true }).waitFor();
   await b.getByRole("button", { name: "Hazırım", exact: true }).first().click();
   for (const p of [a, b, w]) await p.waitForFunction(() => location.hash === "#/sandbox", null, { timeout: 15000 });
-  for (const p of [a, b, w]) await still(p);
+  // All at once: three ranges share one drawing process, so each has to stop drawing the moment it is ready.
+  await Promise.all([a, b, w].map(still));
   check("all stand on the same range", (await Promise.all([a, b, w].map((p) => p.evaluate(() => `${window.__zb.view.mapId} ${window.__zb.view.distanceM} ${window.__zb.view.paperKind}`)))).every((v, _, all) => v === all[0]));
   await w.evaluate(() => window.dispatchEvent(new Event("focus")));
   const shoot = async (p, n) => {

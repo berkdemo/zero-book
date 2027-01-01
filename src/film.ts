@@ -1,9 +1,9 @@
 /** Records what a canvas shows into a small video file, in the browser itself. Nothing leaves the machine. */
 
-/** The first video format this browser can write, or null when it can write none. */
+/** The first video format this browser can write. VP8 comes first: it costs the processor far less than VP9, and the game goes on drawing beside it. Null when the browser can write no video. */
 export function videoType(): string | null {
   if (typeof MediaRecorder === "undefined" || !("captureStream" in HTMLCanvasElement.prototype)) return null;
-  return ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) ?? null;
+  return ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) ?? null;
 }
 
 const LONGEST_MS = 30_000;
@@ -21,13 +21,18 @@ export function recordCanvas(canvas: HTMLCanvasElement, type: string, over: () =
       const parts: Blob[] = [];
       recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);
       recorder.onerror = () => end(null);
-      recorder.onstop = () => end(parts.length ? new Blob(parts, { type: type.split(";")[0] }) : null);
+      const close = () => end(parts.length ? new Blob(parts, { type: type.split(";")[0] }) : null);
+      recorder.onstop = close;
       recorder.start(250);
       const from = performance.now();
       const look = window.setInterval(() => {
         if (!over() && performance.now() - from < LONGEST_MS) return;
         window.clearInterval(look);
-        window.setTimeout(() => recorder.state !== "inactive" && recorder.stop(), 500);
+        window.setTimeout(() => {
+          if (recorder.state !== "inactive") recorder.stop();
+          // An encoder that fell behind may never say that it stopped. What has arrived by then is the film.
+          window.setTimeout(close, 8000);
+        }, 500);
       }, 100);
     } catch {
       end(null);

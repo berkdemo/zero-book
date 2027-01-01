@@ -135,10 +135,14 @@ run(async () => {
       await page.reload();
       await page.evaluate(() => (location.hash = "#/"));
       await page.waitForTimeout(400);
+      const pictures = () => page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next))));
       const press = async (i, ms = 90) => {
         await page.evaluate((n) => (window.__pad.buttons[n] = { pressed: true, value: 1 }), i);
         await page.waitForTimeout(ms);
+        // The page reads the pad once a picture, and a busy runner draws seldom.
+        await pictures();
         await page.evaluate((n) => (window.__pad.buttons[n] = { pressed: false, value: 0 }), i);
+        await pictures();
         await page.waitForTimeout(120);
       };
       const at = () => page.evaluate(() => document.activeElement?.textContent.trim().slice(0, 40));
@@ -180,7 +184,7 @@ run(async () => {
       check("the cross walks the panel, not the turret", await page.evaluate(() => Boolean(document.activeElement?.closest(".sheet-pause"))));
       await press(1);
       check("B closes it", await page.locator(".sheet").count() === 0);
-      await page.keyboard.press("KeyH");
+      await page.keyboard.press("KeyU");
       check("a key brings the key names back", /Boşluk/.test(await page.locator(".key-list").textContent()));
       return done;
     },
@@ -219,6 +223,12 @@ run(async () => {
   let bad = 0;
   const exit = process.exit;
   process.exit = (code) => { bad += code ? 1 : 0; };
-  for (const name of PARTS) await (await parts[name]())();
+  // A part that throws must not leave its browser open with nobody to end the run.
+  for (const name of PARTS) {
+    await (async () => (await parts[name]())())().catch((e) => {
+      console.log(`FAIL ${name}: ${e.message.split("\n")[0]}`);
+      exit(1);
+    });
+  }
   exit(bad ? 1 : 0);
 });

@@ -391,7 +391,7 @@ export class ShotUi {
           // Closing the replay half way throws the film away.
           if (film && save.isConnected && !this.panel.hidden) saveFile(film, `zero-book-replay.${type.includes("mp4") ? "mp4" : "webm"}`);
           save.disabled = false;
-          save.textContent = tr ? "Videoyu kaydet" : "Save as video";
+          save.textContent = film ? (tr ? "Videoyu kaydet" : "Save as video") : tr ? "Video kaydedilemedi, yeniden dene" : "The video was not saved, try again";
         });
       });
     }

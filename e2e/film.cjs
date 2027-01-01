@@ -6,7 +6,11 @@ run(async () => {
   await page.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500 });
   await shoot(900);
   await page.keyboard.press("KeyM");
-  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), page.locator("button", { hasText: "Videoyu kaydet" }).click()]);
+  const coming = page.waitForEvent("download", { timeout: 60000 }).catch(() => null);
+  await page.locator("button", { hasText: "Videoyu kaydet" }).click();
+  const file = await coming;
+  check("a file arrives", Boolean(file), file ? "" : await page.evaluate(() => [document.querySelector(".flight-panel").innerText, JSON.stringify(window.__zb.watched())]));
+  if (!file) return done();
   const film = readFileSync(await file.path());
   check("it is a webm with pictures in it", film.readUInt32BE(0) === 0x1a45dfa3 && film.length > 50000, film.length);
   const size = await page.evaluate((src) => new Promise((r) => {
