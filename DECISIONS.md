@@ -125,3 +125,9 @@
 - **Nothing is locked and no live key is accepted.** Prices: 5.99 a month, 49 a year, 89 once, 2.99 for colours, all a guess for the owner.
 - **No trial, no countdown, no random reward.** The trial is a number in `tiers.ts`, now zero.
 - **Online play stays free.** A match between a free and a paid player must be the same match.
+
+## Mac app, leftovers
+
+- **The ground stays JPEG unless `ZB_PACK=1`.** The packed files are ready, but nobody has compared them on a real graphics card.
+- **An Edit menu on the Mac.** macOS hands Cmd+C and Cmd+V to an app through its menu; without one a code could not be pasted.
+- **Sleep opens the break page and writes the save.** Nothing is held down and no clock runs on when the lid opens again.

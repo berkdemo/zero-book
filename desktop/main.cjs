@@ -6,6 +6,8 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const store = require("./store.cjs");
 
+const words = require("./words.cjs");
+
 const mac = process.platform === "darwin";
 const born = process.getCreationTime() ?? Date.now();
 const smokeFile = process.argv.find((a) => a.startsWith("--smoke="))?.slice(8);
@@ -25,9 +27,10 @@ function log(line) {
 // Native crashes leave a minidump next to the log. Nothing is sent anywhere.
 app.setPath("crashDumps", path.join(app.getPath("logs"), "crashes"));
 crashReporter.start({ uploadToServer: false });
+app.on("child-process-gone", (_e, d) => log(`${d.type} process gone: ${d.reason} ${d.exitCode}`));
 process.on("uncaughtException", (err) => {
   log(`main process: ${err.stack}`);
-  if (app.isReady() && !smokeFile) dialog.showErrorBox("Zero Book", `Beklenmeyen bir hata oldu. Ayrıntı şu dosyada:\n${logFile}`);
+  if (app.isReady() && !smokeFile) dialog.showErrorBox("Zero Book", `${w("fault")}\n${logFile}`);
 });
 
 /** mode: "fullscreen" (native), "borderless" or "window". vsync only changes at the next start. */
@@ -35,6 +38,14 @@ const PREFS = { mode: "fullscreen", vsync: true, bounds: null };
 const prefs = { ...PREFS, ...JSON.parse(store.read(file("window.json")) ?? "{}") };
 const prefsWriter = store.lazyWriter(file("window.json"));
 const saveWriter = store.lazyWriter(file("save.json"));
+/** The language of the last save, until the game says otherwise. */
+let language = "tr";
+try {
+  if (JSON.parse(store.read(file("save.json")) ?? "{}").language === "en") language = "en";
+} catch {
+  // store.read only returns text that parses.
+}
+const w = (key) => words[language][key];
 const keepPrefs = () => prefsWriter.save(JSON.stringify(prefs));
 
 app.commandLine.appendSwitch("force_high_performance_gpu");
@@ -125,9 +136,9 @@ function openWindow() {
     if (smokeFile) app.exit(1);
     const { response } = await dialog.showMessageBox({
       type: "error",
-      message: "Oyun durdu.",
-      detail: `Son kayıt diskte duruyor. Ayrıntı şu dosyada: ${logFile}`,
-      buttons: ["Yeniden aç", "Kaydı göster", "Çık"],
+      message: w("stopped"),
+      detail: `${w("kept")} ${logFile}`,
+      buttons: [w("reopen"), w("showLog"), w("quit")],
     });
     if (response === 1) shell.showItemInFolder(logFile);
     if (response === 2) app.quit();
@@ -139,40 +150,38 @@ function openWindow() {
 
 function menu() {
   const send = (name) => () => tell("command", name);
+  const settings = { label: w("settings"), accelerator: "CmdOrCtrl+,", click: send("settings") };
+  const line = { type: "separator" };
   const template = [
-    ...(mac
-      ? [{
-          label: "Zero Book",
-          submenu: [
-            { role: "about", label: "Zero Book Hakkında" },
-            { type: "separator" },
-            { label: "Ayarlar…", accelerator: "Cmd+,", click: send("settings") },
-            { type: "separator" },
-            { role: "hide", label: "Zero Book’u Gizle" },
-            { role: "hideOthers", label: "Diğerlerini Gizle" },
-            { type: "separator" },
-            { role: "quit", label: "Zero Book’tan Çık" },
-          ],
-        }]
-      : [{ label: "Zero Book", submenu: [{ label: "Ayarlar…", accelerator: "Ctrl+,", click: send("settings") }, { role: "quit", label: "Çık" }] }]),
     {
-      label: "Oyun",
-      submenu: [
-        { label: "Duraklat", click: send("pause") },
-        { label: "Poligon", accelerator: "CmdOrCtrl+1", click: send("range") },
-        { label: "Dersler", accelerator: "CmdOrCtrl+2", click: send("lessons") },
-      ],
+      label: "Zero Book",
+      submenu: mac
+        ? [{ role: "about", label: w("about") }, line, settings, line, { role: "hide", label: w("hide") }, { role: "hideOthers", label: w("hideOthers") }, { role: "unhide", label: w("showAll") }, line, { role: "quit", label: w("quitApp") }]
+        : [settings, { role: "quit", label: w("quit") }],
     },
     {
-      label: "Görüntü",
+      label: w("game"),
       submenu: [
-        { role: "togglefullscreen", label: "Tam Ekran", accelerator: mac ? "Ctrl+Cmd+F" : "F11" },
-        { label: "Hız ve Ekran Kartı Bilgisi", accelerator: "CmdOrCtrl+Shift+D", click: send("debug") },
-        ...(app.isPackaged ? [] : [{ role: "toggleDevTools", label: "Geliştirici Araçları" }]),
+        { label: w("pause"), click: send("pause") },
+        { label: w("range"), accelerator: "CmdOrCtrl+1", click: send("range") },
+        { label: w("lessons"), accelerator: "CmdOrCtrl+2", click: send("lessons") },
       ],
     },
-    { label: "Pencere", submenu: [{ role: "minimize", label: "Küçült" }, { role: "close", label: "Kapat" }] },
-    { role: "help", label: "Yardım", submenu: [{ label: "Kayıt Klasörünü Aç", click: () => shell.openPath(app.getPath("logs")) }] },
+    // macOS sends Cmd+C and Cmd+V through this menu. Without it a code cannot be pasted into a field.
+    {
+      label: w("edit"),
+      submenu: [{ role: "undo", label: w("undo") }, { role: "redo", label: w("redo") }, line, { role: "cut", label: w("cut") }, { role: "copy", label: w("copy") }, { role: "paste", label: w("paste") }, { role: "selectAll", label: w("selectAll") }],
+    },
+    {
+      label: w("view"),
+      submenu: [
+        { role: "togglefullscreen", label: w("fullscreen"), accelerator: mac ? "Ctrl+Cmd+F" : "F11" },
+        { label: w("debug"), accelerator: "CmdOrCtrl+Shift+D", click: send("debug") },
+        ...(app.isPackaged ? [] : [{ role: "toggleDevTools", label: "DevTools" }]),
+      ],
+    },
+    { label: w("window"), submenu: [{ role: "minimize", label: w("minimize") }, { role: "close", label: w("close") }] },
+    { role: "help", label: w("help"), submenu: [{ label: w("logs"), click: () => shell.openPath(app.getPath("logs")) }] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -197,6 +206,11 @@ ipcMain.on("start", (e) => {
     prefs: { mode: prefs.mode, vsync: prefs.vsync },
     onBattery: powerMonitor.isOnBatteryPower(),
   };
+});
+ipcMain.on("language", (_e, next) => {
+  if (!words[next] || next === language) return;
+  language = next;
+  menu();
 });
 ipcMain.on("save", (_e, text) => saveWriter.save(text));
 ipcMain.on("prefs", (_e, next) => {
@@ -230,6 +244,14 @@ else {
     protocol.handle("zerobook", serve);
     menu();
     openWindow();
+    app.setAboutPanelOptions({ applicationName: "Zero Book", applicationVersion: app.getVersion(), version: process.versions.electron });
+    // The lid closes: what is not on disk yet goes there, and the clock of a stage does not run on.
+    powerMonitor.on("suspend", () => {
+      saveWriter.flush();
+      tell("command", "rest");
+      log("sleep");
+    });
+    powerMonitor.on("resume", () => log("awake"));
     powerMonitor.on("on-battery", () => tell("battery", true));
     powerMonitor.on("on-ac", () => tell("battery", false));
     app.on("activate", () => win ?? openWindow());

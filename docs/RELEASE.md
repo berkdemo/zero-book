@@ -13,7 +13,7 @@ Nothing is handed out by itself: the owner makes the release.
 
 ### Without a certificate
 
-Until the owner has an Apple Developer account the .dmg carries an ad hoc signature. It runs; macOS asks once, because nobody vouches for the maker. Say this next to the download:
+Until the owner has an Apple Developer account the .dmg carries an ad hoc signature. It runs; macOS asks once, because nobody vouches for the maker. Say this next to the download (in Turkish: `docs/MAC-ACILIS.md`):
 
 1. Open the .dmg and drag **Zero Book** to Applications.
 2. macOS 14 and older: right-click the app, **Open**, and **Open** again in the question.

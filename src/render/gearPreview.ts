@@ -3,6 +3,7 @@ import type { GearLoadout } from "../data/gear";
 import { buildKit, changedPart, dropKit, type KitModel, type KitPart } from "./kitModel";
 import { loadCarbine } from "./rifleModel";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { packedWith } from "./pictures";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
@@ -92,6 +93,7 @@ export function gearStage(canvas: HTMLCanvasElement): GearStage {
   };
 
   const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(renderer);
+  packedWith(ktx);
   const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
   const turntable = new THREE.Group();
   // Side on, so the whole kit reads at the start of the turn.

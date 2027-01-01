@@ -11,7 +11,7 @@ module.exports = {
   productName: "Zero Book",
   copyright: "Zero Book",
   directories: { output: "out", buildResources: "build" },
-  files: ["main.cjs", "preload.cjs", "store.cjs", "smoke.cjs", "web/**"],
+  files: ["main.cjs", "preload.cjs", "store.cjs", "words.cjs", "smoke.cjs", "web/**"],
   asar: true,
   electronLanguages: ["tr", "en"],
   // Without the certificate the address stays out, whatever ZB_UPDATES says: macOS refuses to swap an app that is not signed.
