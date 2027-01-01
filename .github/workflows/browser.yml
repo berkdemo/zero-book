@@ -30,7 +30,8 @@ jobs:
           - scenes:a scenes:b
           - scenes:c perf:low:glass:club perf:low:bare:club perf:high:glass:club perf:high:bare:club
           - sequence hunt night valley club
-          - maps
+          - maps:1/2
+          - maps:2/2
           - flight film
           - look
           - speed repeat packs reticles padstart

@@ -68,6 +68,7 @@
   "TemperatureMorningC": 9,
   "TemperatureMiddayC": 22,
   "TemperatureEveningC": 16,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -146,6 +147,7 @@
   "TemperatureMorningC": 14,
   "TemperatureMiddayC": 31,
   "TemperatureEveningC": 25,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -250,6 +252,7 @@
   "TemperatureMorningC": 8,
   "TemperatureMiddayC": 21,
   "TemperatureEveningC": 15,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -325,6 +328,7 @@
   "TemperatureMorningC": 4,
   "TemperatureMiddayC": 19,
   "TemperatureEveningC": 11,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -395,6 +399,7 @@
   "TemperatureMorningC": 5,
   "TemperatureMiddayC": 15,
   "TemperatureEveningC": 11,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -468,6 +473,7 @@
   "TemperatureMorningC": 22,
   "TemperatureMiddayC": 39,
   "TemperatureEveningC": 33,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -540,6 +546,7 @@
   "TemperatureMorningC": 7,
   "TemperatureMiddayC": 18,
   "TemperatureEveningC": 13,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -614,6 +621,7 @@
   "TemperatureMorningC": 14,
   "TemperatureMiddayC": 31,
   "TemperatureEveningC": 25,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -686,6 +694,7 @@
   "TemperatureMorningC": 17,
   "TemperatureMiddayC": 25,
   "TemperatureEveningC": 21,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -758,6 +767,7 @@
   "TemperatureMorningC": -14,
   "TemperatureMiddayC": -5,
   "TemperatureEveningC": -9,
+  "Unposted": false,
   "Unknown": []
  },
  {
@@ -827,6 +837,80 @@
   "TemperatureMorningC": 18,
   "TemperatureMiddayC": 18,
   "TemperatureEveningC": 18,
+  "Unposted": false,
+  "Unknown": []
+ },
+ {
+  "Name": "field",
+  "Title": {
+   "Tr": "Etap sahası",
+   "En": "Stage field"
+  },
+  "Status": "open",
+  "Place": {
+   "Tr": "Açık saha · altı numaralı hedef · mesafeler yazmaz",
+   "En": "Open field · six numbered targets · distances not posted"
+  },
+  "Blurb": {
+   "Tr": "Barikat, kaya ve eğik destekler. Hedeflerin yalnız numarası var; mesafeyi sen ölçersin.",
+   "En": "Barricades, rocks and slanted rests. The targets carry only a number; you find the distance."
+  },
+  "DistancesM": [
+   172,
+   236,
+   318,
+   366,
+   447,
+   583
+  ],
+  "SunIntensity": 1.85,
+  "Exposure": 1,
+  "Ground": "dry-grass",
+  "CoveredLine": false,
+  "DefaultWindMps": 3.5,
+  "DefaultWindClock": 2,
+  "Gust": 0.55,
+  "HeatHaze": 0.35,
+  "AltitudeM": 410,
+  "Humidity": 0.45,
+  "LatitudeDeg": 39,
+  "HeadingDeg": 20,
+  "SunColor": {
+   "R": 1,
+   "G": 0.88792,
+   "B": 0.68669
+  },
+  "SkyColor": {
+   "R": 0.29177,
+   "G": 0.45079,
+   "B": 0.60383
+  },
+  "FogColor": {
+   "R": 0.41789,
+   "G": 0.521,
+   "B": 0.59062
+  },
+  "HemiSkyColor": {
+   "R": 0.71569,
+   "G": 0.80695,
+   "B": 0.87137
+  },
+  "HemiGroundColor": {
+   "R": 0.09306,
+   "G": 0.10224,
+   "B": 0.03434
+  },
+  "FogNearCm": 11000,
+  "FogFarCm": 86000,
+  "ToSun": {
+   "X": -20,
+   "Y": -48,
+   "Z": 40
+  },
+  "TemperatureMorningC": 12,
+  "TemperatureMiddayC": 26,
+  "TemperatureEveningC": 21,
+  "Unposted": true,
   "Unknown": []
  },
  {
@@ -896,6 +980,7 @@
   "TemperatureMorningC": 9,
   "TemperatureMiddayC": 22,
   "TemperatureEveningC": 16,
+  "Unposted": false,
   "Unknown": []
  }
 ]

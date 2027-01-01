@@ -369,7 +369,7 @@ export const WORKBOOKS: Workbook[] = [
   {
     id: "tools",
     tier: "after",
-    title: { tr: "Lazer, mesafe ölçer, spotter", en: "Laser, rangefinder, spotter" },
+    title: { tr: "Lazer, mesafe ölçer, gözlem dürbünü", en: "Laser, rangefinder, spotter" },
     goal: { tr: "Alet seni kâğıda sokar, sıfırı atış bitirir.", en: "Tools get you on paper. Shots finish the zero." },
     asks: (kit, lang, rnd) => {
       const { say, len, far, turn, clicks, choose, perClick, size } = tools(kit, lang);
@@ -568,7 +568,7 @@ export const WORKBOOKS: Workbook[] = [
           hint: say("Bunu tüfeğinin grubuyla karşılaştır.", "Compare it with your group."),
           answer: choose([say("Grubumdan çok küçük, çevirmem", "Far smaller than my group, leave it"), say("Her mesafede çeviririm", "Dial it at every distance"), say("100 m'de sıfırlarken katarım", "Add it while zeroing at 100 m")]),
           why: say("Bu etki uzun uçuşta anlam kazanır. Çoğu atıcının rüzgâr hatası ondan kat kat büyüktür.", "It starts to matter in long flights. Most shooters misread the wind by many times as much."),
-          sum: say("Çözücü bunu “Dünya” açıkken kendisi katar.", "The solver adds it by itself when the Earth setting is on."),
+          sum: say("“Dünya” ayarı açıkken oyun bunu kendisi katar.", "The solver adds it by itself when the Earth setting is on."),
         },
       ];
     },

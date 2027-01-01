@@ -144,7 +144,7 @@ export class ShotUi {
       this.coming = true;
       this.timer = window.setTimeout(() => this.reopen(), SHOT_FEEL.cardDelayS * 1000);
     }
-    this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlemci dürbünü" : "Spotting scope"}</span>`;
+    this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlem dürbünü" : "Spotting scope"}</span>`;
     this.inset.hidden = false;
     this.spotUntil = performance.now() + (this.host.tools?.().lookMs ?? SPOT_MS);
   }

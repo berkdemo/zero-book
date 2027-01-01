@@ -1,0 +1,94 @@
+[
+ {
+  "Name": "magpul-prs-lite",
+  "Title": "PRS Lite stock",
+  "Brand": "Magpul",
+  "Kind": "stock",
+  "Fits": "ar",
+  "CheekIn": 0.8,
+  "WeightOz": 18.7,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com PRS Lite: 18.7 oz, cheek piece 0.8 in up, for AR-15 and AR-10 tubes.",
+  "Fixed": false,
+  "Unknown": []
+ },
+ {
+  "Name": "magpul-hunter-700",
+  "Title": "Hunter 700 stock",
+  "Brand": "Magpul",
+  "Kind": "stock",
+  "Fits": "bolt",
+  "CheekIn": 0.75,
+  "WeightOz": 48,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com Hunter 700: 3.0 lb, drop-in for the Remington 700 short action, 0.25 in riser fitted, risers to 0.75 in.",
+  "Fixed": false,
+  "Unknown": []
+ },
+ {
+  "Name": "krg-whiskey3-pro",
+  "Title": "Whiskey-3 Pro chassis",
+  "Brand": "KRG",
+  "Kind": "chassis",
+  "Fits": "bolt",
+  "CheekIn": 1,
+  "WeightOz": 0,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "kineticresearchgroup.com Whiskey-3 Pro: cheek piece 1 in of travel, for Remington 700 short action among others. Weight is not on the page.",
+  "Fixed": false,
+  "Unknown": [
+   "WeightOz"
+  ]
+ },
+ {
+  "Name": "magpul-riser-025",
+  "Title": "CTR 0.25\" cheek riser",
+  "Brand": "Magpul",
+  "Kind": "riser",
+  "Fits": "collapsible",
+  "CheekIn": 0.25,
+  "WeightOz": 0,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com CTR riser: raises the cheek 0.25 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page.",
+  "Fixed": true,
+  "Unknown": [
+   "WeightOz"
+  ]
+ },
+ {
+  "Name": "magpul-riser-050",
+  "Title": "CTR 0.50\" cheek riser",
+  "Brand": "Magpul",
+  "Kind": "riser",
+  "Fits": "collapsible",
+  "CheekIn": 0.5,
+  "WeightOz": 0,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com CTR riser: raises the cheek 0.5 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page.",
+  "Fixed": true,
+  "Unknown": [
+   "WeightOz"
+  ]
+ },
+ {
+  "Name": "magpul-riser-075",
+  "Title": "CTR 0.75\" cheek riser",
+  "Brand": "Magpul",
+  "Kind": "riser",
+  "Fits": "collapsible",
+  "CheekIn": 0.75,
+  "WeightOz": 0,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "magpul.com CTR riser: raises the cheek 0.75 in on CTR, MOE, DT and PR carbine stocks. Weight is not on the page.",
+  "Fixed": true,
+  "Unknown": [
+   "WeightOz"
+  ]
+ }
+]

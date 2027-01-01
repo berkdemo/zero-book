@@ -534,6 +534,94 @@
   ]
  },
  {
+  "Name": "field_bench_1",
+  "Map": "field",
+  "Kind": "bench",
+  "YawDeg": 0,
+  "SizeXCm": 0,
+  "SizeYCm": 0,
+  "Location": {
+   "X": 0,
+   "Y": 0,
+   "Z": 0
+  },
+  "Plate": 3,
+  "Points": [],
+  "Unknown": []
+ },
+ {
+  "Name": "field_post_1",
+  "Map": "field",
+  "Kind": "post",
+  "YawDeg": 0,
+  "SizeXCm": 0,
+  "SizeYCm": 0,
+  "Location": {
+   "X": 0,
+   "Y": -800,
+   "Z": 0
+  },
+  "Plate": 0,
+  "Points": [],
+  "Unknown": [
+   "Plate"
+  ]
+ },
+ {
+  "Name": "field_post_2",
+  "Map": "field",
+  "Kind": "post",
+  "YawDeg": 0,
+  "SizeXCm": 0,
+  "SizeYCm": 0,
+  "Location": {
+   "X": 0,
+   "Y": -480,
+   "Z": 0
+  },
+  "Plate": 0,
+  "Points": [],
+  "Unknown": [
+   "Plate"
+  ]
+ },
+ {
+  "Name": "field_post_3",
+  "Map": "field",
+  "Kind": "post",
+  "YawDeg": 0,
+  "SizeXCm": 0,
+  "SizeYCm": 0,
+  "Location": {
+   "X": 0,
+   "Y": 480,
+   "Z": 0
+  },
+  "Plate": 0,
+  "Points": [],
+  "Unknown": [
+   "Plate"
+  ]
+ },
+ {
+  "Name": "field_post_4",
+  "Map": "field",
+  "Kind": "post",
+  "YawDeg": 0,
+  "SizeXCm": 0,
+  "SizeYCm": 0,
+  "Location": {
+   "X": 0,
+   "Y": 800,
+   "Z": 0
+  },
+  "Plate": 0,
+  "Points": [],
+  "Unknown": [
+   "Plate"
+  ]
+ },
+ {
   "Name": "carpathia_bench_1",
   "Map": "carpathia",
   "Kind": "bench",

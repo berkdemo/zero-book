@@ -3992,6 +3992,54 @@
         34,
         35
       ]
+    },
+    {
+      "id": "mount-vortex-cm530",
+      "brand": "Vortex",
+      "name": "Precision Extended Cantilever, 30 mm",
+      "heightIn": 1.574,
+      "sightHeightIn": 2.774,
+      "cantMoa": 0,
+      "verified": true,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "tubeMm": [
+        30
+      ],
+      "source": "vortexoptics.com Precision Extended Cantilever 30 mm: centre of the tube 1.574 in (40 mm) from the base, 226 g. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate."
+    },
+    {
+      "id": "mount-vortex-cm530-20",
+      "brand": "Vortex",
+      "name": "Precision Extended Cantilever, 30 mm, 20 MOA",
+      "heightIn": 1.574,
+      "sightHeightIn": 2.774,
+      "cantMoa": 20,
+      "verified": true,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "tubeMm": [
+        30
+      ],
+      "source": "vortexoptics.com Precision Extended Cantilever 30 mm (20 MOA): centre of the tube 1.574 in (40 mm) from the base, 227 g. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate."
+    },
+    {
+      "id": "mount-spuhr-sp4602",
+      "brand": "Spuhr",
+      "name": "SP-4602, 34 mm, 20.6 MOA",
+      "heightIn": 1.5,
+      "sightHeightIn": 2.7,
+      "cantMoa": 20.6,
+      "verified": true,
+      "unverified": [
+        "sightHeightIn"
+      ],
+      "tubeMm": [
+        34
+      ],
+      "source": "Spuhr SP-4602 spec sheet: rings 34 mm, tilt 6 MIL / 20.6 MOA, height 38 mm / 1.5 in, 257 g, for MIL-STD-1913 or STANAG 4694 rails. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate."
     }
   ],
   "supports": [

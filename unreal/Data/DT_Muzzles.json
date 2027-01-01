@@ -1,0 +1,105 @@
+[
+ {
+  "Name": "pa-m11",
+  "Title": "M11 Severe-Duty brake",
+  "Brand": "Precision Armament",
+  "Threads": [
+   "5/8x24"
+  ],
+  "Calibers": [
+   ".223 Rem / 5.56",
+   ".308 Win",
+   "6.5 Creedmoor",
+   ".300 Win Mag"
+  ],
+  "WeightOz": 5.6,
+  "RecoilCut": 0.6,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "precisionarmament.com M11: 5/8x24, 5.6 oz, 2.675 in, recoil reduction over 60 %. Made for 6.5 mm, 7.62 mm and .338. The .338 version is not offered here because it needs its own bore.",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-hypertap-308",
+  "Title": "Hypertap 7.62 Standard",
+  "Brand": "Precision Armament",
+  "Threads": [
+   "5/8x24",
+   "3/4x24",
+   "11/16x24",
+   "18x1mm",
+   "18x1.5mm"
+  ],
+  "Calibers": [
+   ".308 Win",
+   "6.5 Creedmoor",
+   ".300 Win Mag"
+  ],
+  "WeightOz": 4.9,
+  "RecoilCut": 0.7,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "precisionarmament.com Hypertap, Standard Body: 5/8x24, 3/4x24, 11/16x24 and metric threads, 4.1 to 4.9 oz, 2.94 in. 70 % with a 147 gr .308, 84 % at best.",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-hypertap-slim",
+  "Title": "Hypertap 7.62 Slim",
+  "Brand": "Precision Armament",
+  "Threads": [
+   "1/2x28",
+   "5/8x24",
+   "15x1mm",
+   "9/16x24"
+  ],
+  "Calibers": [
+   ".223 Rem / 5.56",
+   ".308 Win",
+   "6.5 Creedmoor"
+  ],
+  "WeightOz": 3,
+  "RecoilCut": 0.67,
+  "Verified": true,
+  "Unverified": [],
+  "Source": "precisionarmament.com Hypertap, Slim Body: 1/2x28, 5/8x24, 15x1mm, 9/16x24, 2.7 to 3.0 oz, 2.54 in. 67 % with a 147 gr .308.",
+  "Unknown": []
+ },
+ {
+  "Name": "pa-efab-556",
+  "Title": "EFAB Hybrid 5.56",
+  "Brand": "Precision Armament",
+  "Threads": [
+   "1/2x28"
+  ],
+  "Calibers": [
+   ".223 Rem / 5.56"
+  ],
+  "WeightOz": 3.5,
+  "RecoilCut": 0.45,
+  "Verified": false,
+  "Unverified": [
+   "recoilCut"
+  ],
+  "Source": "precisionarmament.com EFAB 5.56: 1/2x28, 3.5 oz, 2.50 in. The page gives no figure for the recoil, so that share is approximate.",
+  "Unknown": []
+ },
+ {
+  "Name": "surefire-socom-556",
+  "Title": "SOCOM muzzle brake 5.56",
+  "Brand": "SureFire",
+  "Threads": [
+   "1/2x28"
+  ],
+  "Calibers": [
+   ".223 Rem / 5.56"
+  ],
+  "WeightOz": 3.9,
+  "RecoilCut": 0.45,
+  "Verified": false,
+  "Unverified": [
+   "recoilCut"
+  ],
+  "Source": "surefire.com SOCOM brake SFMB-556: 1/2-28, 3.9 oz, 2.6 in. The page gives no figure for the recoil, so that share is approximate.",
+  "Unknown": []
+ }
+]

@@ -633,6 +633,24 @@
     "checked": "2026-12-31",
     "note": "Generic mount, approximate height."
   },
+  "mount-vortex-cm530": {
+    "url": "https://vortexoptics.com/precision-extended-cantilever-mount-30-mm-2022.html",
+    "kind": "maker",
+    "checked": "2027-01-01",
+    "note": "1.574 in to the centre of the tube, 226 g."
+  },
+  "mount-vortex-cm530-20": {
+    "url": "https://vortexoptics.com/precision-extended-cantilever-mount-30-mm-20-moa-2022.html",
+    "kind": "maker",
+    "checked": "2027-01-01",
+    "note": "1.574 in to the centre of the tube, 20 MOA, 227 g."
+  },
+  "mount-spuhr-sp4602": {
+    "url": "https://shopcdn2.textalk.se/shop/30857/art88/13200988-e23b66-Spuhr_SP-4602_Spec_Sheet.pdf",
+    "kind": "maker",
+    "checked": "2027-01-01",
+    "note": "34 mm rings, 38 mm high, 6 MIL / 20.6 MOA, 257 g."
+  },
   "magpul-mag933": {
     "url": "https://magpul.com/magpul-bipod-m-lok.html",
     "kind": "maker",

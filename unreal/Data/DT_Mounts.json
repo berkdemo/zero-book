@@ -16,8 +16,10 @@
    35
   ],
   "CantMoa": 0,
+  "HeightIn": 0,
   "Unknown": [
-   "CantMoa"
+   "CantMoa",
+   "HeightIn"
   ]
  },
  {
@@ -37,8 +39,10 @@
    35
   ],
   "CantMoa": 0,
+  "HeightIn": 0,
   "Unknown": [
-   "CantMoa"
+   "CantMoa",
+   "HeightIn"
   ]
  },
  {
@@ -59,6 +63,60 @@
    35
   ],
   "CantMoa": 20,
+  "HeightIn": 0,
+  "Unknown": [
+   "HeightIn"
+  ]
+ },
+ {
+  "Name": "mount-vortex-cm530",
+  "Title": "Precision Extended Cantilever, 30 mm",
+  "Brand": "Vortex",
+  "SightHeightIn": 2.774,
+  "Verified": true,
+  "Source": "vortexoptics.com Precision Extended Cantilever 30 mm: centre of the tube 1.574 in (40 mm) from the base, 226 g. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate.",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "TubeMm": [
+   30
+  ],
+  "CantMoa": 0,
+  "HeightIn": 1.574,
+  "Unknown": []
+ },
+ {
+  "Name": "mount-vortex-cm530-20",
+  "Title": "Precision Extended Cantilever, 30 mm, 20 MOA",
+  "Brand": "Vortex",
+  "SightHeightIn": 2.774,
+  "Verified": true,
+  "Source": "vortexoptics.com Precision Extended Cantilever 30 mm (20 MOA): centre of the tube 1.574 in (40 mm) from the base, 227 g. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate.",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "TubeMm": [
+   30
+  ],
+  "CantMoa": 20,
+  "HeightIn": 1.574,
+  "Unknown": []
+ },
+ {
+  "Name": "mount-spuhr-sp4602",
+  "Title": "SP-4602, 34 mm, 20.6 MOA",
+  "Brand": "Spuhr",
+  "SightHeightIn": 2.7,
+  "Verified": true,
+  "Source": "Spuhr SP-4602 spec sheet: rings 34 mm, tilt 6 MIL / 20.6 MOA, height 38 mm / 1.5 in, 257 g, for MIL-STD-1913 or STANAG 4694 rails. The maker gives the height over the rail. The rail itself stands about 1.2 in over the bore on an AR-15; that part is approximate.",
+  "Unverified": [
+   "sightHeightIn"
+  ],
+  "TubeMm": [
+   34
+  ],
+  "CantMoa": 20.6,
+  "HeightIn": 1.5,
   "Unknown": []
  }
 ]

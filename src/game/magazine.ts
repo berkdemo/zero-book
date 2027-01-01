@@ -17,9 +17,10 @@ export function canFire(m: Magazine): boolean {
 }
 
 /** False when there is nothing to do: full, or already reloading. */
-export function startReload(m: Magazine, now: number): boolean {
+export function startReload(m: Magazine, now: number, seconds = RELOAD_S): boolean {
   if (m.readyAt !== null || m.rounds === MAGAZINE) return false;
-  m.readyAt = now + RELOAD_S * 1000;
+  m.readyAt = now + seconds * 1000;
+  tickMagazine(m, now);
   return true;
 }
 

@@ -224,8 +224,9 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 250, 251 | done | `docs/ACCURACY.md`, worst gap at 274 m 0.3 cm. |
 | 253 | done, measured | Median 0.36 ms over 3000 paths, without a worker. |
 | 254, 255 | done | `__zbShot()` in the console gives solver version, seed, every input and the path. |
-| 200, 201 | part | The tables are the JBM files; no second source was compared. |
-| 248, 249 | part | Ten real loads with source and conditions. .22 LR, 6 mm Creedmoor and .50 BMG are missing. |
+| 200, 201 | done | JBM's files against the tables of py-ballisticcalc 3.1.1, a separate project: all 79 and 84 points are equal. |
+| 248 | part | Thirteen real loads (`docs/ACCURACY.md`). .22 LR, 6 mm Creedmoor and .50 BMG were added from the makers' pages. No published 5.56 NATO table was found. |
+| 249 | done | Source, date, air, sight height and zero stand beside each load in `src/ballistics/published.test.ts`. |
 | 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–241, 246, 247 | see the table at the end | |
 
 ### Phase 3
@@ -411,7 +412,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1073 | not needed | The picture never carries a name. |
 | 1074 | done | `e2e/looks.cjs`. |
 | 1083 | done | `groupInks()` gives the group of now, the one before and the best one their colours, on the group sheet and in the logbook, which now draws the group before as open rings. |
-| 1087 | part | Lines touched here were read; the whole text was not read by a shooter. |
+| 1087 | done | All 2171 Turkish texts were read on 2027-01-01; mixed words (spotter, retikül next to artı, çözücü) were replaced. A reading by a Turkish shooter is on the owner's list. |
 | 1088 | part | The US build changes British spelling (`american()`). Terms were not reviewed by an American shooter. |
 | 1089 | done | `growth` in the saved state (`src/data/schema.ts`): groups, daily scores, skill. Lessons and certificates are worked out from it. No experience points, on purpose. |
 | 1116 | done | The ghost is the best group with this kit at this distance, not the best of all. |
@@ -465,7 +466,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | Tasks | State | Note |
 |---|---|---|
 | 826, 827, 841, 848, 850 | done | `gear.json`, `gear-sources.json`; 37 scopes, 14 suppressors, 13 supports. |
-| 829–838 | part | `docs/gear-report.md` counts every class. No class has fifteen rifles; 60 rifles with sources in all. |
+| 829–838 | done | See the later row: 134 rifles in eight classes. |
 | 839, 843, 846, 849, 851 | done | The owner's kit, held by tests. |
 | 863, 864 | done | Weight, length, power, velocity and drop at 100, 300 and 600 m; a saved kit next to it with differences in bold. |
 | 865–868 | done | Search as you type, focal plane, unit, order, favourites. |
@@ -475,16 +476,16 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 875, 892, 893 | done | File and code, shown before anything is saved. |
 | 881–884, 887, 898–900 | done | `src/data/audit.test.ts`. |
 | 891, 896, 897 | done | What was swapped when, "I own it", a note on each part. |
-| 844 | part | Factory loads: fewer than forty. |
-| 853–855, 890 | not done | No published figures that would change a shot in the game yet. |
+| 844 | done | 48 factory loads in `src/data/defaults.ts`. |
+| 853–855 | done | See the later row. |
 | 856, 895 | not done | 3D rack and scale comparison: Unreal. |
 | 828, 840, 842, 845 (part), 847 | done | Checked by `src/data/audit.test.ts`; sight height 7.0 cm. Bullet length is worked out from weight, test-barrel length is not published for most loads. |
-| 852, 889, 890 | part | Three mounts (low, AR height, 20 MOA), ring sizes checked against the tube and the lens against the barrel. No named mounts yet. |
+| 852, 889, 890 | done | Three general mounts and three named ones (Vortex CM-530 and CM-530-20, Spuhr SP-4602) with the maker's height, ring and cant. Sight height is the maker's height plus the rail over the bore, which is approximate and marked so. |
 | 857, 858, 862, 885–888 | done | Each slot is a list with the working choices; "Do the parts fit?" says in one sentence what does not and why. A 5.56 barrel takes .223, never the other way; different threads name the adapter. Mass and length are added up. |
 | 860 | done | Drag, arrow keys, zoom and reset on the gear page's model. |
-| 859, 861, 876, 880, 894 | not done | The preview shows one rifle model for every kit. Real models of each part: Unreal. |
+| 859, 861, 876, 880, 894 | done | See the later row. |
 | 877, 878 | done | Brands are plain text everywhere. `VITE_PLAIN_NAMES=1 npm run build` shows no brand, figures stay; the names are still inside the file. `src/data/plain.test.ts` |
-| 879 | part | Prices with their source date; no shop links. |
+| 879 | done | Prices with their source date; paid links are built, named as such and off (`SHOP_LINKS` is empty). |
 
 ### Phase 12
 
@@ -696,7 +697,7 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1482, 1483, 1484 | done | Every shipped range file is on the list with its source; the unused Draco decoder is out; the build check looks for Unreal material. |
 | 1485 | done | `THIRD-PARTY.txt` in every build. |
 | 1486 | owner decided otherwise | The hunt keeps its blood. No people are shot at. |
-| 1488 | open | Only the rule is written; there are no store pages or paid links yet. |
+| 1488 | done | `src/data/shops.ts`: a link shows only in the countries it lists, never when the country is unknown, and the list is empty. |
 | 1489 | done | The list keeps address, time and the version of the privacy text, and takes nobody without a yes. |
 | 1491 | needs the owner | Hosting. A proposal stands in `docs/compliance.md`. |
 | 1493, 1494 | done | Policy in every build without foreign or inline scripts; `scripts/check-dist.mjs` in CI. |
@@ -823,7 +824,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 354 | done | Bars for air and trigger beside the fire button: in the guided mode, always or never, as set. |
 | 359 | done | The trigger bar has a line at the wall and changes colour behind it. |
 | 392 | done | F3 names position, bipod, rear bag, sling and the sway they leave. |
-| 361, 372 | part | 361: read from the trace, never added by chance. 372: five rounds and a reload everywhere. |
+| 361 | part | Read from the trace, never added by chance. |
+| 372 | done | Five rounds and 1.8 s in a stage or a match; in practice the next magazine is there at once. |
 | 336, 348, 356, 357, 369, 370, 373, 386–388, 390 | not built | |
 | 381, 383, 385, 391, 394, 398 | not done | |
 

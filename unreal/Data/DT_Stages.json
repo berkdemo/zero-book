@@ -195,6 +195,61 @@
   "Unknown": []
  },
  {
+  "Name": "field-numbers",
+  "Title": {
+   "Tr": "Numaralı hedefler",
+   "En": "Numbered targets"
+  },
+  "Brief": {
+   "Tr": "Hedef 1, 3, 4 ve 2, bu sırayla. Mesafeler yazmaz; başlamadan ölç (F). İlk ikisi yatarak, sonrası barikattan. Sekiz atış, iki buçuk dakika.",
+   "En": "Targets 1, 3, 4 and 2, in that order. No distances are given; range them first (F). The first two prone, the rest from the barricade. Eight shots in two and a half minutes."
+  },
+  "MapId": "field",
+  "TimeOfDay": "midday",
+  "Weather": "clear",
+  "WindMps": 3,
+  "WindClock": 2,
+  "Gust": 0.4,
+  "Seed": 71,
+  "ParS": 150,
+  "Scoring": "hits",
+  "PointsPerHit": 1,
+  "MoveS": 6,
+  "Parts": [
+   {
+    "DistanceM": 172,
+    "Target": "disc8",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 318,
+    "Target": "steel",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 366,
+    "Target": "steel",
+    "Position": "barricade",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 236,
+    "Target": "disc10",
+    "Position": "barricade",
+    "Shots": 2
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "PRS tarzında kendi etabımız.",
+   "En": "Our own stage in the PRS style."
+  },
+  "Unknown": []
+ },
+ {
   "Name": "f-class-600",
   "Title": {
    "Tr": "F-Class, 600 yarda",

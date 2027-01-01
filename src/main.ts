@@ -2690,7 +2690,7 @@ function rangePage(): HTMLElement {
   }
   if (session?.lessonId === "mount") {
     const lab = el("label", "field");
-    lab.innerHTML = `${lang() === "tr" ? "Retikül yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
+    lab.innerHTML = `${lang() === "tr" ? "Artının yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
     const input = document.createElement("input");
     input.type = "range";
     input.min = "-12";
@@ -2699,7 +2699,7 @@ function rangePage(): HTMLElement {
     input.addEventListener("input", () => {
       baseCantDeg = Number(input.value);
       rifle.cantDeg = baseCantDeg + aim.cantDeg;
-      lab.innerHTML = `${lang() === "tr" ? "Retikül yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
+      lab.innerHTML = `${lang() === "tr" ? "Artının yatıklığı" : "Reticle cant"} <strong>${rifle.cantDeg.toFixed(0)}°</strong>`;
       syncRange();
     });
     coach.append(lab, input);
@@ -3579,7 +3579,10 @@ function rangeTarget(): void {
 }
 
 function reload(): void {
-  if (!startReload(magazine, performance.now())) return;
+  // Only a stage or a match counts the seconds. In practice the next magazine is simply there.
+  const counted = Boolean(session?.stage) || match.on;
+  if (!startReload(magazine, performance.now(), counted ? undefined : 0)) return;
+  if (!counted) return playMagInsert();
   playMagRelease();
   window.setTimeout(playMagInsert, 700);
   world?.startReload();
@@ -5653,7 +5656,7 @@ function nightRows(): HTMLElement[] {
       lines.push(word(`${range} m'de insan boyunda ${Math.round(px)} piksel: ${sees}.`, `${Math.round(px)} pixels on a standing person at ${range} m: ${sees}.`));
     }
     if (device.kind === "thermal") lines.push(word("Termal mürekkebi görmez. Kâğıdın ortasına ısı pedi takıldı, ona nişan al.", "Thermal cannot see ink. A heat pad is fixed to the middle of the paper: aim at that."));
-    lines.push(word("Retikül ve tıklar kendi dürbününün aynısı, sıfırın bozulmaz.", "Reticle and clicks stay those of your scope, so your zero holds."));
+    lines.push(word("Artı ve tıklar kendi dürbününün aynısı, sıfırın bozulmaz.", "Reticle and clicks stay those of your scope, so your zero holds."));
   }
   if (n.light) lines.push(word(`Fener ${range} m'de ${num(lampLux(WEAPON_LIGHT.candela, range), 1, lang())} lüks verir. Dolunay 0,25 lükstür.`, `At ${range} m the lamp gives ${num(lampLux(WEAPON_LIGHT.candela, range), 1, lang())} lux. A full moon gives 0.25.`));
   out.push(...lines.map((l) => text("p", "note", l)));

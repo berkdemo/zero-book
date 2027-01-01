@@ -5,6 +5,7 @@
  */
 import { expect, it } from "vitest";
 import { ICAO_SEA_LEVEL } from "./atmosphere";
+import { G1, G7 } from "./dragTables";
 import { impactFromZero } from "./solver";
 // @ts-expect-error node modules carry no types in this project
 import { readFileSync, writeFileSync } from "node:fs";
@@ -47,6 +48,22 @@ it.each(rows)("$code agrees with the maker's table", ({ speed, height, drift }) 
   expect(Math.abs(drift[2])).toBeLessThan(1);
 });
 
+/** Read on 2027-01-01. What Federal's catalogue has no match load for. Hornady: tables "adjusted to standard conditions", 59 °F, 29.53 inHg, 78 %. CCI names no air. */
+const MORE = [
+  { name: "6 mm Creedmoor 108 gr ELD Match", from: "hornady.com 81391", bc: 0.536, sightIn: 1.5, zeroYd: 200, air: { ...air, humidity: 0.78 }, yards: [100, 200, 300, 400, 500], speeds: [2960, 2784, 2615, 2453, 2296, 2144], heights: [1.5, 0, -6.6, -19, -38] },
+  { name: ".50 BMG 750 gr A-Tip Match", from: "hornady.com 8270", bc: 1.05, sightIn: 1.8, zeroYd: 200, air: { ...air, humidity: 0.78 }, yards: [100, 200, 300, 400, 500], speeds: [2815, 2727, 2641, 2557, 2474, 2393], heights: [1.4, 0, -6.4, -18.2, -35.6] },
+  { name: ".22 LR 40 gr CCI Standard Velocity", from: "cci-ammunition.com 35", bc: 0.12, sightIn: 1.5, zeroYd: 100, air, yards: [25, 50, 75, 100], speeds: [1070, null, 977, 940, 908], heights: [2.2, 3.8, 3.1, 0] },
+].map((t) => {
+  const shot = { load: { muzzleVelocityMps: t.speeds[0]! * FPS, bc: t.bc, dragModel: "G1" as const }, sightHeightM: t.sightIn * 0.0254, zeroRangeM: t.zeroYd * YD, atmosphere: t.air };
+  const hits = t.yards.map((yd) => impactFromZero(shot, yd * YD));
+  return { ...t, height: hits.map((h, i) => h.yM * 100 - t.heights[i] * 2.54), speed: hits.map((h, i) => (t.speeds[i + 1] === null ? null : h.speedMps - t.speeds[i + 1]! * FPS)) };
+});
+
+it.each(MORE)("$name agrees with the maker's page", ({ height, speed }) => {
+  expect(Math.max(...height.map(Math.abs))).toBeLessThan(1);
+  expect(Math.max(...speed.map((v) => Math.abs(v ?? 0)))).toBeLessThan(3);
+});
+
 it("docs/ACCURACY.md shows these numbers", () => {
   const f = (v: number) => (Math.abs(v) < 0.05 ? "0.0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`);
   const doc = `# How close the solver is to a published table
@@ -66,10 +83,26 @@ Wind drift, cm, and speed at 457 m, m/s:
 |---|---|---|---|---|---|---|
 ${rows.map((r) => `| ${r.name} | ${r.drift.map(f).join(" | ")} | ${f(r.speed[4])} |`).join("\n")}
 
+Three cartridges the catalogue has no match load for, from the makers' own pages (2027-01-01). Hornady says its tables are adjusted to 59 °F, 29.53 inHg and 78 % humidity; CCI names no air, so the same dry air is used. Height, cm, and speed, m/s, at each distance the page prints:
+
+| Load | Page | Zero, sights | Distances, yd | Height | Speed |
+|---|---|---|---|---|---|
+${MORE.map((r) => `| ${r.name} | ${r.from} | ${r.zeroYd} yd, ${r.sightIn} in | ${r.yards.join(", ")} | ${r.height.map(f).join(", ")} | ${r.speed.map((v) => (v === null ? "not given" : f(v))).join(", ")} |`).join("\n")}
+
+No maker's table for a 5.56 NATO load was found that names its figures; .223 Rem stands in for it.
+
+The G1 and G7 curves are JBM's files. On 2027-01-01 every point (79 and 84) was held against the tables in py-ballisticcalc 3.1.1, a separate project: no difference.
+
 This compares two calculations. It says nothing about how one real rifle shoots; for that, chronograph the load and confirm on paper.
 The catalogue stops at 500 yd, so nothing here covers 600 m. Hornady 4DOF and JBM were not used: both are calculators, not published tables.
 `;
   const url = new URL("../../docs/ACCURACY.md", import.meta.url);
   if ((globalThis as { process?: { env: Record<string, string> } }).process?.env.ZB_WRITE) writeFileSync(url, doc);
   expect(readFileSync(url, "utf8")).toBe(doc);
+});
+
+it("the drag curves hold at low, sound and high speed", () => {
+  const at = (table: readonly (readonly [number, number])[], mach: number) => table.find(([m]) => m === mach)?.[1];
+  expect([0.5, 1, 2].map((m) => at(G1, m))).toEqual([0.2032, 0.4805, 0.5934]);
+  expect([0.5, 1, 2].map((m) => at(G7, m))).toEqual([0.1194, 0.3803, 0.2980]);
 });

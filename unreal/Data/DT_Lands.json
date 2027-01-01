@@ -599,6 +599,116 @@
   ]
  },
  {
+  "Name": "field",
+  "Seed": 67,
+  "Cover": 0.8,
+  "Woods": 0.3,
+  "ClearM": 23,
+  "WoodsToM": 1100,
+  "BackRow": false,
+  "Wear": 0.12,
+  "LaneHalfM": 1.6,
+  "Relief": 1.15,
+  "BoulderCount": 150,
+  "Dry": true,
+  "Patch": "meadow-grass-patch",
+  "Tuft": "grazed-grass-tussock",
+  "Lanes": [
+   0
+  ],
+  "Trees": [
+   {
+    "Model": "olive-tree",
+    "Size": 0.95
+   },
+   {
+    "Model": "juniper-shrub",
+    "Size": 1.25
+   },
+   {
+    "Model": "plane-tree",
+    "Size": 0.45
+   },
+   {
+    "Model": "hazel-shrub",
+    "Size": 0.95
+   }
+  ],
+  "Boulders": [
+   "limestone-boulder-large",
+   "limestone-boulder-medium",
+   "limestone-boulder-small"
+  ],
+  "TintGreen": {
+   "R": 0.58,
+   "G": 0.62,
+   "B": 0.56
+  },
+  "TintStraw": {
+   "R": 0.3,
+   "G": 0.14,
+   "B": -0.06
+  },
+  "Tones": [],
+  "Lawn": {
+   "R": 0.92,
+   "G": 0.84,
+   "B": 0.72
+  },
+  "Worn": {
+   "R": 0.66,
+   "G": 0.6,
+   "B": 0.36
+  },
+  "LaneTint": {
+   "R": 0.54572,
+   "G": 0.6105,
+   "B": 0.50289
+  },
+  "HillWoods": {
+   "R": 0.07421,
+   "G": 0.10224,
+   "B": 0.03434
+  },
+  "HillMeadow": {
+   "R": 0.37626,
+   "G": 0.32314,
+   "B": 0.12214
+  },
+  "HillHeight": 0.62,
+  "RidgeDensity": 0.4,
+  "RidgeConifers": 0.5,
+  "RidgeTreeCm": 800,
+  "More": [
+   {
+    "Model": "thatching-grass-tussock",
+    "Count": 120,
+    "Size": 0.7,
+    "FromCm": 600,
+    "ToCm": 4600
+   },
+   {
+    "Model": "red-oat-grass-clump",
+    "Count": 260,
+    "Size": 0.9,
+    "FromCm": 600,
+    "ToCm": 4200
+   },
+   {
+    "Model": "wildflower-patch",
+    "Count": 110,
+    "Size": 0.8,
+    "FromCm": 600,
+    "ToCm": 4000
+   }
+  ],
+  "SeaFromM": 0,
+  "Snow": false,
+  "Unknown": [
+   "SeaFromM"
+  ]
+ },
+ {
   "Name": "carpathia",
   "Seed": 53,
   "Cover": 1,

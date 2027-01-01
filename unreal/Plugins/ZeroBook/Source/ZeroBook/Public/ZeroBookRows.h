@@ -134,9 +134,6 @@ struct FZeroBookScopesRow : public FTableRowBase
 	bool ZeroStop = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
-	double TrackingError = 0.0;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	bool Verified = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
@@ -320,6 +317,9 @@ struct FZeroBookMountsRow : public FTableRowBase
 	double CantMoa = 0.0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double HeightIn = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;
 };
 
@@ -406,6 +406,200 @@ struct FZeroBookAdaptersRow : public FTableRowBase
 	TArray<FString> Unknown;
 };
 
+/** DT_Muzzles.json */
+USTRUCT(BlueprintType)
+struct FZeroBookMuzzlesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Threads;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Calibers;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double RecoilCut = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Threads.json */
+USTRUCT(BlueprintType)
+struct FZeroBookThreadsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<TArray<FString>> Pairs;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Stocks.json */
+USTRUCT(BlueprintType)
+struct FZeroBookStocksRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Kind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Fits;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double CheekIn = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Fixed = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Slings.json */
+USTRUCT(BlueprintType)
+struct FZeroBookSlingsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Attach;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PriceUsd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Instruments.json */
+USTRUCT(BlueprintType)
+struct FZeroBookInstrumentsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Brand;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Kind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ReachYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double TreeYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ErrorYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WeightOz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PriceUsd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Verified = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Source;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double MagMin = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double MagMax = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double LinkYd = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
 USTRUCT(BlueprintType)
 struct FZeroBookRifleAmmoRowSource
 {
@@ -416,6 +610,18 @@ struct FZeroBookRifleAmmoRowSource
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	FString Date;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookRifleAmmoRowBcAlt
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Bc = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString DragModel;
 };
 
 /** DT_RifleAmmo.json */
@@ -450,6 +656,9 @@ struct FZeroBookRifleAmmoRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unverified;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookRifleAmmoRowBcAlt BcAlt;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;
@@ -947,6 +1156,9 @@ struct FZeroBookRangeMapsRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	double TemperatureEveningC = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Unposted = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
 	TArray<FString> Unknown;

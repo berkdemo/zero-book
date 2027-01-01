@@ -33,5 +33,17 @@ Wind drift, cm, and speed at 457 m, m/s:
 | .338 Lapua 250 gr | 0.0 | 0.0 | −0.1 | +0.2 | −0.1 | −0.6 |
 | .338 Lapua 300 gr | +0.2 | +0.3 | +0.3 | 0.0 | +0.1 | −0.4 |
 
+Three cartridges the catalogue has no match load for, from the makers' own pages (2027-01-01). Hornady says its tables are adjusted to 59 °F, 29.53 inHg and 78 % humidity; CCI names no air, so the same dry air is used. Height, cm, and speed, m/s, at each distance the page prints:
+
+| Load | Page | Zero, sights | Distances, yd | Height | Speed |
+|---|---|---|---|---|---|
+| 6 mm Creedmoor 108 gr ELD Match | hornady.com 81391 | 200 yd, 1.5 in | 100, 200, 300, 400, 500 | 0.0, 0.0, 0.0, +0.1, +0.1 | 0.0, 0.0, −0.3, −0.3, −0.1 |
+| .50 BMG 750 gr A-Tip Match | hornady.com 8270 | 200 yd, 1.8 in | 100, 200, 300, 400, 500 | +0.1, 0.0, −0.1, +0.1, +0.1 | +0.1, +0.1, 0.0, 0.0, −0.1 |
+| .22 LR 40 gr CCI Standard Velocity | cci-ammunition.com 35 | 100 yd, 1.5 in | 25, 50, 75, 100 | 0.0, 0.0, +0.1, 0.0 | not given, −0.5, −0.4, −0.4 |
+
+No maker's table for a 5.56 NATO load was found that names its figures; .223 Rem stands in for it.
+
+The G1 and G7 curves are JBM's files. On 2027-01-01 every point (79 and 84) was held against the tables in py-ballisticcalc 3.1.1, a separate project: no difference.
+
 This compares two calculations. It says nothing about how one real rifle shoots; for that, chronograph the load and confirm on paper.
 The catalogue stops at 500 yd, so nothing here covers 600 m. Hornady 4DOF and JBM were not used: both are calculators, not published tables.

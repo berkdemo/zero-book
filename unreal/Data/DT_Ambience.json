@@ -482,5 +482,49 @@
   "WindHz": 2200,
   "Insects": 0,
   "Unknown": []
+ },
+ {
+  "Name": "field_morning",
+  "Map": "field",
+  "Hour": "morning",
+  "Birds": 0.9,
+  "BirdRate": 0.97,
+  "Wind": 0.9,
+  "WindHz": 2200,
+  "Insects": 0,
+  "Unknown": []
+ },
+ {
+  "Name": "field_midday",
+  "Map": "field",
+  "Hour": "midday",
+  "Birds": 0.4,
+  "BirdRate": 0.9,
+  "Wind": 1.1,
+  "WindHz": 2500,
+  "Insects": 0.15,
+  "Unknown": []
+ },
+ {
+  "Name": "field_evening",
+  "Map": "field",
+  "Hour": "evening",
+  "Birds": 0.4,
+  "BirdRate": 0.88,
+  "Wind": 0.8,
+  "WindHz": 1800,
+  "Insects": 0.55,
+  "Unknown": []
+ },
+ {
+  "Name": "field_night",
+  "Map": "field",
+  "Hour": "night",
+  "Birds": 0,
+  "BirdRate": 1,
+  "Wind": 0.7,
+  "WindHz": 1400,
+  "Insects": 0.26249999999999996,
+  "Unknown": []
  }
 ]

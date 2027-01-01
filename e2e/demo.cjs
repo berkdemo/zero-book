@@ -1,13 +1,19 @@
-// The trial version (VITE_DEMO=1): what is in it, what is not, and the menu without a graphics card. Starts a server of its own.
-const { spawn } = require("node:child_process");
+// The trial version (VITE_DEMO=1): what is in it, what is not, and the menu without a graphics card. Builds it and serves it itself.
+const { execFileSync, spawn } = require("node:child_process");
+const { mkdtempSync, rmSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { join } = require("node:path");
 const playwright = require("playwright");
 const { open, run } = require("./lib.cjs");
 const PORT = Number(process.env.DEMO_PORT || 4186);
 const url = `http://127.0.0.1:${PORT}/`;
 
 run(async () => {
-  const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { env: { ...process.env, VITE_DEMO: "1" }, stdio: "ignore" });
-  process.on("exit", () => server.kill());
+  // The build a player would get, in a folder of its own. Vite allows one dev server per project, and that one runs the full game.
+  const site = mkdtempSync(join(tmpdir(), "zb-demo-"));
+  execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--outDir", site, "--emptyOutDir", "--logLevel", "error"], { env: { ...process.env, VITE_DEMO: "1" }, stdio: "inherit" });
+  const server = spawn(process.execPath, ["scripts/serve-dist.mjs", site], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
+  process.on("exit", () => (server.kill(), rmSync(site, { recursive: true, force: true })));
   for (let i = 0; i < 100 && !(await fetch(url).catch(() => null)); i++) await new Promise((r) => setTimeout(r, 200));
 
   const { page, check, still, shoot, until, done } = await open("academy", { save: { mapId: "club" }, url });

@@ -229,3 +229,10 @@
 - The mist on the Carpathian meadow changes the picture only. Paper and board stay clear, as on the river, so nobody loses the target.
 - The sentence about trademark licences left the gear page. It spoke to the owner, not to the player; the point stands in `docs/compliance.md`.
 - The release package is made on the desk and stays there. It holds no Mac app: that one is built and opened by GitHub's Mac.
+
+## Mounts, magazine, second sources (rows 200, 201, 248, 249, 372, 852, 889, 890, 1087)
+
+- A named mount gives its height over the rail. 1.2 in from rail to bore is added for the sight height and marked unverified, because no maker's page with that figure was found.
+- In practice an empty magazine is changed at once. A stage or a match still counts 1.8 s, or the clock would mean nothing.
+- The trial is tested as the built site. Vite allows one dev server per project, and the built site is what a player gets.
+- The game says "artı" everywhere, not "retikül"; "gözlem dürbünü", not "spotter".

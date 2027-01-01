@@ -13,4 +13,7 @@ it("holds five, stops when empty and fills after the reload", () => {
   tickMagazine(m, 2801);
   expect(m.rounds).toBe(5);
   expect(canFire(m)).toBe(true);
+  m.rounds = 0;
+  expect(startReload(m, 3000, 0)).toBe(true);
+  expect([m.rounds, canFire(m)]).toEqual([5, true]);
 });

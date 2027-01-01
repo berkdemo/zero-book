@@ -112,6 +112,8 @@ export interface GearMount {
   id: string;
   brand: string;
   name: string;
+  /** Rail to the centre of the tube, as the maker gives it. */
+  heightIn?: number;
   sightHeightIn: number;
   verified: boolean;
   /** Fields the maker does not confirm: from a retailer, conflicting, or a value the game needs. */
