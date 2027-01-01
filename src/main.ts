@@ -102,6 +102,7 @@ import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
   beginPress,
+  catchUp,
   freshShooter,
   HOLD_S,
   inRespiratoryPause,
@@ -1407,6 +1408,7 @@ let squeezing = false;
 let pressedAt = 0;
 function releaseTrigger(): void {
   if (!shooter.pressing || squeezing) return;
+  if (shooter.trigger < 0.82) catchUp(shooter, (performance.now() - pressedAt) / 1000);
   const result = releasePress(shooter, performance.now());
   if (!result.broke) return;
   if (drill.kind === "dry" && session?.kind === "sandbox") breakDry(result.quality);

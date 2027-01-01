@@ -25,6 +25,7 @@ run(async () => {
     const times = { key: [], mouse: [] };
     const seed = () => JSON.parse(window.__zbShot() || "null")?.seed;
     const once = async (kind, down, up) => {
+      while (document.body.classList.contains("flying")) await nap(20);
       const old = seed();
       down();
       await nap(620);

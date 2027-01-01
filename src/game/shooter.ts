@@ -57,13 +57,21 @@ export function tickShooter(s: ShooterState, dt: number, now: number): void {
   s.heart = (s.heart + dt * (bpm / 60)) % 1;
   const since = (now - s.lastShotAt) / 1000;
   if (since > 1.2) s.exertion = Math.max(0.06, s.exertion - dt * 0.08);
-  if (s.pressing) s.trigger = Math.min(1, s.trigger + dt / 0.55);
+  if (s.pressing) s.trigger = Math.min(1, s.trigger + dt / PULL_S);
 }
 
 /** A held breath counts until the air runs out. Otherwise the natural respiratory pause sits near the bottom of the exhale, phase ~0.72–0.92. */
 export function inRespiratoryPause(s: ShooterState): boolean {
   if (s.holding) return s.holdS < HOLD_S;
   return s.breath >= 0.72 && s.breath <= 0.92;
+}
+
+/** A full press takes this long. */
+const PULL_S = 0.55;
+
+/** Pictures longer than a twentieth of a second are cut short, so on a slow computer the press would lag behind the finger. The clock sets it right. */
+export function catchUp(s: ShooterState, heldS: number): void {
+  if (s.pressing) s.trigger = Math.max(s.trigger, Math.min(1, heldS / PULL_S));
 }
 
 export function beginPress(s: ShooterState): void {

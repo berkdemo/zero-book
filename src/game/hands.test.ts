@@ -3,7 +3,7 @@ import { defaultLoadout, profileFromLoadout } from "../data/gear";
 import { buildDopeCard } from "../dope/card";
 import { atmosphereFor, instrumentError, mirageMoa, rangeReading, stationPressureHpa } from "./instruments";
 import { applyDial, freshRifle, settleTurret, undoDial } from "./rifle";
-import { beginPress, freshShooter, HOLD_S, inRespiratoryPause, releasePress, shooterOffsetM, tickShooter, triggerJerkM } from "./shooter";
+import { beginPress, catchUp, freshShooter, HOLD_S, inRespiratoryPause, releasePress, shooterOffsetM, tickShooter, triggerJerkM } from "./shooter";
 import { flagAngleDeg, holdMoa, windComponents, windValue } from "./wind";
 import { formatLengthM, formatRangeM, setDecimalMark } from "../ballistics/units";
 import { afterEach } from "vitest";
@@ -25,6 +25,16 @@ describe("the shooter", () => {
     tickShooter(s, 10, 60000);
     expect(s.holdS).toBe(0);
     expect(s.exertion).toBeLessThan(calm + 0.8);
+  });
+  it("a slow computer does not turn a good press into a slap", () => {
+    const s = freshShooter("bench");
+    s.holding = true;
+    beginPress(s);
+    // Two pictures in half a second, each counted as a twentieth.
+    tickShooter(s, 0.05, 0);
+    tickShooter(s, 0.05, 250);
+    catchUp(s, 0.52);
+    expect(releasePress(s, 1000).quality).toBeGreaterThan(0.9);
   });
   it("a slow press is better than a slap, and both fire", () => {
     const press = (seconds: number) => {
