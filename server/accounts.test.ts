@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { DatabaseSync } from "node:sqlite";
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { monthlyCourse, setMonthPlan } from "../src/game/challenge";
 import { FEATURES, GRACE_DAYS, ITEMS, mayUse, taxIn } from "../src/data/tiers";
 import { makeApp, type App } from "./app";
 import { readConfig } from "./config";
@@ -196,6 +197,18 @@ describe("other people", () => {
     expect((await call(`GET clubs/${club}`, undefined, x.token)).status).toBe(403);
     expect((await call(`GET clubs/${club}`, undefined, o.token)).data.log).toHaveLength(2);
   });
+  it("adds up a club's month without saying whose groups they are", async () => {
+    const [o, m] = [await player("Hedefci"), await player("Katilan")];
+    const club = (await call("POST clubs", { name: "Ayin" }, o.token)).data.id;
+    await call("POST clubs/join", { id: club }, m.token);
+    const month = new Date(clock).toISOString().slice(0, 7);
+    for (const [p, n] of [[o, 2], [m, 3]] as const) await call("PUT save", { rev: 0, save: { growth: { groups: [...Array.from({ length: n }, () => ({ date: `${month}-02` })), { date: "2020-01-01" }] } } }, p.token);
+    expect((await call("POST clubs/goal", { club, groups: 40 }, m.token)).status).toBe(403);
+    await call("POST clubs/goal", { club, groups: 40 }, o.token);
+    const d = (await call(`GET clubs/${club}`, undefined, m.token)).data;
+    expect(d.goal).toEqual({ groups: 40, done: 5 });
+    expect(JSON.stringify(d.members)).not.toMatch(/\d/);
+  });
   it("shows a student to a teacher only while the student wants it", async () => {
     const [t, s] = [await player("Hoca"), await player("Cirak")];
     await call("PUT save", { rev: 0, save: { lessonsDone: ["a", "b"], growth: { groups: [{ spreadMoa: 1.2, date: "2027-01-05T10:00" }] }, secret: 5 } }, s.token);
@@ -262,6 +275,18 @@ describe("tables", () => {
     expect((await call("POST admin/fault", { since: clock - DAY, until: clock + 1, why: "wrong target" }, t2)).data).toEqual({ results: 1 });
     expect((await call("GET me", undefined, p.token)).data.notices).toMatchObject([{ kind: "fault" }]);
     expect((await call("GET stats", undefined, t)).status).toBe(403);
+  });
+  it("lets the owner set the month's course within its limits", async () => {
+    const id = `month-${new Date(clock).toISOString().slice(0, 7)}`;
+    expect((await call("GET month")).data).toBeNull();
+    const t = await boss();
+    expect((await call("POST admin/month", { id, farM: 900, windMps: 1 }, t)).status).toBe(400);
+    await call("POST admin/month", { id, farM: 400, windMps: 2, trick: 1 }, t);
+    const got = (await call("GET month")).data;
+    expect(got).toEqual({ id, farM: 400, windMps: 2 });
+    setMonthPlan(got);
+    expect(monthlyCourse(new Date(clock))).toMatchObject({ windMps: 2, parts: [{ distanceM: 100 }, { distanceM: 100 }, { distanceM: 400 }, { distanceM: 400 }] });
+    setMonthPlan(null);
   });
   it("counts kept scores again", async () => {
     const p = await player("Sayilan");

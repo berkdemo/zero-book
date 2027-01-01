@@ -172,6 +172,8 @@ function fetchFile(file: string): Promise<ArrayBuffer | null> {
 }
 
 interface PlayOptions {
+  /** Hands out the volume, for a sound that changes while it runs. */
+  hold?: (gain: GainNode) => void;
   when: number;
   gain: number;
   pan?: number;
@@ -368,6 +370,7 @@ export class RangeMix {
     src.playbackRate.value = o.rate ?? 1;
     const gain = ac.createGain();
     gain.gain.value = o.gain;
+    o.hold?.(gain);
     let node: AudioNode = src;
     for (const [type, hz] of [["lowpass", o.lowpassHz], ["highpass", o.highpassHz]] as const) {
       if (!hz) continue;
@@ -442,11 +445,13 @@ export class RangeMix {
     });
   }
 
+  windVoice: GainNode | null = null;
+
   bed(scene: AudioScene): AudioBufferSourceNode[] {
     const t = this.ac.currentTime;
     const wet = scene.weather === "rain" && !scene.tunnel;
     const beds = [
-      this.play("wind", "ambience", { when: t, gain: 0.05 + Math.min(0.12, scene.windMps * 0.018), loop: true, lowpassHz: 2200 }),
+      this.play("wind", "ambience", { when: t, gain: windGain(scene.windMps), loop: true, lowpassHz: 2200, hold: (g) => (this.windVoice = g) }),
       wet ? this.play("rain", "ambience", { when: t, gain: scene.indoor ? 0.16 : 0.11, loop: true, lowpassHz: scene.indoor ? 5200 : 9000 }) : null,
       scene.tunnel || wet || scene.weather === "snow" ? null : this.play("birds", "ambience", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
       // People further down the line. The low-pass keeps it a murmur: no word can be made out.
@@ -457,6 +462,12 @@ export class RangeMix {
 }
 
 let live: { ac: AudioContext; mix: RangeMix; ready: Promise<void> } | null = null;
+const windGain = (mps: number) => 0.05 + Math.min(0.12, mps * 0.018);
+/** The wind at the player's ear, heard as it rises and falls. */
+export function windHeard(mps: number): void {
+  if (beds && live?.mix.windVoice) live.mix.windVoice.gain.setTargetAtTime(windGain(mps), live.mix.ac.currentTime, 0.6);
+}
+
 let scene: AudioScene = { indoor: true, tunnel: false, earPro: "off", windMps: 1.5, volume: 0.8 };
 let beds: AudioBufferSourceNode[] | null = null;
 let lifeTimer = 0;

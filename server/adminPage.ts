@@ -51,13 +51,14 @@ $("in").onclick = safe(async () => {
 $("again").onclick = safe(show);
 $("off").onclick = safe(async () => (await call("POST", "admin/flag", { name: "checkout", value: "off" }), show()));
 $("on").onclick = safe(async () => (await call("POST", "admin/flag", { name: "checkout", value: "on" }), show()));
+$("plan").onclick = safe(async () => (await call("POST", "admin/month", { id: "month-" + $("month").value, farM: Number($("far").value), windMps: Number($("blow").value) }), say("Ayın görevi kuruldu.")));
 $("promo").onclick = safe(async () => say("Kod: " + (await call("POST", "admin/promo", { item: "pro-month", days: 90, most: 1, openDays: 60 })).code));
 `;
 const html = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Zero Book yönetim</title>
 <style>body{font:15px/1.45 system-ui;margin:24px;max-width:1200px}table{border-collapse:collapse}td,th{border-bottom:1px solid #999;padding:5px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}section{overflow-x:auto;margin-top:28px}input,button{font:inherit;padding:6px 10px}</style>
 <h1>Zero Book yönetim</h1><p id="said" role="status"></p>
 <div id="door"><label>Parola <input id="word" type="password" autocomplete="off"></label> <label>Altı hane <input id="code" inputmode="numeric" autocomplete="one-time-code" size="6"></label> <button id="in">Gir</button></div>
-<div id="more" hidden><button id="again">Yenile</button> <button id="off">Satışı kapat</button> <button id="on">Satışı aç</button> <button id="promo">Tek kişilik 90 günlük kod</button></div>
+<div id="more" hidden><button id="again">Yenile</button> <button id="off">Satışı kapat</button> <button id="on">Satışı aç</button> <label>Ay <input id="month" type="month"></label> <label>Uzak mesafe <select id="far"><option>200<option>300<option>400</select></label> <label>Rüzgâr m/s <input id="blow" type="number" min="0" max="6" step="0.5" value="1"></label> <button id="plan">Ayın görevini kur</button> <button id="promo">Tek kişilik 90 günlük kod</button></div>
 <main id="all"></main><script>${script}</script></html>`;
 export const adminPage = new Page(200, {
   "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",

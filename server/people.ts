@@ -291,7 +291,18 @@ export function peopleRoutes(k: Kit, c: Config, mail: (email: string, code: stri
     "GET clubs/:": ({ me, path }) => {
       const who = must(me);
       mayRun(path[1], who, ["owner", "moderator", "member"]);
-      return { members: all("SELECT p.name, m.role FROM members m JOIN players p ON p.id = m.player WHERE m.club = ? ORDER BY m.role DESC, p.name", path[1]), log: role(path[1], who.id) === "member" ? [] : all("SELECT what, about, at FROM audit WHERE who = ? ORDER BY id DESC LIMIT 50", `club ${path[1]}`) };
+      const month = new Date(now()).toISOString().slice(0, 7);
+      const done = all("SELECT v.body FROM members m JOIN saves v ON v.player = m.player WHERE m.club = ?", path[1]).reduce((n, v) => n + groupsIn(String(v.body), month), 0);
+      const goal = k.flag(`goal ${path[1]}`);
+      return { goal: goal ? { groups: Number(goal), done } : null, members: all("SELECT p.name, m.role FROM members m JOIN players p ON p.id = m.player WHERE m.club = ? ORDER BY m.role DESC, p.name", path[1]), log: role(path[1], who.id) === "member" ? [] : all("SELECT what, about, at FROM audit WHERE who = ? ORDER BY id DESC LIMIT 50", `club ${path[1]}`) };
+    },
+    /** A number of finished groups for the month that the whole club shoots together. Nobody sees who shot how many. */
+    "POST clubs/goal": ({ me, body }) => {
+      const club = text(body.club, 8, 8, "club");
+      mayRun(club, must(me), ["owner", "moderator"]);
+      if (!Number.isInteger(body.groups) || Number(body.groups) < 1 || Number(body.groups) > 100000) throw new Refused(400, "groups");
+      run("INSERT INTO flags VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value", `goal ${club}`, String(body.groups));
+      return { ok: true };
     },
     "POST clubs/role": ({ me, body }) => {
       const club = text(body.club, 8, 8, "club");
@@ -396,6 +407,16 @@ export function progressOf(body: string | null): { lessons: number; groups: numb
     return { lessons: Array.isArray(s.lessonsDone) ? s.lessonsDone.length : 0, groups: groups.length, best: sizes.length ? Math.min(...sizes) : null, last: typeof groups.at(-1)?.date === "string" ? groups.at(-1)!.date!.slice(0, 10) : null };
   } catch {
     return { lessons: 0, groups: 0, best: null, last: null };
+  }
+}
+
+function groupsIn(body: string, month: string): number {
+  try {
+    const list = (JSON.parse(body) as { growth?: { groups?: { date?: string }[] } }).growth?.groups;
+    // One person cannot carry the month alone with an invented save.
+    return Array.isArray(list) ? Math.min(500, list.filter((g) => String(g?.date).startsWith(month)).length) : 0;
+  } catch {
+    return 0;
   }
 }
 

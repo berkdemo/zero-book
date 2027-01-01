@@ -204,7 +204,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 168, 183 | not done on purpose | WebGPU was decided against, see DECISIONS.md. |
 | 130, 131 | not done on purpose | One path takes 0.36 ms (median of 3000 on this machine). A worker would add delay, not remove it. |
 | 95, 96, 167, 171 | needs a real Mac | Frame rates from software drawing would say nothing. |
-| the rest | not marked yet | |
+| 467–492 | see the table below | |
 
 ### Phase 2
 
@@ -561,3 +561,26 @@ How it works: `docs/backend.md`. Checks: `server/accounts.test.ts` (27), `server
 | 1337–1342 | done | PDF through the print window. |
 | 1343–1345 | done | The list of shops is empty, so nothing shows. |
 | 1346–1364 | done | 1350: prices wait for the owner. |
+
+### Phase 6, 467–492
+
+| Tasks | State | Note |
+|---|---|---|
+| 467, 468, 470, 472 | done | One seeded wind for bullet, flags, plants and glass; three zones, blended in the solver. Zones are thirds of the lane, not figures of the map. |
+| 469, 475 | done | Clock hours in `src/game/wind.ts`; every map has its own wind and unrest. |
+| 471, 487 | done | A gust walks down the lane from the side it comes from (`air.test.ts`), and the wind is heard as it changes. |
+| 473, 474 | part | Less wind at the bench than out on the lane. No height profile and no lee behind the house: the figures are for bullet height. |
+| 476–481 | done | Flag angle is the field rule of 15° for each m/s, not a measured table. Sock and flag at near, middle and far. |
+| 482, 483 | part | Snow and rain drift with the wind. No pollen. |
+| 484–486 | done | Only in the glass, leaning with the wind, by hour and place. |
+| 488 | not changed | The card keeps its numbers: the owner uses them. |
+| 489–492 | not built | They belong to the wind-call tools that are on hold. |
+
+Phase 14, checked again:
+
+| Tasks | State | Note |
+|---|---|---|
+| 1138, 1139 | done | The correction advice can be changed between attempts; with it on a result goes to its own table, and practice counts either way. |
+| 1140 | done | The owner sets the month's far distance and wind at `/admin`; without a server the usual order of months runs. |
+| 1150 | not built | A course about wind belongs to the work on hold. |
+| 1151, 1152 | done | A month's number of groups for a club, added up from the members' saves without names. |

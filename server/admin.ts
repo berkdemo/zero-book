@@ -6,6 +6,7 @@ import type { Config } from "./config";
 import { DAY, hash, Refused, same, secret, totp, word, type Handler, type Kit } from "./kit";
 import type { Pay } from "./pay";
 import { itemById } from "../src/data/tiers";
+import { readPlan } from "../src/game/challenge";
 import { retention } from "./rules";
 
 const STAY_MS = 30 * 60000;
@@ -105,6 +106,14 @@ export function adminRoutes(k: Kit, c: Pick<Config, "admin" | "adminTotp">, boar
       run("INSERT INTO flags VALUES ('checkout', ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value", value);
       log("admin", "checkout", value);
       return { value };
+    }),
+    "GET month": () => JSON.parse(k.flag(`month-${new Date(now()).toISOString().slice(0, 7)}`) ?? "null"),
+    "POST admin/month": behind(({ body }) => {
+      const plan = readPlan(body);
+      if (!plan) throw new Refused(400, "month");
+      run("INSERT INTO flags VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value", plan.id, JSON.stringify(plan));
+      log("admin", "month", JSON.stringify(plan));
+      return plan;
     }),
     /** While the server itself was wrong, nothing counts: results of that time go and their owners are told. */
     "POST admin/fault": behind(({ body }) => {

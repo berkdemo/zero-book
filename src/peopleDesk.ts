@@ -72,10 +72,15 @@ export async function clubCards(ctx: Ctx, table: (rows: unknown) => HTMLElement)
     const line = row(`${c.name} · ${c.members} ${say("üye", "members")}`, text("code", "", c.id),
       btn(say("Bugünkü sıra", "Today's table"), act(async () => out.replaceChildren(table(await api("GET", `boards/${encodeURIComponent(ctx.today + (host.state.shotCard === "clicks" ? "+help" : ""))}?club=${c.id}`)))), "quiet"),
       btn(say("Üyeler", "Members"), act(async () => {
-        const { members, log } = await api<{ members: { name: string; role: string }[]; log: { what: string; about: string; at: number }[] }>("GET", `clubs/${c.id}`);
+        const { goal, members, log } = await api<{ goal: { groups: number; done: number } | null; members: { name: string; role: string }[]; log: { what: string; about: string; at: number }[] }>("GET", `clubs/${c.id}`);
         const ROLE: Record<string, string> = { owner: say("kuran", "owner"), moderator: say("yardımcı", "moderator"), member: say("üye", "member") };
         const turn = (path: string, body: Record<string, unknown>) => act(async () => (await api("POST", path, { club: c.id, ...body }), await again()));
-        out.replaceChildren(...members.map((m) => row(`${m.name} · ${ROLE[m.role]}`,
+        const aim = Object.assign(field(6), { inputMode: "numeric", value: goal ? String(goal.groups) : "" });
+        const bar = Object.assign(document.createElement("progress"), { max: goal?.groups ?? 1, value: goal?.done ?? 0 });
+        out.replaceChildren(
+          ...(goal ? [text("p", "", say(`Kulübün bu ayki hedefi: ${goal.groups} grup. Atılan: ${goal.done}.`, `The club's goal this month: ${goal.groups} groups. Shot: ${goal.done}.`)), bar] : []),
+          ...(c.role === "member" ? [] : [labeled(say("Aylık hedef, grup", "Goal for the month, groups"), aim), btn(say("Hedefi koy", "Set the goal"), () => turn("clubs/goal", { groups: Number(aim.value) })(), "quiet")]),
+          ...members.map((m) => row(`${m.name} · ${ROLE[m.role]}`,
           ...(c.role === "owner" && m.role !== "owner" ? [btn(m.role === "member" ? say("Yardımcı yap", "Make moderator") : say("Üye yap", "Make member"), turn("clubs/role", { name: m.name, role: m.role === "member" ? "moderator" : "member" }), "quiet")] : []),
           ...(m.role !== "owner" && (c.role === "owner" || (c.role === "moderator" && m.role === "member")) ? [btn(say("Çıkar", "Remove"), turn("clubs/remove", { name: m.name }), "quiet")] : []))),
           ...log.map((l) => text("p", "muted", `${new Date(l.at).toLocaleDateString(host.lang())} · ${l.what} · ${l.about}`)));
