@@ -5,7 +5,7 @@ import "@fontsource/caveat/600.css";
 import "./styles.css";
 
 import { correctionForGroup, clickTravelAtRange, dialWords } from "./ballistics/clicks";
-import { impactFromZero, SOLVER_VERSION, trajectoryFromZero, dialRadians, type Earth, type ZeroedShot } from "./ballistics/solver";
+import { impactFromZero, shotProblem, solveZeroAngle, SOLVER_VERSION, trajectoryFromZero, dialRadians, type Earth, type ZeroedShot } from "./ballistics/solver";
 import {
   formatLengthM,
   formatRangeM,
@@ -14,6 +14,7 @@ import {
   offsetToMrad,
   metersToYards,
   yardsToMeters,
+  clickSizeM,
 } from "./ballistics/units";
 import { rangefinder } from "./data/accessories";
 import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/access";
@@ -25,9 +26,13 @@ import { REAL_CASES } from "./data/cases";
 import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
 import { barrelHaze, chrono, cleanBarrel, coolBarrel, freshBarrel, velocitySdMps, walkMoa, type BarrelState } from "./game/barrel";
-import { extremeSpreadM, groupStats, gauss, groupCentre, seeded, turretError } from "./game/dispersion";
+import { extremeSpreadM, bell, groupStats, groupCentre, seeded, turretError } from "./game/dispersion";
 import { type ShotTrace, breathDebrief, faultWords, readTrace, TraceRecorder, wanderMoa, type AirState } from "./game/trace";
-import { coldMean, keepCold, keepSetup, SETUP_KEYS, setupOf, type Drill } from "./game/training";
+import { coldMean, keepCold, keepSetup, SETUP_KEYS, setupOf } from "./game/training";
+import { DrillRun } from "./drillRun";
+import { WORN_TRACKING } from "./game/drills";
+import { lotVelocityMps, newLot } from "./game/lot";
+import { fromBoreM, holdover, leftover, seaLevelHpa } from "./ballistics/holds";
 import { trainingSheet } from "./trainingDesk";
 import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
@@ -45,6 +50,7 @@ import {
   settleTurret,
   undoDial,
   type LiveRifle,
+  type ShotParts,
 } from "./game/rifle";
 import {
   aimLimits,
@@ -259,7 +265,6 @@ let holdTimer: number | null = null;
 let lastFrame = performance.now();
 let lastBreakAt = 0;
 let showTrace = false;
-let boxNote = "";
 let padPrev: boolean[] = [];
 let usedRangeM: number | null = null;
 /** Last rangefinder reading on this lane. */
@@ -856,7 +861,7 @@ function startSandbox(): void {
     applyDial(rifle, left.elevClicks, left.windClicks);
     settleTurret(rifle);
   }
-  drill = "free";
+  drill.start("free");
   groupStart = null;
   session = {
     kind: "sandbox",
@@ -1056,7 +1061,7 @@ function airState(): AirState {
 }
 
 /** Everything that made the last shot land where it did. In the console: copy(__zbShot()). */
-let lastShot: { solver: number; seed: number; rangeM: number; shot: ZeroedShot; aimM: { xM: number; yM: number }; hit: { xM: number; yM: number; timeS: number } } | null = null;
+let lastShot: { solver: number; seed: number; rangeM: number; shot: ZeroedShot; aimM: { xM: number; yM: number }; hit: { xM: number; yM: number; timeS: number }; parts: ShotParts } | null = null;
 (window as unknown as { __zbShot: () => string }).__zbShot = () => {
   if (!lastShot) return "null";
   const { windAt, ...shot } = lastShot.shot;
@@ -1070,7 +1075,7 @@ function breakShot(quality: number): void {
   if (session.lessonId === "safety") return;
   if (session.kind === "sandbox" && !session.shots.length) groupStart = { wind: { ...wind }, elev: rifle.elevClicks, side: rifle.windClicks, riseC: barrel.riseC, shots: barrel.shots };
   const support = currentSupport();
-  const spreadMps = gauss() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
+  const spreadMps = bell() * velocitySdMps(AMMO_CATALOG.find((a) => a.id === rifle.profile.ammoId) ?? { name: "", caliber: rifle.profile.caliber });
   const aimM = aimPointM(aim, world?.eyeToTargetM() ?? session.distanceM);
   const seed = Math.floor(Math.random() * 2147483646) + 1;
   const online = match.on ? match.fire(aimM, rifle.elevClicks, rifle.windClicks) : null;
@@ -1096,13 +1101,14 @@ function breakShot(quality: number): void {
       zeroAtmosphere: lessonBoxAir() ? undefined : state.zeroAir ?? undefined,
       atmosphere: currentAir(),
       mirageMoa: session.lessonId === "mirage" ? 0.22 : lessonBoxAir() ? 0 : airMirage(),
-      velocityDeltaMps: (state.powderTempC - 20) * 0.75 + state.lotDeltaMps + spreadMps,
+      velocityDeltaMps: (state.powderTempC - 20) * state.powderPerC + state.lotDeltaMps + spreadMps,
       looseMount,
+      trackingError: drill.worn && session.kind === "sandbox" ? WORN_TRACKING : 0,
     },
     seeded(seed),
   );
   if (online) Object.assign(fired, { xM: online.xM, yM: online.yM, timeS: online.timeS });
-  lastShot = { solver: SOLVER_VERSION, seed, rangeM: session.distanceM, shot: solved, aimM, hit: { xM: fired.xM, yM: fired.yM, timeS: fired.timeS } };
+  lastShot = { solver: SOLVER_VERSION, seed, rangeM: session.distanceM, shot: solved, aimM, hit: { xM: fired.xM, yM: fired.yM, timeS: fired.timeS }, parts: fired.parts };
   magazine.rounds -= 1;
   rumble();
   state.roundsFired += 1;
@@ -1110,6 +1116,7 @@ function breakShot(quality: number): void {
   const split = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
   lastBreakAt = nowMs;
   const trace = tracer.fire(lastFrame / 1000, airState(), (nowMs - pressedAt) / 1000);
+  const lungs = { breath: shooter.breath, held: shooter.holding };
   const shot = { ...fired, aimM, air: trace.air, dial: `${rifle.elevClicks}/${rifle.windClicks}`, speedMps: solved.load.muzzleVelocityMps };
   if (session.kind === "sandbox") state.sinceClean = barrel.dirty;
   if (session.stage) fireShot(session.stage);
@@ -1122,7 +1129,7 @@ function breakShot(quality: number): void {
   const pace = match.on ? "real" : flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
   const strike = on === "miss" ? world?.groundStrike(flight) : null;
   const into = session.shots;
-  const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split }));
+  const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split, lungs }));
   world?.shotFired(flight, air, state.tracer ? { ink: state.tracerInk, path: state.flightPath } : null, suppressed, { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
   firedAt = nowMs;
   shotUi.hide();
@@ -1169,10 +1176,11 @@ interface Landing {
   strikeM: number | null;
   firedMs: number;
   splitS: number;
+  lungs: { breath: number; held: boolean };
 }
 
 /** The bullet arrives. Nobody knows the result before this. */
-function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, splitS }: Landing): void {
+function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, splitS, lungs }: Landing): void {
   if (!session) return;
   const steel = paper.kind === "steel";
   session.shots.push(shot);
@@ -1207,7 +1215,11 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
     session.message = note.short;
     session.detail = note.detail;
   }
-  if (drill === "cold" && session.kind === "sandbox") {
+  if (session.kind === "sandbox") {
+    const said = drill.landed({ shots: session.shots, aimM: shot.aimM, rangeM: session.distanceM, splitS, ...lungs, up: rifle.elevClicks, right: rifle.windClicks, scope: rifle.profile }, lang());
+    if (said) session.message = said;
+  }
+  if (drill.kind === "cold" && session.kind === "sandbox") {
     session.detail = state.coldShots.length > coldBefore
       ? word("Soğuk atış yazıldı. Bugünlük bu kadar: kuleye dokunma, yarın yine gel.", "Cold shot written down. That is all for today: leave the turret, come back tomorrow.")
       : word("Bu atış yazılmadı. Günün ilk atışı zaten kayıtlı ya da namlu artık soğuk değil.", "Not written down. Today's first shot is already there, or the barrel is no longer cold.");
@@ -1220,7 +1232,7 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
   const pairMoa = pairOn() && session.kind === "sandbox" && session.shots.length === state.groupSize ? pairSize(session.shots, session.distanceM, session.shots.every((s) => onFace(paper, s.xM, s.yM))) : null;
   // Two players' groups are nobody's own progress.
   if (!pairOn() && !match.on && session.kind === "sandbox" && session.shots.length === state.groupSize) {
-    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}), ...(state.access.easyTrigger ? { help: true } : {}) });
+    state.growth.groups = logGroup(state.growth.groups, session.shots, session.distanceM, windComponents(wind).crossMps, new Date(), { map: rangeMap().name[lang()], kit: kitLine(), tempC: Math.round(currentAir().temperatureC), mapId: state.mapId, cal: state.profile.caliber, pos: state.position, ...(hudHidden ? { bare: true } : {}), ...(state.access.easyTrigger ? { help: true } : {}), ...(state.lot ? { lot: state.lot } : {}) });
     state.growth.seen = dayNumber(new Date());
     visitGroups += 1;
     persist();
@@ -1394,7 +1406,7 @@ function releaseTrigger(): void {
   if (!shooter.pressing || squeezing) return;
   const result = releasePress(shooter, performance.now());
   if (!result.broke) return;
-  if (drill === "dry" && session?.kind === "sandbox") breakDry(result.quality);
+  if (drill.kind === "dry" && session?.kind === "sandbox") breakDry(result.quality);
   else breakShot(result.quality);
 }
 
@@ -1558,7 +1570,7 @@ function dialBlocked(): boolean {
 }
 
 function applyTypedOrDelta(dElev: number, dWind: number): void {
-  if (drill === "hold" && session?.kind === "sandbox" && (dElev || dWind)) {
+  if (drill.kind === "hold" && session?.kind === "sandbox" && (dElev || dWind)) {
     const { up, right } = solveAt(session.distanceM);
     const hold = (c: number) => `${num(Math.abs(c) * rifle.profile.clickValue, 1, lang())} ${rifle.profile.unit}`;
     session.message = word(`Kule kilitli. ${hold(up - rifle.elevClicks)} ${up >= rifle.elevClicks ? "yukarı" : "aşağı"}, ${hold(right - rifle.windClicks)} ${right >= rifle.windClicks ? "sağa" : "sola"} tut.`, `The turret is locked. Hold ${hold(up - rifle.elevClicks)} ${up >= rifle.elevClicks ? "up" : "down"}, ${hold(right - rifle.windClicks)} ${right >= rifle.windClicks ? "right" : "left"}.`);
@@ -2430,11 +2442,6 @@ function rangePage(): HTMLElement {
       ),
     );
   }
-  if (boxNote) {
-    const box = el("p", "note");
-    box.textContent = boxNote;
-    coach.append(box);
-  }
   if (session?.lessonId === "scope" && session.step === 5) {
     const quiz = el("div", "quiz");
     quiz.append(btn(word("YUKARI", "UP"), () => answerQuiz("up")), btn(word("AŞAĞI", "DOWN"), () => answerQuiz("down"), "quiet"));
@@ -2812,7 +2819,7 @@ function boreSheet(): HTMLElement[] {
 }
 
 /** How the player trains now. Back to free with every new visit to the range. */
-let drill: Drill = "free";
+const drill = new DrillRun();
 /** Wind, turrets and heat at the first shot of the group on the paper, and of the one before. */
 interface GroupStart { wind: WindState; elev: number; side: number; riseC: number; shots: number }
 let groupStart: GroupStart | null = null;
@@ -2821,11 +2828,13 @@ function trainingRows(): HTMLElement[] {
   const start = groupStart;
   return trainingSheet({
     lang,
-    drill: () => drill,
+    drill: () => drill.kind,
+    state: () => drill.says,
+    worn: { on: drill.worn, set: (on) => (drill.worn = on) },
     setDrill: (d) => {
-      drill = d;
+      drill.start(d);
       if (d === "cold") [barrel.riseC, barrel.shots] = [0, 0];
-      if (session) session.message = d === "hold" ? word("Kule kilitli. Artıyla tut.", "The turret is locked. Hold on the cross.") : d === "dry" ? word("Kuru tetik. Artıyı hedefte tut, tetiği yavaş ez.", "Dry fire. Keep the cross on the target and press slowly.") : d === "cold" ? word("Soğuk namlu. İlk atış yazılacak, acele etme.", "Cold bore. The first shot is written down, take your time.") : "";
+      if (session) session.message = drill.opening(lang());
       paintCoach();
     },
     repeat: start && session?.shots.length ? () => {
@@ -2910,7 +2919,10 @@ function setupSheet(): HTMLElement[] {
       state.powderTempC = v;
       persist();
     }),
-    btn(word("Kutu testi", "Box test"), () => runBoxTest(), "quiet"),
+    slider(word("Barutun sıcaklık etkisi (yaklaşık)", "Powder temperature effect (approximate)"), 0, 2, 0.05, state.powderPerC, (v) => word(`1 °C için ${num(v, 2, "tr")} m/s`, `${num(v, 2, "en")} m/s per °C`), (v) => {
+      state.powderPerC = v;
+      persist();
+    }),
     btn(word("Namlunun soğumasını bekle", "Let the barrel cool"), () => {
       barrel.riseC = 0;
       barrel.shots = 0;
@@ -3035,8 +3047,8 @@ function airSheet(): HTMLElement[] {
   const say = () => {
     const now = currentAir();
     facts.textContent = word(
-      `Hava yoğunluğu ${num(airDensity(now), 3, "tr")} kg/m³, basınç ${pressureText(now.pressureHpa, "tr")}. İnce ve sıcak havada mermi daha az düşer.`,
-      `Air density ${num(airDensity(now), 3, "en")} kg/m³, pressure ${pressureText(now.pressureHpa, "en")}. In thin, warm air the bullet drops less.`,
+      `Hava yoğunluğu ${num(airDensity(now), 3, "tr")} kg/m³. Yerindeki basınç ${pressureText(now.pressureHpa, "tr")}, hesap bunu kullanır. Deniz seviyesine indirilmiş hâli ${pressureText(seaLevelHpa(now), "tr")}: telefonlar bunu gösterir. İnce ve sıcak havada mermi daha az düşer.`,
+      `Air density ${num(airDensity(now), 3, "en")} kg/m³. Station pressure ${pressureText(now.pressureHpa, "en")}, which the solver uses. Corrected to sea level it is ${pressureText(seaLevelHpa(now), "en")}, the figure a phone shows. In thin, warm air the bullet drops less.`,
     );
   };
   say();
@@ -3104,7 +3116,7 @@ function reachNote(): HTMLElement {
   return note;
 }
 
-function solveAt(rangeM: number): { up: number; right: number; dropM: number; driftM: number; timeS: number; speedMps: number } {
+function solveAt(rangeM: number): { up: number; right: number; dropM: number; driftM: number; timeS: number; speedMps: number; fromBoreM: number } {
   const { bulletWeightGr, diameterIn, twistIn, unit, clickValue } = rifle.profile;
   const shot = solverShot();
   const bullet = { weightGr: bulletWeightGr, diameterIn, twistIn, muzzleMps: shot.load.muzzleVelocityMps };
@@ -3114,7 +3126,8 @@ function solveAt(rangeM: number): { up: number; right: number; dropM: number; dr
   const hit = impactFromZero({ ...shot, slopeRad, windAt: blow }, rangeM);
   const driftM = hit.zM + (state.spinDrift ? spinDriftM(bullet, hit.timeS) : 0);
   const { up, right } = clicksToCentre({ xM: driftM, yM: hit.yM }, unit, clickValue, rangeM);
-  return { up, right, dropM: hit.yM, driftM, timeS: hit.timeS, speedMps: hit.speedMps };
+  const bore = solveZeroAngle(shot.load, shot.sightHeightM, shot.zeroRangeM, shot.zeroAtmosphere ?? shot.atmosphere) + (shot.dialElevationRad ?? 0);
+  return { up, right, dropM: hit.yM, driftM, timeS: hit.timeS, speedMps: hit.speedMps, fromBoreM: fromBoreM(hit.yM, shot.sightHeightM, bore, rangeM) };
 }
 
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
@@ -3140,8 +3153,8 @@ function dopeSheet(): HTMLElement[] {
   table.innerHTML = `<thead><tr><th>${word("Mesafe", "Distance")}</th><th>${word("Düşüş", "Drop")}</th><th>${word("Yükseklik", "Elevation")}</th><th>${word("Yan", "Windage")}</th><th>s</th>${more ? `<th>${word("Kayma", "Drift")}</th><th>m/s</th><th>J</th>` : ""}</tr></thead><tbody>${rows.join("")}</tbody>`;
   const note = el("p", "note");
   note.textContent = word(
-    `Tıklar, ${rangeLabel(rifle.zeroDistanceM ?? 100)} sıfırından sayılır. Artı yukarı ve sağ. Rüzgâr ve hava şu anki değerler.`,
-    `Clicks count from the ${rangeLabel(rifle.zeroDistanceM ?? 100)} zero. Plus is up and right. Wind and air are the current ones.`,
+    `Tıklar, ${rangeLabel(rifle.zeroDistanceM ?? 100)} sıfırından sayılır. Düşüş nişan hattına göredir. Artı yukarı ve sağ. Rüzgâr ve hava şu anki değerler.`,
+    `Clicks count from the ${rangeLabel(rifle.zeroDistanceM ?? 100)} zero. Drop is from the line of sight. Plus is up and right. Wind and air are the current ones.`,
   );
   const redo = (set: () => void) => {
     set();
@@ -3161,10 +3174,24 @@ function computerSheet(): HTMLElement[] {
   const paint = () => {
     const m = Math.min(3200, Math.max(25, Number(input.value) || 100));
     const s = solveAt(m);
+    const trouble = shotProblem(solverShot(), m);
+    if (trouble === "zero" || trouble === "reach") {
+      result.textContent = trouble === "zero" ? word("Bu mermi seçili sıfır mesafesine ulaşamıyor. Daha yakın bir sıfır seç.", "This bullet cannot reach the chosen zero distance. Pick a nearer zero.") : word("Bu mermi o kadar uzağa gitmiyor.", "This bullet does not fly that far.");
+      return;
+    }
+    const { unit, clickValue } = rifle.profile;
+    const miss = { xM: s.driftM, yM: s.dropM };
+    const hold = holdover(miss, unit, m);
+    const held = `${num(hold.up, 1, lang())} ${unit} ${hold.up >= 0 ? word("yukarı", "up") : word("aşağı", "down")}, ${num(hold.right, 1, lang())} ${hold.right >= 0 ? word("sağa", "right") : word("sola", "left")}`;
+    const over = leftover(miss, { up: s.up, right: s.right }, unit, clickValue, m);
+    const rest = word(`${length(Math.hypot(over.xM, over.yM), state.units, "tr")}, bir tık ${length(clickSizeM(unit, clickValue, m), state.units, "tr")}`, `${length(Math.hypot(over.xM, over.yM), state.units, "en")}, one click is ${length(clickSizeM(unit, clickValue, m), state.units, "en")}`);
     const cell = (name: string, value: string) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
     const energy = 0.5 * grainsToKg(rifle.profile.bulletWeightGr) * s.speedMps ** 2;
     result.innerHTML = `<p class="solve-main">${dialWords(s.up, s.right, lang()) ?? word("Kuleye dokunma", "Leave the turrets")}</p><dl>
-      ${cell(word("Düşüş", "Drop"), length(s.dropM, state.units, lang()))}
+      ${cell(word("Düşüş, nişan hattına göre", "Drop from the line of sight"), length(s.dropM, state.units, lang()))}
+      ${cell(word("Düşüş, namlu hattına göre", "Drop from the bore line"), length(s.fromBoreM, state.units, lang()))}
+      ${cell(word("Çevirmeden tutuş", "Hold without dialling"), held)}
+      ${cell(word("Tam tıktan artan", "Left over after whole clicks"), rest)}
       ${cell(word("Yana kayma", "Drift"), length(s.driftM, state.units, lang()))}
       ${cell(word("Uçuş", "Flight"), `${num(s.timeS, 2, lang())} s`)}
       ${cell(word("Hız", "Speed"), `${bulletText(s.speedMps)}`)}
@@ -4626,10 +4653,15 @@ function riflePage(): HTMLElement {
     btn(lang() === "tr" ? "Kronografı uygula" : "True the solver", () => {
       const n = Number(chrono.value.replace(",", "."));
       // Slower than a pellet or faster than any rifle is a typing slip.
-      applyLoadout({ ...state.loadout, chronoVelocityMps: n >= 100 && n <= 1500 ? n : null }, true);
+      const next = { ...state.loadout, chronoVelocityMps: n >= 100 && n <= 1500 ? n : null };
+      const { temperatureC, pressureHpa } = currentAir();
+      if (next.chronoVelocityMps) state.chronoDays[zeroKey(next)] = { date: new Date().toISOString().slice(0, 10), mps: next.chronoVelocityMps, temperatureC, pressureHpa, powderC: state.powderTempC };
+      applyLoadout(next, true);
     }),
     btn(t("restore"), () => applyLoadout(defaultLoadout(), true), "quiet"),
   );
+  const day = state.loadout.chronoVelocityMps ? state.chronoDays[zeroKey(state.loadout)] : undefined;
+  if (day && day.mps === state.loadout.chronoVelocityMps) form.append(text("p", "muted", word(`Kronograf ${day.date}: hava ${tempText(day.temperatureC)}, ${pressureText(day.pressureHpa, "tr")}, barut ${tempText(day.powderC)}.`, `Chronograph ${day.date}: air ${tempText(day.temperatureC)}, ${pressureText(day.pressureHpa, "en")}, powder ${tempText(day.powderC)}.`)));
   form.addEventListener("submit", (e) => e.preventDefault());
   form.addEventListener("change", (e) => {
     const target = e.target as HTMLSelectElement;
@@ -4672,20 +4704,21 @@ function riflePage(): HTMLElement {
   const lot = el("article", "card");
   lot.append(
     btn(lang() === "tr" ? "Yeni kutu aç" : "Open a new lot", () => {
-      state.lotDeltaMps = Math.round(Math.max(-14, Math.min(14, gauss() * 6)));
+      state.lot = newLot();
+      state.lotDeltaMps = lotVelocityMps(state.lot);
       persist();
       render();
     }, "quiet"),
   );
   const lotNote = document.createElement("p");
   lotNote.textContent =
-    state.lotDeltaMps === 0
+    state.lotDeltaMps === 0 && !state.lot
       ? lang() === "tr"
         ? "Kutu hızı değişmedi. Yeni parti hızı biraz kaydırabilir; üç atışla bak."
         : "Box speed is unchanged. A new lot can move speed a little; check with three shots."
       : lang() === "tr"
-        ? `Yeni parti, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
-        : `New lot, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
+        ? `Parti ${state.lot || "—"}, hız farkı yaklaşık ${signed(state.lotDeltaMps)} m/s. Üç atışla kontrol et.`
+        : `Lot ${state.lot || "—"}, speed change about ${signed(state.lotDeltaMps)} m/s. Check with three shots.`;
   lot.append(lotNote);
   const kits = kitHost();
   page.append(catalogueCard(shown.rifles, state.loadout, lang(), (id) => pickRifle(id)), extrasCard(state.loadout, lang(), applyLoadout), kitCard(kits), ownCard(kits), marksCard(kits), fitCard(state.loadout, lang()), kitFacts(state.loadout, lang()), compareCard(state.loadout, lang()), lot, zeroChooser(), ballisticCard(), turretNotebookCard());
@@ -5363,22 +5396,6 @@ function positionSelect(): HTMLElement {
     persist();
   });
   return select;
-}
-
-function runBoxTest(): void {
-  const before = rifle.elevClicks;
-  applyDial(rifle, 10, 0);
-  applyDial(rifle, -10, 0);
-  const err = rifle.profile.trackingError ?? 0;
-  boxNote =
-    err > 0.03
-      ? lang() === "tr"
-        ? `Kutu testi: 10 klik yukarı, 10 klik geri. Bu dürbünde takip hatası yaklaşık %${Math.round(err * 100)}. Kule ${before}’a döndü ama vuruş tam dönmeyebilir. Bir grupla kontrol et.`
-        : `Box test: 10 clicks up, 10 clicks back. This scope’s tracking error is about ${Math.round(err * 100)}%. The turret reads ${before} again, but the impact may not fully return. Check with a group.`
-      : lang() === "tr"
-        ? "Kutu testi: kule geri döndü. Takip bu dürbünde sıkı. Yine de bir grupla doğrula."
-        : "Box test: the turret returned. Tracking on this scope is tight. Still confirm with a group.";
-  render();
 }
 
 function drawTrace(canvas: HTMLCanvasElement): void {

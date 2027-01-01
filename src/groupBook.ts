@@ -93,7 +93,7 @@ export function groupBook(host: Host): HTMLElement {
       const entry = el("section", "dope-entry group-entry");
       const size = [`${num(g.spreadMoa, 2, host.lang)} MOA`, g.radiusMoa === undefined ? "" : say(`ortalama yarıçap ${num(g.radiusMoa, 2, "tr")}`, `mean radius ${num(g.radiusMoa, 2, "en")}`)];
       const place = [g.date, g.map, host.range(g.rangeM), say(`${g.shots} atış`, `${g.shots} shots`)];
-      const air = [say(`yan rüzgâr ${windText(g.crossMps, "tr")}`, `crosswind ${windText(g.crossMps, "en")}`), g.tempC === undefined ? "" : tempText(g.tempC), g.kit];
+      const air = [say(`yan rüzgâr ${windText(g.crossMps, "tr")}`, `crosswind ${windText(g.crossMps, "en")}`), g.tempC === undefined ? "" : tempText(g.tempC), g.kit, g.lot ? say(`parti ${g.lot}`, `lot ${g.lot}`) : ""];
       entry.append(
         text("p", "hand", place.filter(Boolean).join(" · ")),
         text("strong", "", size.filter(Boolean).join(" · ")),

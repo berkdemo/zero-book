@@ -10,7 +10,7 @@ run(async () => {
   await page.keyboard.press("KeyR");
   await page.waitForFunction(() => document.querySelector(".ammo-card").innerText.includes("5 / 5"));
   check("R fills the magazine", true);
-  for (const [key, name] of [["KeyK", "dope"], ["KeyB", "computer"], ["KeyO", "setup"], ["KeyH", "help"]]) {
+  for (const [key, name] of [["KeyK", "dope"], ["KeyB", "computer"], ["KeyO", "setup"], ["KeyU", "help"]]) {
     await page.keyboard.press(key);
     check(`${key} opens ${name}`, await page.locator(`.sheet-${name}`).count() === 1);
   }

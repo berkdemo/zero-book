@@ -1,5 +1,6 @@
 import { DUSK_MINUTES } from "./daylight";
 import { PRESETS, readoutsFrom } from "./readouts";
+import { POWDER_MPS_PER_C } from "./lot";
 import { readOwn, shelve } from "./kits";
 import { mapById } from "../data/maps";
 import { FRESH_ACCESS, readAccess } from "./access";
@@ -74,6 +75,9 @@ export function loadState(): SavedState {
       quality: ["low", "medium", "ultra"].includes(parsed.quality as string) ? parsed.quality! : "high",
       powderTempC: Number.isFinite(parsed.powderTempC) ? parsed.powderTempC : 20,
       lotDeltaMps: Number.isFinite(parsed.lotDeltaMps) ? parsed.lotDeltaMps : 0,
+      lot: Number.isFinite(parsed.lot) ? parsed.lot : 0,
+      powderPerC: Number.isFinite(parsed.powderPerC) ? Math.min(3, Math.max(0, parsed.powderPerC)) : POWDER_MPS_PER_C,
+      chronoDays: parsed.chronoDays ?? {},
       pricePerRound: Number.isFinite(parsed.pricePerRound) ? parsed.pricePerRound : 0,
       roundsFired: Number.isFinite(parsed.roundsFired) ? parsed.roundsFired : 0,
       bestGroup: parsed.bestGroup ?? null,
@@ -196,6 +200,9 @@ export function freshState(): SavedState {
     quality: "high",
     powderTempC: 20,
     lotDeltaMps: 0,
+    lot: 0,
+    powderPerC: POWDER_MPS_PER_C,
+    chronoDays: {},
     pricePerRound: 0,
     roundsFired: 0,
     bestGroup: null,

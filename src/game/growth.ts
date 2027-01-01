@@ -25,6 +25,8 @@ export interface GroupLog {
   bare?: boolean;
   /** Fired with the one-press trigger. */
   help?: boolean;
+  /** Number of the box the rounds came from. */
+  lot?: number;
   note?: string;
   /** Where the bullets went, cm right and up of the aim. */
   holes?: [number, number][];
@@ -34,7 +36,7 @@ export interface GroupLog {
 export const moaAt = (m: number, rangeM: number): number => (Math.atan2(m, rangeM) * 10800) / Math.PI;
 const KEEP = 400;
 
-export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date, about: Pick<GroupLog, "map" | "kit" | "tempC" | "mapId" | "cal" | "pos" | "bare" | "help"> = {}): GroupLog[] {
+export function logGroup(log: GroupLog[], shots: { xM: number; yM: number }[], rangeM: number, crossMps: number, date: Date, about: Pick<GroupLog, "map" | "kit" | "tempC" | "mapId" | "cal" | "pos" | "bare" | "help" | "lot"> = {}): GroupLog[] {
   if (shots.length < 2) return log;
   const mean = (k: "xM" | "yM") => shots.reduce((s, p) => s + p[k], 0) / shots.length;
   const round = (v: number) => Math.round(v * 100) / 100;

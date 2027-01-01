@@ -54,7 +54,6 @@ export interface GearScope {
   moaPerRev?: number;
   capped?: boolean;
   zeroStop?: boolean;
-  trackingError: number;
   tubeMm?: number;
   weightOz?: number;
   windageMoa?: number;
@@ -349,7 +348,6 @@ export function profileFromLoadout(load: GearLoadout): RifleProfile {
     moaPerRev: scope.moaPerRev ?? (scope.unit === "MRAD" ? 10 : 25),
     magTrue: scope.focalPlane === "SFP" ? scope.magMax : undefined,
     baseCantMoa: mount.cantMoa ?? 0,
-    trackingError: scope.trackingError,
     suppressorPoiMoa: can?.poiShiftMoa ?? 0,
     laserHeightIn: laser?.heightIn ?? 0,
     boxVelocityMps: box,

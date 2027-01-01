@@ -45,8 +45,8 @@ export const CONTROLS: Control[] = [
   { id: "watch", key: "KeyM", tr: "Mermiyi izle", en: "Watch the bullet" },
   { id: "coach", key: "KeyJ", tr: "Koçu aç, kapat", en: "Coach on, off" },
   { id: "photo", key: "KeyP", tr: "Panelsiz fotoğraf", en: "Photo without panels" },
-  { id: "hide", key: "KeyU", tr: "Panelleri gizle", en: "Hide the panels" },
-  { id: "help", key: "KeyH", tr: "Bu tuş listesi", en: "This key list" },
+  { id: "hide", key: "KeyH", tr: "Panelleri gizle", en: "Hide the panels" },
+  { id: "help", key: "KeyU", tr: "Bu tuş listesi", en: "This key list" },
 ];
 
 /** Both shift keys work as one. */
