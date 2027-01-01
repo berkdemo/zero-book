@@ -21,7 +21,6 @@ import { calmNow, FRESH_ACCESS, helpUsed, PALETTES, type Access } from "./game/a
 import { back, leave, visit } from "./game/beta";
 import { diagnosis, type Machine } from "./game/diagnostics";
 import { keepOnComputer, lineNotice, watchLine, workerState } from "./offline";
-import { supportPage } from "./supportDesk";
 import { focusFirst, focusNamed, keepTabInside, nameOf, PAD_EXTRA, padKind, padName, speak, stepFocus, type PadKind } from "./focus";
 import { AMMO_CATALOG, STS_BOX_ATM, STS_BOX_TABLE } from "./data/defaults";
 import { GEAR, LEVELS, defaultLoadout, mountedSuppressor, profileFromLoadout, zeroKey, type GearLoadout } from "./data/gear";
@@ -82,11 +81,11 @@ import { finishOf } from "./data/finishes";
 import { setFinish } from "./render/rifleModel";
 import { ACHIEVEMENTS, dailyChallenge, dayNumber, logGroup, skillOf } from "./game/growth";
 import { mapPicture, mapsPage } from "./mapsDesk";
-import { workCard, workPage, type WorkHost } from "./workDesk";
+import type { WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
-import { accountPage, comeBack, type AccountHost } from "./accountDesk";
-import { proPage } from "./proDesk";
+import type { AccountHost } from "./accountDesk";
+import { fetchRest, later } from "./later";
 import { api, note, online, sendScore, watchErrors } from "./net/api";
 import { loadRights, rights } from "./net/rights";
 import { changed } from "./net/sync";
@@ -99,8 +98,6 @@ import { weeklyEvent, type Zone } from "./net/relay";
 import { MatchDesk } from "./matchDesk";
 import { matchTarget } from "./net/match";
 import { Together } from "./togetherDesk";
-import { pistolPage } from "./pistolDesk";
-import { paperPage } from "./paperDesk";
 import { certificateCard, clubCard } from "./clubDesk";
 import { clickLogLine, clicksPerRev, firstZeroFromStop, halfTravelClicks, repeatingMark, turnsAndClicksFromStop } from "./game/turret";
 import {
@@ -119,7 +116,6 @@ import { getLanguage, setLanguage, t } from "./i18n";
 import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { changes } from "./game/kits";
-import { closeSafe, safePage } from "./safeDesk";
 import { catalogueCard, extrasCard, kitTools } from "./extrasDesk";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
 import { type TargetPaper, onFace, TARGETS, targetById, type TargetId } from "./data/targets";
@@ -1696,6 +1692,29 @@ function saveZero(): void {
   paintCoach();
 }
 
+const supportDesk = later(() => import("./supportDesk"));
+const workDesk = later(() => import("./workDesk"));
+const accountDesk = later(() => import("./accountDesk"));
+const proDesk = later(() => import("./proDesk"));
+const pistolDesk = later(() => import("./pistolDesk"));
+const paperDesk = later(() => import("./paperDesk"));
+const safeDesk = later(() => import("./safeDesk"));
+
+/** The page, or an empty one for the moment its code needs to arrive. */
+function soon<T>(part: ReturnType<typeof later<T>>, draw: (module: T) => HTMLElement): HTMLElement {
+  const module = part.now();
+  if (module) return draw(module);
+  const wait = el("div", "");
+  const where = location.hash;
+  part.ask(
+    () => {
+      if (wait.isConnected && location.hash === where) wait.replaceWith(draw(part.now()!));
+    },
+    () => wait.replaceChildren(text("p", "", word("Bu sayfa indirilemedi. Bağlantına bak.", "This page could not be fetched. Check your connection.")), btn(word("Yeniden dene", "Try again"), render)),
+  );
+  return wait;
+}
+
 function render(): void {
   const had = nameOf(document.activeElement);
   const inSheet = Boolean(document.activeElement?.closest("[role=dialog]"));
@@ -1778,7 +1797,7 @@ function drawPage(): void {
     world = null;
     heldRangeCanvas = null;
   }
-  closeSafe();
+  safeDesk.now()?.closeSafe();
   if (route.name !== "rifle") {
     stage3d?.stop();
     stage3d = null;
@@ -1788,12 +1807,12 @@ function drawPage(): void {
   if (route.name === "home") app.append(homePage());
   else if (route.name === "academy") app.append(academyPage());
   else if (route.name === "dope") app.append(dopePage());
-  else if (route.name === "pistol") app.append(pistolPage({ state, lang, persist, render }));
-  else if (route.name === "paper") app.append(paperPage({ state, lang, persist }));
+  else if (route.name === "pistol") app.append(soon(pistolDesk, (m) => m.pistolPage({ state, lang, persist, render })));
+  else if (route.name === "paper") app.append(soon(paperDesk, (m) => m.paperPage({ state, lang, persist })));
   else if (route.name === "rifle") {
     app.append(riflePage());
     paintReticleCards();
-  } else if (route.name === "safe") app.append(safePage(kitHost(), go));
+  } else if (route.name === "safe") app.append(soon(safeDesk, (m) => m.safePage(kitHost(), go)));
   else if (route.name === "stages") app.append(stagesPage(stageHost()));
   else if (route.name === "stage-edit") app.append(editorPage(stageHost(), route.id));
   else if (route.name === "together") {
@@ -1813,15 +1832,15 @@ function drawPage(): void {
       },
     }));
   }
-  else if (route.name === "workbook") app.append(workPage(workHost(), route.id));
+  else if (route.name === "workbook") app.append(soon(workDesk, (m) => m.workPage(workHost(), route.id)));
   else if (route.name === "wind") app.append(windPage(growthHost()));
-  else if (route.name === "account") app.append(accountPage(accountHost()));
-  else if (route.name === "pro") app.append(proPage(accountHost()));
+  else if (route.name === "account") app.append(soon(accountDesk, (m) => m.accountPage(accountHost())));
+  else if (route.name === "pro") app.append(soon(proDesk, (m) => m.proPage(accountHost())));
   else if (route.name === "settings") app.append(settingsPage());
-  else if (route.name === "help") app.append(supportPage({
+  else if (route.name === "help") app.append(soon(supportDesk, (m) => m.supportPage({
     state, lang, word, persist, render, go, diagnosis: () => diagnosis(machine()), device: () => gpuName(), build: `${BUILD.version} ${BUILD.commit}`, last: lastPlayed,
     send: online() ? async (said) => void (await api("POST", "feedback", { words: said })) : null,
-  }));
+  })));
   else {
     app.append(rangePage());
     const bar = route.name === "sandbox" && together.role === "off" && !match.on ? pairBar(pairHost) : null;
@@ -1980,7 +1999,7 @@ function academyPage(): HTMLElement {
     item.addEventListener("click", () => go(`/lesson/${lesson.id}`));
     list.append(item);
   }
-  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, workCard(workHost()), videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
+  page.append(flightLessons(), windSchoolCard(), glossaryCard(lang()), list, soon(workDesk, (m) => m.workCard(workHost())), videoCard(lang()), certificateCard(state, lang()), clubCard(lang()), troubleWizard(), realCases());
   return page;
 }
 
@@ -6059,7 +6078,9 @@ visit(state.beta, new Date().toISOString().slice(0, 10));
 persist();
 watchLine(word, !desktop, () => !session && !titleOn && render());
 note("open");
-void comeBack().then((back) => back && render());
+if (online()) void import("./accountDesk").then((m) => m.comeBack()).then((back) => back && render());
+if (document.readyState === "complete") window.setTimeout(fetchRest, 4000);
+else window.addEventListener("load", () => window.setTimeout(fetchRest, 4000));
 void loadRights();
 if (online()) void api("GET", "month").then(setMonthPlan, () => {});
 watchErrors(BUILD.version, () => world?.report()?.gpu ?? "");
