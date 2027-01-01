@@ -4166,3 +4166,14 @@ summary {
 .shot-look-row .btn:last-child {
   margin-left: auto;
 }
+
+.pack-card {
+  margin-top: 32px;
+}
+.pack-card .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}

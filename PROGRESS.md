@@ -601,7 +601,7 @@ How it works: `docs/backend.md`. Checks: `server/accounts.test.ts` (27), `server
 | 1319–1323, 1325–1329, 1331, 1332, 1334, 1335 | done | Nothing is locked; `SELLING` is false. |
 | 1324, 1330 | part | Built for Stripe's test side and tested against a stand-in. Needs the owner's Stripe account. |
 | 1333 | open | Nothing is locked, so there is nothing to preview. The pricing table names what would be. |
-| 1336 | part | Format and checker in `src/data/partner.ts`. The game does not load such a file yet. |
+| 1336 | done | A range is one JSON file (`src/data/packs.ts`). The Ranges page saves one of ours as a start, takes a changed one in and removes it. Every value is checked first (`partner.ts`). `e2e/packs.cjs` plays it. |
 | 1337–1342 | done | PDF through the print window. |
 | 1343–1345 | done | The list of shops is empty, so nothing shows. |
 | 1346–1364 | done | 1350: prices wait for the owner. |

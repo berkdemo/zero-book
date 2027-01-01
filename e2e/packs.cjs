@@ -1,0 +1,33 @@
+// A range goes out as a file, comes back changed, can be shot on, survives a new start and can be taken out.
+const { open, run } = require("./lib.cjs");
+const fs = require("node:fs");
+run(async () => {
+  const { page, check, still, until, done } = await open("maps", { width: 1100, height: 800 });
+  const before = await page.locator(".map-card").count();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("button:has-text('Dosya olarak indir')")]);
+  const pack = JSON.parse(fs.readFileSync(await file.path(), "utf8"));
+  check("a range of ours comes out as a file", pack.format === "zero-book-range" && pack.map.id === "club", pack.format);
+  const put = (p) => page.setInputFiles(".pack-card input[type=file]", { name: "r.json", mimeType: "application/json", buffer: Buffer.from(typeof p === "string" ? p : JSON.stringify(p)) });
+  await put("{");
+  check("a broken file is turned away", await until(() => page.evaluate(() => document.querySelector(".pack-card [role=status]").textContent.includes("okunamadı"))));
+  await put({ ...pack, land: { ...pack.land, tuft: "no-such-plant" } });
+  check("an unknown plant is named", await until(() => page.evaluate(() => document.querySelector(".pack-card [role=status]").textContent.includes("no-such-plant"))));
+  pack.map.name = { tr: "Tepe poligonu", en: "Hill range" };
+  pack.map.distancesM = [60, 130, 240];
+  pack.map.coveredLine = false;
+  pack.land.tuft = "thatching-grass-tussock";
+  pack.land.lawn = [1.2, 0.84, 0.6];
+  await put(pack);
+  check("a good file stands beside ours", await until(async () => (await page.locator(".map-card").count()) === before + 1));
+  await page.reload();
+  check("and is there after a new start", await until(async () => (await page.locator('[data-map="pack-hill-range"]').count()) === 1));
+  await page.click('[data-map="pack-hill-range"]');
+  await still();
+  const at = await page.evaluate(() => { const w = window.__zb; w.draw(); return [w.mapId, w.view.distanceM]; });
+  check("it can be shot on", at[0] === "pack-hill-range" && [60, 130, 240].includes(at[1]), at);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.evaluate(() => (location.hash = "#/maps"));
+  await page.click("button:has-text('kaldır')");
+  check("taken out, the club is back", await until(async () => (await page.locator(".map-card").count()) === before && (await page.locator('[data-map="club"]').getAttribute("aria-pressed")) === "true"));
+  await done();
+});

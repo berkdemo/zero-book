@@ -3,14 +3,14 @@
  * as KTX2 (scripts/pack-textures.mjs): they stay compressed on the graphics card, at a quarter of the memory.
  */
 import * as THREE from "three";
-import type { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import type { Unpacker } from "./packed";
 
 const packed = new Set<string>(typeof __KTX2__ === "undefined" ? [] : __KTX2__);
-let loader: KTX2Loader | null = null;
-const waiting: ((l: KTX2Loader) => void)[] = [];
+let loader: Unpacker | null = null;
+const waiting: ((l: Unpacker) => void)[] = [];
 
 /** The loader knows what the graphics card can read, so pictures wait for the renderer. */
-export function packedWith(l: KTX2Loader): void {
+export function packedWith(l: Unpacker): void {
   loader ??= l;
   for (const go of waiting.splice(0)) go(loader);
 }
@@ -24,7 +24,7 @@ export function picture(name: string): THREE.Texture {
   // Unpacking goes on after the file is in, so the loading screen counts that too.
   manager.itemStart(`${url}#unpack`);
   const end = () => manager.itemEnd(`${url}#unpack`);
-  const go = (l: KTX2Loader) =>
+  const go = (l: Unpacker) =>
     l.load(
       url,
       (got) => {

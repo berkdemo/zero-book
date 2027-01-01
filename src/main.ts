@@ -1744,6 +1744,7 @@ function saveZero(): void {
 
 const supportDesk = later(() => import("./supportDesk"));
 const bookDesk = later(() => import("./groupBook"));
+const packDesk = later(() => import("./packDesk"));
 const workDesk = later(() => import("./workDesk"));
 const accountDesk = later(() => import("./accountDesk"));
 const proDesk = later(() => import("./proDesk"));
@@ -1874,14 +1875,19 @@ function drawPage(): void {
   else if (route.name === "online") app.append(match.page());
   else if (route.name === "progress") app.append(growthPage(growthHost()));
   else if (route.name === "maps") {
-    app.append(mapsPage({
-      lang, units: () => state.units, now: () => state.mapId,
-      pick: (id) => {
+    // A range that was taken out again leaves the club behind.
+    state.mapId = mapById(state.mapId).id;
+    const host = {
+      lang, render, units: () => state.units, now: () => state.mapId,
+      pick: (id: typeof state.mapId) => {
         state.mapId = id;
         persist();
         go("/sandbox");
       },
-    }));
+    };
+    const page = mapsPage(host);
+    page.append(soon(packDesk, (m) => m.packCard(host)));
+    app.append(page);
   }
   else if (route.name === "workbook") app.append(soon(workDesk, (m) => m.workPage(workHost(), route.id)));
   else if (route.name === "wind") app.append(windPage(growthHost()));

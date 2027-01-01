@@ -3,8 +3,9 @@ import type { GearLoadout } from "../data/gear";
 import { buildKit, changedPart, dropKit, type KitModel, type KitPart } from "./kitModel";
 import { loadCarbine } from "./rifleModel";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { unpacker } from "./packed";
 import { packedWith } from "./pictures";
-import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 /** The rifle the finished carbine model stands for. Every other one is built from its figures. */
@@ -92,9 +93,9 @@ export function gearStage(canvas: HTMLCanvasElement): GearStage {
     camera.updateProjectionMatrix();
   };
 
-  const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(renderer);
+  const ktx = unpacker(renderer);
   packedWith(ktx);
-  const loader = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+  const loader = new GLTFLoader().setKTX2Loader(ktx as KTX2Loader).setMeshoptDecoder(MeshoptDecoder);
   const turntable = new THREE.Group();
   // Side on, so the whole kit reads at the start of the turn.
   turntable.rotation.y = Math.PI * 0.42;

@@ -1,5 +1,6 @@
 /** "Çevrimiçi": rooms, the match bar over the range, the board and the last matches. The server decides; this only shows. */
 import { mapById, RANGE_MAPS } from "./data/maps";
+import { isPack } from "./data/packs";
 import { btn, el, labeled, text } from "./dom";
 import type { OldMatch } from "./matchReplay";
 import { formatRangeM, type UnitSystem } from "./ballistics/units";
@@ -543,7 +544,7 @@ export class MatchDesk {
     return this.card(
       this.say("Kurallar", "Rules"),
       pick(this.say("Maç", "Match"), "mode", MODES.filter((m) => m !== "range" || s.mode === "range").map((m) => [m, this.modeName(m)])),
-      pick(this.say("Poligon", "Range"), "mapId", RANGE_MAPS.filter((m) => m.status === "open" && m.id !== "valley").map((m) => [m.id, m.name[lang]])),
+      pick(this.say("Poligon", "Range"), "mapId", RANGE_MAPS.filter((m) => m.status === "open" && m.id !== "valley" && !isPack(m.id)).map((m) => [m.id, m.name[lang]])),
       pick(this.say("Mesafe", "Distance"), "distanceM", mapById(s.mapId).distancesM.map((m) => [m, formatRangeM(m, this.host.units())])),
       pick(this.say("Turda atış", "Shots a round"), "shots", [[3, "3"], [5, "5"]]),
       pick(this.say("Tur", "Rounds"), "rounds", [1, 2, 3, 4, 5].map((n) => [n, String(n)])),

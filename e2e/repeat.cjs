@@ -14,7 +14,7 @@ run(async () => {
       // Nothing has to be drawn for a shot, and the range is there already.
       const quiet = (w) => Object.assign(w, { render: () => {}, progress: () => ({ share: 1, ready: true, step: "graphics", failed: [] }) });
       let world = quiet(window.__zb);
-      Object.defineProperty(window, "__zb", { configurable: true, get: () => world, set: (w) => (world = quiet(w)) });
+      Object.defineProperty(window, "__zb", { configurable: true, get: () => world, set: (w) => { world = quiet(w); } });
       window.__reseed(seed);
     }, SEED);
     // Leaving and coming back gives a fresh shooter and a fresh aim: nothing is left of the time the page took to load.

@@ -195,3 +195,6 @@
 
 - **New sheet after a group:** the change takes about a second outside and two and a half in the tunnel. It never holds the player up: a shot, another distance or the calm setting puts the clean sheet in place at once.
 - **Mark of a miss:** on by default, because a miss without any trace was the owner's own complaint; the switch is in the settings.
+
+- **Ranges from a file:** looks, weather and distances only, never code. A file with an unknown plant, a wrong colour or a number far outside our own ranges is turned away with the field named. Such a range stays on the computer and is left out of matches, because the other player does not have it.
+- **First download:** the unpacker for packed pictures now comes only when a picture needs it, 588 to 550 KB.

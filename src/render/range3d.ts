@@ -5,8 +5,9 @@ import type { WindZones } from "../game/windField";
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { unpacker } from "./packed";
 import { packedWith } from "./pictures";
-import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { landOf } from "../data/lands";
 import { mapById, type MapId } from "../data/maps";
@@ -349,9 +350,9 @@ export class RangeWorld {
     this.spotter.layers.enable(LAYER.spotter);
     this.stage.add(this.wide, this.scope, this.spotter);
     this.applyQuality("high");
-    const ktx = new KTX2Loader().setTranscoderPath("./range/basis/").detectSupport(this.renderer);
+    const ktx = unpacker(this.renderer);
     packedWith(ktx);
-    this.models = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder);
+    this.models = new GLTFLoader().setKTX2Loader(ktx as KTX2Loader).setMeshoptDecoder(MeshoptDecoder);
     this.loadRifle();
   }
 

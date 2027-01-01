@@ -238,12 +238,13 @@ function groundGeometry(width: number, depth: number, zShift: number, groundHeig
 }
 
 /** Hundreds of fence boards as one draw. */
+/** An empty list gives an empty mesh: a range from a file need not have stands or fences. */
 function mergeStatic(meshes: THREE.Mesh[], material: THREE.Material): THREE.Mesh {
   const parts = meshes.map((mesh) => {
     mesh.updateMatrix();
     return mesh.geometry.applyMatrix4(mesh.matrix);
   });
-  const merged = new THREE.Mesh(mergeGeometries(parts), material);
+  const merged = new THREE.Mesh(parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry(), material);
   parts.forEach((part) => part.dispose());
   merged.receiveShadow = true;
   return merged;

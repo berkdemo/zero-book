@@ -3,6 +3,7 @@ import { DUSK_MINUTES } from "./daylight";
 import { PRESETS, readoutsFrom } from "./readouts";
 import { POWDER_MPS_PER_C } from "./lot";
 import { readOwn, shelve } from "./kits";
+import "../data/packs";
 import { mapById } from "../data/maps";
 import { FRESH_ACCESS, readAccess } from "./access";
 import { FRESH_BETA, readBeta } from "./beta";
