@@ -216,6 +216,8 @@ describe("rooms", () => {
     b.send({ k: "report", pid: 1, why: "kötü söz" });
     await b.until(() => (app.db.prepare("SELECT COUNT(*) AS n FROM reports WHERE about = ?").get(grown.id) as { n: number }).n === 1);
     a.send({ k: "set", settings: settings({ shots: 3 }) });
+    // New settings take everybody's "ready" back, so the other one waits for them.
+    await b.until(() => b.room!.settings.shots === 3);
     go([a, b]);
     await Promise.all([play(a, 3), play(b, 3)]);
     await a.until(() => a.lastEnd);

@@ -510,7 +510,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     const boardY = groundHeight(x, -d);
     board.position.set(x, boardY + 1 + 0.22 * size, -d);
     board.rotation.y = Math.atan2(-x, d);
-    for (const side of [-1, 1]) root.add(box(0.07 * size, 1.1 + 0.4 * size, 0.05, timberDark, x + side * 0.3 * size, boardY + 0.5 + 0.2 * size, -d - 0.05 - 0.15 * size * Math.sin(board.rotation.y), false));
+    for (const side of [-1, 1]) root.add(box(0.07 * size, 1.1 + 0.4 * size, 0.05, timberDark, x + side * 0.3 * size, boardY + 0.5 + 0.2 * size, -d - 0.05 - side * 0.3 * size * Math.sin(board.rotation.y), false));
     return board;
   }), new THREE.MeshStandardMaterial({ map: sheetMap, roughness: 0.75 }));
   root.add(boards);

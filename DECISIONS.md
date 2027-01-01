@@ -198,3 +198,5 @@
 
 - **Ranges from a file:** looks, weather and distances only, never code. A file with an unknown plant, a wrong colour or a number far outside our own ranges is turned away with the field named. Such a range stays on the computer and is left out of matches, because the other player does not have it.
 - **First download:** the unpacker for packed pictures now comes only when a picture needs it, 588 to 550 KB.
+
+- **Mounting the scope (311):** optional, on the gear page. It never changes the ballistics. A scope that was taken off keeps its zero, shown as not confirmed until three shots are fired and the zero is saved. Eye relief is taken as about 90 mm for every scope and labelled approximate, because the catalogue holds no maker's figure.

@@ -23,11 +23,12 @@ jobs:
           - aim hud title settings
           - bugs phase0 groups lock goals places mastery workbook training challenge
           - gear safe kits growth practice regress pair
-          - pistol stages instruments sound weather bench
+          - pistol stages instruments sound weather bench mount
           - routes layout looks controls monkey
           - access
           - release help
-          - scenes
+          - scenes:a scenes:b
+          - scenes:c
           - sequence hunt night valley club
           - maps
           - flight film
@@ -59,7 +60,9 @@ jobs:
           bad=0
           for name in ${{ matrix.checks }}; do
             echo "== $name"
-            node "e2e/$name.cjs" || { echo "once more"; node "e2e/$name.cjs"; } || { echo "::error::$name"; bad=1; }
+            # "scenes:a" is part a of scenes.
+            set -- "e2e/${name%%:*}.cjs"; case "$name" in *:*) set -- "$@" "${name#*:}";; esac
+            node "$@" || { echo "once more"; node "$@"; } || { echo "::error::$name"; bad=1; }
           done
           exit $bad
       - uses: actions/upload-artifact@v4

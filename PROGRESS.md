@@ -354,7 +354,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 731 | done | The free camera stays within reach of the line and above the ground. |
 | 732, 733 | already there | Birds in the sound and the valley's animals; flags, plants and cloud move. |
 | 738, 739 | done | `e2e/maps.cjs n/4`, with `SHOT=dir` for pictures. |
-| 728, 734–737, 740, 743, 747, 748, 753, 755 | open | |
+| 734–737, 740, 743, 747, 748, 753, 755 | open | |
 
 ### Phase 10
 
@@ -559,11 +559,11 @@ Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matc
 | 1183, 1184 | already there | `#/together`: spotter's calls and coach's notes over a direct line, without this server. |
 | 1185, 1225, 1226, 1228 | done | Club rooms; one rifle for all or everybody's own. |
 | 1188–1193, 1207, 1208 | done | Written first, told after; sixty seconds to come back; new host; idle rooms go; stop and restart lose nothing. |
-| 1195 | part | Mean bytes a second for each player are measured, the peak is not. |
+| 1195 | done | Full matches: mean 820 bytes a second for each player, worst single second of any player 21 KB. `docs/performance.md`. |
 | 1196 | done | Only what changed is sent, and longer messages are compressed. |
 | 1214, 1216–1220 | done | 100 bots for 30 minutes: 1068 matches, none lost. 120 bots: 100 in, 20 waiting. `docs/multiplayer-load-test.md` |
-| 1215 | part | Tick, delay, errors and memory. Processor time of the server alone was not measured. |
-| 1245 | part | 100 players: 828 bytes a second each. Eight in one room was not measured apart. |
+| 1215 | done | 100 bots for 4 minutes: 2.18 s of processor time a minute, tick 0.03 ms (worst 13.8), delay 0.8 ms (p95 3.1), no errors, 126 MB. In the container. |
+| 1245 | done | Eight in one room 1150 bytes a second each, 100 players on the server 820 each. |
 | 1198, 1199, 1238, 1239 | done | Line quality in the bar, old games told to reload, beat every five seconds. |
 | 1200–1203, 1234, 1240, 1241 | done | Five ready-made lines in the reader's language; writing only for signed-in adults; mute and report. "Block" lasts for the room. |
 | 1204, 1224 | part | Written down; TLS needs a host. |
@@ -652,7 +652,7 @@ Phase 14, checked again:
 | 690 | done | `src/data/surfaces.ts` and `src/render/materials.ts`. Older range parts still have their own timber and steel. |
 | 694, 701, 703, 705 | done | Six numbered lanes, tool shed, rack, spares, prone mats with their own stands. |
 | 698 | done | Two bottles, a notebook and a pencil on the next bench, seen from the wide camera. |
-| 728 | open | Boards follow the player's units in code; not yet looked at in yards. |
+| 728 | done | Looked at in yards on the club range: 27 yd, 55 yd. A leg that covered the last letter was moved behind the board. |
 | 734 | done | 5, 15 or 30 minutes from noon to dusk in the range settings; `e2e/bench.cjs` picks one and sees the sun under way. |
 | 735–737 | done | 20 targets, limits and overlap checked while typing, JSON file out and in. |
 | 740 | open | Three of eleven ranges measured at High, one at Medium (`docs/performance.md`). The machine was too busy for the rest. |
@@ -783,7 +783,7 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
 | 312 | done | The bubble stands on the rim under the glass when a level is mounted, and nowhere else. Looked at. |
 | 302 | done | The panel shows the turret now and after ("0 → +6"); only the button turns it (`src/dialDesk.ts`). |
-| 311 | part | |
+| 311 | done | Button "Mount the scope" on the gear page: both rings, eye distance and lean of the cross, seen on the model and through the glass. `e2e/mount.cjs`. |
 | 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
 | 307, 310, 313, 314, 316 | not done | Tape, remount mark, bore tools and camera view. |
 | 331 | done | The large picture of the hit (key I or a click) shows the sheet with every hole of the group. |

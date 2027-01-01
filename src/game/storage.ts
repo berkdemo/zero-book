@@ -171,6 +171,7 @@ export function freshState(): SavedState {
     reticleOpacity: 1,
     reticleOutline: true,
     zeros: {},
+    zeroUnsure: false,
     mags: {},
     renderScale: 0,
     fpsCap: 0,

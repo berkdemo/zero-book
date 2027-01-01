@@ -223,7 +223,9 @@ export interface SavedState {
   reticleGrid: boolean;
   reticleInk: "white" | "black" | "yellow";
   /** The zero of every rifle, scope, load and suppressor shot so far, by `zeroKey`. */
-  zeros: Record<string, { zeroM: number; air: { temperatureC: number; pressureHpa: number; humidity: number; altitudeM: number } | null }>;
+  zeros: Record<string, { zeroM: number; air: { temperatureC: number; pressureHpa: number; humidity: number; altitudeM: number } | null; unsure?: boolean }>;
+  /** The scope was taken off or moved since this zero was shot. It is kept, and shown as not confirmed. */
+  zeroUnsure: boolean;
   /** Last power used on each scope. */
   mags: Record<string, number>;
   /** Keys the player changed. Everything else keeps its default. */

@@ -27,3 +27,20 @@ Measured on 1 January 2027, before the last change to how SMAA is loaded. Not me
 | MacBook Pro, M Pro | High | 120 FPS | not measured |
 
 To fill this in: desktop settings, **Speed test**, and copy the result.
+
+## The match server under load
+
+Measured on 1 January 2027 in the shared development container, server and bots on the same machine, so the delay leaves out the internet. Repeat it on the rented server.
+
+| | 100 players, 4 minutes | 8 in one room, 3 minutes |
+|---|---|---|
+| Matches finished / started | 146 / 146 | 5 / 5 |
+| Bytes a second, each player, mean | 820 | 1150 |
+| Most bytes one player got in one second | 21,229 | 26,317 |
+| Processor seconds a minute | 2.18 | 0.33 |
+| Delay of a shot, median / p95 / p99 | 0.8 / 3.1 / 7.8 ms | 0.9 / 3.0 / 5.1 ms |
+| Mean tick | 0.03 ms | 0.05 ms |
+| Memory, most | 126 MB | 77 MB |
+| Server errors | 0 | 0 |
+
+The worst tick since the start of the server was 13.8 ms. `server/load.ts` makes these numbers.

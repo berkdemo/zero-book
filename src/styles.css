@@ -82,7 +82,7 @@ button {
 .topbar button.on {
   background: var(--brass);
   color: var(--ink);
-  border-color: var(--brass);
+  border-color: var(--accent);
 }
 
 .brand {
@@ -236,7 +236,7 @@ body[data-area="settings"] .page { border-top: 4px solid var(--ink-soft); }
 }
 
 .reticle-card.on {
-  border-color: var(--brass);
+  border-color: var(--accent);
   box-shadow: var(--focus);
 }
 
@@ -4181,4 +4181,39 @@ summary {
 /* A question waits behind an open panel. */
 body:has([role="dialog"]:not([hidden])) .ask-bar {
   visibility: hidden;
+}
+
+.mount-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+.mount-view {
+  width: 240px;
+  height: 264px;
+  flex: none;
+}
+.mount-set {
+  flex: 1 1 280px;
+  display: grid;
+  gap: 12px;
+}
+.mount-told {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.zero-doubt {
+  color: var(--accent);
+}
+.mount-set .slider {
+  display: grid;
+  grid-template-columns: 11em minmax(120px, 340px) 5em;
+  gap: 12px;
+  align-items: center;
+}
+.mount-set .btn {
+  justify-self: start;
 }

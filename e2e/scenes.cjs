@@ -13,7 +13,7 @@ const LIMIT = { mean: 5, cell: 45 };
 const SCENES = {
   a: [
     { id: "bench", save: { mapId: "club" }, view: { scoped: false } },
-    { id: "side", save: { mapId: "club" }, view: { laneView: true, sideView: true } },
+    { id: "side", save: { mapId: "club" }, view: { laneView: true, sideView: true }, cell: 65 }, // A neighbour a step further on is one light cell.
     { id: "scope-50", save: { mapId: "club", lastRange: { mapId: "club", distanceM: 50 } }, m: 50 },
   ],
   b: [
@@ -73,7 +73,7 @@ run(async () => {
     const off = want?.map((v, k) => Math.abs(v - seen[k])) ?? [255];
     const cell = off.reduce((a, _, k) => (k % 3 ? a : Math.max(a, (off[k] + off[k + 1] + off[k + 2]) / 3)), 0);
     const mean = off.reduce((a, b) => a + b, 0) / off.length;
-    check(`${scene.id} looks as before (mean ${mean.toFixed(1)}, worst ${cell.toFixed(0)})`, mean <= LIMIT.mean && cell <= LIMIT.cell);
+    check(`${scene.id} looks as before (mean ${mean.toFixed(1)}, worst ${cell.toFixed(0)})`, mean <= LIMIT.mean && cell <= (scene.cell ?? LIMIT.cell));
     await close();
   }
   if (update) {

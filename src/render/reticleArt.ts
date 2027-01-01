@@ -304,16 +304,23 @@ export function paintReticleCard(canvas: HTMLCanvasElement, name: string): void 
   ctx.lineWidth = 6;
   ctx.stroke();
   const reach = Math.min(w, h) * 0.44;
-  const art = publishedReticle(name);
   ctx.save();
   ctx.beginPath();
   ctx.arc(w / 2, h / 2, reach, 0, Math.PI * 2);
   ctx.clip();
-  // About as wide as each maker's own sheet shows it.
-  if (art) paintPublished(ctx, w / 2, h / 2, reach, art, reach / (name === "V-Plex MOA" || name === "Dead-Hold BDC MOA" ? 12 : art.unit === "MOA" ? 34 : 9));
-  else if (name === SCALE_CROSS) paintScaleReticle(ctx, w / 2, h / 2, reach, { pxPerMoa: reach / 22, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg: 0, note: [] });
-  else paintReticle(ctx, w / 2, h / 2, Math.min(w, h) * 0.4, reticleId(name));
+  paintNamed(ctx, w / 2, h / 2, reach, name);
   ctx.restore();
+}
+
+/** Any reticle of the catalogue in a circle of this radius. */
+export function paintNamed(ctx: CanvasRenderingContext2D, cx: number, cy: number, reach: number, name: string, cantDeg = 0): void {
+  const art = publishedReticle(name);
+  const { canvas } = ctx;
+  const dpr = ctx.getTransform().a || 1;
+  // About as wide as each maker's own sheet shows it.
+  if (art) paintPublished(ctx, cx, cy, reach, art, reach / (name === "V-Plex MOA" || name === "Dead-Hold BDC MOA" ? 12 : art.unit === "MOA" ? 34 : 9), cantDeg);
+  else if (name === SCALE_CROSS) paintScaleReticle(ctx, cx, cy, reach, { pxPerMoa: reach / 22, dpr, canvasW: canvas.width, canvasH: canvas.height, cantDeg, note: [] });
+  else paintReticle(ctx, cx, cy, reach * 0.91, reticleId(name), cantDeg);
 }
 
 /** A maker's reticle at a given size. Under a pixel a line keeps one pixel, and numbers too small to read are left out. */

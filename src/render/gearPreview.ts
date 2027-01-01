@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { GearLoadout } from "../data/gear";
-import { buildKit, changedPart, dropKit, type KitModel, type KitPart } from "./kitModel";
+import { buildKit, changedPart, dropKit, poseScope, type KitModel, type KitPart } from "./kitModel";
+import { EYE_MM, type Pose } from "../game/mounting";
 import { loadCarbine } from "./rifleModel";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
@@ -16,6 +17,8 @@ export interface GearStage {
   /** Stands on the page. It outlives a redraw, so a changed part needs no new drawing context. */
   canvas: HTMLCanvasElement;
   show: (load: GearLoadout) => void;
+  /** The scope while it is being mounted, seen close. Null: back to the turning kit. */
+  mount: (pose: Pose | null) => void;
   /** Time the last change took to build and draw, in ms. */
   tookMs: () => number;
   stop: () => void;
@@ -105,6 +108,7 @@ export function gearStage(canvas: HTMLCanvasElement): GearStage {
   let model: KitModel | null = null;
   let shown: GearLoadout | null = null;
   let took = 0;
+  let pose: Pose | null = null;
   /** The part just changed shines for a moment. */
   let glow: { meshes: THREE.Mesh[]; until: number } | null = null;
   const shine = new THREE.MeshStandardMaterial({ color: "#e6c46a", emissive: "#c9962e", emissiveIntensity: 0.8, roughness: 0.5 });
@@ -142,6 +146,7 @@ export function gearStage(canvas: HTMLCanvasElement): GearStage {
     const fit = Math.min(1.7, 1.55 / model.lengthM);
     turntable.scale.setScalar(fit);
     turntable.add(model.root);
+    if (pose) poseScope(model, pose, EYE_MM);
     ground.position.y = Math.min(-0.22, (new THREE.Box3().setFromObject(model.root).min.y));
   };
 
@@ -161,6 +166,16 @@ export function gearStage(canvas: HTMLCanvasElement): GearStage {
   return {
     canvas,
     tookMs: () => took,
+    mount(next) {
+      if (Boolean(next) !== Boolean(pose)) {
+        reset();
+        if (next) [spin, near, root.rotation.y] = [false, 0.55, 0.35];
+      }
+      const was = pose;
+      pose = next && { ...next };
+      if (pose && model) poseScope(model, pose, EYE_MM);
+      else if (was && shown) build(shown);
+    },
     show(load) {
       const from = performance.now();
       const part = shown ? changedPart(shown, load) : null;

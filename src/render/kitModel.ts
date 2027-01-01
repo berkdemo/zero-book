@@ -177,27 +177,35 @@ function glass(load: GearLoadout, railY: number, at: number): THREE.Object3D[] {
   const long = Math.min(0.4, 0.24 + row.magMax * 0.0055);
   const steel = paint("dark");
   const g = new THREE.Group();
+  // The tube turns in its rings, and they slide along it: see `poseScope`.
+  const body = new THREE.Group();
+  body.name = "tube";
+  g.add(body);
+  g.userData = { at: at - long * 0.42, long };
   g.position.set(0, mount.sightHeightIn * IN, at - long * 0.42);
-  g.add(turned([[0.004, lens], [0, bell - 0.001], [0, bell], [long * 0.13, bell], [long * 0.25, tube], [long * 0.43, tube], [long * 0.435, tube + 0.003], [long * 0.55, tube + 0.003], [long * 0.555, tube], [long * 0.74, tube], [long * 0.78, 0.0185], [long, 0.0205], [long, 0.0165], [long - 0.004, 0.016]], steel));
+  body.add(turned([[0.004, lens], [0, bell - 0.001], [0, bell], [long * 0.13, bell], [long * 0.25, tube], [long * 0.43, tube], [long * 0.435, tube + 0.003], [long * 0.55, tube + 0.003], [long * 0.555, tube], [long * 0.74, tube], [long * 0.78, 0.0185], [long, 0.0205], [long, 0.0165], [long - 0.004, 0.016]], steel));
   for (const [z, r, turn] of [[0.005, lens, Math.PI], [long - 0.005, 0.0165, 0]] as const) {
     const face = new THREE.Mesh(new THREE.CircleGeometry(r, 36), paint("glass"));
     face.rotation.y = turn;
     face.position.z = z;
-    g.add(face);
+    body.add(face);
   }
   const tall = row.capped ? 0.012 : 0.022;
   for (const [x, y, rx, ry] of [[0, tube, -Math.PI / 2, 0], [tube, 0, 0, Math.PI / 2]] as const) {
     const knob = ridged(row.capped ? 0.012 : 0.0155, tall, 30, steel);
     knob.rotation.set(rx, ry, 0);
     knob.position.set(x, y, long * 0.49);
-    g.add(knob);
+    body.add(knob);
   }
   const drop = mount.sightHeightIn * IN - railY;
   for (const z of [long * 0.33, long * 0.66]) {
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(tube + 0.0035, tube + 0.0035, 0.018, 32), steel);
     ring.rotation.x = Math.PI / 2;
-    ring.position.z = z;
-    g.add(ring, box(0.018, Math.max(0.004, drop - tube), 0.018, 0, -(drop + tube) / 2, z, steel));
+    const clamp = new THREE.Group();
+    clamp.name = "ring";
+    clamp.add(ring, box(0.018, Math.max(0.004, drop - tube), 0.018, 0, -(drop + tube) / 2, 0, steel));
+    clamp.position.z = z;
+    g.add(clamp);
   }
   g.add(box(0.026, 0.01, long * 0.45, 0, -drop + 0.004, long * 0.495, steel));
   return [g];
@@ -238,6 +246,15 @@ function legs(load: GearLoadout, under: number, z: number): THREE.Object3D[] {
     out.push(leg);
   }
   return out;
+}
+
+/** Puts the scope as the mounting desk has it. Lengths in mm from the front lens, `eye` to the rear lens. */
+export function poseScope(model: KitModel, p: { front: number; back: number; eye: number; roll: number }, seatEye: number): void {
+  const g = model.root.getObjectByName("scope")?.children[0];
+  if (!g) return;
+  g.position.z = (g.userData.at as number) + (seatEye - p.eye) / 1000;
+  g.getObjectByName("tube")!.rotation.z = (-p.roll * Math.PI) / 180;
+  g.children.filter((c) => c.name === "ring").forEach((ring, i) => (ring.position.z = (i ? p.back : p.front) / 1000));
 }
 
 /** @param body The finished carbine, when it is loaded, in place of the built rifle. */

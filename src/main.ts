@@ -916,6 +916,8 @@ function startSandbox(): void {
         ? lang() === "tr"
           ? map.id === "valley" ? "Tüfek henüz sıfırlanmadı. Kulüpte 25 m’de sıfırla ya da en yakın hedeften başla." : "Önce 25 m’de kâğıda gir. Sonra mesafeyi aç. Mermi bitmez."
           : map.id === "valley" ? "The rifle is not zeroed yet. Zero it at 25 m on the club range, or start with the nearest target." : "Get on paper at 25 m first. Then move out. Ammo does not run out."
+        : state.zeroUnsure
+          ? word("Dürbün yeniden takıldı, sıfırın doğrulanmadı. Üç atış yap, sonra sıfırı kaydet.", "The scope was mounted again and your zero is not confirmed. Fire three shots, then save the zero.")
         : lang() === "tr"
           ? map.id === "valley" ? "Vadi. Tüfeği çevir, hedefi bul. Yakınlaştırdıkça mesafe yazıları kaybolur." : "Antrenman. Mesafe, hedef, rüzgâr ve tüfek serbest. Mermi bitmez."
           : map.id === "valley" ? "The valley. Swing the rifle and find a target. The range markers fade as you zoom in." : "Training. Distance, target, wind and rifle are free. Ammo does not run out.",
@@ -1719,6 +1721,7 @@ function saveZero(): void {
   if (!session) return;
   if (!hasty && session.shots.length >= 3) state.growth.patient = true;
   hasty = false;
+  if (session.shots.length >= 3) state.zeroUnsure = false;
   saveMechanicalZero(rifle, session.distanceM);
   state.zeroAir = lessonBoxAir() ? null : currentAir();
   const entry: DopeEntry = {
@@ -1750,6 +1753,7 @@ const accountDesk = later(() => import("./accountDesk"));
 const proDesk = later(() => import("./proDesk"));
 const pistolDesk = later(() => import("./pistolDesk"));
 const paperDesk = later(() => import("./paperDesk"));
+const mountDesk = later(() => import("./mountDesk"));
 const safeDesk = later(() => import("./safeDesk"));
 
 /** The page, or an empty one for the moment its code needs to arrive. */
@@ -4590,8 +4594,32 @@ function riflePage(): HTMLElement {
   preview.title = word("Sürükle: çevir. Shift ve tekerlek ya da iki parmak: yaklaş. Çift tık: baştan.", "Drag to turn. Shift and wheel, or pinch, to zoom. Double click to reset.");
   page.append(preview);
   const row = el("div", "row");
-  row.append(btn(word("Silah dolabı", "Gun safe"), () => go("/safe"), "quiet"));
-  page.append(row);
+  const bench = el("div", "");
+  const own = GEAR.scopes.find((s) => s.id === state.loadout.scopeId) ?? GEAR.scopes[0];
+  const mounting = btn(word("Dürbünü tak", "Mount the scope"), () => {
+    if (bench.childElementCount) {
+      bench.replaceChildren();
+      stage3d?.mount(null);
+      mounting.setAttribute("aria-expanded", "false");
+      return;
+    }
+    mounting.setAttribute("aria-expanded", "true");
+    bench.append(soon(mountDesk, (m) => m.mountDesk({
+      lang: lang(), scope: { name: `${own.brand} ${own.name}`, magMax: own.magMax }, reticle: state.loadout.reticle, pose: (p) => stage3d?.mount(p),
+      done: () => {
+        if (!state.zeroDistanceM) return;
+        state.zeroUnsure = true;
+        persist();
+        doubt.hidden = false;
+      },
+    })));
+  }, "quiet");
+  mounting.setAttribute("aria-expanded", "false");
+  stage3d?.mount(null);
+  row.append(btn(word("Silah dolabı", "Gun safe"), () => go("/safe"), "quiet"), mounting);
+  const doubt = text("p", "zero-doubt", word(`${rangeLabel(state.zeroDistanceM ?? 100)} sıfırı doğrulanmadı: dürbün söküldü. Üç atış yapıp sıfırı kaydedince doğrulanır.`, `The ${rangeLabel(state.zeroDistanceM ?? 100)} zero is not confirmed: the scope was off. Fire three shots and save the zero to confirm it.`));
+  doubt.hidden = !state.zeroUnsure || !state.zeroDistanceM;
+  page.append(row, doubt, bench);
   queueMicrotask(() => {
     if (!preview.isConnected) return;
     try {
@@ -4985,7 +5013,7 @@ function pickRifle(id: string): void {
 
 function applyLoadout(next: GearLoadout, clearZero: boolean): void {
   const was = state.loadout;
-  if (rifle.zeroDistanceM) state.zeros[zeroKey(was)] = { zeroM: rifle.zeroDistanceM, air: state.zeroAir };
+  if (rifle.zeroDistanceM) state.zeros[zeroKey(was)] = { zeroM: rifle.zeroDistanceM, air: state.zeroAir, ...(state.zeroUnsure ? { unsure: true } : {}) };
   state.mags[was.scopeId] = rifle.mag;
   state.gearLog = [...state.gearLog, ...changes(was, next, new Date().toISOString().slice(0, 10))].slice(-100);
   state.loadout = next;
@@ -4998,11 +5026,15 @@ function applyLoadout(next: GearLoadout, clearZero: boolean): void {
     rifle.zeroDistanceM = null;
     rifle.zeroPoiMoa = 0;
     state.zeroDistanceM = null;
+    state.zeroUnsure = false;
     const known = zeroKey(next) === zeroKey(was) ? undefined : state.zeros[zeroKey(next)];
     if (known) {
       saveMechanicalZero(rifle, known.zeroM);
       state.zeroDistanceM = known.zeroM;
       state.zeroAir = known.air;
+      // Another scope sat there in between, so this one was taken off and put back.
+      if (next.scopeId !== was.scopeId || next.mountId !== was.mountId) known.unsure = true;
+      state.zeroUnsure = Boolean(known.unsure);
     }
   }
   persist();
