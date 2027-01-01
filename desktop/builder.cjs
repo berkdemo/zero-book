@@ -14,7 +14,8 @@ module.exports = {
   files: ["main.cjs", "preload.cjs", "store.cjs", "smoke.cjs", "web/**"],
   asar: true,
   electronLanguages: ["tr", "en"],
-  publish: process.env.ZB_UPDATES && !store ? { provider: "github", owner: "berkdemo", repo: "zero-book" } : null,
+  // Without the certificate the address stays out, whatever ZB_UPDATES says: macOS refuses to swap an app that is not signed.
+  publish: process.env.ZB_UPDATES && signed && !store ? { provider: "github", owner: "berkdemo", repo: "zero-book" } : null,
   mac: {
     category: "public.app-category.sports-games",
     icon: "build/icon.icns",

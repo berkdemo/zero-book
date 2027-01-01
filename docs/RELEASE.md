@@ -11,6 +11,22 @@ Every push builds the Mac app (`Mac app` workflow, artifacts `zero-book-mac` for
 
 Nothing is handed out by itself: the owner makes the release.
 
+### Without a certificate
+
+Until the owner has an Apple Developer account the .dmg carries an ad hoc signature. It runs; macOS asks once, because nobody vouches for the maker. Say this next to the download:
+
+1. Open the .dmg and drag **Zero Book** to Applications.
+2. macOS 14 and older: right-click the app, **Open**, and **Open** again in the question.
+3. macOS 15 and newer: double-click the app once and close the message. Then **System Settings → Privacy & Security**, scroll down, **Open Anyway**.
+
+It asks only the first time. Nobody has to type anything in Terminal, and no safety setting of the Mac is switched off. With the certificate the steps fall away: the variables are listed in `HANDOFF.md`.
+
+### Updates
+
+The app holds electron-updater, switched off. It looks for a newer release only when the build carries an address, and `desktop/builder.cjs` writes one only when `ZB_UPDATES=1` and a Developer ID certificate are both there. `desktop/builder.test.js` holds it to that. Nothing is published by a build (`--publish never`).
+
+To switch it on later: build with the certificate and `ZB_UPDATES=1`, then attach the .dmg, the .zip, the two `.blockmap` files and `latest-mac.yml` to the GitHub release.
+
 ## Go back
 
 - **Mac app.** Delete the app, drag the one from the earlier release to Applications. `save.json` stays in the app's own folder. A save written by a newer version opens in an older one: unknown fields are left alone and missing ones get their default (`src/game/storage.test.ts`).

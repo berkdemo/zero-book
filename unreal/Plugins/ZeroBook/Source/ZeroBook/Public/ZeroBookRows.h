@@ -858,6 +858,466 @@ struct FZeroBookValleyTargetsRow : public FTableRowBase
 	TArray<FString> Unknown;
 };
 
+/** DT_RangeMaps.json */
+USTRUCT(BlueprintType)
+struct FZeroBookRangeMapsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Status;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Place;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Blurb;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<double> DistancesM;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SunIntensity = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Exposure = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Ground;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool CoveredLine = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double DefaultWindMps = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double DefaultWindClock = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Gust = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double HeatHaze = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double AltitudeM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Humidity = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double LatitudeDeg = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double HeadingDeg = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor SunColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor SkyColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor FogColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor HemiSkyColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor HemiGroundColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double FogNearCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double FogFarCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FVector ToSun;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double TemperatureMorningC = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double TemperatureMiddayC = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double TemperatureEveningC = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Surfaces.json */
+USTRUCT(BlueprintType)
+struct FZeroBookSurfacesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor BaseColor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Roughness = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Metalness = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Wear = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Photo;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PerM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookLandsRowTrees
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Model;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Size = 0.0;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookLandsRowTones
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Model;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor Color;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookLandsRowMore
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Model;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Count = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Size = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double FromCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ToCm = 0.0;
+};
+
+/** DT_Lands.json */
+USTRUCT(BlueprintType)
+struct FZeroBookLandsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Seed = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Cover = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Woods = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ClearM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WoodsToM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool BackRow = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Wear = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double LaneHalfM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Relief = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double BoulderCount = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Dry = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Patch;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Tuft;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<double> Lanes;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookLandsRowTrees> Trees;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Boulders;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor TintGreen;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor TintStraw;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookLandsRowTones> Tones;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor Lawn;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor Worn;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor LaneTint;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor HillWoods;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FLinearColor HillMeadow;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double HillHeight = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double RidgeDensity = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double RidgeConifers = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double RidgeTreeCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookLandsRowMore> More;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SeaFromM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Snow = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_RangeGrounds.json */
+USTRUCT(BlueprintType)
+struct FZeroBookRangeGroundsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Map;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Kind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double YawDeg = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SizeXCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SizeYCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FVector Location;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Plate = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FVector> Points;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+/** DT_Ambience.json */
+USTRUCT(BlueprintType)
+struct FZeroBookAmbienceRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Map;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Hour;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Birds = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double BirdRate = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Wind = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WindHz = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Insects = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookStagesRowParts
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double DistanceM = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Target;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Position;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Shots = 0.0;
+};
+
+/** DT_Stages.json */
+USTRUCT(BlueprintType)
+struct FZeroBookStagesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Brief;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString MapId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString TimeOfDay;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Weather;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WindMps = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double WindClock = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Gust = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double Seed = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double ParS = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Scoring;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double PointsPerHit = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double MoveS = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookStagesRowParts> Parts;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Calibers;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool OneRifle = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FZeroBookText Basis;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
+USTRUCT(BlueprintType)
+struct FZeroBookRifleShapesRowSolids
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Part;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FString Surface;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	bool Round = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	FVector Center;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SizeXCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SizeYCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double SizeZCm = 0.0;
+};
+
+/** DT_RifleShapes.json */
+USTRUCT(BlueprintType)
+struct FZeroBookRifleShapesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double LengthCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	double BarrelCm = 0.0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FZeroBookRifleShapesRowSolids> Solids;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zero Book")
+	TArray<FString> Unknown;
+};
+
 /** DT_Sources.json */
 USTRUCT(BlueprintType)
 struct FZeroBookSourcesRow : public FTableRowBase

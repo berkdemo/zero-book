@@ -109,6 +109,7 @@ import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
 import { ambienceOf } from "./data/ambience";
+import { speedOf, speedText, type Speed } from "./game/speedTest";
 import { airOnTheWay, Daylight, DUSK_MINUTES } from "./game/daylight";
 import { atmosphereFor, mirageMoa, rangeReading, type AirChoice } from "./game/instruments";
 import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphere";
@@ -5030,6 +5031,7 @@ function appRows(set: (change: () => void) => () => void): HTMLElement[] {
       state.measured = false;
       go("/sandbox");
     }, "quiet"),
+    btn(word("Hız testi", "Speed test"), startSpeedTest, "quiet"),
     btn(word("Kayıt klasörünü aç", "Open the log folder"), () => desktop!.openLogs(), "quiet"),
     btn(word("Oyunu yeniden başlat", "Restart the game"), () => desktop!.relaunch(), "quiet"),
   ];
@@ -5391,7 +5393,66 @@ function loop(now: number): void {
   lastDrawn = now;
   world?.setBudget(pace.target, pace.scale, state.renderScale);
   frame(now);
-  if (desktop && !state.measured && session && world?.progress().ready) measureMachine();
+  tickSpeedTest(now);
+  if (desktop && !state.measured && !speedTest && session && world?.progress().ready) measureMachine();
+}
+
+/** Seconds each preset is watched, after one and a half to settle. */
+const SPEED_TEST_S = 8;
+let speedTest: { frames: number[]; from: number; last: number; rows: Speed[]; was: typeof state.quality; box: HTMLElement } | null = null;
+
+/** Medium, then high, on the range that is open: real pictures at the display's own pace. Nothing is sent. */
+function startSpeedTest(): void {
+  const box = el("div", "update-note");
+  box.setAttribute("role", "status");
+  speedTest = { frames: [], from: 0, last: 0, rows: [], was: state.quality, box };
+  state.quality = "medium";
+  go("/sandbox");
+}
+
+function tickSpeedTest(now: number): void {
+  const s = speedTest;
+  if (!s) return;
+  if (!session) return endSpeedTest(false);
+  if (!world?.progress().ready) {
+    s.from = 0;
+    return;
+  }
+  if (!s.from) {
+    s.from = now;
+    s.frames.length = 0;
+    s.box.replaceChildren(text("span", "", word(`Hız testi sürüyor: ${s.rows.length + 1} / 2`, `Speed test running: ${s.rows.length + 1} of 2`)));
+    document.body.append(s.box);
+  }
+  // A hidden window stops drawing. That gap is not the machine's speed.
+  if (now - s.from > 1500 && now - s.last < 1000) s.frames.push(now - s.last);
+  s.last = now;
+  if (now - s.from < 1500 + SPEED_TEST_S * 1000) return;
+  const r = world.report()!;
+  s.rows.push({ preset: s.rows.length ? "high" : "medium", ...speedOf(s.frames), resolution: world.pace().resolution, pictureMs: world.measure(), width: r.width, height: r.height });
+  s.from = 0;
+  if (s.rows.length === 2) return endSpeedTest(true);
+  state.quality = "high";
+  syncRange();
+}
+
+function endSpeedTest(done: boolean): void {
+  const s = speedTest!;
+  speedTest = null;
+  state.quality = s.was;
+  persist();
+  s.box.remove();
+  if (!done) return;
+  syncRange();
+  const out = speedText(s.rows, { version: BUILD.version, gpu: world!.report()!.gpu, displayHz: desktop?.displayHz ?? 60, map: rangeMap().name[lang()] });
+  desktop?.log(out.replaceAll("\n", " · "));
+  const box = el("div", "update-note speed-note");
+  box.append(
+    Object.assign(document.createElement("pre"), { textContent: out }),
+    btn(word("Kopyala", "Copy"), () => void navigator.clipboard.writeText(out).catch(() => {})),
+    btn(word("Kapat", "Close"), () => box.remove(), "quiet"),
+  );
+  document.body.append(box);
 }
 
 /** Picks the preset this machine can hold. Runs once, and again from the settings page. */

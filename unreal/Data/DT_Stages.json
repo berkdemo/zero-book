@@ -1,0 +1,399 @@
+[
+ {
+  "Name": "prs-barricade",
+  "Title": {
+   "Tr": "PRS barikat",
+   "En": "PRS barricade"
+  },
+  "Brief": {
+   "Tr": "366 m'de 25 cm çelik. Barikatın dört ayrı yerinden ikişer atış, toplam 90 saniye.",
+   "En": "A 10 inch plate at 400 yards. Two shots from each of four places on the barricade, 90 seconds in all."
+  },
+  "MapId": "texas",
+  "TimeOfDay": "midday",
+  "Weather": "clear",
+  "WindMps": 3,
+  "WindClock": 2.5,
+  "Gust": 0.4,
+  "Seed": 11,
+  "ParS": 90,
+  "Scoring": "hits",
+  "PointsPerHit": 1,
+  "MoveS": 5,
+  "Parts": [
+   {
+    "DistanceM": 365.8,
+    "Target": "disc10",
+    "Position": "barricade",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc10",
+    "Position": "barricade",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc10",
+    "Position": "barricade",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc10",
+    "Position": "barricade",
+    "Shots": 2
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "PRS'in 2024 öncesi barikat etabından: tek 10 inç hedef, 400 yarda, 90 saniye. Yer değiştirme süresi tahmini.",
+   "En": "From the PRS barricade skills stage before 2024: one 10 inch target, 400 yards, 90 seconds. The time to change places is our estimate."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "prs-big-small",
+  "Title": {
+   "Tr": "PRS büyük küçük",
+   "En": "PRS big and small"
+  },
+  "Brief": {
+   "Tr": "366 m'de 20 cm ve 15 cm iki çelik. Dört yerden önce büyüğe, sonra küçüğe birer atış.",
+   "En": "Two plates at 400 yards, 8 and 6 inches. One shot at the big one, then one at the small, from four places."
+  },
+  "MapId": "texas",
+  "TimeOfDay": "midday",
+  "Weather": "clear",
+  "WindMps": 3.5,
+  "WindClock": 9.5,
+  "Gust": 0.45,
+  "Seed": 23,
+  "ParS": 105,
+  "Scoring": "hits",
+  "PointsPerHit": 1,
+  "MoveS": 5,
+  "Parts": [
+   {
+    "DistanceM": 365.8,
+    "Target": "disc8",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc6",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc8",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc6",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc8",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc6",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc8",
+    "Position": "barricade",
+    "Shots": 1
+   },
+   {
+    "DistanceM": 365.8,
+    "Target": "disc6",
+    "Position": "barricade",
+    "Shots": 1
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "PRS 2024 barikat seçeneği \"Big-Small\". Kurallar süre vermiyor; 105 saniye bizim seçimimiz.",
+   "En": "The PRS 2024 barricade option \"Big-Small\". The rules give no par time; 105 seconds is our choice."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "prs-positions",
+  "Title": {
+   "Tr": "PRS dört mesafe",
+   "En": "PRS four distances"
+  },
+  "Brief": {
+   "Tr": "200, 300, 400 ve 500 m. Önce yatarak, sonra diz çökerek. On atış, iki dakika.",
+   "En": "200, 300, 400 and 500 m. Prone first, then kneeling. Ten shots in two minutes."
+  },
+  "MapId": "texas",
+  "TimeOfDay": "morning",
+  "Weather": "clear",
+  "WindMps": 2.5,
+  "WindClock": 4,
+  "Gust": 0.35,
+  "Seed": 37,
+  "ParS": 120,
+  "Scoring": "hits",
+  "PointsPerHit": 1,
+  "MoveS": 4,
+  "Parts": [
+   {
+    "DistanceM": 200,
+    "Target": "disc8",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 300,
+    "Target": "steel",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 400,
+    "Target": "steel",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 500,
+    "Target": "gong60",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 200,
+    "Target": "steel",
+    "Position": "kneeling",
+    "Shots": 2
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "PRS tarzında kendi etabımız.",
+   "En": "Our own stage in the PRS style."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "f-class-600",
+  "Title": {
+   "Tr": "F-Class, 600 yarda",
+   "En": "F-Class, 600 yards"
+  },
+  "Brief": {
+   "Tr": "549 m'de yatarak, bipod ve arka torbayla 20 atış. En yüksek puan 200, X'ler eşitliği bozar.",
+   "En": "Twenty shots prone at 600 yards with bipod and rear bag. 200 is the most, X's break ties."
+  },
+  "MapId": "texas",
+  "TimeOfDay": "morning",
+  "Weather": "clear",
+  "WindMps": 2.5,
+  "WindClock": 3,
+  "Gust": 0.5,
+  "Seed": 41,
+  "ParS": 1200,
+  "Scoring": "rings",
+  "PointsPerHit": 1,
+  "MoveS": 0,
+  "Parts": [
+   {
+    "DistanceM": 548.6,
+    "Target": "mr1fc",
+    "Position": "prone",
+    "Shots": 20
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "Hedef ölçüleri NRA MR-1FC. 20 dakika bizim süremiz.",
+   "En": "Ring sizes are the NRA MR-1FC. The 20 minute clock is ours."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "f-class-1000",
+  "Title": {
+   "Tr": "F-Class, 1000 yarda",
+   "En": "F-Class, 1000 yards"
+  },
+  "Brief": {
+   "Tr": "914 m'de yatarak 20 atış. 10 halkası 25 cm. .308 ya da 6.5 Creedmoor ile dene; .223 burada ses hızının altındadır.",
+   "En": "Twenty shots prone at 1000 yards. The 10 ring is 10 inches. Use .308 or 6.5 Creedmoor; a .223 is subsonic here."
+  },
+  "MapId": "texas",
+  "TimeOfDay": "morning",
+  "Weather": "clear",
+  "WindMps": 3,
+  "WindClock": 9,
+  "Gust": 0.5,
+  "Seed": 43,
+  "ParS": 1200,
+  "Scoring": "rings",
+  "PointsPerHit": 1,
+  "MoveS": 0,
+  "Parts": [
+   {
+    "DistanceM": 914.4,
+    "Target": "lrfc",
+    "Position": "prone",
+    "Shots": 20
+   }
+  ],
+  "Calibers": [
+   ".308 Win",
+   "6.5 Creedmoor",
+   ".300 Win Mag"
+  ],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "Hedef ölçüleri NRA LR-FC. 20 dakika bizim süremiz.",
+   "En": "Ring sizes are the NRA LR-FC. The 20 minute clock is ours."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "benchrest-100",
+  "Title": {
+   "Tr": "Benchrest, 100 yarda",
+   "En": "Benchrest, 100 yards"
+  },
+  "Brief": {
+   "Tr": "Tezgâhtan beş atışlık beş grup. Sonuç, beş grubun MOA ortalaması. Küçük olan kazanır.",
+   "En": "Five groups of five from the bench. The result is the mean of the five groups in MOA. Smaller wins."
+  },
+  "MapId": "club",
+  "TimeOfDay": "morning",
+  "Weather": "clear",
+  "WindMps": 1.5,
+  "WindClock": 3,
+  "Gust": 0.35,
+  "Seed": 59,
+  "ParS": 2100,
+  "Scoring": "group",
+  "PointsPerHit": 0,
+  "MoveS": 0,
+  "Parts": [
+   {
+    "DistanceM": 91.4,
+    "Target": "issf50",
+    "Position": "bench",
+    "Shots": 5
+   },
+   {
+    "DistanceM": 91.4,
+    "Target": "issf50",
+    "Position": "bench",
+    "Shots": 5
+   },
+   {
+    "DistanceM": 91.4,
+    "Target": "issf50",
+    "Position": "bench",
+    "Shots": 5
+   },
+   {
+    "DistanceM": 91.4,
+    "Target": "issf50",
+    "Position": "bench",
+    "Shots": 5
+   },
+   {
+    "DistanceM": 91.4,
+    "Target": "issf50",
+    "Position": "bench",
+    "Shots": 5
+   }
+  ],
+  "Calibers": [],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "Benchrest kuralı: grup, en uzak iki deliğin merkezleri arasından ölçülür. IBS'te beş atışlık bir grup 7 dakika; burada beş gruba 35 dakika.",
+   "En": "Benchrest rule: a group is measured between the centres of its two widest holes. IBS allows 7 minutes for five shots; here it is 35 minutes for all five."
+  },
+  "Unknown": []
+ },
+ {
+  "Name": "rimfire",
+  "Title": {
+   "Tr": "Rimfire PRS",
+   "En": "Rimfire PRS"
+  },
+  "Brief": {
+   "Tr": ".22 ile 46 ve 69 m'de 2,5 cm'den 7,6 cm'ye dört çelik. On atış, 120 saniye, vuruş başına 10 puan.",
+   "En": "Four plates from 1 to 3 inches at 50 and 75 yards with a .22. Ten shots, 120 seconds, 10 points a hit."
+  },
+  "MapId": "club",
+  "TimeOfDay": "midday",
+  "Weather": "clear",
+  "WindMps": 2,
+  "WindClock": 3,
+  "Gust": 0.35,
+  "Seed": 61,
+  "ParS": 120,
+  "Scoring": "hits",
+  "PointsPerHit": 10,
+  "MoveS": 4,
+  "Parts": [
+   {
+    "DistanceM": 45.7,
+    "Target": "disc1h",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 45.7,
+    "Target": "disc1",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 68.6,
+    "Target": "disc3",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 68.6,
+    "Target": "disc2",
+    "Position": "prone",
+    "Shots": 2
+   },
+   {
+    "DistanceM": 45.7,
+    "Target": "disc1h",
+    "Position": "kneeling",
+    "Shots": 2
+   }
+  ],
+  "Calibers": [
+   ".22 LR"
+  ],
+  "OneRifle": false,
+  "Basis": {
+   "Tr": "NRL22 tarzı: hedef ölçüleri 2019 şampiyona belgesinden, 120 saniye ve 10 puan ligin olağan düzeni. Sıra bizim.",
+   "En": "In the NRL22 style: plate sizes from its 2019 championship sheet, 120 seconds and 10 points as usual in the league. The order is ours."
+  },
+  "Unknown": []
+ }
+]

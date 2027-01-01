@@ -11,7 +11,7 @@ What the automatic checks cannot see. Do these on a real Mac before a release.
 | Trackpad | Aim, two-finger zoom, click to fire | No jump at the shot |
 | Gamepad | Connect before and during play | Aim, breath and trigger answer |
 | Two screens | Move the window to the other screen, go full screen | Sharp picture, right size |
-| First opening | Fresh download, right-click, Open | The title stands within five seconds |
+| First opening | Fresh download. Unsigned build: see "Without a certificate" in RELEASE.md | The title stands within five seconds |
 | Printing | DOPE card on paper | The numbers match the range card in the game |
 | Reading | Turkish and English, every page once | No cut or odd sentence |
 

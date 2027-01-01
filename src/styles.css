@@ -2249,6 +2249,14 @@ body.loading .compass {
   background: #15181b;
   color: #f4f1ea;
 }
+.speed-note {
+  max-width: min(94vw, 720px);
+}
+.speed-note pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+}
 .key-row .btn {
   min-width: 96px;
 }
@@ -2447,6 +2455,15 @@ body.loading .compass {
 }
 .stage-part .btn {
   padding: 0;
+}
+.gear-scale {
+  margin: var(--space-3) 0;
+}
+.gear-scale canvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  touch-action: pan-y;
 }
 .stage-faults {
   margin: 0 0 var(--space-3);
