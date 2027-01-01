@@ -144,11 +144,11 @@ Open: F11 (live weather), left out for now.
 | 23 | part | Slow replay with path and wind; recordings as files. No video export. |
 | 24 | done | Paper photo log beside the simulator. |
 | 25 | open | Needs the mail service. |
-| 28 | part | Two games on one range (one shoots, the others watch). Everyone shooting at once is not built. |
+| 28 | built, not online | Rooms where everybody shoots at once or in turns (Phase 15), beside the two-player line. Needs a host. |
 | 29 | done | Coach line with notes and recordings. |
 | 32, 37 | test only | Prices are a draft, sales are pretend, nothing is locked. |
 | 33, 35 | part | docs/PARTNERS.md. No brand has been contacted. |
-| 34 | part | Club table, student reports, certificates. Seats need the server. |
+| 34 | built, not online | Seats, classes, reports, certificates. Needs a host. |
 | 36 | part | Every part links to its maker. Affiliate programmes need the owner's accounts. |
 | 38 | part | Mac app done. Steam needs a Steamworks account. |
 | 39 | part | The web version installs on a phone; no separate companion app. |

@@ -138,3 +138,11 @@
 - **Ground textures stay JPEG.** Fifteen files, 21 MB on disk and about 117 MB on the card. The app is about 310 MB against a limit of 3 GB and the title stands in under five seconds, so KTX2 would answer no measured problem. Models already use Meshopt and KTX2.
 - **The updater needs two keys**: `ZB_UPDATES=1` and a certificate. One alone leaves the app without an address.
 - **Space is the trigger on a trackpad.** Chromium does not report force-click, so a key is the option that works.
+
+## Questions, training, loading
+
+- **Known chapters of the question lessons can be skipped.** Kits too slow for a question fall back to the STS load, so an answer always exists.
+- **Cold shots on the training sheet are measured from the cross**, not from the group's centre: the first round is the one that counts.
+- **The build without brands hides the names on screen.** They stay inside the file, which the page says.
+- **Seldom opened pages load after the start.** The record for the first download was not raised.
+- **The trigger is timed by the clock, not by pictures.** A slow computer used to make a full press look rushed.
