@@ -141,7 +141,7 @@ Open: F11 (live weather), left out for now.
 | 15–17 | done | Recoil, breath, new group in one key, glossary. |
 | 18, 20–22 | done | Daily course, trends, twelve achievements, four career steps. |
 | 19, 26, 27, 30, 31, 40, 41, 42 | built, not online | server/. Needs a host, a mail service and the owner's go. Google and Apple sign-in not built. Aim is not re-simulated on the server. |
-| 23 | part | Slow replay with path and wind; recordings as files. No video export. |
+| 23 | done | Slow replay with path and wind; recordings as files; the replay saves as a video. Sending it to a site is left to the player. |
 | 24 | done | Paper photo log beside the simulator. |
 | 25 | open | Needs the mail service. |
 | 28 | part | Two games on one range (one shoots, the others watch). Everyone shooting at once is not built. |
@@ -187,7 +187,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 47, 91 | done | A file that never comes is told once, with Load again and Go on without. |
 | 62, 63, 66, 70, 72, 78, 80 | done | `e2e/phase0.cjs`. |
 | 6, 82, 94 | done | No request leaves for another host during a session; layout is checked at several sizes. |
-| 4, 9–13, 20, 24, 27, 48–50, 58, 59, 65, 67, 71, 83, 87, 93 | not marked yet | To be checked one by one. |
+| 4, 9–13, 20, 24, 27, 41, 42, 44, 48–50, 57–59, 65, 67, 71, 83, 87, 93 | see the third worker's table at the end | |
 
 ### Phase 1
 
@@ -204,7 +204,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 168, 183 | not done on purpose | WebGPU was decided against, see DECISIONS.md. |
 | 130, 131 | not done on purpose | One path takes 0.36 ms (median of 3000 on this machine). A worker would add delay, not remove it. |
 | 95, 96, 167, 171 | needs a real Mac | Frame rates from software drawing would say nothing. |
-| the rest | not marked yet | |
+| the rest | see the table at the end | |
 
 ### Phase 2
 
@@ -224,7 +224,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 254, 255 | done | `__zbShot()` in the console gives solver version, seed, every input and the path. |
 | 200, 201 | part | The tables are the JBM files; no second source was compared. |
 | 248, 249 | part | Ten real loads with source and conditions. .22 LR, 6 mm Creedmoor and .50 BMG are missing. |
-| 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–241, 246, 247 | not marked yet | |
+| 192, 198, 203, 205, 207, 218, 220, 224–226, 231, 239–241, 246, 247 | see the table at the end | |
 
 ### Phase 3
 
@@ -237,7 +237,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 309 | done | Every rifle, scope, mount, load and suppressor keeps its own zero. Swapping a part used to wipe it. |
 | 318, 320 | done | Colour, outline and strength of the numbered cross in the settings. |
 | 325 | done | Each scope keeps its last power. |
-| the rest | not marked yet | |
+| the rest | see the table at the end | |
 
 ### Phase 4
 
@@ -245,20 +245,20 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 |---|---|---|
 | 332, 338, 339, 342, 343, 345–347 | done, measured | `src/game/feel.test.ts`: order of positions, breaths and beats a minute, the still pause, no jumps, speed by power. |
 | 377, 384 | done | X held halves the turn. Both axes can be inverted for mouse and stick (`e2e/aim.cjs`). |
-| 333, 334, 340, 350, 351, 371, 374–376, 378 | already there, not rechecked against the wording | |
+| 333, 334, 340, 350, 351, 371, 374–376, 378 | see the table at the end | |
 | 379, 380, 396, 397 | done | The path of the reticle over the last second, on the hit card, with what it shows: flinch, snatch, breath, empty lungs, wander or clean (`src/game/trace.ts`). |
 | 341 | differs | A held breath stays steady for 6 to 7 seconds, not 8 to 10. |
-| the rest | not marked yet | |
+| the rest | see the table at the end | |
 
 ### Phase 5
 
 | Tasks | State | Note |
 |---|---|---|
-| 400, 401, 403, 405, 406, 408, 415–419, 421, 422, 425, 428, 432, 433, 439–441, 452–454, 462, 466 | already there, not rechecked against the wording | Hit card, tracer, replay, paper, photo import. |
+| 400, 401, 403, 405, 406, 408, 415–419, 421, 422, 425, 428, 432, 433, 439–441, 452–454, 462, 466 | see the table at the end | Hit card, tracer, replay, paper, photo import. |
 | 426, 427, 448, 450, 451 | done | Mean radius and deviation on the group card, a 1600 × 1200 picture, and every finished group in the logbook with a note that can be changed or removed (`e2e/groups.cjs`). |
 | 442, 444 | done | The slow bullet can be stopped, scrubbed and set to 1×, 0.25×, 0.1× or 0.025×. |
-| 436, 437 | already there, not rechecked against the wording | `src/game/analysis.ts`. |
-| the rest | not marked yet | |
+| 436, 437 | see the table at the end | `src/game/analysis.ts`. |
+| the rest | see the table at the end | |
 
 ### Phase 6
 
@@ -504,3 +504,92 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 1394 | part | `e2e/account.cjs` against the local server. |
 | 1416, 1425 | part | Desks are split out of `src/main.ts`; the session still lives there. |
 | the rest | not marked yet | |
+
+## Third worker: rifles, kit, and the numbers 1–465 that had no state
+
+These rows replace "not marked yet" and "not rechecked" above for the same numbers.
+"Already there" means the code or a test named here was found; it does not mean that every word of the task was measured.
+"Unclear" means that no proof was found in a short search, so it counts as not done until somebody looks.
+
+| Tasks | State | Note |
+|---|---|---|
+| 829–838, 844 | done | 134 rifles, 15 to 18 in each of the eight classes, 46 loads, sources in `data/gear-sources.json`. Federal and CCI publish coefficients without saying which table; they are used as G1. |
+| 853–856, 859, 861, 876, 880, 894 | done | Brakes, stocks, slings, instruments, live 3D kit, picture list, gun safe, kit card (`e2e/safe.cjs`). EFAB and SureFire recoil figures and the thread adapter's weight are "unverified"; part shapes are approximate. |
+
+### Phase 0
+
+| Tasks | State | Note |
+|---|---|---|
+| 13, 20 | already there | `e2e/bugs.cjs`, `reticleArt.test.ts`. |
+| 50 | differs | Menus and the title never draw more than 30 pictures a second, from the start. |
+| 65, 67 | already there | `e2e/phase0.cjs`: no shot after losing the window, three window sizes. |
+| 87 | already there | Group figures take every shot of the list; nothing joins holes. |
+| 93 | already there | The 2D range is gone; unknown addresses open the title. |
+| 12, 24, 49, 58, 71, 83 | part | 12: lists checked, not every pair. 24: old saves load, no test for this case. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. 71: the zoom is checked, 0.2 MOA is not. 83: not clicked at every point. |
+| 9–11 | waits for the owner | Body and hands belong to the animation work. |
+| 27, 48, 57, 59 | not built | 57: the menu works without WebGL, but without a picture. |
+| 41, 42, 44 | blocked | No licensed music or menu recordings. |
+| 4 | not done | No baseline run was recorded. |
+
+### Phase 1
+
+| Tasks | State | Note |
+|---|---|---|
+| 104, 110, 111, 113, 115, 129, 134, 142, 144–146, 156, 158, 177, 180 | already there | Glass target follows its size, instanced plants sorted by pixels, per camera lists, shaders built while loading, text written only on change, preview closes its context, shadows refreshed on need. 144 uses live shadows that are kept, not baked ones. |
+| 163 | differs | 32 recordings at once on every preset, oldest first (`mute.test.ts`). |
+| 170 | done | "Choose the picture for this machine" in the settings; the Mac app had its own. Not pressed in a browser. |
+| 103, 105, 106, 108, 109, 116, 119, 148, 149, 166, 172, 178, 179, 181 | part | 103: the wide view is drawn at half size behind the glass. 105: a flat blur takes the place of depth of field. 148: drawn at the same size as the wide view. 166: `e2e/perf.cjs` prints the calls but sets no limit. |
+| 114, 117, 120, 121, 124–127, 133, 135–139, 153, 155, 159–162, 173–176, 182 | not built | One bundle, one texture size, one pace for people. 155 and 153 may have come with the other workers. |
+| 150 | needs the owner | Hosting. |
+
+### Phase 2
+
+| Tasks | State | Note |
+|---|---|---|
+| 192, 198, 203, 205, 207, 220, 224–226, 239–241, 246, 247 | done | `holds.ts`, `lot.ts`, `holds.test.ts`, computer sheet. Lot spread (6 m/s) and powder figure (0.75 m/s per °C) are typical values, not a maker's. |
+| 218 | done | Stability is told only when it is low. |
+| 231 | already there | Each suppressor state keeps its own zero. |
+
+### Phase 3
+
+| Tasks | State | Note |
+|---|---|---|
+| 257–265 | already there | `reticleArt.test.ts` counts pixels at several sizes. |
+| 267–273, 276–279, 283, 299, 300, 308, 317, 321, 323, 326, 327 | already there | 308 is a sentence, not a drawing. 327: the drums are drawn, the caps cannot be taken off. |
+| 280, 281, 285–289, 293–295, 297, 315, 319 | part | 285: one scope's night reticle, no brightness. 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. 319: reticles are counted in pixels, not compared as pictures. |
+| 304 | done | Scopes track true. Only the worn example scope in the exercises does not. |
+| 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
+| 302, 311, 312 | part | 312: the level changes the lean; no bubble was found on the screen. |
+| 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
+| 307, 310, 313, 314, 316, 331 | not done | Tape, remount mark, bore tools, camera view and inset. |
+
+### Phase 4
+
+| Tasks | State | Note |
+|---|---|---|
+| 333, 334, 340, 350, 351, 371, 374–376, 378 | already there | Settings page, `feel.test.ts`, `controls.test.ts`. |
+| 335, 337, 344, 349, 352, 353, 355, 358, 360, 362–368, 382, 389 | already there | `aim.test.ts`, `feel.test.ts`, `handling.ts`, dry fire, lessons. |
+| 393, 395 | done | Breath pause and second shot in the exercises. |
+| 354, 359, 361, 372, 392 | part | 361: read from the trace, never added by chance. 372: five rounds and a reload everywhere. |
+| 336, 348, 356, 357, 369, 370, 373, 386–388, 390 | not built | |
+| 381, 383, 385, 391, 394, 398 | not done | |
+
+### Phase 5
+
+| Tasks | State | Note |
+|---|---|---|
+| 400, 401, 403–408, 415–419, 421, 422, 425, 428, 432, 433, 436, 437, 439, 440, 452–454, 462, 466 | already there | `flight.test.ts`, `hitReport.test.ts`, `analysis.test.ts`, `paperScan.test.ts`, `e2e/flight.cjs`. |
+| 399, 402, 409–411, 420, 424, 429, 430, 438, 443, 447, 456–459, 463–465 | already there | Seen in the code or on the screen. |
+| 431 | done | Two drawings side by side on the group card, same scale. |
+| 413, 414, 423, 434, 435, 441, 445, 455, 460 | part | 445: the stretch is written, it cannot be switched. 455: the maker gives A2. |
+| 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
+| 412, 446, 461 | not built | |
+
+### Phase 18 and the MVP list
+
+| Tasks | State | Note |
+|---|---|---|
+| 1392, 1394, 1416, 1421, 1423 | still part | 1392: there is one theme. 1394: cloud saves against the local server only. 1416: the session still lives in `src/main.ts`. 1421, 1423: a real Mac and a real change of sound device are needed. |
+| MVP 10, 28, 34 | still part | Nothing added here. |
+| MVP 32, 33, 35, 36, 39 | needs the owner | Prices, brands, partner accounts, a store for a companion app. |
+| 1074 | done | `e2e/looks.cjs`: six screens in both languages. It checks that they are drawn; it does not compare them with a kept picture. |
