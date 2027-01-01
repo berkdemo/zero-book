@@ -1,22 +1,27 @@
 import { makeApp } from "./app";
+import { readConfig } from "./config";
 
-const env = process.env;
-const { server, db, live } = makeApp({
-  db: env.ZB_DB ?? "zero-book.db",
-  origins: (env.ZB_ORIGINS ?? "http://127.0.0.1:4173,zerobook://app").split(","),
-  // No mail service is connected. In test mode the code goes to this console; otherwise it goes nowhere.
-  mail: (email, code) => console.log(env.ZB_MODE === "test" ? `login code for ${email}: ${code}` : "login code asked for, but no mail service is connected"),
-  adminToken: env.ZB_ADMIN ?? "",
-  pay: env.ZB_MODE === "test" ? "test" : "off",
-  live: { most: Number(env.ZB_PLAYERS ?? 160), node: env.ZB_NODE ?? "" },
+const c = readConfig(process.env);
+const { server, db, live, tidy } = makeApp({
+  ...c,
+  // No mail service is connected. A test server shows the code in its console; any other sends it nowhere.
+  mail: (email, code) => console.log(c.pretend ? `login code for ${email}: ${code}` : "login code asked for, but no mail service is connected"),
+  log: process.env.ZB_LOG === "0" ? undefined : (line) => console.log(line),
 });
-const port = Number(env.PORT ?? 8787);
-server.listen(port, env.HOST ?? "127.0.0.1", () => console.log(`Zero Book API on ${port}`));
+server.listen(c.port, c.host, () => console.log(`Zero Book API on ${c.port}, ${c.mode}`));
+const hourly = setInterval(() => {
+  try {
+    console.log("tidy", JSON.stringify(tidy()));
+  } catch (e) {
+    console.error(e);
+  }
+}, 3600000);
 let stopping = false;
 for (const s of ["SIGINT", "SIGTERM"] as const) {
   process.on(s, () => {
     if (stopping) process.exit(1);
     stopping = true;
-    void live.close(Number(env.ZB_STOP_MS ?? 120000)).then(() => server.close(() => (db.close(), process.exit(0))));
+    clearInterval(hourly);
+    void live.close(c.stopMs).then(() => server.close(() => (db.close(), process.exit(0))));
   });
 }

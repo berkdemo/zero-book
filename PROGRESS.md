@@ -530,4 +530,34 @@ Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matc
 | 1232, 1233 | part | Last twenty matches and the holes of your own shots. The flight is not replayed. |
 | 1235, 1236 | done | A replaced or closed code is refused; five wrong passwords shut the door. |
 | 1237 | done, not seen live | Picks the quickest of several addresses; only one server was ever running. |
-| 1246 | open | Figures at `/v1/live-numbers`; the panel comes with the admin page of Phase 16. |
+| 1246 | done | `/admin`. |
+
+### Phase 16
+
+How it works: `docs/backend.md`. Checks: `server/accounts.test.ts` (27), `server/server.test.ts`, `e2e/account.cjs`. Not online anywhere.
+
+| Tasks | State | Note |
+|---|---|---|
+| 1247, 1248, 1250–1252, 1255–1259, 1261, 1262 | done | |
+| 1249 | done | Kits, zeros, sessions and shots live inside the save instead of tables of their own: the game works without a server and the save is the one truth. |
+| 1253, 1254 | part | Built and tested against a stand-in. The real ones need the owner's Google and Apple accounts. |
+| 1260 | part | Calls are described in `docs/backend.md`; types are written by hand, not generated. |
+| 1263–1272, 1302–1308 | done | |
+| 1273–1282 | done | |
+| 1283, 1284, 1286 | done for online matches | Daily courses send holes, checked for count, pace and size, not flown from the aim. |
+| 1285 | done | Day number and server seeds; the game sends none. |
+| 1287–1296, 1298–1301 | done | `npm audit` finds nothing. |
+| 1297 | not built on purpose | Photographs are never sent. |
+| 1309–1318 | done | 1318: 100 people, 2000 calls, figures in `docs/backend.md`. |
+
+### Phase 17
+
+| Tasks | State | Note |
+|---|---|---|
+| 1319–1323, 1325–1329, 1331, 1332, 1334, 1335 | done | Nothing is locked; `SELLING` is false. |
+| 1324, 1330 | part | Built for Stripe's test side and tested against a stand-in. Needs the owner's Stripe account. |
+| 1333 | open | Nothing is locked, so there is nothing to preview. The pricing table names what would be. |
+| 1336 | part | Format and checker in `src/data/partner.ts`. The game does not load such a file yet. |
+| 1337–1342 | done | PDF through the print window. |
+| 1343–1345 | done | The list of shops is empty, so nothing shows. |
+| 1346–1364 | done | 1350: prices wait for the owner. |

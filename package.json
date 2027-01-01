@@ -15,6 +15,7 @@
     "build:server": "vite build --ssr server/main.ts --outDir server/dist --emptyOutDir",
     "server": "npm run build:server && node server/dist/main.js",
     "load": "vite build --ssr server/load.ts --outDir server/dist-load --emptyOutDir && node server/dist-load/load.js",
+    "server:tool": "vite build --ssr server/tools.ts --outDir server/dist-load --emptyOutDir --logLevel warn && node --no-warnings server/dist-load/tools.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

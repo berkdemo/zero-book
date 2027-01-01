@@ -6,8 +6,9 @@ import type { DatabaseSync } from "node:sqlite";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
   cleanKit, DEFAULT_MATCH, LANES, matchShot, PROTOCOL, ranking, readToServer, teamScores,
-  type MatchKit, type MatchSettings, type Mode, type RoomState, type Seat, type ToGame, type ToServer,
+  type MatchKit, type MatchSettings, type Mode, type RoomState, type Seat, type ShotIn, type ToGame, type ToServer,
 } from "../src/net/match";
+import { SESSION_DAYS } from "./people";
 
 /** Changes when a change in the ballistics would give other holes for the same shots. */
 export const SOLVER = "1";
@@ -25,7 +26,7 @@ export interface LiveOptions {
   times?: Partial<Times>;
 }
 
-interface Chair extends Seat { player: string | null; resume: string; kit: MatchKit | null; lastSeq: number; lastAt: number; lostAt: number; hits: ToGame[]; conn: Conn | null; agree: boolean; roundShots: number; fired: number }
+interface Chair extends Seat { player: string | null; resume: string; kit: MatchKit | null; lastSeq: number; lastAt: number; lostAt: number; hits: ToGame[]; conn: Conn | null; agree: boolean; roundShots: number; fired: number; /** What was sent, so that the match can be flown again. */ sent: (ShotIn & { at: number })[] }
 interface Room {
   code: string; settings: MatchSettings; state: RoomState; host: number; chairs: Chair[]; nextPid: number; seed: number; startsAt: number; round: number; turn: number | null; until: number; paused: boolean; left: number;
   password: string | null; tries: Map<string, number>; club: string | null; touched: number; made: number; n: number; cup: Cup | null; moved: Set<number>; saved: boolean;
@@ -327,7 +328,7 @@ export class Live {
     }
     c.name = clean(m.name);
     if (m.token) {
-      const who = this.db.prepare("SELECT p.id, p.name, p.young FROM tokens t JOIN players p ON p.id = t.player WHERE t.hash = ?").get(hash(m.token)) as { id: string; name: string; young: number } | undefined;
+      const who = this.db.prepare("SELECT p.id, p.name, p.young FROM tokens t JOIN players p ON p.id = t.player WHERE t.hash = ? AND MAX(t.used, t.created) > ?").get(hash(m.token), Date.now() - SESSION_DAYS * 86400000) as { id: string; name: string; young: number } | undefined;
       if (who) Object.assign(c, { player: who.id, name: who.name, young: Boolean(who.young) });
     }
     const back = m.resume ? this.resumes.get(m.resume) : undefined;
@@ -382,7 +383,7 @@ export class Live {
 
   private sit(c: Conn, r: Room, watch: boolean): void {
     this.leave(c);
-    const chair: Chair = { pid: r.nextPid++, name: c.name, ready: false, here: true, watch, team: (r.chairs.filter((x) => !x.watch).length % 2) as 0 | 1, score: 0, shots: [], player: c.player, resume: c.resume, kit: null, lastSeq: 0, lastAt: 0, lostAt: 0, hits: [], conn: c, agree: false, roundShots: 0, fired: 0 };
+    const chair: Chair = { pid: r.nextPid++, name: c.name, ready: false, here: true, watch, team: (r.chairs.filter((x) => !x.watch).length % 2) as 0 | 1, score: 0, shots: [], player: c.player, resume: c.resume, kit: null, lastSeq: 0, lastAt: 0, lostAt: 0, hits: [], conn: c, agree: false, roundShots: 0, fired: 0, sent: [] };
     r.chairs.push(chair);
     r.touched = Date.now();
     Object.assign(c, { room: r, chair, pose: null });
@@ -461,7 +462,7 @@ export class Live {
 
   private begin(r: Room): void {
     r.chairs = r.chairs.filter((c) => c.here);
-    for (const c of r.chairs) Object.assign(c, { score: 0, shots: [], roundShots: 0, fired: 0, agree: false, hits: [] });
+    for (const c of r.chairs) Object.assign(c, { score: 0, shots: [], roundShots: 0, fired: 0, sent: [], agree: false, hits: [] });
     Object.assign(r, { state: "count", seed: randomInt(2 ** 31), startsAt: Date.now() + this.t.count, round: 1, turn: null, until: 0, paused: false, n: 0, saved: false });
     this.show(r);
   }
@@ -508,8 +509,9 @@ export class Live {
     const round = (v: number) => Math.round(v * 1e4) / 1e4;
     const hole = { xM: round(s.xM), yM: round(s.yM), value: s.value };
     me.shots.push(hole);
+    me.sent.push({ at, aimX: m.aimX, aimY: m.aimY, up: m.up, right: m.right });
     me.roundShots++;
-    if (free && me.shots.length > 10) me.shots.shift();
+    if (free && me.shots.length > 10) me.shots.shift(), me.sent.shift();
     me.score = free ? me.shots.reduce((t, x) => t + x.value, 0) : me.score + s.value;
     const hit: ToGame = { k: "hit", pid: me.pid, seq: m.seq, n, x: hole.xM, y: hole.yM, t: Math.round(s.timeS * 1000) / 1000, value: s.value };
     me.hits = [...me.hits.slice(-4), hit];
@@ -526,7 +528,7 @@ export class Live {
     const id = randomUUID();
     // First on disk, then on the screens.
     this.db.exec("BEGIN");
-    this.db.prepare("INSERT INTO matches VALUES (?, ?, ?, ?, ?, ?, ?)").run(id, JSON.stringify(r.settings), r.seed, SOLVER, JSON.stringify(order.map((c) => ({ pid: c.pid, name: c.name, score: c.score, team: c.team, here: c.here }))), JSON.stringify(Object.fromEntries(order.map((c) => [c.pid, c.shots]))), Date.now());
+    this.db.prepare("INSERT INTO matches (id, settings, seed, solver, seats, shots, at, inputs) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(id, JSON.stringify(r.settings), r.seed, SOLVER, JSON.stringify(order.map((c) => ({ pid: c.pid, name: c.name, score: c.score, team: c.team, here: c.here }))), JSON.stringify(Object.fromEntries(order.map((c) => [c.pid, c.shots]))), Date.now(), JSON.stringify(Object.fromEntries(order.map((c) => [c.pid, { kit: cleanKit(c.kit, r.settings), sent: c.sent }]))));
     for (const [i, c] of order.entries()) {
       if (c.player && this.db.prepare("SELECT 1 AS x FROM players WHERE id = ?").get(c.player)) this.db.prepare("INSERT INTO match_players VALUES (?, ?, ?, ?, ?)").run(id, c.player, c.pid, i + 1, c.score);
     }
@@ -566,7 +568,7 @@ export class Live {
       cup.rooms.add(r);
       for (const c of pairs.slice(i, i + 2)) {
         if (this.conns.has(c)) this.sit(c, r, false);
-        else r.chairs.push({ pid: r.nextPid++, name: c.name, ready: false, here: false, watch: false, team: 0, score: 0, shots: [], player: c.player, resume: "", kit: null, lastSeq: 0, lastAt: 0, lostAt: 1, hits: [], conn: null, agree: false, roundShots: 0, fired: 0 });
+        else r.chairs.push({ pid: r.nextPid++, name: c.name, ready: false, here: false, watch: false, team: 0, score: 0, shots: [], player: c.player, resume: "", kit: null, lastSeq: 0, lastAt: 0, lostAt: 1, hits: [], conn: null, agree: false, roundShots: 0, fired: 0, sent: [] });
       }
       const all = r.chairs;
       this.begin(r);

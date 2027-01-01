@@ -6,7 +6,7 @@ import { divisions, judge, retention, weekDays } from "./rules";
 const DAY = 86400000;
 let clock = Date.UTC(2027, 0, 6, 12);
 let sent = "";
-const { server, db } = makeApp({ db: ":memory:", origins: ["http://game"], mail: (_, code) => (sent = code), adminToken: "boss", pay: "test", now: () => clock });
+const { server, db } = makeApp({ db: ":memory:", origins: ["http://game"], mail: (_, code) => (sent = code), admin: "boss", pretend: true, now: () => clock });
 let base = "";
 beforeAll(() => new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ((base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/`), ok()))));
 afterAll(() => new Promise<void>((ok) => server.close(() => (db.close(), ok()))));
@@ -69,14 +69,14 @@ describe("the API", () => {
     const [a, b] = [await player("Ayşe"), await player("Can")];
     expect((await call("POST scores", { board: board(), shots: five() }, a)).status).toBe(200);
     await call("POST scores", { board: board(), shots: five(0.1) }, b);
-    const list = (await call(`GET boards/${board()}`)).data;
+    const list = (await call(`GET boards/${board()}`)).data.rows;
     expect(list[0].name).toBe("Ayşe");
     expect(list[0].score).toBeGreaterThan(list[1].score);
     expect((await call("GET league", undefined, b)).data).toMatchObject({ division: 1 });
     const club = (await call("POST clubs", { name: "Kulüp" }, a)).data.id;
     expect((await call(`GET boards/${board()}?club=${club}`, undefined, b)).status).toBe(403);
     await call("POST clubs/join", { id: club }, b);
-    expect((await call(`GET boards/${board()}?club=${club}`, undefined, b)).data).toHaveLength(2);
+    expect((await call(`GET boards/${board()}?club=${club}`, undefined, b)).data.rows).toHaveLength(2);
   });
   it("hides a duel's result until both have shot", async () => {
     const [a, b, c] = [await player("Bir"), await player("Iki"), await player("Uc")];
@@ -90,8 +90,10 @@ describe("the API", () => {
   });
   it("sells only pretend things, gives them back, and deletes everything on request", async () => {
     const t = await player("Pro");
-    const { data } = await call("POST checkout", { item: "pro-month" }, t);
-    expect(data.mode).toBe("test");
+    const bill = (await call("POST checkout", { item: "pro-month", cents: 1 }, t)).data;
+    expect(bill).toMatchObject({ mode: "pretend", cents: 599 });
+    expect((await call("GET me", undefined, t)).data.plan).toBe("free");
+    const { data } = await call("POST checkout/confirm", { id: bill.id }, t);
     expect((await call("GET me", undefined, t)).data.plan).toBe("pro");
     await call("POST refund", { receipt: data.receipt }, t);
     expect((await call("GET me", undefined, t)).data.plan).toBe("free");
@@ -110,7 +112,7 @@ describe("the API", () => {
   });
   it("moves an old database forward once", () => {
     const d = openDb(":memory:");
-    expect(d.prepare("PRAGMA user_version").get()).toEqual({ user_version: 5 });
+    expect(d.prepare("PRAGMA user_version").get()).toEqual({ user_version: 6 });
     d.close();
   });
 });

@@ -1,4 +1,6 @@
 /** The working half of the gear page: filters, fit checks, the facts of each part and the side-by-side table. */
+import { shopsFor } from "./data/shops";
+import { account, note } from "./net/api";
 import { bulletText } from "./game/readouts";
 import { AMMO_CATALOG } from "./data/defaults";
 import { fits } from "./data/compat";
@@ -194,6 +196,17 @@ function p(text: string, cls = ""): HTMLElement {
   return node;
 }
 
+/** Paid links, named as such. Counted only with the player's yes, and apart from anything bought in the game. */
+function shopLine(id: string, lang: Lang): HTMLElement[] {
+  return shopsFor(id, account()?.country ?? null).map((s) => {
+    const line = p(lang === "tr" ? "Reklam bağlantısı, alırsan bize pay düşer: " : "Paid link, we earn from a purchase: ", "gear-source");
+    const a = Object.assign(document.createElement("a"), { href: s.url, target: "_blank", rel: "sponsored noreferrer", textContent: s.shop });
+    a.addEventListener("click", () => note("shop", id));
+    line.append(a);
+    return line;
+  });
+}
+
 function sourceLine(id: string, unverified: string[] | undefined, lang: Lang): HTMLElement {
   const line = p("", "gear-source");
   const src = GEAR_SOURCES[id];
@@ -267,7 +280,7 @@ export function kitFacts(load: GearLoadout, lang: Lang): HTMLElement {
     const box = document.createElement("section");
     const h = document.createElement("h3");
     h.textContent = title;
-    box.append(h, table([rows], [title], lang), sourceLine(id, unverified, lang));
+    box.append(h, table([rows], [title], lang), sourceLine(id, unverified, lang), ...shopLine(id, lang));
     card.append(box);
   };
   add(`${rifle.brand} ${rifle.name}`, rifleRows(rifle, lang), rifle.id, rifle.unverified);

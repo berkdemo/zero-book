@@ -111,3 +111,17 @@
 - **Hunting is unchanged.** "No animals, no blood" in the file is about the zeroing range; the hunt stays as the owner asked before.
 - **The solver was not touched.** The port vectors are the check: the same twenty shots give the same numbers.
 - **Two pictures on a miss** became one drawing and the spotting scope, which already shows the place for two seconds.
+
+## Online, accounts, sales
+
+- **Node with `ws` and SQLite**, one process. One machine is enough for the first thousands, and it costs little. The tables can move to another database later.
+- **Client and server share one shot function.** The game shows the hole at once, the server decides.
+- **Tokens in the header, not cookies.** The Mac app and the web page are on other addresses than the server.
+- **No password anywhere.** A mailed code, Google or Apple. Nothing to reset, nothing to leak.
+- **Names are one of a kind**, look-alike letters included.
+- **Saves are sent by themselves** for new accounts, and can be turned off.
+- **Results with the correction advice on have their own table.** In the week's league the better of the two counts.
+- **Nobody is banned by a rule.** A strange result waits for a person, and the player can answer.
+- **Nothing is locked and no live key is accepted.** Prices: 5.99 a month, 49 a year, 89 once, 2.99 for colours, all a guess for the owner.
+- **No trial, no countdown, no random reward.** The trial is a number in `tiers.ts`, now zero.
+- **Online play stays free.** A match between a free and a paid player must be the same match.

@@ -370,7 +370,8 @@ export class MatchDesk {
     }));
     const best = this.pings.reduce<number>((b, p, i) => (p !== null && (this.pings[b] === null || p < this.pings[b]!) ? i : b), 0);
     if (this.pings[this.region] === null && this.pings[best] !== null && list.length > 1) this.said = this.say(`${list[this.region].name} şu an kapalı. ${list[best].name} seçildi.`, `${list[this.region].name} is down. ${list[best].name} was chosen.`);
-    if (this.line.state === "off") this.region = best;
+    const wanted = list.findIndex((r) => r.name === localStorage.getItem("zerobook.region"));
+    if (this.line.state === "off") this.region = this.pings[wanted] ? wanted : best;
     this.repaint();
   }
 
@@ -405,7 +406,10 @@ export class MatchDesk {
     if (list.length > 1) {
       const pick = document.createElement("select");
       list.forEach((r, i) => pick.add(new Option(`${r.name} · ${this.pings[i] ? `${Math.round(this.pings[i]!)} ms` : this.say("kapalı", "down")}`, String(i), false, i === this.region)));
-      pick.addEventListener("change", () => (this.region = Number(pick.value)));
+      pick.addEventListener("change", () => {
+        this.region = Number(pick.value);
+        localStorage.setItem("zerobook.region", list[this.region].name);
+      });
       top.push(labeled(this.say("Bölge", "Region"), pick));
     }
     const grid = el("div", "stage-grid");

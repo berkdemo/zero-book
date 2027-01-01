@@ -72,8 +72,11 @@ import { mapPicture, mapsPage } from "./mapsDesk";
 import { workCard, workPage, type WorkHost } from "./workDesk";
 import { glossaryCard, growthPage, SKILL_CHECK, windPage, type GrowthHost } from "./growthDesk";
 import { paintDopeSheet } from "./dope/dopeSheet";
-import { accountPage, proPage, type AccountHost } from "./accountDesk";
+import { accountPage, comeBack, type AccountHost } from "./accountDesk";
+import { proPage } from "./proDesk";
 import { note, online, sendScore, watchErrors } from "./net/api";
+import { loadRights, rights } from "./net/rights";
+import { changed } from "./net/sync";
 import { loc, LOCALES, setLocale, setPseudo } from "./i18n/locale";
 import { stepTitleFocus, titleCamera, titleScreen } from "./titleScreen";
 import { Callouts } from "./callouts";
@@ -324,7 +327,7 @@ function go(path: string): void {
 
 function applyDisplay(): void {
   setReadouts(state.readouts);
-  setFinish(finishOf(state.growth.finish, state.growth.finish ? ACHIEVEMENTS.filter((a) => a.got(state)).length : 0).rgb);
+  setFinish(finishOf(state.growth.finish, state.growth.finish ? (rights().looks ? 99 : ACHIEVEMENTS.filter((a) => a.got(state)).length) : 0).rgb);
   document.documentElement.classList.toggle("dark", state.dark);
   document.documentElement.classList.toggle("large-text", state.largeText);
   document.documentElement.classList.toggle("colorblind", state.colorblind);
@@ -513,6 +516,7 @@ function persist(): void {
   }
   state.language = getLanguage();
   saveState(state);
+  changed(state);
 }
 
 function lang() {
@@ -2250,7 +2254,7 @@ function stageOver(run: StageRun): void {
   if (run.inAir) return;
   const result = resultOf(run);
   if (better(run.spec, result, state.stageBest[run.spec.id])) state.stageBest[run.spec.id] = result;
-  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn).then(() => note("daily_done"), () => {});
+  if (/^(day|duel)-/.test(run.spec.id)) sendScore(run.spec.id, run.shots, rifle.profile.diameterIn, state.shotCard === "clicks").then(() => note("daily_done"), () => {});
   note("stage_done", run.spec.id);
   playDone();
   if (run.spec.id.startsWith("day-")) state.growth.daily[run.spec.id] = Math.max(result.score, state.growth.daily[run.spec.id] ?? 0);
@@ -5729,6 +5733,8 @@ applyDisplay();
 render();
 requestAnimationFrame(loop);
 note("open");
+void comeBack().then((back) => back && render());
+void loadRights();
 watchErrors(BUILD.version, () => world?.report()?.gpu ?? "");
 if (desktop) {
   document.fonts.ready.then(() => requestAnimationFrame(() => desktop!.titleShown()));

@@ -2813,6 +2813,32 @@ canvas.sketch {
   max-height: 320px;
   overflow: auto;
 }
+.board .mine {
+  font-weight: 700;
+}
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.avatars .btn {
+  margin: 0;
+  padding: 6px;
+}
+.avatars .btn[aria-pressed="true"] {
+  outline: 2px solid var(--accent, #d9a441);
+}
+.tiers,
+.class-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tiers :is(td, th),
+.class-table :is(td, th) {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  text-align: left;
+}
 .account input[type="checkbox"] {
   justify-self: start;
 }
@@ -3746,4 +3772,24 @@ input.room-code {
   width: min(100%, 320px);
   background: #fdfbf3;
   color: #17150f;
+}
+.account label {
+  margin-top: var(--space-3);
+}
+.account label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.account .grid > .card {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.account .grid + .grid {
+  margin-top: var(--space-4);
+}
+.account .row {
+  flex-wrap: wrap;
 }

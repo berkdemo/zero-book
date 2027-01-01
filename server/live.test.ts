@@ -9,7 +9,7 @@ import { clean } from "./live";
 import { DEFAULT_MATCH, matchShot, matchWind, readToServer, cleanKit, type MatchSettings } from "../src/net/match";
 
 const FAST = { count: 60, round: 4000, turn: 2000, lost: 900, idle: 60000, silent: 4000, tick: 10, between: 30 };
-const make = (path = ":memory:", live = {}) => makeApp({ db: path, origins: ["http://game"], mail: () => {}, adminToken: "boss", pay: "off", live: { times: FAST, ...live } });
+const make = (path = ":memory:", live = {}) => makeApp({ db: path, origins: ["http://game"], mail: () => {}, admin: "boss", live: { times: FAST, ...live } });
 type App = ReturnType<typeof make>;
 const listen = (a: App) => new Promise<string>((ok) => a.server.listen(0, "127.0.0.1", () => ok(`127.0.0.1:${(a.server.address() as AddressInfo).port}`)));
 const stop = async (a: App) => {

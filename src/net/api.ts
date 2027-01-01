@@ -12,6 +12,14 @@ export interface Account {
   rev: number;
   /** The player allowed play counts and error reports. */
   counts: boolean;
+  /** Send the save by itself after changes. */
+  auto?: boolean;
+  /** Mark of the last save sent, until the server's answer has come. */
+  sent?: string;
+  /** Who this is for the server's tables. */
+  name?: string;
+  /** From the profile, if given there. */
+  country?: string | null;
 }
 
 export const online = (): boolean => BASE !== "";
@@ -46,13 +54,23 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+const pack = async (text: string): Promise<Blob> => new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
+
+export async function api<T>(method: string, path: string, body?: unknown, more: { keepalive?: boolean } = {}): Promise<T> {
   const token = account()?.token;
-  const r = await fetch(`${BASE}/v1/${path}`, {
-    method,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(10000),
+  const text = body === undefined ? undefined : JSON.stringify(body);
+  const packed = text && text.length > 4000 && "CompressionStream" in window ? await pack(text) : null;
+  // The same key for both tries, so a lost answer does not do the work twice.
+  const key = method === "GET" ? null : crypto.randomUUID();
+  const ask = () =>
+    fetch(`${BASE}/v1/${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(packed ? { "Content-Encoding": "gzip" } : {}), ...(key && token ? { "Idempotency-Key": key } : {}) },
+      body: packed ?? text, keepalive: more.keepalive, signal: AbortSignal.timeout(10000),
+    });
+  const r = await ask().catch((e: unknown) => {
+    if (!key || !token || more.keepalive) throw e;
+    return ask();
   });
   const data = (await r.json().catch(() => ({}))) as T & { error?: string };
   if (!r.ok) throw new ApiError(r.status, data.error ?? "server");
@@ -75,11 +93,31 @@ export function watchErrors(version: string, gpu: () => string): void {
   window.addEventListener("unhandledrejection", (e) => send(String((e.reason as Error | undefined)?.message ?? e.reason), (e.reason as Error | undefined)?.stack));
 }
 
-export async function sendSave(state: SavedState): Promise<void> {
+/** A short mark of a text, to know our own save again. */
+export function markOf(text: string): string {
+  let [a, b] = [5381, 52711];
+  for (let i = 0; i < text.length; i++) {
+    a = Math.imul(a, 33) ^ text.charCodeAt(i);
+    b = Math.imul(b, 31) ^ text.charCodeAt(i);
+  }
+  return `${text.length}.${a >>> 0}.${b >>> 0}`;
+}
+
+export async function sendSave(state: SavedState, more: { keepalive?: boolean } = {}): Promise<void> {
   const a = account();
   if (!a) return;
-  const { rev } = await api<{ rev: number }>("PUT", "save", { rev: a.rev, save: state });
-  keepAccount({ ...a, rev });
+  const put = async (rev: number) => {
+    keepAccount({ ...account()!, sent: markOf(JSON.stringify(state)) });
+    const got = await api<{ rev: number }>("PUT", "save", { rev, save: state }, more);
+    keepAccount({ ...account()!, rev: got.rev, sent: undefined });
+  };
+  await put(a.rev).catch(async (e: unknown) => {
+    if (!(e instanceof ApiError) || e.message !== "newer save" || !a.sent) throw e;
+    // The newer one may be our own: sent as the page closed, and the answer never read.
+    const there = await api<{ rev: number; body: string | null }>("GET", "save");
+    if (!there.body || markOf(there.body) !== a.sent) throw e;
+    await put(there.rev);
+  });
 }
 
 export async function fetchSave(): Promise<{ text: string; rev: number } | null> {
@@ -87,6 +125,6 @@ export async function fetchSave(): Promise<{ text: string; rev: number } | null>
   return body ? { text: body, rev } : null;
 }
 
-export async function sendScore(board: string, shots: { xM: number; yM: number; atS: number }[], diameterIn: number): Promise<void> {
-  if (online() && account()) await api("POST", "scores", { board, diameterIn, shots: shots.map(({ xM, yM, atS }) => ({ xM, yM, atS })) });
+export async function sendScore(board: string, shots: { xM: number; yM: number; atS: number }[], diameterIn: number, helped: boolean): Promise<void> {
+  if (online() && account()) await api("POST", "scores", { board, diameterIn, helped, shots: shots.map(({ xM, yM, atS }) => ({ xM, yM, atS })) });
 }
