@@ -25,11 +25,14 @@ jobs:
           - gear safe kits growth practice regress pair
           - pistol stages instruments sound weather
           - routes layout looks controls monkey
-          - access release help
+          - access
+          - release help
           - scenes
           - sequence hunt night valley club
           - maps
-          - flight film look speed soak
+          - flight film look
+          - speed
+          - soak
           - online account
     steps:
       - uses: actions/checkout@v4

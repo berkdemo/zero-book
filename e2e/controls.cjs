@@ -3,7 +3,7 @@ const { open, run } = require("./lib.cjs");
 const PAGES = ["", "academy", "stages", "together", "progress", "maps", "rifle", "safe", "dope", "pistol", "paper", "settings", "sandbox"];
 run(async () => {
   const touch = process.argv[2] === "touch";
-  const { page, check, still, done } = await open("settings", touch ? { touch: true, width: 1024, height: 768 } : { width: 1280, height: 720 });
+  const { page, check, still, until, done } = await open("settings", touch ? { touch: true, width: 1024, height: 768 } : { width: 1280, height: 720 });
   const least = touch ? 44 : 36;
   for (const name of PAGES) {
     await page.evaluate((h) => (location.hash = `#/${h}`), name);
@@ -20,12 +20,11 @@ run(async () => {
     await box.hover();
     await page.waitForTimeout(150);
     check("no tip at once", await page.locator(".tip").count() === 0);
-    await page.waitForTimeout(500);
-    check("a tip after 400 ms, beside the control", await page.evaluate(() => {
+    check("a tip after 400 ms, beside the control", await until(() => page.evaluate(() => {
       const t = document.querySelector(".tip")?.getBoundingClientRect();
       const b = document.querySelector("[data-tip]:hover")?.getBoundingClientRect();
       return Boolean(t && b && (t.bottom <= b.top || t.top >= b.bottom));
-    }));
+    })));
     await page.keyboard.press("Escape");
   }
   await done();

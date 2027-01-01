@@ -1009,8 +1009,7 @@ body[data-area="range"] .turret {
   font-weight: 700;
 }
 .hud-card button.wind-open {
-  margin-top: var(--space-1);
-  min-height: 32px;
+  min-height: 36px;
   font-size: var(--text-xs);
   color: var(--hud-soft);
   text-decoration: underline;

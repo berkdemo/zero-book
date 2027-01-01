@@ -15,7 +15,13 @@ run(async () => {
     p.on("pageerror", (e) => check(`${n} page error: ${e.message}`, false, e.stack?.split("\n")[1]));
     await p.goto(`${url}#/online`);
   }
+  // Only the page in front draws at full speed, and a page has to draw to load its range and to land a bullet.
+  const front = async (p, does, timeout) => {
+    await p.bringToFront();
+    await p.waitForFunction(does, null, { timeout, polling: 200 });
+  };
   const still = async (p) => {
+    await p.bringToFront();
     await p.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500, timeout: 60000 });
     await p.evaluate(() => {
       const z = window.__zb;
@@ -59,9 +65,9 @@ run(async () => {
       await p.waitForTimeout(1300);
     }
   };
-  await a.waitForFunction(() => /atış kaldı/.test(document.querySelector(".match-clock")?.textContent ?? ""), null, { timeout: 15000 });
+  await front(a, () => /atış kaldı/.test(document.querySelector(".match-clock")?.textContent ?? ""), 15000);
   await shoot(a, 1);
-  for (const p of [a, w]) await p.waitForFunction(() => window.__zb.view.shots.length === 1, null, { timeout: 15000 });
+  for (const p of [a, w]) await front(p, () => window.__zb.view.shots.length === 1, 15000);
   const mine = await a.evaluate(() => window.__zb.view.shots.map((s) => [s.xM, s.yM]));
   const seen = await w.evaluate(() => window.__zb.view.shots.map((s) => [s.xM, s.yM]));
   check("my hole is where the server put it", mine.length === 1 && seen.length === 1 && Math.hypot(mine[0][0] - seen[0][0], mine[0][1] - seen[0][1]) < 0.001, { mine, seen });

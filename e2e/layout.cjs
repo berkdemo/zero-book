@@ -38,6 +38,11 @@ run(async () => {
       await page.evaluate(() => window.__zb.draw());
       await page.screenshot({ path: `${process.env.SHOT}/${width}x${height}.png` });
     }
+    // The magazine holds five, and there are more sizes than that.
+    if (!(await page.locator(".shell:not(.spent)").count())) {
+      await page.keyboard.press("r");
+      await until(async () => (await page.locator(".shell:not(.spent)").count()) > 0);
+    }
     await shoot();
     // The card closes by itself after a few seconds. A slow machine has to hold on to it.
     await until(() => page.evaluate(() => { const pin = document.querySelector(".hit-pin"); if (!pin?.offsetParent) return false; if (pin.getAttribute("aria-pressed") !== "true") pin.click(); return true; }));
