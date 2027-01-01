@@ -34,7 +34,7 @@ export async function loadRights(): Promise<void> {
     // Something else wrote there. The server will say.
   }
   if (kept) now = (await readNote(kept, a.id, Date.now())) ?? NONE;
-  const fresh = await api<Kept>("GET", "rights").catch(() => null);
+  const fresh = await api("GET", "rights").catch(() => null);
   if (!fresh) return;
   now = (await readNote(fresh, a.id, Date.now())) ?? NONE;
   localStorage.setItem(KEY, JSON.stringify({ note: fresh.note, mark: fresh.mark, key: fresh.key }));

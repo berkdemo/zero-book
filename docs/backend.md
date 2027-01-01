@@ -12,6 +12,8 @@ Modes: `development` (the default; sells nothing), `test` (development with prin
 
 ## Calls
 
+`docs/openapi.json` names every call with what it takes and gives (OpenAPI 3.1). `npm run api:types` makes the game's types out of it (`src/net/api.gen.ts`), and the server tests fail when a call, an answer or the made file differs from it.
+
 Everything is under `/v1/`, JSON in and out. A refusal is `{ "error": "<code>", "id": "<request>" }`; the codes do not change and the game translates them (`why()` in `src/accountDesk.ts`). `X-Request-Id` is in every answer and in the log line: id, method, first path words, status, time. Never a token, an address or words anybody wrote.
 
 `Idempotency-Key` on any signed-in write gives the first answer again for a day. Bodies may be gzip; 600 KB unfolded at most, a save 500 KB. There are limits per minute for every address, and tighter ones for sign-in, codes, saves, scores, friends, reports.

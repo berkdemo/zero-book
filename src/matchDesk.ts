@@ -445,7 +445,7 @@ export class MatchDesk {
     const card = this.card(this.say("Son maçların", "Your last matches"));
     if (!this.past) {
       card.append(text("p", "muted", "…"));
-      void api<Past[]>("GET", "matches").then((p) => {
+      void (api("GET", "matches") as Promise<Past[]>).then((p) => {
         this.past = p;
         if (!this.room) this.repaint();
       }, () => {});
@@ -455,7 +455,7 @@ export class MatchDesk {
     const list = el("ol", "board");
     for (const p of this.past) {
       const li = text("li", "", `${new Date(p.at).toLocaleDateString(this.host.lang())} · ${this.modeName(p.settings.mode)} · ${formatRangeM(p.settings.distanceM, this.host.units())} · ${p.place}/${p.seats.length} · ${p.score} `);
-      li.append(btn(this.say("Atışlarım", "My shots"), () => void Promise.all([import("./matchReplay"), api<OldMatch>("GET", `matches/${p.id}`)]).then(([m, old]) => {
+      li.append(btn(this.say("Atışlarım", "My shots"), () => void Promise.all([import("./matchReplay"), api("GET", `matches/${p.id}`) as Promise<OldMatch>]).then(([m, old]) => {
         this.paper = m.matchReplay(old, this.host.lang(), this.host.units());
         this.repaint();
       }, () => {}), "quiet"));

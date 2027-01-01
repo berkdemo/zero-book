@@ -1,12 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import { makeApp, openDb } from "./app";
+import { checkCall, SPEC, SPEC_CALLS } from "./spec";
+// @ts-expect-error a plain script, run by npm run api:types
+import { makeTypes } from "../scripts/api-types.mjs";
+import made from "../src/net/api.gen.ts?raw";
 import { divisions, judge, retention, weekDays } from "./rules";
 
 const DAY = 86400000;
 let clock = Date.UTC(2027, 0, 6, 12);
 let sent = "";
-const { server, db } = makeApp({ db: ":memory:", origins: ["http://game"], mail: (_, code) => (sent = code), admin: "boss", pretend: true, now: () => clock });
+const { server, db, calls } = makeApp({ db: ":memory:", origins: ["http://game"], mail: (_, code) => (sent = code), admin: "boss", pretend: true, now: () => clock });
 let base = "";
 beforeAll(() => new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ((base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/`), ok()))));
 afterAll(() => new Promise<void>((ok) => server.close(() => (db.close(), ok()))));
@@ -14,7 +18,9 @@ afterAll(() => new Promise<void>((ok) => server.close(() => (db.close(), ok())))
 const call = async (how: string, body?: unknown, token?: string) => {
   const [method, path] = how.split(" ");
   const r = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
-  return { status: r.status, data: (await r.json()) as any };
+  const data = (await r.json()) as any;
+  checkCall(how, body, r.status, data);
+  return { status: r.status, data };
 };
 const player = async (name: string): Promise<string> => {
   clock += 61000;
@@ -22,6 +28,11 @@ const player = async (name: string): Promise<string> => {
 };
 const five = (off = 0) => [0, 1, 2, 3, 4].map((i) => ({ xM: off + i * 0.004, yM: i * 0.003, atS: 3 + i * 4 }));
 const board = () => `day-${Math.floor(clock / DAY)}`;
+
+describe("docs/openapi.json", () => {
+  it("names every call of the server, and no other", () => expect([...SPEC_CALLS].sort()).toEqual([...calls].sort()));
+  it("is what the game's types were made from", () => expect(made).toBe(makeTypes(SPEC)));
+});
 
 describe("rules", () => {
   it("counts the score from the holes and refuses what cannot be", () => {

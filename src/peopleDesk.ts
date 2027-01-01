@@ -4,6 +4,7 @@ import { ITEMS } from "./data/tiers";
 import type { AccountHost, Say } from "./accountDesk";
 import { api } from "./net/api";
 import { saveFile } from "./dope/picturePdf";
+import type { Student } from "./net/api.gen";
 
 interface Ctx { say: Say; act: (work: () => Promise<unknown>, done?: string) => () => Promise<void>; host: AccountHost; today: string }
 
@@ -47,9 +48,9 @@ export function noticesCard({ say, act }: Ctx, list: { id: number; kind: string;
 
 export async function friendsCard(ctx: Ctx): Promise<HTMLElement> {
   const { say, act } = ctx;
-  const list = await api<{ name: string; state: string; mine: number }[]>("GET", "friends");
+  const list = await api("GET", "friends");
   const again = async () => box.replaceWith(await friendsCard(ctx));
-  const go = (path: string, name: string) => act(async () => (await api("POST", path, { name }), await again()));
+  const go = (path: "friends" | "friends/remove" | "friends/block", name: string) => act(async () => (await api("POST", path, { name }), await again()));
   const name = field(24);
   const box = card(say("Arkadaşlar", "Friends"), ...list.map((f) =>
     f.state === "blocked" ? row(`${f.name} · ${say("engelli", "blocked")}`, btn(say("Engeli kaldır", "Unblock"), go("friends/remove", f.name), "quiet"))
@@ -60,11 +61,9 @@ export async function friendsCard(ctx: Ctx): Promise<HTMLElement> {
   return box;
 }
 
-interface Licence { organisation: string; teachers: number; students: number; until: number; cents: number; seats: { name: string; kind: string }[]; free: string[] }
-
 export async function clubCards(ctx: Ctx, table: (rows: unknown) => HTMLElement): Promise<HTMLElement[]> {
   const { say, act, host } = ctx;
-  const list = await api<{ id: string; name: string; role: string; members: number }[]>("GET", "clubs");
+  const list = await api("GET", "clubs");
   const box = card(say("Kulüpler", "Clubs"));
   const again = async () => box.replaceWith(...(await clubCards(ctx, table)));
   for (const c of list) {
@@ -72,17 +71,17 @@ export async function clubCards(ctx: Ctx, table: (rows: unknown) => HTMLElement)
     const line = row(`${c.name} · ${c.members} ${say("üye", "members")}`, text("code", "", c.id),
       btn(say("Bugünkü sıra", "Today's table"), act(async () => out.replaceChildren(table(await api("GET", `boards/${encodeURIComponent(ctx.today + (host.state.shotCard === "clicks" ? "+help" : ""))}?club=${c.id}`)))), "quiet"),
       btn(say("Üyeler", "Members"), act(async () => {
-        const { goal, members, log } = await api<{ goal: { groups: number; done: number } | null; members: { name: string; role: string }[]; log: { what: string; about: string; at: number }[] }>("GET", `clubs/${c.id}`);
+        const { goal, members, log } = await api("GET", `clubs/${c.id}`);
         const ROLE: Record<string, string> = { owner: say("kuran", "owner"), moderator: say("yardımcı", "moderator"), member: say("üye", "member") };
-        const turn = (path: string, body: Record<string, unknown>) => act(async () => (await api("POST", path, { club: c.id, ...body }), await again()));
+        const turn = (work: () => Promise<unknown>) => act(async () => (await work(), await again()));
         const aim = Object.assign(field(6), { inputMode: "numeric", value: goal ? String(goal.groups) : "" });
         const bar = Object.assign(document.createElement("progress"), { max: goal?.groups ?? 1, value: goal?.done ?? 0 });
         out.replaceChildren(
           ...(goal ? [text("p", "", say(`Kulübün bu ayki hedefi: ${goal.groups} grup. Atılan: ${goal.done}.`, `The club's goal this month: ${goal.groups} groups. Shot: ${goal.done}.`)), bar] : []),
-          ...(c.role === "member" ? [] : [labeled(say("Aylık hedef, grup", "Goal for the month, groups"), aim), btn(say("Hedefi koy", "Set the goal"), () => turn("clubs/goal", { groups: Number(aim.value) })(), "quiet")]),
+          ...(c.role === "member" ? [] : [labeled(say("Aylık hedef, grup", "Goal for the month, groups"), aim), btn(say("Hedefi koy", "Set the goal"), () => turn(() => api("POST", "clubs/goal", { club: c.id, groups: Number(aim.value) }))(), "quiet")]),
           ...members.map((m) => row(`${m.name} · ${ROLE[m.role]}`,
-          ...(c.role === "owner" && m.role !== "owner" ? [btn(m.role === "member" ? say("Yardımcı yap", "Make moderator") : say("Üye yap", "Make member"), turn("clubs/role", { name: m.name, role: m.role === "member" ? "moderator" : "member" }), "quiet")] : []),
-          ...(m.role !== "owner" && (c.role === "owner" || (c.role === "moderator" && m.role === "member")) ? [btn(say("Çıkar", "Remove"), turn("clubs/remove", { name: m.name }), "quiet")] : []))),
+          ...(c.role === "owner" && m.role !== "owner" ? [btn(m.role === "member" ? say("Yardımcı yap", "Make moderator") : say("Üye yap", "Make member"), turn(() => api("POST", "clubs/role", { club: c.id, name: m.name, role: m.role === "member" ? "moderator" : "member" })), "quiet")] : []),
+          ...(m.role !== "owner" && (c.role === "owner" || (c.role === "moderator" && m.role === "member")) ? [btn(say("Çıkar", "Remove"), turn(() => api("POST", "clubs/remove", { club: c.id, name: m.name })), "quiet")] : []))),
           ...log.map((l) => text("p", "muted", `${new Date(l.at).toLocaleDateString(host.lang())} · ${l.what} · ${l.about}`)));
       }), "quiet"),
       ...(c.role === "owner" ? [btn(say("Lisans", "Licence"), act(async () => out.replaceChildren(await licencePart(ctx, c.id))), "quiet")] : [btn(say("Ayrıl", "Leave"), act(async () => (await api("POST", "clubs/remove", { club: c.id }), await again())), "quiet")]));
@@ -96,28 +95,26 @@ export async function clubCards(ctx: Ctx, table: (rows: unknown) => HTMLElement)
 /** Seats of a club licence. A seat given or taken back works at once. */
 async function licencePart(ctx: Ctx, club: string): Promise<HTMLElement> {
   const { say, act, host } = ctx;
-  const l = await api<Licence>("GET", `licences/${club}`);
+  const l = await api("GET", `licences/${club}`);
   const box = el("div", "");
-  const go = (path: string, body: Record<string, unknown>) => act(async () => (await api("POST", path, { club, ...body }), box.replaceWith(await licencePart(ctx, club))));
+  const go = (work: () => Promise<unknown>) => act(async () => (await work(), box.replaceWith(await licencePart(ctx, club))));
   const used = (kind: string) => l.seats.filter((s) => s.kind === kind).length;
   const pick = document.createElement("select");
   for (const n of l.free) pick.add(new Option(n));
   const date = new Date(l.until).toLocaleDateString(host.lang());
   box.append(
     text("p", "", say(`${l.organisation}. Eğitmen ${used("teacher")}/${l.teachers}, öğrenci ${used("student")}/${l.students}. Bitiş ${date}.`, `${l.organisation}. Teachers ${used("teacher")}/${l.teachers}, students ${used("student")}/${l.students}. Ends ${date}.`)),
-    ...l.seats.map((s) => row(`${s.name} · ${s.kind === "teacher" ? say("eğitmen", "teacher") : say("öğrenci", "student")}`, btn(say("Yeri geri al", "Take the seat back"), go("licences/free", { name: s.name }), "quiet"))),
-    ...(l.free.length ? [labeled(say("Yeri olmayan üye", "Member without a seat"), pick), btn(say("Öğrenci yeri ver", "Give a student seat"), () => go("licences/seat", { name: pick.value })(), "quiet"), btn(say("Eğitmen yeri ver", "Give a teacher seat"), () => go("licences/seat", { name: pick.value, kind: "teacher" })(), "quiet")] : []),
+    ...l.seats.map((s) => row(`${s.name} · ${s.kind === "teacher" ? say("eğitmen", "teacher") : say("öğrenci", "student")}`, btn(say("Yeri geri al", "Take the seat back"), go(() => api("POST", "licences/free", { club, name: s.name })), "quiet"))),
+    ...(l.free.length ? [labeled(say("Yeri olmayan üye", "Member without a seat"), pick), btn(say("Öğrenci yeri ver", "Give a student seat"), () => go(() => api("POST", "licences/seat", { club, name: pick.value }))(), "quiet"), btn(say("Eğitmen yeri ver", "Give a teacher seat"), () => go(() => api("POST", "licences/seat", { club, name: pick.value, kind: "teacher" }))(), "quiet")] : []),
     btn(say("Deneme faturası", "Test invoice"), () => saveFile(new Blob([[say("DENEME FATURASI, geçerli belge değildir", "TEST INVOICE, not a valid document"), "Zero Book", "", `${say("Kurum", "Organisation")}: ${l.organisation}`, `${say("Yerler", "Seats")}: ${l.teachers} + ${l.students}`, `${say("Bitiş", "Ends")}: ${date}`, `${say("Tutar", "Amount")}: ${(l.cents / 100).toFixed(2)} EUR`, say("Vergi hesaplanmadı.", "Tax is not worked out.")].join("\n")], { type: "text/plain;charset=utf-8" }), "zero-book-deneme-faturasi.txt"), "quiet"),
   );
   return box;
 }
 
-interface Student { name: string; lessons: number; groups: number; best: number | null; last: string | null }
-
 /** For teachers: who got how far. For students: whose class, and the way out. */
 export async function classCard(ctx: Ctx): Promise<HTMLElement> {
   const { say, act } = ctx;
-  const { teach, learn } = await api<{ teach: { id: string; name: string; students: number }[]; learn: { id: string; name: string; teacher: string }[] }>("GET", "classes");
+  const { teach, learn } = await api("GET", "classes");
   const box = card(say("Sınıflar", "Classes"));
   const again = async () => box.replaceWith(await classCard(ctx));
   const heads = [say("Öğrenci", "Student"), say("Ders", "Lessons"), say("Grup", "Groups"), say("En iyi MOA", "Best MOA"), say("Son atış", "Last shot")];
@@ -125,7 +122,7 @@ export async function classCard(ctx: Ctx): Promise<HTMLElement> {
   for (const c of teach) {
     const out = el("div", "");
     const show = (demo: boolean) => act(async () => {
-      const { students } = await api<{ students: Student[] }>("GET", `classes/${c.id}${demo ? "?demo=1" : ""}`);
+      const { students } = await api("GET", `classes/${c.id}${demo ? "?demo=1" : ""}`);
       const t = el("table", "class-table");
       const line = (cellsOf: string[], tag: "th" | "td") => {
         const r = el("tr", "");

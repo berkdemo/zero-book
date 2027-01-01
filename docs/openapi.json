@@ -1,0 +1,4324 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Zero Book server",
+  "version": "1",
+  "description": "The source of src/net/api.gen.ts. After a change run `npm run api:types`. The server tests hold every call and every answer against this file."
+ },
+ "servers": [
+  {
+   "url": "/v1"
+  }
+ ],
+ "paths": {
+  "/health": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "schema": {
+           "type": "integer"
+          },
+          "mode": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "ok",
+          "schema",
+          "mode"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/ready": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "ok"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/accounts": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/me": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "patch": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "avatar": {
+          "type": "integer"
+         },
+         "country": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "young": {
+          "type": "boolean"
+         },
+         "open": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "delete": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/me/export": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "player": {
+           "type": "object"
+          },
+          "signIn": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "sessions": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "save": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "olderSaves": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "scores": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "matches": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "friends": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "clubs": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "classes": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "teaches": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "events": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "feedback": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "receipts": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "entitlements": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "promo": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "notices": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "appeals": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "reportsSent": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         },
+         "required": [
+          "player",
+          "signIn",
+          "sessions",
+          "save",
+          "olderSaves",
+          "scores",
+          "matches",
+          "friends",
+          "clubs",
+          "classes",
+          "teaches",
+          "events",
+          "feedback",
+          "receipts",
+          "entitlements",
+          "promo",
+          "notices",
+          "appeals",
+          "reportsSent"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/notices/read": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/players/{id}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "closed": {
+           "type": "boolean"
+          },
+          "avatar": {
+           "type": "integer"
+          },
+          "country": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "since": {
+           "type": "integer"
+          },
+          "best": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "board": {
+              "type": "string"
+             },
+             "score": {
+              "type": "number"
+             },
+             "spread": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "board",
+             "score",
+             "spread"
+            ]
+           }
+          }
+         },
+         "required": [
+          "name"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/login/start": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/login/finish": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/logout": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/logout/all": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/auth/begin": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "provider"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Link"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/auth/{id}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Back to the game"
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "302": {
+      "description": "Back to the game"
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/auth/finish": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/ways/{id}": {
+   "delete": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/save": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "rev": {
+           "type": "integer"
+          },
+          "body": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "at": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "rev",
+          "body"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "put": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rev": {
+          "type": "integer"
+         },
+         "save": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "rev",
+         "save"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "rev": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "rev"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/saves": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rev": {
+            "type": "integer"
+           },
+           "at": {
+            "type": "integer"
+           },
+           "size": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "rev",
+           "at",
+           "size"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/saves/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "rev": {
+           "type": "integer"
+          },
+          "body": {
+           "type": "string"
+          },
+          "at": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "rev",
+          "body",
+          "at"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/friends": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "avatar": {
+            "type": "integer"
+           },
+           "state": {
+            "type": "string"
+           },
+           "mine": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "name",
+           "avatar",
+           "state",
+           "mine"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "state": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "state"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/friends/remove": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/friends/block": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "role": {
+            "type": "string"
+           },
+           "members": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id",
+           "name",
+           "role",
+           "members"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs/join": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "goal": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "properties": {
+            "groups": {
+             "type": "integer"
+            },
+            "done": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "groups",
+            "done"
+           ]
+          },
+          "members": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "role": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "name",
+             "role"
+            ]
+           }
+          },
+          "log": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "what": {
+              "type": "string"
+             },
+             "about": {
+              "type": "string"
+             },
+             "at": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "what",
+             "about",
+             "at"
+            ]
+           }
+          }
+         },
+         "required": [
+          "goal",
+          "members",
+          "log"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs/goal": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "groups": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "club",
+         "groups"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs/role": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "club",
+         "name",
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/clubs/remove": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "club"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/classes": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "teach": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "students": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "id",
+             "name",
+             "students"
+            ]
+           }
+          },
+          "learn": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "teacher": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "name",
+             "teacher"
+            ]
+           }
+          }
+         },
+         "required": [
+          "teach",
+          "learn"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/classes/join": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/classes/leave": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/classes/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "students": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Student"
+           }
+          }
+         },
+         "required": [
+          "name",
+          "students"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/scores": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "board": {
+          "type": "string"
+         },
+         "shots": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/TimedHole"
+          }
+         },
+         "diameterIn": {
+          "type": "number"
+         },
+         "helped": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "board",
+         "shots"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "score": {
+           "type": "number"
+          },
+          "review": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "score",
+          "review"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/boards/{id}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Board"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/league": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "division": {
+           "type": "integer"
+          },
+          "table": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "total": {
+              "type": "number"
+             },
+             "days": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "name",
+             "total",
+             "days"
+            ]
+           }
+          }
+         },
+         "required": [
+          "division",
+          "table"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/duels": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "board": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "board"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/duels/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "done": {
+           "type": "integer"
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "score": {
+              "type": "number"
+             },
+             "spread": {
+              "type": "number"
+             },
+             "shots": {
+              "type": "array",
+              "items": {
+               "$ref": "#/components/schemas/TimedHole"
+              }
+             }
+            },
+            "required": [
+             "name",
+             "score",
+             "spread",
+             "shots"
+            ]
+           }
+          }
+         },
+         "required": [
+          "done",
+          "results"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/appeals": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "board": {
+          "type": "string"
+         },
+         "words": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "board",
+         "words"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/matches": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "settings": {
+            "type": "object"
+           },
+           "seats": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "pid": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              },
+              "score": {
+               "type": "number"
+              }
+             },
+             "required": [
+              "pid",
+              "name",
+              "score"
+             ]
+            }
+           },
+           "at": {
+            "type": "integer"
+           },
+           "pid": {
+            "type": "integer"
+           },
+           "place": {
+            "type": "integer"
+           },
+           "score": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "id",
+           "settings",
+           "seats",
+           "at",
+           "pid",
+           "place",
+           "score"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/matches/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "settings": {
+           "type": "object"
+          },
+          "seed": {
+           "type": "integer"
+          },
+          "solver": {},
+          "seats": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "pid": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "score": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "pid",
+             "name",
+             "score"
+            ]
+           }
+          },
+          "shots": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "xM": {
+              "type": "number"
+             },
+             "yM": {
+              "type": "number"
+             },
+             "value": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "xM",
+             "yM",
+             "value"
+            ]
+           }
+          },
+          "inputs": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "at": {
+           "type": "integer"
+          },
+          "pid": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "id",
+          "settings",
+          "seed",
+          "solver",
+          "seats",
+          "shots",
+          "inputs",
+          "at",
+          "pid"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/shop": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "open": {
+           "type": "boolean"
+          },
+          "pretend": {
+           "type": "boolean"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         },
+         "required": [
+          "open",
+          "pretend",
+          "items"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/rights": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "pro": {
+           "type": "boolean"
+          },
+          "looks": {
+           "type": "boolean"
+          },
+          "until": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "grace": {
+           "type": "boolean"
+          },
+          "trial": {
+           "type": "boolean"
+          },
+          "note": {
+           "type": "string"
+          },
+          "mark": {
+           "type": "string"
+          },
+          "key": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "pro",
+          "looks",
+          "until",
+          "grace",
+          "trial",
+          "note",
+          "mark",
+          "key"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/receipts": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Receipt"
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/checkout": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "item"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Bill"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/checkout/confirm": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "receipt": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "receipt"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/checkout/cancel": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/checkout/settle": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "open": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "item": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "item"
+            ]
+           }
+          },
+          "pro": {
+           "type": "boolean"
+          },
+          "looks": {
+           "type": "boolean"
+          },
+          "until": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "grace": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "open",
+          "pro",
+          "looks",
+          "until",
+          "grace"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/hook/stripe": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/portal": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Link"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/refund": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "receipt": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "receipt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/promo": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "item": {
+           "type": "string"
+          },
+          "until": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "item",
+          "until"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/licences/{id}": {
+   "get": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Licence"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/licences/seat": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "kind": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "club",
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/licences/free": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "club",
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/events": {
+   "post": {
+    "security": [
+     {
+      "player": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "events": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "detail": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "name"
+           ]
+          }
+         }
+        },
+        "required": [
+         "events"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/errors": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "message": {
+          "type": "string"
+         },
+         "stack": {
+          "type": "string"
+         },
+         "gpu": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/frames": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fps": {
+          "type": "number"
+         },
+         "gpu": {
+          "type": "string"
+         },
+         "quality": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "fps"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/feedback": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "words": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "words"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/waitlist": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "yes": {
+          "type": "boolean"
+         },
+         "email": {
+          "type": "string"
+         },
+         "policy": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "yes",
+         "email",
+         "policy"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/month": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/login": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "word": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "word"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          },
+          "until": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "token",
+          "until"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/live-numbers": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/stats": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "funnel": {
+           "type": "object"
+          },
+          "retention": {
+           "type": "object",
+           "properties": {
+            "d1": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "d7": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "d30": {
+             "type": [
+              "number",
+              "null"
+             ]
+            }
+           },
+           "required": [
+            "d1",
+            "d7",
+            "d30"
+           ]
+          },
+          "lessons": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "gpus": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "errors": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "feedback": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "words": {
+              "type": "string"
+             },
+             "at": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "words",
+             "at"
+            ]
+           }
+          },
+          "waitlist": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "funnel",
+          "retention",
+          "lessons",
+          "gpus",
+          "errors",
+          "feedback",
+          "waitlist"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/review": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "scores": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "reports": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "appeals": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         },
+         "required": [
+          "scores",
+          "reports",
+          "appeals"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/score": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "board": {
+          "type": "string"
+         },
+         "player": {
+          "type": "string"
+         },
+         "keep": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "board",
+         "player"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/close": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "kind": {
+          "type": "string"
+         },
+         "grant": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "id",
+         "kind"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/player": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/audit": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "who": {
+            "type": "string"
+           },
+           "what": {
+            "type": "string"
+           },
+           "about": {
+            "type": "string"
+           },
+           "at": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "who",
+           "what",
+           "about",
+           "at"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/sales": {
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "sales": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "mode": {
+              "type": "string"
+             },
+             "item": {
+              "type": "string"
+             },
+             "n": {
+              "type": "integer"
+             },
+             "cents": {
+              "type": "integer"
+             },
+             "back": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "mode",
+             "item",
+             "n",
+             "cents",
+             "back"
+            ]
+           }
+          },
+          "active": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "item": {
+              "type": "string"
+             },
+             "source": {
+              "type": "string"
+             },
+             "state": {
+              "type": "string"
+             },
+             "n": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "item",
+             "source",
+             "state",
+             "n"
+            ]
+           }
+          },
+          "unpaidRights": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "sales",
+          "active",
+          "unpaidRights"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/flag": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "value": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "value": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "value"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/month": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/fault": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "since": {
+          "type": "integer"
+         },
+         "until": {
+          "type": "integer"
+         },
+         "why": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "since",
+         "until",
+         "why"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "results": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "results"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/promo": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "item": {
+          "type": "string"
+         },
+         "days": {
+          "type": "integer"
+         },
+         "most": {
+          "type": "integer"
+         },
+         "openDays": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "item",
+         "days",
+         "most",
+         "openDays"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "code": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "code"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "get": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "code": {
+            "type": "string"
+           },
+           "item": {
+            "type": "string"
+           },
+           "days": {
+            "type": "integer"
+           },
+           "most": {
+            "type": "integer"
+           },
+           "used": {
+            "type": "integer"
+           },
+           "until": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "code",
+           "item",
+           "days",
+           "most",
+           "used",
+           "until"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/promo-stop": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "players": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "players"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/admin/licence": {
+   "post": {
+    "security": [
+     {
+      "owner": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "club": {
+          "type": "string"
+         },
+         "organisation": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "club",
+         "organisation"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "player": {
+    "type": "http",
+    "scheme": "bearer"
+   },
+   "owner": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "From POST /admin/login, for the owner's pages only."
+   }
+  },
+  "responses": {
+   "Refused": {
+    "description": "A fixed code the game translates, and the id of the request",
+    "content": {
+     "application/json": {
+      "schema": {
+       "type": "object",
+       "properties": {
+        "error": {
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "error",
+        "id"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Ok": {
+    "type": "object",
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ok"
+    ]
+   },
+   "Id": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "Link": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ]
+   },
+   "SignedIn": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "token": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "token"
+    ]
+   },
+   "Me": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "plan": {
+      "type": "string"
+     },
+     "email": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "avatar": {
+      "type": "integer"
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "open_profile": {
+      "type": "integer"
+     },
+     "young": {
+      "type": "integer"
+     },
+     "ways": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "providers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "notices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        },
+        "at": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id",
+        "kind",
+        "detail",
+        "at"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "plan",
+     "email",
+     "avatar",
+     "country",
+     "open_profile",
+     "young",
+     "ways",
+     "providers",
+     "notices"
+    ]
+   },
+   "Student": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "lessons": {
+      "type": "integer"
+     },
+     "groups": {
+      "type": "integer"
+     },
+     "best": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "last": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "lessons",
+     "groups",
+     "best",
+     "last"
+    ]
+   },
+   "TimedHole": {
+    "type": "object",
+    "properties": {
+     "xM": {
+      "type": "number"
+     },
+     "yM": {
+      "type": "number"
+     },
+     "atS": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "xM",
+     "yM",
+     "atS"
+    ]
+   },
+   "BoardRow": {
+    "type": "object",
+    "properties": {
+     "place": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "score": {
+      "type": "number"
+     },
+     "spread": {
+      "type": "number"
+     },
+     "me": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "place",
+     "name",
+     "score",
+     "spread"
+    ]
+   },
+   "Board": {
+    "type": "object",
+    "properties": {
+     "rows": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BoardRow"
+      }
+     },
+     "of": {
+      "type": "integer"
+     },
+     "near": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BoardRow"
+      }
+     },
+     "ties": {}
+    },
+    "required": [
+     "rows",
+     "of",
+     "near",
+     "ties"
+    ]
+   },
+   "Receipt": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "item": {
+      "type": "string"
+     },
+     "cents": {
+      "type": "integer"
+     },
+     "tax": {
+      "type": "integer"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "refunded": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "link": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "at": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "item",
+     "cents",
+     "tax",
+     "currency",
+     "mode",
+     "refunded",
+     "link",
+     "at"
+    ]
+   },
+   "Bill": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "item": {
+      "type": "string"
+     },
+     "cents": {
+      "type": "integer"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "tax": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "mode": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "item",
+     "cents",
+     "currency",
+     "tax",
+     "mode"
+    ]
+   },
+   "Licence": {
+    "type": "object",
+    "properties": {
+     "club": {
+      "type": "string"
+     },
+     "organisation": {
+      "type": "string"
+     },
+     "teachers": {
+      "type": "integer"
+     },
+     "students": {
+      "type": "integer"
+     },
+     "until": {
+      "type": "integer"
+     },
+     "cents": {
+      "type": "integer"
+     },
+     "seats": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "at": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "name",
+        "kind",
+        "at"
+       ]
+      }
+     },
+     "free": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "club",
+     "organisation",
+     "teachers",
+     "students",
+     "until",
+     "cents",
+     "seats",
+     "free"
+    ]
+   }
+  }
+ }
+}

@@ -8,6 +8,7 @@
     "page": "npm run build && node scripts/build-page.mjs",
     "build:mac": "node scripts/build-mac.mjs",
     "export:unreal": "node scripts/export-unreal.mjs",
+    "api:types": "node scripts/api-types.mjs",
     "words": "node scripts/words.mjs",
     "gear:report": "node scripts/gear-report.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173",

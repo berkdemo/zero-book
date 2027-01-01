@@ -585,7 +585,7 @@ How it works: `docs/backend.md`. Checks: `server/accounts.test.ts` (27), `server
 | 1247, 1248, 1250–1252, 1255–1259, 1261, 1262 | done | |
 | 1249 | done | Kits, zeros, sessions and shots live inside the save instead of tables of their own: the game works without a server and the save is the one truth. |
 | 1253, 1254 | part | Built and tested against a stand-in. The real ones need the owner's Google and Apple accounts. |
-| 1260 | part | Calls are described in `docs/backend.md`; types are written by hand, not generated. |
+| 1260 | done | `docs/openapi.json` holds all calls; `npm run api:types` makes `src/net/api.gen.ts` and the game asks through it. Every call in the server tests is held against it. |
 | 1263–1272, 1302–1308 | done | |
 | 1273–1282 | done | |
 | 1283, 1284, 1286 | done for online matches | Daily courses send holes, checked for count, pace and size, not flown from the aim. |

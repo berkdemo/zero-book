@@ -7,6 +7,7 @@ import { num } from "./game/hitReport";
 import { classCard, clubCards, friendsCard, noticesCard } from "./peopleDesk";
 import { account, api, ApiError, fetchSave, keepAccount, sendSave } from "./net/api";
 import { flush, onSync, settled, syncState, type SyncState } from "./net/sync";
+import type { Me } from "./net/api.gen";
 
 export interface AccountHost {
   state: SavedState;
@@ -29,8 +30,6 @@ export function avatar(i: number): HTMLElement {
 export type Say = (tr: string, en: string) => string;
 type Score = { name: string; score: number; spread: number; place?: number; me?: boolean };
 type Table = { rows: Score[]; of: number; near: Score[] };
-interface Mine { name: string; plan: string; email: string | null; avatar: number; country: string | null; open_profile: number; young: number; ways: string[]; providers: string[]; notices: { id: number; kind: string; detail: string; at: number }[] }
-
 export const why = (e: unknown, say: Say): string => {
   if (!(e instanceof ApiError)) return say("Sunucuya ulaşılamıyor. Oyun yine çalışır.", "The server cannot be reached. The game still works.");
   const WHY: Record<string, string> = {
@@ -54,7 +53,7 @@ export async function comeBack(): Promise<boolean> {
   q.delete("signin");
   history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
   if (!word) return false;
-  const got = await api<{ id: string; token: string }>("POST", "auth/finish", { code: word }).catch(() => null);
+  const got = await api("POST", "auth/finish", { code: word }).catch(() => null);
   if (!got) return false;
   const old = account();
   keepAccount({ ...got, rev: old?.id === got.id ? old.rev : 0, counts: old?.counts ?? false, auto: old?.auto ?? true });
@@ -112,19 +111,19 @@ export function accountPage(host: AccountHost): HTMLElement {
     btn(say("Kod gönder", "Send a code"), act(() => api("POST", "login/start", { email: mail.value }), say("Kod gönderildi, on dakika geçerli.", "Code sent. It works for ten minutes.")), "quiet"),
     labeled(say("Kod", "Code"), code),
     btn(say("Giriş yap", "Sign in"), act(async () => {
-      const got = await api<{ id: string; token: string }>("POST", "login/finish", { email: mail.value, code: code.value.trim() });
+      const got = await api("POST", "login/finish", { email: mail.value, code: code.value.trim() });
       keepAccount({ ...got, rev: me?.id === got.id ? me.rev : 0, counts: me?.counts ?? false, auto: me?.auto ?? true });
       host.render();
     }), "quiet"),
   ];
   const through = (provider: string) => btn(provider === "google" ? say("Google ile", "With Google") : say("Apple ile", "With Apple"), act(async () => {
-    location.href = (await api<{ url: string }>("POST", "auth/begin", { provider })).url;
+    location.href = (await api("POST", "auth/begin", { provider })).url;
   }), "quiet");
   if (!me) {
     const name = input("text", 24);
     page.append(
       card(say("Yeni hesap", "New account"), text("p", "", say("Bir ad yeter. E-posta istersen sonra eklenir, başka bilgisayardan girmene yarar.", "A name is enough. Add an email later if you want to sign in elsewhere.")), labeled(say("Görünen ad", "Name others see"), name), btn(say("Aç", "Create"), act(async () => {
-        keepAccount({ ...(await api<{ id: string; token: string }>("POST", "accounts", { name: name.value })), rev: 0, counts: false, auto: true });
+        keepAccount({ ...(await api("POST", "accounts", { name: name.value })), rev: 0, counts: false, auto: true });
         host.render();
       }))),
       card(say("Hesabım var", "I have an account"), ...signIn),
@@ -146,7 +145,7 @@ export function accountPage(host: AccountHost): HTMLElement {
   let scope = "all";
   let helped = host.state.shotCard === "clicks";
   const showDay = async () => {
-    const t = await api<Table>("GET", `boards/${encodeURIComponent(today.id + (helped ? "+help" : ""))}${scope === "friends" ? "?scope=friends" : ""}`);
+    const t = await api("GET", `boards/${encodeURIComponent(today.id + (helped ? "+help" : ""))}${scope === "friends" ? "?scope=friends" : ""}`);
     dayBox.replaceChildren(
       choiceRow(say("Kimler", "Who"), [["all", say("herkes", "everybody")], ["friends", say("arkadaşlar", "friends")]], scope, (v) => ((scope = v), void act(showDay)())),
       choiceRow(say("Düzeltme tavsiyesi", "Correction advice"), [["on", say("açık atanlar", "on")], ["off", say("kapalı atanlar", "off")]], helped ? "on" : "off", (v) => ((helped = v === "on"), void act(showDay)())),
@@ -154,9 +153,9 @@ export function accountPage(host: AccountHost): HTMLElement {
     );
   };
   const load = async () => {
-    const mine = await api<Mine>("GET", "me");
+    const mine = await api("GET", "me");
     keepAccount({ ...account()!, name: mine.name, country: mine.country });
-    const week = await api<{ division: number; table: { name: string; total: number; days: number }[] }>("GET", "league");
+    const week = await api("GET", "league");
     const list = el("ol", "board");
     for (const r of week.table) list.append(text("li", r.name === mine.name ? "mine" : "", `${r.name} · ${r.total} ${say("puan", "points")} · ${r.days} ${say("gün", "days")}`));
     weekBox.replaceChildren(text("p", "", say(`${week.division}. lig. Lig, geçen haftanın toplam puanına göre belirlenir.`, `Division ${week.division}, set by last week's total.`)), list);
@@ -171,7 +170,7 @@ export function accountPage(host: AccountHost): HTMLElement {
     await showDay();
     people.replaceChildren(await friendsCard(ctx), ...(await clubCards(ctx, (r) => table(r as Table))), await classCard(ctx));
   };
-  const profile = (mine: Mine): HTMLElement[] => {
+  const profile = (mine: Me): HTMLElement[] => {
     const name = Object.assign(input("text", 24), { value: mine.name });
     const country = Object.assign(input("text", 2), { value: mine.country ?? "", placeholder: "UA" });
     const tick = (on: number, change: (v: boolean) => void) => {
@@ -237,11 +236,11 @@ export function accountPage(host: AccountHost): HTMLElement {
   });
   const olderBox = el("div", "");
   const older = act(async () => {
-    const list = await api<{ rev: number; at: number; size: number }[]>("GET", "saves");
+    const list = await api("GET", "saves");
     olderBox.replaceChildren(...(list.length ? list.map((s) => {
       const row = el("div", "row");
       row.append(text("span", "", `${new Date(s.at).toLocaleString(lang)} · ${Math.ceil(s.size / 1024)} KB`), btn(say("Geri getir", "Bring back"), act(async () => {
-        const old = await api<{ body: string }>("GET", `saves/${s.rev}`);
+        const old = await api("GET", `saves/${s.rev}`);
         host.adopt(old.body);
       }), "quiet"));
       return row;
@@ -254,7 +253,7 @@ export function accountPage(host: AccountHost): HTMLElement {
   counts.removeAttribute("maxlength");
   counts.addEventListener("change", () => keepAccount({ ...account()!, counts: counts.checked }));
   const showDuel = async (board: string) => {
-    const d = await api<{ done: number; results: Score[] }>("GET", `duels/${board}`);
+    const d = await api("GET", `duels/${board}`);
     duelOut.replaceChildren(text("p", "", d.results.length ? "" : say(`${d.done} kişi attı. Sonucu görmek için sen de at.`, `${d.done} shot so far. Shoot to see the result.`)), ...(d.results.length ? [table({ rows: d.results, near: [], of: d.results.length })] : [btn(say("Düelloya gir", "Shoot the duel"), () => host.go(`/stage/${board}`))]));
   };
   const grid = el("div", "grid cards");
@@ -262,7 +261,7 @@ export function accountPage(host: AccountHost): HTMLElement {
     card(today.name[lang], text("p", "", today.brief[lang]), dayBox, btn(say("At", "Shoot"), () => host.go(`/stage/${today.id}`))),
     card(say("Haftanın ligi", "This week's league"), weekBox),
     card(say("Düello", "Duel"), text("p", "", say("İkiniz de aynı hedefe aynı rüzgârda bir kez atarsınız. Sonuç ikiniz de atınca açılır.", "Both of you shoot once at the same target in the same wind. Results open when both are done.")), btn(say("Yeni düello", "New duel"), act(async () => {
-      const { board } = await api<{ board: string }>("POST", "duels", {});
+      const { board } = await api("POST", "duels", {});
       duelCode.value = board;
       await showDuel(board);
     })), labeled(say("Düello kodu", "Duel code"), duelCode), btn(say("Bak", "Look"), act(() => showDuel(duelCode.value.trim())), "quiet"), duelOut),

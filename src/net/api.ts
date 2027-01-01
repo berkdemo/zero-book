@@ -1,5 +1,6 @@
 /** The game's side of the server. With no VITE_ZB_API at build time there is no server, and nothing here is ever called. */
 import type { SavedState } from "../data/schema";
+import type { Calls } from "./api.gen";
 
 // The dev server alone also takes ?api=…, for the browser check.
 const BASE = ((import.meta.env.DEV && new URLSearchParams(location.search).get("api")) || (import.meta.env.VITE_ZB_API as string | undefined) || "").replace(/\/$/, "");
@@ -56,7 +57,14 @@ export class ApiError extends Error {
 
 const pack = async (text: string): Promise<Blob> => new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
 
-export async function api<T>(method: string, path: string, body?: unknown, more: { keepalive?: boolean } = {}): Promise<T> {
+type Written<K, M extends string> = K extends `${M} ${infer P}` ? (P extends `${infer H}/:` ? `${H}/${string}` : P) : never;
+/** The paths that go with a method, as docs/openapi.json has them. */
+export type PathOf<M extends string> = Written<keyof Calls, M>;
+type Key<M extends string, P extends string> = `${M} ${P}` extends keyof Calls ? `${M} ${P}` : P extends `${infer H}/${string}` ? Extract<`${M} ${H}/:`, keyof Calls> : never;
+export type BodyOf<M extends string, P extends string> = Calls[Key<M, P>]["body"];
+export type AnswerOf<M extends string, P extends string> = Calls[Key<M, P>]["answer"];
+
+export async function api<M extends "GET" | "POST" | "PUT" | "PATCH" | "DELETE", P extends PathOf<M>>(method: M, path: P, body?: BodyOf<M, P>, more: { keepalive?: boolean } = {}): Promise<AnswerOf<M, P>> {
   const token = account()?.token;
   const text = body === undefined ? undefined : JSON.stringify(body);
   const packed = text && text.length > 4000 && "CompressionStream" in window ? await pack(text) : null;
@@ -72,7 +80,7 @@ export async function api<T>(method: string, path: string, body?: unknown, more:
     if (!key || !token || more.keepalive) throw e;
     return ask();
   });
-  const data = (await r.json().catch(() => ({}))) as T & { error?: string };
+  const data = (await r.json().catch(() => ({}))) as AnswerOf<M, P> & { error?: string };
   if (!r.ok) throw new ApiError(r.status, data.error ?? "server");
   return data;
 }
@@ -108,20 +116,20 @@ export async function sendSave(state: SavedState, more: { keepalive?: boolean } 
   if (!a) return;
   const put = async (rev: number) => {
     keepAccount({ ...account()!, sent: markOf(JSON.stringify(state)) });
-    const got = await api<{ rev: number }>("PUT", "save", { rev, save: state }, more);
+    const got = await api("PUT", "save", { rev, save: state }, more);
     keepAccount({ ...account()!, rev: got.rev, sent: undefined });
   };
   await put(a.rev).catch(async (e: unknown) => {
     if (!(e instanceof ApiError) || e.message !== "newer save" || !a.sent) throw e;
     // The newer one may be our own: sent as the page closed, and the answer never read.
-    const there = await api<{ rev: number; body: string | null }>("GET", "save");
+    const there = await api("GET", "save");
     if (!there.body || markOf(there.body) !== a.sent) throw e;
     await put(there.rev);
   });
 }
 
 export async function fetchSave(): Promise<{ text: string; rev: number } | null> {
-  const { rev, body } = await api<{ rev: number; body: string | null }>("GET", "save");
+  const { rev, body } = await api("GET", "save");
   return body ? { text: body, rev } : null;
 }
 

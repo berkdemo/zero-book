@@ -10,6 +10,7 @@ import { makeApp, type App } from "./app";
 import { readConfig } from "./config";
 import { DAY, handleOf, totp } from "./kit";
 import { MIGRATIONS } from "./migrations";
+import { checkCall } from "./spec";
 import { GUEST_DAYS, SESSION_DAYS } from "./people";
 
 let clock = Date.UTC(2027, 0, 6, 12);
@@ -68,7 +69,9 @@ afterAll(async () => {
 const call = async (how: string, body?: unknown, token?: string, headers: Record<string, string> = {}) => {
   const [method, path] = how.split(" ");
   const r = await fetch(base + path, { method, redirect: "manual", headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers }, body: body === undefined ? undefined : body instanceof Uint8Array ? (body as BodyInit) : JSON.stringify(body) });
-  return { status: r.status, where: r.headers.get("location"), data: (await r.json().catch(() => null)) as any };
+  const data = (await r.json().catch(() => null)) as any;
+  if (!(body instanceof Uint8Array)) checkCall(how, body, r.status, data);
+  return { status: r.status, where: r.headers.get("location"), data };
 };
 const player = async (name: string): Promise<{ id: string; token: string }> => {
   clock += 61000;

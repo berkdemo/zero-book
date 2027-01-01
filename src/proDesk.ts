@@ -5,8 +5,7 @@ import { btn, el, labeled, text } from "./dom";
 import { num } from "./game/hitReport";
 import { account, api, note } from "./net/api";
 import { loadRights } from "./net/rights";
-
-interface Bill { id: string; item: string; cents: number; tax: number | null; mode: string; url?: string }
+import type { Bill } from "./net/api.gen";
 
 export function proPage(host: AccountHost): HTMLElement {
   const lang = host.lang();
@@ -36,7 +35,7 @@ export function proPage(host: AccountHost): HTMLElement {
       text("p", "", item.months === null ? say("Bir kez ödenir, yenilenmez.", "Paid once, never renewed.") : say(`Her ${item.months === 1 ? "ay" : "yıl"} yenilenir. İstediğin an iptal edersin, ödenmiş süre sonuna kadar açık kalır.`, `Renews every ${item.months === 1 ? "month" : "year"}. Cancel any time; it stays open to the end of the paid time.`)),
       text("p", "muted", say("Deneme satışı, para çekilmez.", "A test sale. No money is taken.")),
       b.url ? btn(say("Deneme ödemesine git", "Go to the test payment"), () => (location.href = b.url!)) : btn(say("Onayla", "Confirm"), act(async () => {
-        const { receipt } = await api<{ receipt: string }>("POST", "checkout/confirm", { id: b.id });
+        const { receipt } = await api("POST", "checkout/confirm", { id: b.id });
         note("pro");
         bill.hidden = true;
         said.textContent = `${say("Deneme makbuzu", "Test receipt")} ${receipt}. ${say("Para çekilmedi.", "No money was taken.")}`;
@@ -52,7 +51,7 @@ export function proPage(host: AccountHost): HTMLElement {
     // Somebody who shut the window while paying finds it settled here.
     await api("POST", "checkout/settle", {});
     await loadRights();
-    const list = await api<{ id: string; item: string; cents: number; tax: number; refunded: number | null; link: string | null; at: number }[]>("GET", "receipts");
+    const list = await api("GET", "receipts");
     receipts.replaceChildren(...(list.length ? list.map((r) => {
       const row = el("div", "row");
       row.append(text("span", "", `${new Date(r.at).toLocaleDateString(lang)} · ${itemById(r.item)?.name[lang] ?? r.item} · ${money(r.cents)} · ${r.id}${r.refunded ? ` · ${say("iade edildi", "refunded")}` : ""}`));
@@ -78,7 +77,7 @@ export function proPage(host: AccountHost): HTMLElement {
     const c = el("section", "card");
     c.append(text("h2", "", i.name[lang]), text("p", "trend-now", money(i.cents)), text("p", "", i.months === null ? say("Bir kez ödenir.", "Paid once.") : say(`Her ${i.months === 1 ? "ay" : "yıl"} yenilenir, istediğin an iptal.`, `Renews every ${i.months === 1 ? "month" : "year"}, cancel any time.`)), btn(say("Al", "Buy"), act(async () => {
       note("checkout_start");
-      ask(await api<Bill>("POST", "checkout", { item: i.id }));
+      ask(await api("POST", "checkout", { item: i.id }));
     }), "quiet"));
     if (i.gives === "looks") c.append(text("p", "muted", say("Yalnız görünüş. Aynı renkler başarılarla ücretsiz de açılır.", "Looks only. The same colours also open free with achievements.")));
     grid.append(c);
@@ -86,11 +85,11 @@ export function proPage(host: AccountHost): HTMLElement {
   const code = Object.assign(document.createElement("input"), { type: "text", maxLength: 20 });
   const own = el("section", "card");
   own.append(text("h2", "", say("Makbuzların", "Your receipts")), receipts, labeled(say("Kod", "Code"), code), btn(say("Kodu kullan", "Use the code"), act(async () => {
-    const { until } = await api<{ until: number }>("POST", "promo", { code: code.value.trim() });
+    const { until } = await api("POST", "promo", { code: code.value.trim() });
     said.textContent = say(`Açıldı, ${new Date(until).toLocaleDateString(lang)} tarihine kadar.`, `Open until ${new Date(until).toLocaleDateString(lang)}.`);
     await loadRights();
   }), "quiet"), btn(say("Aboneliği yönet", "Manage the subscription"), act(async () => {
-    location.href = (await api<{ url: string }>("GET", "portal")).url;
+    location.href = (await api("GET", "portal")).url;
   }), "quiet"));
   page.append(
     text("h1", "", say("Fiyatlar", "Prices")),
