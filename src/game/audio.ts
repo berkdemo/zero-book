@@ -9,6 +9,8 @@
  * AFTactical publishes no dB figure for the S44, so this is the generic range, not a measured S44 value.
  */
 
+import type { Ambience } from "../data/ambience";
+
 export type EarPro = "off" | "passive" | "electronic";
 export type ImpactKind = "paper" | "steel" | "dirt" | "none";
 export type Calibre = ".223" | ".308" | "9mm" | "12ga" | ".22lr";
@@ -27,6 +29,8 @@ export interface AudioScene {
   tunnel: boolean;
   /** Rain drums, and birds keep quiet in it. Snow swallows the birds and most of the echo. */
   weather?: "clear" | "overcast" | "fog" | "rain" | "snow";
+  /** The place and the hour: birds, wind and insects. */
+  ambience?: Ambience;
   earPro: EarPro;
   windMps: number;
   /** Master volume, 0 to 1. */
@@ -447,13 +451,38 @@ export class RangeMix {
 
   windVoice: GainNode | null = null;
 
+  /** Field crickets, made here: three short pulses near 4.6 kHz about twice a second, from two places in the grass. */
+  private crickets(when: number, gain: number): AudioBufferSourceNode {
+    const { ac } = this;
+    const seconds = 4;
+    const buffer = ac.createBuffer(2, ac.sampleRate * seconds, ac.sampleRate);
+    for (const [side, hz, every, first] of [[0, 4620, 0.5, 0.05], [1, 4380, 0.8, 0.21]] as const) {
+      const out = buffer.getChannelData(side);
+      for (let chirp = first; chirp < seconds - 0.1; chirp += every) for (let p = 0; p < 3; p++) {
+        const from = Math.floor((chirp + p * 0.026) * ac.sampleRate);
+        const len = Math.floor(0.017 * ac.sampleRate);
+        for (let i = 0; i < len; i++) out[from + i] += Math.sin((i / ac.sampleRate) * hz * 2 * Math.PI) * Math.sin((i / len) * Math.PI) ** 2;
+      }
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const level = ac.createGain();
+    level.gain.value = gain;
+    src.connect(level).connect(this.parts.ambience);
+    src.start(when);
+    return src;
+  }
+
   bed(scene: AudioScene): AudioBufferSourceNode[] {
     const t = this.ac.currentTime;
     const wet = scene.weather === "rain" && !scene.tunnel;
+    const air = scene.ambience ?? { birds: 0.8, birdRate: 1, wind: 1, windHz: 2200, insects: 0 };
     const beds = [
-      this.play("wind", "ambience", { when: t, gain: windGain(scene.windMps), loop: true, lowpassHz: 2200, hold: (g) => (this.windVoice = g) }),
+      this.play("wind", "ambience", { when: t, gain: windGain(scene), loop: true, lowpassHz: air.windHz, hold: (g) => (this.windVoice = g) }),
       wet ? this.play("rain", "ambience", { when: t, gain: scene.indoor ? 0.16 : 0.11, loop: true, lowpassHz: scene.indoor ? 5200 : 9000 }) : null,
-      scene.tunnel || wet || scene.weather === "snow" ? null : this.play("birds", "ambience", { when: t, gain: 0.028, loop: true, pan: -0.3 }),
+      scene.tunnel || wet || scene.weather === "snow" || !air.birds ? null : this.play("birds", "ambience", { when: t, gain: 0.034 * air.birds, loop: true, pan: -0.3, rate: air.birdRate }),
+      scene.tunnel || !air.insects ? null : this.crickets(t, 0.012 * air.insects),
       // People further down the line. The low-pass keeps it a murmur: no word can be made out.
       this.play("chatter", "ambience", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
     ];
@@ -462,10 +491,10 @@ export class RangeMix {
 }
 
 let live: { ac: AudioContext; mix: RangeMix; ready: Promise<void> } | null = null;
-const windGain = (mps: number) => 0.05 + Math.min(0.12, mps * 0.018);
+const windGain = (at: Pick<AudioScene, "windMps" | "ambience">) => (0.05 + Math.min(0.12, at.windMps * 0.018)) * (at.ambience?.wind ?? 1);
 /** The wind at the player's ear, heard as it rises and falls. */
 export function windHeard(mps: number): void {
-  if (beds && live?.mix.windVoice) live.mix.windVoice.gain.setTargetAtTime(windGain(mps), live.mix.ac.currentTime, 0.6);
+  if (beds && live?.mix.windVoice) live.mix.windVoice.gain.setTargetAtTime(windGain({ ...scene, windMps: mps }), live.mix.ac.currentTime, 0.6);
 }
 
 let scene: AudioScene = { indoor: true, tunnel: false, earPro: "off", windMps: 1.5, volume: 0.8 };
@@ -501,7 +530,7 @@ export function preloadAudio(): void {
 }
 
 export function setAudioScene(next: AudioScene): void {
-  const turned = scene.weather !== next.weather || scene.tunnel !== next.tunnel;
+  const turned = scene.weather !== next.weather || scene.tunnel !== next.tunnel || JSON.stringify(scene.ambience) !== JSON.stringify(next.ambience);
   scene = next;
   live?.mix.setScene(scene);
   // Rain starts and birds stop with the weather.

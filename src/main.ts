@@ -116,6 +116,8 @@ import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFir
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
+import { ambienceOf } from "./data/ambience";
+import { airOnTheWay, Daylight, DUSK_MINUTES } from "./game/daylight";
 import { atmosphereFor, mirageMoa, rangeReading, type AirChoice } from "./game/instruments";
 import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphere";
 import { explainSession } from "./game/explain";
@@ -370,6 +372,7 @@ function tuneAudio(): void {
     levels: state.levels,
     night: state.nightListening,
     weather: weatherNow(),
+    ambience: ambienceOf(map.id, hourNow(), weatherNow(), map.temperatureC[hourNow() === "midday" ? 1 : hourNow() === "evening" ? 2 : 0]),
   });
 }
 
@@ -451,9 +454,15 @@ function rangeMap(): RangeMap {
   return mapById(session?.kind === "lesson" ? "club" : state.mapId);
 }
 
+const daylight = new Daylight();
+/** How far free practice has come from noon to dusk. Undefined: the hour stands still. */
+function duskNow(): number | undefined {
+  return session?.kind === "sandbox" && !session.stage && state.timeOfDay === "midday" && !indoors() ? daylight.share(state.duskMinutes) : undefined;
+}
+
 /** A stage brings its own hour and weather. */
 function hourNow(): SavedState["timeOfDay"] {
-  return session?.stage?.spec.timeOfDay ?? state.timeOfDay;
+  return session?.stage?.spec.timeOfDay ?? (duskNow() === 1 ? "evening" : state.timeOfDay);
 }
 
 /** In the tunnel there is no weather, no wind and no boiling air. */
@@ -483,6 +492,8 @@ function currentAir(): Atmosphere {
   const target = openTarget();
   const map = rangeMap();
   const plain = atmosphereFor(map, hourNow(), target ? { ...choice, altitudeM: choice.altitudeM ?? meanAltitudeM(map.altitudeM, target) } : choice);
+  const dusk = duskNow();
+  if (dusk !== undefined && choice.temperatureC === undefined) plain.temperatureC = airOnTheWay(map, dusk);
   // What the player set by hand stands. The rest follows the weather.
   const moved = weatherAir(weatherNow(), plain.temperatureC, plain.humidity);
   return { ...plain, temperatureC: choice.temperatureC === undefined ? moved.temperatureC : plain.temperatureC, humidity: moved.humidity };
@@ -493,7 +504,7 @@ function airMirage(): number {
   if (weatherNow() !== "clear" || indoors()) return 0;
   // Cold ground hardly boils. A desert at noon boils far more than a meadow.
   const place = currentAir().temperatureC < 5 ? 0.35 : 1 + Math.max(0, rangeMap().heatHaze - 0.55) * 2.4;
-  return mirageMoa(hourNow()) * place;
+  return (mirageMoa(hourNow()) + (mirageMoa("evening") - mirageMoa("midday")) * ((duskNow() ?? 0) % 1)) * place;
 }
 
 function currentEarth(): Earth | undefined {
@@ -807,6 +818,7 @@ function rememberRange(): void {
 }
 
 function startSandbox(): void {
+  daylight.restart();
   rifle = freshRifle(state.profile, state.zeroDistanceM);
   shooter = freshShooter(state.position);
   barrel = freshBarrel(state.sinceClean);
@@ -2852,6 +2864,7 @@ function setupSheet(): HTMLElement[] {
     ...(open ? [] : [settingRow(t("position"), positionSelect())]),
     supportToggles(),
     settingRow(word("Günün saati", "Time of day"), timeSelect()),
+    ...(state.timeOfDay === "midday" && !indoors() ? [settingRow(word("Akşama doğru", "Toward dusk"), duskSelect())] : []),
     ...(state.timeOfDay === "night" ? nightRows() : []),
     slider(word("Barut sıcaklığı", "Powder temperature"), -15, 45, 1, state.powderTempC, tempText, (v) => {
       state.powderTempC = v;
@@ -4195,10 +4208,12 @@ function syncRange(): void {
     laneView,
     sideView,
     exposureEv: state.exposureEv,
+    units: state.units,
     position: shooter.position,
     scoped: scopedIn,
     mirage: session.lessonId === "mirage" ? 0.22 : airMirage(),
     timeOfDay: hourNow(),
+    dusk: hourNow() === "midday" ? duskNow() : undefined,
     night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
     quality: state.quality,
     weather: weatherNow(),
@@ -5207,6 +5222,18 @@ function nightRows(): HTMLElement[] {
   return out;
 }
 
+/** Moves the sun while free practice runs. */
+function passDaylight(dt: number): void {
+  const was = duskNow();
+  if (was === undefined || sheet === "pause" || menuOpen || was === 1) return;
+  daylight.tick(dt);
+  if (duskNow() === 1) {
+    syncRange();
+    tuneAudio();
+  }
+  else world!.setDusk(duskNow());
+}
+
 function timeSelect(): HTMLElement {
   const select = document.createElement("select");
   select.setAttribute("aria-label", lang() === "tr" ? "Günün saati" : "Time of day");
@@ -5224,9 +5251,25 @@ function timeSelect(): HTMLElement {
   }
   select.addEventListener("change", () => {
     state.timeOfDay = select.value as typeof state.timeOfDay;
+    daylight.restart();
     persist();
     syncRange();
+    tuneAudio();
     render();
+  });
+  return select;
+}
+
+/** The sun may also move: from noon to dusk while the player trains. */
+function duskSelect(): HTMLElement {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", word("Öğleden akşama geçiş", "From noon to dusk"));
+  for (const m of DUSK_MINUTES) select.add(new Option(m ? word(`${m} dakikada`, `in ${m} minutes`) : word("Saat dursun", "Hour stands still"), String(m), false, m === state.duskMinutes));
+  select.addEventListener("change", () => {
+    state.duskMinutes = Number(select.value) as typeof state.duskMinutes;
+    daylight.restart();
+    persist();
+    syncRange();
   });
   return select;
 }
@@ -5442,6 +5485,14 @@ function measureMachine(): void {
   syncRange();
 }
 
+/** F3 goes round: off, numbers, numbers with the lines drawn over the range. */
+function cycleDebug(): void {
+  const next = debugPanel.hidden ? 1 : debugLines ? 0 : 2;
+  debugPanel.hidden = next === 0;
+  debugLines = next === 2;
+  world?.setDebug(debugLines);
+}
+let debugLines = false;
 const debugPanel = document.createElement("pre");
 debugPanel.className = "debug-panel";
 debugPanel.hidden = true;
@@ -5455,6 +5506,7 @@ window.setInterval(() => {
     `${r.width}×${r.height} px · ${state.quality}`,
     `${r.calls} draw calls · ${r.triangles.toLocaleString("en")} triangles`,
     `${r.textures} textures · ${r.geometries} geometries · ${r.heapMb} MB heap`,
+    ...(debugLines ? [word("sarı atış hattı · kırmızı hedef yerleri · mavi katı cisimler · yeşil rüzgâr bölgeleri", "yellow firing corridor · red target stands · blue solid bounds · green wind zones")] : []),
   ].join("\n");
 }, 500);
 
@@ -5532,6 +5584,7 @@ function frame(now: number): void {
     world.setAim(aimYaw(aim), aimPitch(aim), rifle.cantDeg);
     world.setBody({ breath: shooter.breath, holding: shooter.holding, trigger: shooter.trigger });
     world.setWind(windNow());
+    passDaylight(dt);
     world.setBarrelHaze(barrelHaze(barrel, meanCross(windNow())));
     windHeard(windNow()[0].speedMps);
     world.render();
@@ -5656,7 +5709,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "F3" || (e.code === "KeyD" && e.shiftKey && (e.metaKey || e.ctrlKey))) {
     e.preventDefault();
-    debugPanel.hidden = !debugPanel.hidden;
+    cycleDebug();
     return;
   }
   if (e.key === "F4") {
@@ -5770,7 +5823,7 @@ if (desktop) {
       if (value === "settings") go("/settings");
       if (value === "range") go("/sandbox");
       if (value === "lessons") go("/academy");
-      if (value === "debug") debugPanel.hidden = !debugPanel.hidden;
+      if (value === "debug") cycleDebug();
       if (value === "pause" && session) openSheet("pause");
     }
   });

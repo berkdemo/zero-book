@@ -4,7 +4,9 @@
  */
 
 import * as THREE from "three";
+import { SURFACES } from "../data/surfaces";
 import { joinStill } from "./batch";
+import { worn } from "./materials";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 const SIGHT_HEIGHT_M = 0.07;
@@ -31,7 +33,7 @@ export function loadRifleModel(loader: GLTFLoader): Promise<THREE.Group> {
       node.castShadow = true;
       node.receiveShadow = true;
     });
-    return joinStill(rifle, (node) => node === carbine);
+    return joinStill(rifle, (node) => node === carbine || node.name.startsWith("mark"));
   });
 }
 
@@ -70,14 +72,23 @@ function seatCarbine(model: THREE.Group): THREE.Group {
     const local = p.applyMatrix4(inverse.copy(mesh.matrixWorld).invert());
     mesh.geometry.getAttribute("position").setXYZ(i, local.x, local.y, local.z);
   });
+  const bore = barrel.getCenter(new THREE.Vector3());
   model.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
-    const material = node.material as THREE.MeshStandardMaterial;
+    const material = (node.material = (node.material as THREE.MeshStandardMaterial).clone());
+    // One paint covers the whole model. The small controls are parts of their own, the barrel is found by its place.
+    const control = /^(trigger|selector|bolt|charging)/.test(node.name);
+    material.customProgramCacheKey = () => (control ? "zb-carbine-steel" : "zb-carbine");
+    const toBore = new THREE.Matrix4().makeTranslation(-bore.x, -bore.y, -muzzle).multiply(node.matrixWorld);
     material.envMapIntensity = 1.1;
     material.onBeforeCompile = (shader) => {
       shader.uniforms.furniture = furniture;
+      shader.uniforms.toBore = { value: toBore };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform mat4 toBore;\nvarying vec3 vBore;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBore = (toBore * vec4(position, 1.0)).xyz;");
       // The model wears tan furniture. The Saint is black, so take the colour out and keep the wear.
-      shader.fragmentShader = `uniform vec4 furniture;\n${shader.fragmentShader}`.replace(
+      shader.fragmentShader = `uniform vec4 furniture;\nvarying vec3 vBore;\nfloat zbPolymer, zbBarrel;\n${shader.fragmentShader}`.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
         {
@@ -87,54 +98,27 @@ function seatCarbine(model: THREE.Group): THREE.Group {
           vec3 black_ = vec3((hi + lo) * 0.075 + 0.006);
           // A colour keeps the light and dark of the worn plastic.
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(black_, furniture.rgb * (0.55 + (hi + lo) * 0.75), furniture.a), tan_);
+          zbPolymer = tan_;
+          // Within 12 mm of the bore and ahead of the receiver there is only barrel.
+          zbBarrel = (1.0 - tan_) * (1.0 - smoothstep(0.011, 0.013, length(vBore.xy))) * step(vBore.z, 0.42);
         }`,
-      );
+      ).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+        ${control
+          ? `roughnessFactor = clamp(roughnessFactor * 0.7, 0.2, ${SURFACES.steel.roughness.toFixed(2)} + 0.12);`
+          : `roughnessFactor = mix(mix(clamp(roughnessFactor, 0.34, 0.62), ${SURFACES.polymer.roughness}, zbPolymer), max(roughnessFactor, ${SURFACES.phosphate.roughness}), zbBarrel);`}`)
+        .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+        ${control
+          ? `metalnessFactor = ${SURFACES.steel.metalness};`
+          : `metalnessFactor = mix(mix(max(metalnessFactor, ${SURFACES.anodized.metalness}), ${SURFACES.polymer.metalness}, zbPolymer), ${SURFACES.phosphate.metalness}, zbBarrel);`}`);
     };
     material.needsUpdate = true;
   });
-  const bore = barrel.getCenter(new THREE.Vector3());
   holder.position.set(-bore.x, -bore.y, -muzzle);
   const seated = new THREE.Group();
   seated.add(holder);
+  seated.updateMatrixWorld(true);
+  seated.add(...receiverMarks(model));
   return seated;
-}
-
-export function metal(color: string, roughness: number, metalness = 0.75): THREE.MeshStandardMaterial {
-  const material = new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vPart;\nvarying vec3 vPartN;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPart = position;\nvPartN = normal;");
-    // A gun that gets used: handling polish in patches, fine scratches, bare metal rubbed through on the edges.
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>
-        varying vec3 vPart;
-        varying vec3 vPartN;
-        float wHash(vec3 p) { p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-        float wNoise(vec3 p) {
-          vec3 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(mix(wHash(i), wHash(i + vec3(1, 0, 0)), f.x), mix(wHash(i + vec3(0, 1, 0)), wHash(i + vec3(1, 1, 0)), f.x), f.y),
-            mix(mix(wHash(i + vec3(0, 0, 1)), wHash(i + vec3(1, 0, 1)), f.x), mix(wHash(i + vec3(0, 1, 1)), wHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-        }`,
-      )
-      .replace(
-        "#include <roughnessmap_fragment>",
-        `#include <roughnessmap_fragment>
-        float hand = wNoise(vPart * 90.0) * 0.6 + wNoise(vPart * 310.0) * 0.4;
-        float grain = wNoise(vPart * vec3(2600.0, 2600.0, 700.0));
-        float fineness = 1.0 - smoothstep(0.0002, 0.0012, length(fwidth(vPart)));
-        roughnessFactor = clamp(roughnessFactor + (hand - 0.5) * 0.3 + (grain - 0.5) * 0.12 * fineness, 0.12, 1.0);
-        float edge = smoothstep(0.35, 1.1, length(fwidth(vPartN)) / max(length(fwidth(vPart)) * 260.0, 0.0001));
-        float bare = edge * smoothstep(0.52, 0.72, hand) * fineness;
-        diffuseColor.rgb = mix(diffuseColor.rgb * (0.88 + 0.24 * hand), vec3(0.34, 0.34, 0.35), bare * 0.55);`,
-      );
-  };
-  material.customProgramCacheKey = () => "zb-worn";
-  return material;
 }
 
 /** Solid of revolution along Z from [z, radius] pairs. */
@@ -159,13 +143,59 @@ export function ridged(radius: number, height: number, ridges: number, material:
   return new THREE.Mesh(geo, material);
 }
 
+/** Plain engraved letters filled with off-white. Only what every rifle of the kind says; no maker's name or serial. */
+function engraved(text: string, widthM: number): THREE.Mesh {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  ctx.font = "600 44px 'Barlow Condensed', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // A dark lower edge, as light falls into a cut from above.
+  ctx.fillStyle = "rgba(0,0,0,0.8)";
+  ctx.fillText(text, 128, 30);
+  ctx.fillStyle = "#b9b6ab";
+  ctx.fillText(text, 128, 33);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mark = new THREE.Mesh(
+    new THREE.PlaneGeometry(widthM, widthM / 4),
+    new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.7, metalness: 0.1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  );
+  mark.name = `mark ${text}`;
+  return mark;
+}
+
+/** Selector positions and the chambering, on the left of the receiver where such rifles carry them. */
+function receiverMarks(model: THREE.Object3D): THREE.Object3D[] {
+  const selector = model.getObjectByName("selector_geo0");
+  const body = model.getObjectByName("assault-rifle_body");
+  if (!(selector instanceof THREE.Mesh) || !(body instanceof THREE.Mesh)) return [];
+  const pin = new THREE.Box3().setFromObject(selector).getCenter(new THREE.Vector3());
+  const ray = new THREE.Raycaster();
+  return ([["SAFE", -0.016, 0.011, 0.016], ["SEMI", 0.004, 0.019, 0.016], ["5.56 NATO", -0.075, 0.012, 0.034]] as const).flatMap(([text, along, up, width]) => {
+    ray.set(new THREE.Vector3(-0.2, pin.y + up, pin.z + along), new THREE.Vector3(1, 0, 0));
+    const hit = ray.intersectObject(body, false)[0];
+    if (!hit) return [];
+    const mark = engraved(text, width);
+    mark.position.set(hit.point.x - 0.0003, hit.point.y, hit.point.z);
+    mark.rotation.y = -Math.PI / 2;
+    return [mark];
+  });
+}
+
 /** SIG Whiskey3 2-7x32: one-inch tube, capped turrets, 32 mm front lens. Outline is approximate. */
 function scope(): THREE.Group {
   const g = new THREE.Group();
   g.position.set(0, SIGHT_HEIGHT_M, 0.315);
-  const body = metal("#17191b", 0.42, 0.6);
-  const dark = metal("#0d0e0f", 0.6, 0.4);
-  const glass = new THREE.MeshStandardMaterial({ color: "#23163a", roughness: 0.04, metalness: 0.9, envMapIntensity: 1.8 });
+  const body = worn("anodized", { color: "#17191b", roughness: 0.42 });
+  const dark = worn("anodized", { color: "#0d0e0f", roughness: 0.6, metalness: 0.4 });
+  // Coated lens: a dark mirror that shows the sky and the line, violet to green as the eye moves round it.
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#5a4a8c", roughness: 0.03, metalness: 0.85, envMapIntensity: 1.7, iridescence: 0.8, iridescenceIOR: 1.38, iridescenceThicknessMaximum: 180 });
+  // A flat disc mirrors a single point of the sky. A lens is curved and holds the whole scene.
+  const lens = (r: number) => new THREE.SphereGeometry(r * 2.2, 32, 10, 0, Math.PI * 2, 0, Math.asin(1 / 2.2)).translate(0, -r * 2.2 * Math.cos(Math.asin(1 / 2.2)), 0).rotateX(Math.PI / 2);
   g.add(
     turned(
       [
@@ -176,11 +206,11 @@ function scope(): THREE.Group {
       body,
     ),
   );
-  const front = new THREE.Mesh(new THREE.CircleGeometry(0.0178, 36), glass);
+  const front = new THREE.Mesh(lens(0.0178), glass);
   front.rotation.y = Math.PI;
-  front.position.z = 0.005;
-  const rear = new THREE.Mesh(new THREE.CircleGeometry(0.0164, 36), glass);
-  rear.position.z = 0.2855;
+  front.position.z = 0.009;
+  const rear = new THREE.Mesh(lens(0.0164), glass);
+  rear.position.z = 0.2815;
   const elevation = ridged(0.0122, 0.013, 26, body);
   elevation.rotation.x = -Math.PI / 2;
   elevation.position.set(0, 0.0145, 0.14);
@@ -192,6 +222,15 @@ function scope(): THREE.Group {
   const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.007, 10), body);
   stud.position.set(0, 0.021, 0.223);
   g.add(front, rear, elevation, windage, power, stud);
+  // The power numbers run round the ring; the one set now stands on top.
+  for (let n = 2; n <= 7; n++) {
+    const mark = engraved(String(n), 0.014);
+    const a = (n - 2) * 0.55;
+    mark.position.set(Math.sin(a) * 0.0193, Math.cos(a) * 0.0193, 0.2085);
+    mark.rotation.set(-Math.PI / 2, 0, 0);
+    mark.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -a));
+    g.add(mark);
+  }
   // One-piece mount. The rings carry the tube, the base sits on the rail about 4 cm lower.
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.012, 0.12), dark);
   base.position.set(0, -0.0355, 0.135);
@@ -214,7 +253,7 @@ function suppressor(): THREE.Group {
   const g = new THREE.Group();
   const R = CAN_RADIUS_M;
   const L = CAN_LENGTH_M;
-  const tube = metal("#26282a", 0.46, 0.65);
+  const tube = worn("steel", { color: "#26282a", roughness: 0.46, metalness: 0.65, wear: 0.5 });
   g.add(
     turned(
       [
@@ -224,7 +263,7 @@ function suppressor(): THREE.Group {
       tube,
     ),
   );
-  const grip = metal("#141516", 0.6, 0.5);
+  const grip = worn("steel", { color: "#141516", roughness: 0.6, metalness: 0.5, wear: 0.4 });
   for (let i = 0; i < 5; i++) {
     const band = new THREE.Mesh(new THREE.TorusGeometry(R - 0.0008, 0.0007, 6, 40), grip);
     band.position.z = -0.03 + i * 0.0048;
@@ -238,9 +277,9 @@ function suppressor(): THREE.Group {
 function bipod(): THREE.Group {
   const g = new THREE.Group();
   g.position.copy(BIPOD_HEAD);
-  const alloy = metal("#17181a", 0.5, 0.55);
-  const polymer = metal("#1d1e1f", 0.78, 0.05);
-  const rubber = metal("#101010", 0.95, 0);
+  const alloy = worn("anodized", { color: "#17181a", roughness: 0.5 });
+  const polymer = worn("polymer");
+  const rubber = worn("rubber");
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.014, 0.052), alloy);
   head.position.y = -0.004;
   const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.022, 0.03), polymer);

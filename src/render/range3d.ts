@@ -1,3 +1,5 @@
+import { groundOf } from "../data/grounds";
+import type { UnitSystem } from "../ballistics/units";
 import { windComponents, type WindState } from "../game/wind";
 import type { WindZones } from "../game/windField";
 import * as THREE from "three";
@@ -24,6 +26,8 @@ import { visibilityM, type Weather } from "../game/valley";
 import { Brass } from "./brass";
 import { Rain } from "./rain";
 import { Clouds } from "./clouds";
+import { SkyBlend, type SkySide } from "./skyBlend";
+import { buildDebugView, dropDebugView } from "./debugView";
 import { Snow, setCover, setMist, takeWeather } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
@@ -49,17 +53,17 @@ export interface RangeShot {
 export type QualityPreset = "low" | "medium" | "high" | "ultra";
 
 /** msaa 0 means the plain path: no glow, contact shade, focus or grade. */
-const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number }> = {
+const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number; smaa?: boolean }> = {
   low: { pixels: 0.75, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
   medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 0, msaa: 2 },
-  high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4 },
-  ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8 },
+  high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4, smaa: true },
+  ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8, smaa: true },
 };
 
 type TimeOfDay = "morning" | "midday" | "evening" | "night";
 /** x from, x to, z front, z back of what keeps the sky off the ground. */
 type Roof = [number, number, number, number];
-const LINE_ROOF: Roof = [-9.75, 9.75, -0.7, 3.7];
+const lineRoof = (id: string): Roof => [groundOf(id).pad[0] + 0.25, groundOf(id).pad[1] - 0.25, -0.7, 3.7];
 const HUT_ROOF: Roof = [STANDS[0].x - 2.7, STANDS[0].x + 2.7, STANDS[0].z - 1.45, STANDS[0].z + 3.55];
 const NO_ROOF: Roof = [1e6, -1e6, 1e6, -1e6];
 
@@ -75,6 +79,42 @@ const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: nu
   evening: { sun: "#ffb070", power: 1.45, fill: 0.34, sky: 0.55, exposure: 0.95 },
   night: { sun: "#b9c9ee", power: 0.16, fill: 0.03, sky: 0, exposure: 0.95 },
 };
+
+const LANE_HALF_M = 1.6;
+/** How long one hour takes to turn into another when the player picks it. */
+const HOUR_CHANGE_MS = 1600;
+
+/** Everything an hour of the day sets. */
+interface HourLight {
+  tod: TimeOfDay;
+  exposure: number;
+  /** Where the sun stands: round the horizon and above it, radians. */
+  side: number;
+  height: number;
+  color: THREE.Color;
+  power: number;
+  room: number;
+  lamps: number;
+  fx: number;
+  mist: number;
+  /** Light on the sheet, which is drawn without lamps. */
+  paper: number;
+  air: THREE.Color;
+  sky: SkySide;
+}
+
+function mixLight(a: HourLight, b: HourLight, k: number): HourLight {
+  const mix = (x: number, y: number) => x + (y - x) * k;
+  const way = Math.atan2(Math.sin(b.side - a.side), Math.cos(b.side - a.side));
+  return {
+    tod: k < 0.5 ? a.tod : b.tod,
+    exposure: mix(a.exposure, b.exposure), side: a.side + way * k, height: mix(a.height, b.height),
+    color: a.color.clone().lerp(b.color, k), power: mix(a.power, b.power), room: mix(a.room, b.room),
+    // The lamps come on when it is already getting dark.
+    lamps: mix(a.lamps, b.lamps) > 0.6 ? (mix(a.lamps, b.lamps) - 0.6) / 0.4 : 0,
+    fx: mix(a.fx, b.fx), mist: mix(a.mist, b.mist), paper: mix(a.paper, b.paper), air: a.air.clone().lerp(b.air, k), sky: k < 0.5 ? a.sky : b.sky,
+  };
+}
 
 /** Files asked for and files here, over every loader. */
 const traffic = { done: 0, total: 0, failed: new Set<string>() };
@@ -180,11 +220,15 @@ export interface RangeView {
   sideView?: boolean;
   /** The player's own brightness, stops. */
   exposureEv?: number;
+  /** The boards at the target lines are written in these. */
+  units?: UnitSystem;
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
   /** Heat shimmer in the glass, MOA. */
   mirage?: number;
   timeOfDay?: TimeOfDay;
+  /** From noon to dusk in free practice, 0 to 1. */
+  dusk?: number;
   /** Only at night: lit share of the moon, the lamp on the rifle, and what sits on the rail. */
   night?: { moon: number; light: boolean; device: NightDevice | null; black: boolean };
   quality?: QualityPreset;
@@ -229,8 +273,6 @@ export class RangeWorld {
   private lastTick = 0;
   private marks: (Record<"old" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> & { holes: THREE.MeshBasicMaterial[] }) | null = null;
   private skyFor = "";
-  private sky: SkyInfo | null = null;
-  private photo: THREE.DataTexture | null = null;
   private rain = new Rain();
   private snow = new Snow();
   private brass = new Brass();
@@ -315,7 +357,7 @@ export class RangeWorld {
     const was = this.view.weather ?? "clear";
     const spotChanged = view.valley?.target !== this.view.valley?.target;
     const nightOf = (v: RangeView) => (v.night ? `${v.night.moon}${v.night.light}` : "");
-    const timeChanged = view.timeOfDay !== this.view.timeOfDay || nightOf(view) !== nightOf(this.view);
+    const timeChanged = view.timeOfDay !== this.view.timeOfDay || (view.dusk === undefined) !== (this.view.dusk === undefined) || nightOf(view) !== nightOf(this.view);
     // The lamp is one more light in every shader.
     if (Boolean(view.night?.light) !== Boolean(this.view.night?.light)) this.built = false;
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
@@ -328,6 +370,7 @@ export class RangeWorld {
       this.loadSky();
     }
     if (!this.env) return;
+    this.env.setUnits?.(view.units ?? "metric");
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
     if (distChanged || paperChanged || spotChanged) this.toTarget();
     this.syncFog(view.distanceM);
@@ -637,6 +680,8 @@ export class RangeWorld {
     const map = mapById(this.view.mapId);
     const t = (performance.now() - this.started) / 1000;
     this.keepPace(performance.now());
+    this.passHours();
+    this.drawDebug();
     this.env.tick(t, this.wind, map.gust);
     const holed = this.seconds() - this.holedAt;
     if (this.ring) this.ring.visible = holed < SHOT_FEEL.highlightS;
@@ -786,7 +831,12 @@ export class RangeWorld {
     this.listPlants(LAYER.wide, this.wide, h * pr * (scoped ? 0.5 : 1));
     if (this.shadows) this.shadows.fit("wide", this.wide, null, this.widePace());
     if (this.post) {
-      this.post.render(this.scene, this.wide, w * pr, h * pr, { scoped, focusM: this.view.laneView && !this.watching ? 2.7 : 40 });
+      this.post.render(this.scene, this.wide, w * pr, h * pr, {
+        scoped,
+        focusM: this.view.laneView && !this.watching ? 2.7 : 40,
+        // The far side goes soft only in pictures of the place. Whoever aims, spots or walks sees the targets sharp.
+        far: Boolean(this.scouting?.title || (this.view.laneView && !this.watching)),
+      });
     } else this.renderer.render(this.scene, this.wide);
 
   }
@@ -1118,7 +1168,7 @@ export class RangeWorld {
     this.setResolution();
     this.renderer.shadowMap.enabled = q.cascades > 0;
     this.post?.dispose();
-    this.post = q.msaa ? new Post(this.renderer, { ao: q.ao, msaa: q.msaa }) : null;
+    this.post = q.msaa ? new Post(this.renderer, { ao: q.ao, msaa: q.msaa, smaa: q.smaa }) : null;
     this.scopeTarget?.dispose();
     this.scopeTarget = null;
     this.buildShadows();
@@ -1224,7 +1274,8 @@ export class RangeWorld {
     if (!this.models) return;
     const map = mapById(id);
     this.mapId = map.id;
-    this.skyFor = "";
+    this.shown = this.change = null;
+    this.duskShown = -1;
     const keepRifle = this.rifle;
     for (const old of [this.env?.root, this.hills?.group, this.life?.group, ...(this.env?.staged ?? [])]) if (old) unload(old);
     while (this.scene.children.length) this.scene.remove(this.scene.children[0]);
@@ -1239,7 +1290,7 @@ export class RangeWorld {
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
-    this.hills = new Hills(landOf(map.id).hills, valley);
+    this.hills = new Hills(landOf(map.id).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1));
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
@@ -1271,88 +1322,143 @@ export class RangeWorld {
     this.loadSky();
   }
 
-  /** Each time of day has its own sky photo. The light is then aimed from the sun found in that photo. */
-  private loadSky(): void {
-    const file = SKIES[this.view.timeOfDay ?? "midday"];
-    if (!this.renderer || (this.skyFor === file && this.scene.environment)) return;
-    this.skyFor = file;
-    new HDRLoader().load(`./__cursor/assets/range/hdri/${file}.hdr`, (hdr) => {
-      if (this.skyFor !== file || !this.renderer) return;
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      const pmrem = new THREE.PMREMGenerator(this.renderer);
-      // Freeing the picture alone leaves the target on the card: a few megabytes at every change of range.
-      this.skyLight?.dispose();
-      this.skyLight = pmrem.fromEquirectangular(hdr);
-      this.scene.environment = this.skyLight.texture;
-      pmrem.dispose();
-      this.photo?.dispose();
-      this.photo = this.scene.background = hdr;
-      const sky = readSky(hdr);
-      this.sky = sky;
-      this.lightSun();
-      const fallback = this.scene.getObjectByName("fallback-sky");
-      if (fallback) fallback.visible = false;
-    });
+  /** Sky photos by file, each read once for its sun. At most two are kept: the one in use and the one on its way. */
+  private skies = new Map<string, { hdr: THREE.DataTexture; info: SkyInfo } | "asked">();
+  private skyBlend = new SkyBlend();
+  /** The light on the land now, and where it is going. */
+  private shown: HourLight | null = null;
+  private change: { from: HourLight; to: HourLight; at: number } | null = null;
+  private bakedAt = -1;
+
+  private skyFile(tod: TimeOfDay): string {
+    return SKIES[tod];
   }
 
-  /** One sun for the photo, the lamp, the shadows and the hills. */
+  /** Each time of day has its own sky photo. The light is then aimed from the sun found in that photo. */
+  private loadSky(): void {
+    const tod = this.view.timeOfDay ?? "midday";
+    const wanted = [this.skyFile(tod), ...(this.view.dusk !== undefined ? [SKIES.evening] : [])];
+    for (const file of wanted) {
+      if (!this.renderer || this.skies.has(file)) continue;
+      this.skies.set(file, "asked");
+      new HDRLoader().load(`./__cursor/assets/range/hdri/${file}.hdr`, (hdr) => {
+        hdr.mapping = THREE.EquirectangularReflectionMapping;
+        this.skies.set(file, { hdr, info: readSky(hdr) });
+        this.useSky();
+      }, undefined, () => this.skies.delete(file));
+    }
+    this.useSky();
+  }
+
+  /** Goes over to the photo of this hour once it is here. */
+  private useSky(): void {
+    const file = this.skyFile(this.view.timeOfDay ?? "midday");
+    const ready = this.skies.get(file);
+    if (!this.renderer || !ready || ready === "asked") return;
+    if (this.skyFor !== file || !this.scene.environment) {
+      this.skyFor = file;
+      const old = this.skyLight;
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.skyLight = pmrem.fromEquirectangular(ready.hdr);
+      pmrem.dispose();
+      // While the hours pass into each other the land keeps the light it has; the new one is set at the end.
+      if (!this.shown || !this.scene.environment) this.scene.environment = this.skyLight.texture;
+      // Freeing the picture alone leaves the target on the card: a few megabytes at every change of range.
+      if (old && old.texture !== this.scene.environment) old.dispose();
+      else this.oldLight = old ?? null;
+    }
+    const fallback = this.scene.getObjectByName("fallback-sky");
+    if (fallback) fallback.visible = false;
+    this.lightSun();
+  }
+  private oldLight: THREE.WebGLRenderTarget | null = null;
+
+  /** Photos nobody needs any more. */
+  private dropSkies(): void {
+    const used = new Set([this.skyFor, ...(this.view.dusk !== undefined ? [SKIES.evening] : [])]);
+    for (const [file, sky] of this.skies) if (!used.has(file) && sky !== "asked") {
+      sky.hdr.dispose();
+      this.skies.delete(file);
+    }
+  }
+
+  /** One sun for the photo, the lamp, the shadows and the hills, for an hour of the day. */
+  private lightFor(tod: TimeOfDay): HourLight {
+    const map = mapById(this.view.mapId);
+    const day = DAY[tod];
+    const ready = this.skies.get(SKIES[tod]);
+    const sky = ready && ready !== "asked" ? ready : null;
+    const weather = this.view.weather ?? "clear";
+    // Cloud and mist take the sun away and spread its light over the whole sky.
+    const veil = { clear: 1, overcast: 0.34, fog: 0.22, rain: 0.3, snow: 0.32 }[weather];
+    const night = tod === "night";
+    const moon = night ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
+    // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
+    const air = sky ? sky.info.horizon.clone().multiplyScalar(day.sky).multiply(new THREE.Color(0.92, 1.02, 1.16)) : this.air.clone();
+    if (sky && veil < 1) {
+      // Without a blue sky the distance fades into plain grey.
+      const grey = ((air.r + air.g + air.b) / 3) * { clear: 1, overcast: 0.8, fog: 0.86, rain: 0.62, snow: 0.9 }[weather];
+      air.setRGB(grey * 0.97, grey, grey * 1.04);
+    }
+    if (night) air.setRGB(0.006, 0.009, 0.017).multiplyScalar(0.5 + 2 * moon);
+    return {
+      tod,
+      exposure: map.exposure * day.exposure,
+      // The map says from which side the sun comes. The photo says how high it stands.
+      side: tod === "morning" ? Math.atan2(18, -70) : tod === "evening" ? Math.atan2(10, 64) : Math.atan2(map.sunPosition[2], map.sunPosition[0]),
+      height: sky?.info.elevation ?? 0.8,
+      color: new THREE.Color(day.sun),
+      power: map.sunIntensity * day.power * veil * moon,
+      room: night ? 0.05 : 1,
+      // Somebody switches the lamps on at dusk. At night the line stays dark, or the eye could not get used to it.
+      lamps: tod === "evening" ? 1 : 0,
+      fx: tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1,
+      mist: map.id === "valley" && tod === "morning" && veil === 1 ? 1 : 0,
+      paper: this.paperLight(tod),
+      air,
+      // The cloud is painted in the colours it should have. The photo is dimmed with the hour.
+      sky: {
+        photo: sky && !night && veil === 1 ? sky.hdr : null,
+        flat: air,
+        shown: day.sky,
+        fill: day.fill * (veil < 1 ? 1.35 : 1) * (0.35 + 0.65 * moon),
+        azimuth: sky?.info.azimuth ?? 0,
+        elevation: sky?.info.elevation ?? 0.8,
+      },
+    };
+  }
+
   private lightSun(): void {
     if (!this.renderer) return;
     const map = mapById(this.view.mapId);
     // Under the lamps it is always the same hour.
     const inside = map.id === "tunnel";
     const tod = inside ? "midday" : this.view.timeOfDay ?? "midday";
-    const day = DAY[tod];
-    this.renderer.toneMappingExposure = map.exposure * day.exposure * 2 ** (this.view.exposureEv ?? 0);
-    // The map says from which side the sun comes. The photo says how high it stands.
-    const side = tod === "morning" ? Math.atan2(18, -70) : tod === "evening" ? Math.atan2(10, 64) : Math.atan2(map.sunPosition[2], map.sunPosition[0]);
-    const height = this.sky?.elevation ?? 0.8;
-    const from = new THREE.Vector3(Math.cos(side) * Math.cos(height), Math.sin(height), Math.sin(side) * Math.cos(height));
-    const color = new THREE.Color(day.sun);
     const weather = this.view.weather ?? "clear";
-    // Cloud and mist take the sun away and spread its light over the whole sky.
-    const veil = { clear: 1, overcast: 0.34, fog: 0.22, rain: 0.3, snow: 0.32 }[weather];
-    setCover(landOf(map.id).snow ? "snow" : weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? LINE_ROOF : NO_ROOF);
-    const moon = tod === "night" ? moonLux(this.view.night?.moon ?? 1) / moonLux(1) : 1;
-    const power = map.sunIntensity * day.power * veil * moon;
-    for (const [light, full] of this.roomLights) light.intensity = tod === "night" ? full * 0.05 : full;
-    this.stars.visible = tod === "night" && veil === 1;
+    const clear = weather === "clear";
+    setCover(landOf(map.id).snow ? "snow" : weather, map.id === "valley" ? HUT_ROOF : map.coveredLine ? lineRoof(map.id) : NO_ROOF);
+    this.stars.visible = tod === "night" && clear;
     this.lamp.removeFromParent();
     this.lamp.target.removeFromParent();
     if (tod === "night" && this.view.night?.light) this.stage.add(this.lamp, this.lamp.target);
-    this.lightPaper();
-    this.fx.light = tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1;
-    this.shadows?.setSun(from, color, power);
-    if (this.plainSun) {
-      this.plainSun.visible = !this.shadows;
-      this.plainSun.color.copy(color);
-      this.plainSun.intensity = power;
-      this.plainSun.position.copy(from).multiplyScalar(60);
-    }
-    if (this.sky) {
-      const turn = this.sky.azimuth - side;
-      this.scene.backgroundRotation.set(0, turn, 0);
-      this.scene.environmentRotation.set(0, turn, 0);
-      this.scene.environmentIntensity = day.fill * (veil < 1 ? 1.35 : 1) * (0.35 + 0.65 * moon);
-      // The cloud is painted in the colours it should have. The photo is dimmed with the hour.
-      this.scene.backgroundIntensity = veil < 1 ? 1 : day.sky;
-      // Distance scatters blue, so the air is a little bluer than the pale band at the horizon.
-      this.air.copy(this.sky.horizon).multiplyScalar(day.sky).multiply(new THREE.Color(0.92, 1.02, 1.16));
-      if (veil < 1) {
-        // Without a blue sky the distance fades into plain grey.
-        const grey = (this.air.r + this.air.g + this.air.b) / 3 * { clear: 1, overcast: 0.8, fog: 0.86, rain: 0.62, snow: 0.9 }[weather];
-        this.air.setRGB(grey * 0.97, grey, grey * 1.04);
-      }
-      if (tod === "night") this.air.setRGB(0.006, 0.009, 0.017).multiplyScalar(0.5 + 2 * moon);
-      this.scene.background = tod === "night" || weather === "fog" ? this.air.clone() : veil < 1 ? this.air.clone() : this.photo;
-      this.clouds.show(tod !== "night" && veil < 1 && weather !== "fog", this.air);
-      setMist(map.id === "valley" && tod === "morning" && veil === 1 ? 1 : 0, this.air);
-      this.taught = -1;
-      if (this.scene.fog) this.scene.fog.color.copy(this.air);
-    }
-    this.hills?.setLight(from, color, power, this.air);
     // The far ridges are painted, so mist cannot thicken over them. In closed air they are out of sight.
-    if (this.hills) this.hills.group.visible = veil === 1 && !inside;
+    if (this.hills) this.hills.group.visible = clear && !inside;
+    const goal = this.lightFor(tod);
+    const here = this.skyFor === SKIES[tod];
+    // Until its photo is here the old hour stays.
+    if (!here && this.shown) return;
+    const from = this.shown;
+    // Only an hour that turns into another one is drawn out. A device on the rail has its own picture.
+    if (!inside && from && from.tod !== goal.tod && this.built === "done" && !this.view.night?.device) {
+      this.change = { from: this.change ? this.settled(this.change) : from, to: goal, at: performance.now() };
+      this.bakedAt = 0;
+      return;
+    }
+    if (this.change) {
+      this.change.to = goal;
+      return;
+    }
+    this.settle(goal);
     if (!inside) return;
     // No window: the lamps on the ceiling are all the light there is.
     this.shadows?.setSun(new THREE.Vector3(0.25, 1, 0.5), new THREE.Color("#ffe9c8"), 0.5);
@@ -1363,6 +1469,147 @@ export class RangeWorld {
     this.scene.background = this.air.clone();
     this.clouds.show(false, this.air);
     if (this.scene.fog) this.scene.fog.color.copy(this.air);
+  }
+
+  /** The numbers of one hour on every lamp, without the sky behind them. */
+  private cast(l: HourLight): void {
+    const map = mapById(this.view.mapId);
+    this.renderer!.toneMappingExposure = l.exposure * 2 ** (this.view.exposureEv ?? 0);
+    const from = new THREE.Vector3(Math.cos(l.side) * Math.cos(l.height), Math.sin(l.height), Math.sin(l.side) * Math.cos(l.height));
+    for (const [light, full] of this.roomLights) light.intensity = full * l.room;
+    this.env?.setLamps?.(l.lamps);
+    if (map.coveredLine && this.roomLights[2]) this.roomLights[2][0].intensity *= 1 + l.lamps * 1.6;
+    this.fx.light = l.fx;
+    this.env?.setLight(l.paper);
+    this.shadows?.setSun(from, l.color, l.power);
+    if (this.plainSun) {
+      this.plainSun.visible = !this.shadows;
+      this.plainSun.color.copy(l.color);
+      this.plainSun.intensity = l.power;
+      this.plainSun.position.copy(from).multiplyScalar(60);
+    }
+    this.air.copy(l.air);
+    const weather = this.view.weather ?? "clear";
+    this.clouds.show(l.tod !== "night" && weather !== "clear" && weather !== "fog", this.air);
+    setMist(l.mist, this.air);
+    this.taught = -1;
+    if (this.scene.fog) this.scene.fog.color.copy(this.air);
+    this.hills?.setLight(from, l.color, l.power, this.air);
+  }
+
+  /** One hour as it is, with its own photo. */
+  private settle(l: HourLight): void {
+    this.cast(l);
+    this.shown = l;
+    this.duskShown = -1;
+    this.skyBlend.mesh.visible = false;
+    const sky = this.skies.get(this.skyFor);
+    if (!sky || sky === "asked") return;
+    if (this.skyLight) this.scene.environment = this.skyLight.texture;
+    this.oldLight?.dispose();
+    this.oldLight = null;
+    const turn = l.sky.azimuth - l.side;
+    this.scene.backgroundRotation.set(0, turn, 0);
+    this.scene.environmentRotation.set(0, turn, 0);
+    this.scene.environmentIntensity = l.sky.fill;
+    this.scene.backgroundIntensity = l.sky.photo ? l.sky.shown : 1;
+    this.scene.background = l.sky.photo ?? l.air.clone();
+    this.dropSkies();
+  }
+
+  /** Somewhere between two hours. */
+  private between(a: HourLight, b: HourLight, k: number): void {
+    const l = mixLight(a, b, k);
+    this.cast(l);
+    this.shown = l;
+    if (!this.skyBlend.mesh.parent) this.scene.add(this.skyBlend.mesh);
+    // The land is lit by the blended sky itself, baked again each time it has moved a little.
+    if (Math.abs(k - this.bakedAt) >= (this.view.dusk === undefined ? 0.34 : 0.03)) {
+      this.bakedAt = k;
+      const lit = (side: SkySide, tod: TimeOfDay): SkySide => {
+        const photo = this.skies.get(SKIES[tod]);
+        return photo && photo !== "asked" ? { ...side, photo: photo.hdr } : side;
+      };
+      this.skyBlend.set(lit(a.sky, a.tod), lit(b.sky, b.tod), k, l.side, l.height, true);
+      const pmrem = new THREE.PMREMGenerator(this.renderer!);
+      const fresh = this.skyBlend.bake(pmrem, this.skyFor === SKIES.midday ? 512 : 256);
+      pmrem.dispose();
+      this.scene.environment = fresh.texture;
+      this.scene.environmentIntensity = 1;
+      this.scene.environmentRotation.set(0, 0, 0);
+      if (this.oldLight && this.oldLight !== this.skyLight) this.oldLight.dispose();
+      this.oldLight = fresh;
+    }
+    this.skyBlend.set(a.sky, b.sky, k, l.side, l.height);
+    this.skyBlend.mesh.visible = true;
+    this.scene.background = null;
+  }
+
+  /** Where a change stands right now. Cut short, the next one starts from here. */
+  private settled(c: { from: HourLight; to: HourLight; at: number }): HourLight {
+    const k = Math.min(1, (performance.now() - c.at) / HOUR_CHANGE_MS);
+    return { ...mixLight(c.from, c.to, k), tod: k < 0.5 ? c.from.tod : c.to.tod, sky: k < 0.5 ? c.from.sky : c.to.sky };
+  }
+
+  private debug: THREE.Group | null = null;
+  private debugKey = "";
+
+  /** Lines over the range: corridor, stands, solids, wind zones. */
+  setDebug(on: boolean): void {
+    if (this.debug) dropDebugView(this.debug);
+    this.debug = null;
+    this.debugKey = on ? "stale" : "";
+  }
+
+  private drawDebug(): void {
+    if (!this.debugKey || !this.env) return;
+    const key = [this.view.mapId, this.view.distanceM, this.view.valley?.target, this.view.paperKind, this.view.position, traffic.done].join();
+    if (key === this.debugKey) return;
+    this.debugKey = key;
+    if (this.debug) dropDebugView(this.debug);
+    this.stage.updateWorldMatrix(true, false);
+    const toStage = this.stage.matrixWorld.clone().invert();
+    const target = this.env.paper.getWorldPosition(new THREE.Vector3()).applyMatrix4(toStage);
+    const map = mapById(this.view.mapId);
+    this.debug = buildDebugView({
+      distanceM: this.view.distanceM,
+      distancesM: this.view.valley ? [this.view.distanceM] : map.distancesM,
+      halfM: LANE_HALF_M,
+      muzzleY: this.scopeY() - 0.066,
+      target,
+      ground: this.env.ground,
+      solids: (this.env.solids?.() ?? []).map((box) => box.applyMatrix4(toStage)),
+    });
+    this.stage.add(this.debug);
+  }
+
+  /** Called for every picture: moves the light on while an hour passes into the next. */
+  private passHours(): void {
+    if (this.change) {
+      const k = (performance.now() - this.change.at) / HOUR_CHANGE_MS;
+      if (k < 1) return this.between(this.change.from, this.change.to, k * k * (3 - 2 * k));
+      const to = this.change.to;
+      this.change = null;
+      this.settle(to);
+      this.duskShown = -1;
+    }
+    const share = this.view.dusk;
+    if (share === undefined || this.view.timeOfDay !== "midday" || !this.shown) return;
+    const evening = this.skies.get(SKIES.evening);
+    if (!evening || evening === "asked" || this.skyFor !== SKIES.midday || Math.abs(share - this.duskShown) < 0.002) return;
+    this.duskShown = share;
+    this.between(this.lightFor("midday"), this.lightFor("evening"), share);
+  }
+  private duskShown = -1;
+
+  /** Free practice from noon to dusk: how far the day has gone, 0 to 1. Undefined: the hour stands still. */
+  setDusk(share: number | undefined): void {
+    const was = this.view.dusk;
+    this.view.dusk = share;
+    if ((was === undefined) === (share === undefined)) return;
+    this.duskShown = this.bakedAt = -1;
+    if (share === undefined) this.lightSun();
+    else this.loadSky();
   }
 
   /** The wind at the shooter as a push over the land, m/s. */
@@ -1377,14 +1624,15 @@ export class RangeWorld {
   private stars = starField();
 
   /** Paper is drawn without lights. At night it gets the moon and, in the beam, the lamp. */
-  private lightPaper(): void {
-    const { night, timeOfDay, distanceM } = this.view;
-    if (timeOfDay !== "night") {
-      this.env?.setLight(1);
-      return;
-    }
+  private paperLight(tod: TimeOfDay): number {
+    const { night, distanceM } = this.view;
+    if (tod !== "night") return 1;
     const lux = moonLux(night?.moon ?? 1) + (night?.light ? lampLux(WEAPON_LIGHT.candela, distanceM) : 0);
-    this.env?.setLight(Math.min(1, 0.004 + lux * LUX));
+    return Math.min(1, 0.004 + lux * LUX);
+  }
+
+  private lightPaper(): void {
+    this.env?.setLight(this.paperLight(this.view.timeOfDay ?? "midday"));
   }
 
   private skyLight?: THREE.WebGLRenderTarget;
@@ -1483,7 +1731,7 @@ export class RangeWorld {
     }
     // The glass magnifies the pasture behind the paper. Haze starts past that band.
     fog.near = distanceM + 280;
-    fog.far = distanceM + 1400;
+    fog.far = distanceM + 3600;
   }
 
   private rebuildHoles(): void {

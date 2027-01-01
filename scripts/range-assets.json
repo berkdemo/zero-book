@@ -646,6 +646,81 @@
       "path": "models/snowy-boulder_2.glb",
       "url": "https://tevy.dev/models/snowy-boulder/v1/lod2.glb",
       "sha256": "03b3ac8674cc44f5deaeaa67a1b1051e4664ff4399eac98e39defdd0af14e35c"
+    },
+    {
+      "path": "models/heather-clump_1.glb",
+      "url": "https://tevy.dev/models/heather-clump/v1/lod1.glb",
+      "sha256": "5f95e4e9370303c555bcc2457c22ffb05ab9f017c4fe61b4e1a621cb62a1bcb8"
+    },
+    {
+      "path": "models/heather-clump_2.glb",
+      "url": "https://tevy.dev/models/heather-clump/v1/lod2.glb",
+      "sha256": "c574ff9f0ef72b06bc4ec29719d5265f04abf5963c3b732dbd2dc59f12428ea6"
+    },
+    {
+      "path": "models/wildflower-patch_1.glb",
+      "url": "https://tevy.dev/models/wildflower-patch/v1/lod1.glb",
+      "sha256": "52a0dc6f441b435c42e2f41edfddac5212881b17d294541d52b13ae192d8ac3b"
+    },
+    {
+      "path": "models/wildflower-patch_2.glb",
+      "url": "https://tevy.dev/models/wildflower-patch/v1/lod2.glb",
+      "sha256": "39ed1a7d8b31967018d48ef38bc2b5f89b9e2d27ddf2c864385039b45a688c29"
+    },
+    {
+      "path": "models/moss-tufts_1.glb",
+      "url": "https://tevy.dev/models/moss-tufts/v1/lod1.glb",
+      "sha256": "4ddd5534e29202bbd92439830ec25b2faa76904d5704b54c20b1aecc8e2d24a2"
+    },
+    {
+      "path": "models/moss-tufts_2.glb",
+      "url": "https://tevy.dev/models/moss-tufts/v1/lod2.glb",
+      "sha256": "4c1a50acab972c5b12b1720b5cea1f5cb6cfab93ca4bf8f27984e5cf745cc2ad"
+    },
+    {
+      "path": "models/clover-patch_1.glb",
+      "url": "https://tevy.dev/models/clover-patch/v1/lod1.glb",
+      "sha256": "0076550e16ee3027ca91a2ff41354fd230227be0e8a411725b5b99e87774bfb1"
+    },
+    {
+      "path": "models/clover-patch_2.glb",
+      "url": "https://tevy.dev/models/clover-patch/v1/lod2.glb",
+      "sha256": "c73ca692019d486f3ffb5353949966703ee17ccccd6da5d3186b307928699a4a"
+    },
+    {
+      "path": "models/red-oat-grass-clump_1.glb",
+      "url": "https://tevy.dev/models/red-oat-grass-clump/v1/lod1.glb",
+      "sha256": "60be7cbb3b2b4ca7732cafb8968cbf73c7364a658418af2c15c6418fdee15a4b"
+    },
+    {
+      "path": "models/red-oat-grass-clump_2.glb",
+      "url": "https://tevy.dev/models/red-oat-grass-clump/v1/lod2.glb",
+      "sha256": "851b1d5774ff7805c04bef80a8496d95cfa3adf6ffc9dbab8b42ec7e79b9c08a"
+    },
+    {
+      "path": "models/male-fern_1.glb",
+      "url": "https://tevy.dev/models/male-fern/v1/lod1.glb",
+      "sha256": "b1324edf216cf27d05a46c170497898e0f9c7d43e29d03e57f51ef420400353c"
+    },
+    {
+      "path": "models/male-fern_2.glb",
+      "url": "https://tevy.dev/models/male-fern/v1/lod2.glb",
+      "sha256": "c533be92f8e1597a327f0d7f0075f52c8d4b549b90aaa52c9c716de6136372cc"
+    },
+    {
+      "path": "models/common-reed_1.glb",
+      "url": "https://tevy.dev/models/common-reed/v1/lod1.glb",
+      "sha256": "2f828380660cc87e638e1c360fef6043115ff16dea1e2be61a1c0ac1d294da9c"
+    },
+    {
+      "path": "models/common-reed_2.glb",
+      "url": "https://tevy.dev/models/common-reed/v1/lod2.glb",
+      "sha256": "b1d5e6fc9f3d931a9f5f31a87e447c640c6c8cad6ea995016dd4b0799c300349"
+    },
+    {
+      "path": "props/tool-shed.glb",
+      "url": "https://tevy.dev/models/tool-shed/v1/lod1.glb",
+      "sha256": "0b0af614a12635f57fbbda504eb994a1e92a6f1b74ea12c76c00b6bb5461b6df"
     }
   ]
 }

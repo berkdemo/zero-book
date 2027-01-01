@@ -1,0 +1,48 @@
+{
+ "anodized": {
+  "color": "#1b1d1f",
+  "roughness": 0.44,
+  "metalness": 0.62,
+  "wear": 0.7
+ },
+ "phosphate": {
+  "color": "#232425",
+  "roughness": 0.72,
+  "metalness": 0.55,
+  "wear": 0.35
+ },
+ "polymer": {
+  "color": "#1d1e1f",
+  "roughness": 0.78,
+  "metalness": 0.04,
+  "wear": 0.15
+ },
+ "steel": {
+  "color": "#3b3d3f",
+  "roughness": 0.34,
+  "metalness": 0.9,
+  "wear": 0.9
+ },
+ "rubber": {
+  "color": "#101010",
+  "roughness": 0.95,
+  "metalness": 0,
+  "wear": 0
+ },
+ "fabric": {
+  "color": "#cbb892",
+  "roughness": 0.92,
+  "metalness": 0,
+  "wear": 0,
+  "photo": "hessian_230",
+  "perM": 11
+ },
+ "wood": {
+  "color": "#ffffff",
+  "roughness": 0.85,
+  "metalness": 0,
+  "wear": 0,
+  "photo": "wood_planks",
+  "perM": 1
+ }
+}

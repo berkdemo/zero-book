@@ -7,8 +7,12 @@ import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { meadowMaterial } from "./ground";
 import { landOf } from "../data/lands";
+import { groundOf } from "../data/grounds";
+import { buildGrounds } from "./grounds";
+import { formatRangeM, type UnitSystem } from "../ballistics/units";
 import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
+import { photographed } from "./materials";
 import type { PlantLists } from "./plants";
 import { Foliage, type FoliageQuality } from "./foliage";
 import {
@@ -43,6 +47,12 @@ export interface EnvHandles {
   setLight: (level: number) => void;
   setHeat: (on: boolean) => void;
   setDistance: (distanceM: number, steel: boolean) => void;
+  /** Writes the distance boards in yards or metres. */
+  setUnits?: (units: UnitSystem) => void;
+  /** World bounds of what stands on the range, for the debug view. */
+  solids?: () => THREE.Box3[];
+  /** Lamps of the covered line, 0 to 1. */
+  setLamps?: (level: number) => void;
   tick: (time: number, wind: WindZones, gust: number) => void;
   /** Set a hit plate swinging. */
   swing: (xM: number, yM: number) => void;
@@ -283,6 +293,8 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const root = new THREE.Group();
   const land = landOf(map.id);
   const { dry } = land;
+  const built = groundOf(map.id);
+  const [padFrom, padTo] = built.pad;
   const shore = land.seaFromM;
   const groundHeight = (x: number, z: number) => {
     const y = landHeight(x, z, land.relief);
@@ -333,9 +345,9 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     // Drape the path on the rolls. A flat strip sat under the corridor and vanished.
     root.add(drapedStrip(land.laneHalfM, -laneLen + 20, -1.6, lane * LANE, dirt, groundHeight));
   }
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(20, 6.2), pbr("gravel_concrete_03", 8, "#d5d0c6", 3));
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(padTo - padFrom, 6.2), pbr("gravel_concrete_03", (padTo - padFrom) / 2.5, "#d5d0c6", 3));
   pad.rotation.x = -Math.PI / 2;
-  pad.position.set(0, 0.02, 1.4);
+  pad.position.set((padFrom + padTo) / 2, 0.02, 1.4);
   pad.receiveShadow = true;
   root.add(pad);
 
@@ -379,14 +391,16 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   root.add(mergeStatic(posts, timberDark), mergeStatic(rails, timber));
 
   if (map.coveredLine) {
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(19.5, 0.12, 4.4), mat(roofTexture(), "#6e675c", 0.7));
-    roof.position.set(0, 2.72, 1.5);
+    const long = padTo - padFrom - 0.5;
+    const middle = (padFrom + padTo) / 2;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(long, 0.12, 4.4), mat(roofTexture(), "#6e675c", 0.7));
+    roof.position.set(middle, 2.72, 1.5);
     roof.castShadow = true;
     roof.receiveShadow = true;
     root.add(roof);
-    root.add(box(19.6, 0.16, 0.16, timberDark, 0, 2.58, -0.6));
-    root.add(box(19.6, 0.16, 0.16, timberDark, 0, 2.58, 3.5));
-    for (const x of [-9.2, -6.1, -3.1, 3.1, 6.4, 9.2]) {
+    root.add(box(long + 0.1, 0.16, 0.16, timberDark, middle, 2.58, -0.6));
+    root.add(box(long + 0.1, 0.16, 0.16, timberDark, middle, 2.58, 3.5));
+    for (const x of built.posts ?? []) {
       root.add(box(0.16, 2.6, 0.16, timberDark, x, 1.3, -0.55));
       root.add(box(0.16, 2.6, 0.16, timberDark, x, 1.3, 3.45));
     }
@@ -415,14 +429,11 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const ownBench = new THREE.Group();
   root.add(ownBench);
   const makeBench = benches(timber, timberDark, steelMat);
-  for (let lane = -2; lane <= 2; lane++) makeBench(lane === 0 ? ownBench : root, lane);
+  for (const lane of built.benches) makeBench(lane === 0 ? ownBench : root, lane);
 
   // Bench kit on lane 3.
-  const bagMap = photo("hessian_230_diff.jpg", 1.6, true);
-  const bagNor = photo("hessian_230_nor_gl.jpg", 1.6, false);
-  const bagRough = photo("hessian_230_rough.jpg", 1.6, false);
-  const bag = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#cbb892", roughness: 0.92, metalness: 0 });
-  const bagDark = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#b39a72", roughness: 0.94, metalness: 0 });
+  const bag = photographed("fabric");
+  const bagDark = photographed("fabric", "#b39a72");
   const pillow = pillowGeometry();
   const sandbag = (material: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
     const mesh = new THREE.Mesh(pillow, material);
@@ -434,7 +445,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     (Math.abs(x) < 1 ? ownBench : root).add(mesh);
   };
   // Rear bag under the stock on every bench. The player's own bag moves with him, see rangeLife.ts.
-  for (const lane of [-2, -1, 1, 2]) sandbag(bagDark, lane * LANE, 0.915, 0.47, 0.07, 0.1, 0.075);
+  for (const lane of built.benches.filter((lane) => lane !== 0)) sandbag(bagDark, lane * LANE, 0.915, 0.47, 0.07, 0.1, 0.075);
   // Bags sit on the far side of the bench so the left camera keeps the bipod and suppressor clear.
   sandbag(bag, 0.62, 0.872, 0.1, 0.16, 0.052, 0.11);
   sandbag(bagDark, 0.6, 0.94, 0.1, 0.13, 0.04, 0.1);
@@ -454,26 +465,38 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const marks = [0, 1, 2].map(() => new WindMark(pole, sockMat, clothMat));
   root.add(...marks.map((mark) => mark.root));
 
-  for (const d of DISTANCES) {
-    if (!map.distancesM.includes(d)) continue;
-    const board = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.7, 0.42),
-      new THREE.MeshStandardMaterial({ map: labelTexture(String(d), "#f3ead7", "#1c1914"), roughness: 0.75 }),
-    );
-    const boardY = groundHeight(-7.3, -d);
-    board.position.set(-7.3, boardY + 1.2, -d);
-    board.rotation.y = Math.PI / 2.4;
+  // One board at every target line, turned to the bench and larger the farther it stands.
+  const boards = DISTANCES.filter((d) => map.distancesM.includes(d)).map((d) => {
+    const size = Math.min(2.6, Math.max(1, d / 260));
+    const x = -7.3 - (size - 1) * 0.6;
+    const ink = new THREE.MeshStandardMaterial({ roughness: 0.75 });
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.9 * size, 0.45 * size), ink);
+    const boardY = groundHeight(x, -d);
+    board.position.set(x, boardY + 1 + 0.22 * size, -d);
+    board.rotation.y = Math.atan2(-x, d);
     root.add(board);
-    root.add(box(0.08, 1.2, 0.08, timberDark, -7.3, boardY + 0.55, -d, false));
-  }
+    for (const side of [-1, 1]) root.add(box(0.07 * size, 1.1 + 0.4 * size, 0.05, timberDark, x + side * 0.3 * size, boardY + 0.5 + 0.2 * size, -d - 0.05 - 0.15 * size * Math.sin(board.rotation.y), false));
+    return { d, ink, board };
+  });
+  let written: UnitSystem | null = null;
+  const setUnits = (units: UnitSystem) => {
+    if (units === written) return;
+    written = units;
+    for (const { d, ink } of boards) {
+      ink.map?.dispose();
+      ink.map = labelTexture(formatRangeM(d, units), "#f3ead7", "#1c1914", 384, 192);
+      ink.needsUpdate = true;
+    }
+  };
+  setUnits("metric");
 
   // Every neighbouring stand carries the same sheet as the owner's club. Some have been shot already.
   const sideWood: THREE.Mesh[] = [];
   const sideBack: THREE.Mesh[] = [];
   const sideFaces: THREE.Mesh[][] = [[], []];
+  const stands = [...built.benches.filter((lane) => lane !== 0).map((lane) => lane * LANE), ...(built.mats ?? [])];
   for (const d of map.distancesM) {
-    for (const lane of [-2, -1, 1, 2]) {
-      const x = lane * LANE;
+    for (const [i, x] of stands.entries()) {
       const y = groundHeight(x, -d);
       for (const [w, h, px, py] of standParts(0.42, 0.594)) sideWood.push(box(w, h, 0.045, timberDark, x + px, y + py, -d, false));
       const back = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.694), timber);
@@ -482,7 +505,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       const face = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.594), timber);
       // The gap to the backer grows with distance so far sheets do not flicker through it.
       face.position.set(x, y + AIM_Y, -d + 0.034 + d * 0.0002);
-      sideFaces[(d / 25 + lane + 4) % 3 < 1 ? 0 : 1].push(face);
+      sideFaces[(d / 25 + i) % 3 < 1 ? 0 : 1].push(face);
     }
   }
   const cardboard = new THREE.MeshStandardMaterial({ map: cardboardTexture(), roughness: 0.95 });
@@ -502,8 +525,12 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   berm.castShadow = true;
   root.add(berm);
 
+  const grounds = buildGrounds(built, plantLoader, { timber, timberDark, steel: steelMat, photo: (name, tint, repeat) => pbr(name, repeat, tint), height: groundHeight }, LANE);
+  root.add(grounds.group, grounds.late);
+
   const foliage = new Foliage(root, plantLoader, {
     land,
+    built,
     quality,
     lanesX: laneIds.map((lane) => lane * LANE),
     groundHeight,
@@ -511,8 +538,10 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     bermOffsetM: BERM_OFFSET_M,
   });
 
+  // Joined meshes have one box for everything, so the bounds are taken before.
+  const builtBounds = [ownBench, ...grounds.group.children].map((node) => new THREE.Box3().setFromObject(node));
   joinStill(ownBench);
-  const alone = new Set<THREE.Object3D>([ownBench, redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
+  const alone = new Set<THREE.Object3D>([ownBench, grounds.late, ...boards.map((b) => b.board), redFlag, berm, ground, ...marks.map((mark) => mark.root)]);
   joinStill(root, (node) => alone.has(node) || node.name.startsWith("foliage"));
 
   const target = buildTarget({ steel: steelMat, wood: timber, woodDark: timberDark });
@@ -537,6 +566,9 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     setPaper: target.setPaper,
     setLight: target.setLight,
     setHeat: target.setHeat,
+    setUnits,
+    setLamps: grounds.setLamps,
+    solids: () => [...builtBounds, ...[berm, ...grounds.late.children].map((node) => new THREE.Box3().setFromObject(node))].filter((box) => !box.isEmpty() && box.max.y - box.min.y > 0.25),
     setDistance(distanceM, steelOn) {
       const groundY = groundHeight(0, -distanceM);
       target.place(groundY, -distanceM, steelOn);
@@ -650,6 +682,15 @@ export function pillowGeometry(): THREE.BufferGeometry {
   }
   pillow.computeVertexNormals();
   return pillow;
+}
+
+/** A point of the bag, -1 to 1 on each axis, when a hand closes round it. Its foot stays where it stands. */
+export function squeezed(x: number, y: number, z: number, amount: number): [number, number, number] {
+  const waist = 1 - Math.min(1, y * y);
+  const fold = 0.035 * amount * waist * Math.sin(y * 13 + z * 4);
+  // The stock lies in a groove along the top.
+  const groove = y > 0 ? 0.16 * y * Math.exp(-((x / 0.3) ** 2)) : 0;
+  return [x * (1 - 0.3 * amount * waist) + Math.sign(x) * fold, -1 + (y + 1) * (1 + 0.1 * amount) - groove, z * (1 - 0.06 * amount * waist)];
 }
 
 /** Height of the backstop at a local point. The shooter stands toward +Z. */

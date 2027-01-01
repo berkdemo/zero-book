@@ -4,12 +4,15 @@
  */
 
 import * as THREE from "three";
+import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
 export interface PostOptions {
   /** Samples of the contact-shade pass. 0 turns it off. */
   ao: number;
   msaa: number;
+  /** Smooths the edges that multisampling cannot see: cut-out leaves, wire, glints. */
+  smaa?: boolean;
 }
 
 /** Film-like finish after tone mapping: a little contrast, warm lights, cool shade. */
@@ -48,11 +51,18 @@ export class Post {
   private bright: THREE.ShaderMaterial;
   private blur: THREE.ShaderMaterial;
   private finish: THREE.ShaderMaterial;
+  private smaa: SMAAPass | null = null;
+  /** The finished picture, read back from the canvas: its tone and grade are already in it, as edges are judged by eye. */
+  private done: THREE.FramebufferTexture | null = null;
 
   constructor(
     private renderer: THREE.WebGLRenderer,
     private opt: PostOptions,
   ) {
+    if (opt.smaa) {
+      this.smaa = new SMAAPass();
+      this.smaa.renderToScreen = true;
+    }
     const hdr = { type: THREE.HalfFloatType, depthBuffer: false };
     this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: opt.msaa });
     this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
@@ -208,7 +218,7 @@ export class Post {
    * `width` and `height` are device pixels on the canvas.
    * Looking through the scope the surround is out of focus, so half its pixels are enough.
    */
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number }): void {
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number; far?: boolean }): void {
     const { renderer } = this;
     const w = Math.max(2, Math.round(width * (look.scoped ? 0.5 : 1)));
     const h = Math.max(2, Math.round(height * (look.scoped ? 0.5 : 1)));
@@ -243,10 +253,23 @@ export class Post {
     u.uTexel.value.set(1 / w, 1 / h);
     u.uSoftAll.value = look.scoped ? 9 * px : 0;
     u.uSoftNear.value = look.scoped ? 0 : 5 * px;
-    u.uSoftFar.value = look.scoped ? 0 : 2.6 * px;
+    u.uSoftFar.value = look.far && !look.scoped ? 2.6 * px : 0;
     u.uFocus.value = look.focusM;
     renderer.setViewport(0, 0, renderer.domElement.clientWidth, renderer.domElement.clientHeight);
     this.draw(this.finish, null);
+    // Around the glass everything is soft already.
+    if (this.smaa && !look.scoped) this.smooth(Math.round(width), Math.round(height));
+  }
+
+  private smooth(width: number, height: number): void {
+    if (this.done?.image.width !== width || this.done.image.height !== height) {
+      this.done?.dispose();
+      this.done = new THREE.FramebufferTexture(width, height);
+      this.done.minFilter = this.done.magFilter = THREE.LinearFilter;
+      this.smaa!.setSize(width, height);
+    }
+    this.renderer.copyFramebufferToTexture(this.done);
+    this.smaa!.render(this.renderer, null as never, { texture: this.done } as never, 0, false);
   }
 
   private soften(from: THREE.WebGLRenderTarget, via: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget): void {
@@ -263,5 +286,7 @@ export class Post {
     for (const t of [this.main, ...this.shade, ...this.glow]) t.dispose();
     for (const m of [this.aoMat, this.aoBlur, this.bright, this.blur, this.finish]) m.dispose();
     this.quad.dispose();
+    this.smaa?.dispose();
+    this.done?.dispose();
   }
 }

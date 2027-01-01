@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cleanStage, LOST_TURN, STAGES } from "../data/stages";
+import { cleanStage, layoutFaults, LOST_TURN, STAGES } from "../data/stages";
 import { targetById } from "../data/targets";
-import { better, bookShot, elapsedS, fireShot, mayFire, openStage, packStage, repaired, resultOf, startStage, tickStage, unpackStage } from "./stageRun";
+import { better, bookShot, elapsedS, fireShot, mayFire, openStage, packStage, repaired, resultOf, startStage, tickStage, unpackStage, readStageFile, stageFile } from "./stageRun";
 
 const stage = (id: string) => STAGES.find((s) => s.id === id)!;
 const shoot = (run: ReturnType<typeof openStage>, x: number, y: number, at: number) => {
@@ -93,11 +93,26 @@ describe("a shared range", () => {
     expect(cleanStage(back.raw)).toEqual(own);
   });
 
+  it("comes back from its file as it was", () => {
+    const own = cleanStage({ id: "abc", name: "Çayır", mapId: "club", parts: [{ distanceM: 120, target: "disc8", position: "prone", shots: 4 }] })!;
+    const back = readStageFile(stageFile(own, [2, 9]))!;
+    expect(back.votes).toEqual([2, 9]);
+    expect(cleanStage(back.raw)).toEqual(own);
+    for (const text of ["", "{", "null", "[]", '{"kind":"save"}']) expect(readStageFile(text)).toBeNull();
+  });
+
+  it("finds targets that stand in each other or behind the earth wall", () => {
+    const at = (...d: number[]) => d.map((distanceM) => ({ distanceM, target: "steel" as const, position: "prone" as const, shots: 1 }));
+    expect(layoutFaults({ mapId: "club", parts: at(100, 100, 102, 300) })).toEqual([]);
+    expect(layoutFaults({ mapId: "club", parts: at(100, 101, 301) })).toEqual([{ part: 1, kind: "overlap", with: 0 }, { part: 2, kind: "behind", maxM: 300 }]);
+    expect(layoutFaults({ mapId: "texas", parts: at(301, 2000) })).toEqual([]);
+  });
+
   it("refuses broken or hostile codes", () => {
     expect(unpackStage("%%%")).toBeNull();
     for (const raw of [null, 5, {}, { parts: [] }, { parts: [{ target: "nope" }] }]) expect(cleanStage(raw)).toBeNull();
     const odd = cleanStage({ id: "x\"><b>", windMps: 1e9, gust: NaN, parts: Array(500).fill({ target: "steel", distanceM: -5, position: "flying", shots: 1e6 }) })!;
-    expect(odd.parts).toHaveLength(12);
+    expect(odd.parts).toHaveLength(20);
     expect(odd.parts[0]).toEqual({ target: "steel", distanceM: 10, position: "prone", shots: 20 });
     expect(odd).toMatchObject({ id: "own-xb", windMps: 12, gust: 0.3 });
   });

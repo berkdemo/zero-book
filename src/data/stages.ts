@@ -160,6 +160,24 @@ export const LOST_TURN: StageSpec = {
 
 const POSITIONS: Position[] = ["bench", "prone", "sitting", "kneeling", "standing", "barricade"];
 
+/** Targets one range may have. */
+export const MAX_PARTS = 20;
+/** Where the earth wall stands behind the last target line, metres. */
+export const BACKSTOP_M: Record<StageSpec["mapId"], number> = { club: 300, texas: 2000 };
+/** Two frames closer than this would stand in each other. Parts at the very same distance share one frame. */
+export const STAND_GAP_M = 2;
+
+export type LayoutFault = { part: number; kind: "behind"; maxM: number } | { part: number; kind: "overlap"; with: number };
+
+/** What keeps a layout from being set up on its ground. Empty: it stands. */
+export function layoutFaults({ mapId, parts }: Pick<StageSpec, "mapId" | "parts">): LayoutFault[] {
+  return parts.flatMap((p, i): LayoutFault[] => {
+    if (p.distanceM > BACKSTOP_M[mapId]) return [{ part: i, kind: "behind", maxM: BACKSTOP_M[mapId] }];
+    const other = parts.findIndex((q, j) => j < i && q.distanceM !== p.distanceM && Math.abs(q.distanceM - p.distanceM) < STAND_GAP_M);
+    return other < 0 ? [] : [{ part: i, kind: "overlap", with: other }];
+  });
+}
+
 /** Reads a stage that came from outside. Every field is checked and held within what the range can show. */
 export function cleanStage(raw: unknown): StageSpec | null {
   if (typeof raw !== "object" || raw === null) return null;
@@ -168,7 +186,7 @@ export function cleanStage(raw: unknown): StageSpec | null {
   const pick = <T,>(v: unknown, all: readonly T[], or: T): T => (all.includes(v as T) ? (v as T) : or);
   const label = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "");
   if (!Array.isArray(s.parts)) return null;
-  const parts = s.parts.slice(0, 12).flatMap((p): StagePart[] => {
+  const parts = s.parts.slice(0, MAX_PARTS).flatMap((p): StagePart[] => {
     if (typeof p !== "object" || p === null) return [];
     const q = p as Record<string, unknown>;
     const target = TARGETS.find((t) => t.id === q.target);

@@ -1,4 +1,5 @@
 import type { GearLoadout } from "./gear";
+import type { DuskMinutes } from "../game/daylight";
 import type { ColdShot, Setup } from "../game/training";
 import type { PaceChoice } from "../game/shotClock";
 import type { TracerInk } from "./shotFeel";
@@ -204,6 +205,8 @@ export interface SavedState {
   groupSize: 2 | 3 | 5;
   loadout: GearLoadout;
   timeOfDay: "morning" | "midday" | "evening" | "night";
+  /** Free practice at noon: minutes until dusk. 0 keeps the sun where it is. */
+  duskMinutes: DuskMinutes;
   /** What is on the rifle at night. An empty device means the day scope. */
   night: { device: string; palette: "white" | "black"; light: boolean; moon: MoonChoice };
   instrumentTier: "cheap" | "good";

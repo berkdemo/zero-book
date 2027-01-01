@@ -7,7 +7,8 @@ import * as THREE from "three";
 import { mountedBrake, stockFits } from "../data/accessories";
 import { objectiveMm } from "../data/compat";
 import { GEAR, mountedSuppressor, supportById, type GearLoadout, type GearRifle } from "../data/gear";
-import { metal, ridged, turned } from "./rifleModel";
+import { worn } from "./materials";
+import { ridged, turned } from "./rifleModel";
 
 const IN = 0.0254;
 export type KitPart = "rifle" | "scope" | "muzzle" | "stock" | "support" | "laser";
@@ -37,13 +38,13 @@ function paint(name: "steel" | "dark" | "polymer" | "wood" | "laminate" | "glass
   let m = kept.get(name);
   if (!m) {
     m = {
-      steel: () => metal("#2a2c2e", 0.4, 0.7),
-      dark: () => metal("#141517", 0.55, 0.5),
-      polymer: () => metal("#23251f", 0.8, 0.05),
-      wood: () => metal("#3f2817", 0.55, 0),
-      laminate: () => metal("#54493f", 0.6, 0),
+      steel: () => worn("anodized", { color: "#2a2c2e", roughness: 0.4, metalness: 0.7 }),
+      dark: () => worn("anodized", { color: "#141517", roughness: 0.55, metalness: 0.5 }),
+      polymer: () => worn("polymer", { color: "#23251f", roughness: 0.8, metalness: 0.05 }),
+      wood: () => worn("polymer", { color: "#3f2817", roughness: 0.55, metalness: 0 }),
+      laminate: () => worn("polymer", { color: "#54493f", roughness: 0.6, metalness: 0 }),
       glass: () => new THREE.MeshStandardMaterial({ color: "#23163a", roughness: 0.05, metalness: 0.9 }),
-      rubber: () => metal("#101010", 0.95, 0),
+      rubber: () => worn("rubber", { color: "#101010", roughness: 0.95, metalness: 0 }),
     }[name]();
     kept.set(name, m);
   }
