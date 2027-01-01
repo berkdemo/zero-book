@@ -8,8 +8,20 @@ import { windComponents, type WindState } from "../game/wind";
 /** The river: its level at the south end and how much it falls for each metre north to south. As in data/valley.ts. */
 const MIST = { level: waterY(VALLEY.south), south: VALLEY.south, fall: 0.0035 };
 
-const FLAKES = 3200;
 const BOX = 18;
+
+export interface Flake {
+  count: number;
+  /** Metres a second, and metres across; each flake has up to this much more of its own. */
+  fall: number;
+  size: number;
+  color: [number, number, number];
+  cover: number;
+}
+export const SNOWFLAKE: Flake = { count: 3200, fall: 0.9, size: 0.01, color: [0.86, 0.89, 0.93], cover: 0.95 };
+/** Seed fluff over grass and dust over dry ground, in the sun. Small and pale: they tell the wind near the shooter and hide nothing. */
+export const POLLEN: Flake = { count: 2200, fall: 0.05, size: 0.011, color: [0.98, 0.96, 0.8], cover: 0.8 };
+export const DUST: Flake = { count: 2200, fall: 0.03, size: 0.009, color: [0.93, 0.85, 0.7], cover: 0.75 };
 
 export class Snow {
   readonly mesh: THREE.Points;
@@ -17,8 +29,11 @@ export class Snow {
   private drift = new THREE.Vector2();
   private last = 0;
 
-  constructor() {
-    const at = Float32Array.from({ length: FLAKES * 3 }, () => Math.random() * BOX);
+  constructor(flake = SNOWFLAKE) {
+    // Dice of its own, so the rest of the picture does not change with it.
+    let seed = 77;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const at = Float32Array.from({ length: flake.count * 3 }, () => (flake === SNOWFLAKE ? Math.random() : next()) * BOX);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(at, 3));
     const half = (BOX / 2).toFixed(1);
@@ -31,24 +46,29 @@ export class Snow {
         varying float vFade;
         void main() {
           float own = fract(position.x * 7.31 + position.z * 3.17);
-          vec3 moved = position + vec3(uDrift.x, -uTime * (0.9 + own * 0.6), uDrift.y);
+          vec3 moved = position + vec3(uDrift.x, -uTime * ${flake.fall.toFixed(3)} * (1.0 + own * 0.67), uDrift.y);
           moved.xz += 0.22 * vec2(sin(uTime * (0.8 + own) + own * 40.0), cos(uTime * (0.7 + own) + own * 23.0));
           vec3 p = mod(moved - uEye + ${half}, ${BOX.toFixed(1)}) - ${half};
           vFade = (1.0 - length(p) / ${half}) * smoothstep(0.8, 2.4, length(p));
           vec4 seen = viewMatrix * vec4(p + uEye, 1.0);
           gl_Position = projectionMatrix * seen;
-          gl_PointSize = clamp((0.010 + own * 0.010) * uSize / max(0.5, -seen.z), 1.0, 9.0);
+          gl_PointSize = clamp(${flake.size.toFixed(4)} * (1.0 + own) * uSize / max(0.5, -seen.z), 1.0, 9.0);
         }`,
       fragmentShader: /* glsl */ `
         varying float vFade;
         void main() {
           float r = length(gl_PointCoord - 0.5) * 2.0;
-          gl_FragColor = vec4(vec3(0.86, 0.89, 0.93), max(0.0, vFade) * smoothstep(1.0, 0.35, r) * 0.95);
+          gl_FragColor = vec4(vec3(${flake.color.join(", ")}), max(0.0, vFade) * smoothstep(1.0, 0.35, r) * ${flake.cover.toFixed(2)});
         }`,
     }));
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     this.mesh.renderOrder = 5;
+  }
+
+  drop(): void {
+    this.mesh.geometry.dispose();
+    (this.mesh.material as THREE.Material).dispose();
   }
 
   tick(time: number, on: boolean, camera: THREE.PerspectiveCamera, stage: THREE.Object3D, wind: WindState, heightPx: number): void {

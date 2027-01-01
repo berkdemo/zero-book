@@ -31,7 +31,7 @@ import { Rain } from "./rain";
 import { Clouds } from "./clouds";
 import { SkyBlend, type SkySide } from "./skyBlend";
 import { buildDebugView, dropDebugView } from "./debugView";
-import { Snow, setCover, setMist, takeWeather } from "./snow";
+import { DUST, POLLEN, Snow, setCover, setMist, takeWeather } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -70,6 +70,9 @@ type Roof = [number, number, number, number];
 const lineRoof = (id: string): Roof => [groundOf(id).pad[0] + 0.25, groundOf(id).pad[1] - 0.25, -0.7, 3.7];
 const HUT_ROOF: Roof = [STANDS[0].x - 2.7, STANDS[0].x + 2.7, STANDS[0].z - 1.45, STANDS[0].z + 3.55];
 const NO_ROOF: Roof = [1e6, -1e6, 1e6, -1e6];
+
+/** Ranges whose ground gives dust where others give pollen. */
+const DRY = new Set(["texas", "arizona", "anatolia"]);
 
 /** The shooting bench: boards that catch the brass. */
 const BENCH_TOP = { x0: -0.85, x1: 0.85, z0: -0.36, z1: 1.04, topM: 0.82 };
@@ -287,6 +290,7 @@ export class RangeWorld {
   private skyFor = "";
   private rain = new Rain();
   private snow = new Snow();
+  private motes: { kind: typeof DUST; field: Snow } | null = null;
   private brass = new Brass();
   private taught = -1;
   /** Sky and weather of the closed cloud now overhead. */
@@ -555,6 +559,29 @@ export class RangeWorld {
     return Array.from({ length: 49 }, (_, i) => this.pointInGlass(place(flightAt(flight, from * (untilS / from) ** (i / 48)))));
   }
 
+  /** Wind at a distance, in the axes of the lane. */
+  private windAt(atM: number, rangeM: number): THREE.Vector3 {
+    const { crossMps, headMps } = windComponents(this.wind[Math.min(2, Math.floor((atM / rangeM) * 3))]);
+    return new THREE.Vector3(crossMps, 0, headMps);
+  }
+
+  /** Pollen or dust in dry air by day, near the shooter and never in the glass. */
+  private floatMotes(heightPx: number): void {
+    const { mapId, weather = "clear", quality, timeOfDay } = this.view;
+    const on = (quality === "high" || quality === "ultra") && mapId !== "tunnel" && !landOf(mapId).snow && (weather === "clear" || weather === "overcast") && timeOfDay !== "night";
+    const kind = DRY.has(mapId) ? DUST : POLLEN;
+    if (on && this.motes?.kind !== kind) {
+      if (this.motes) {
+        this.motes.field.mesh.removeFromParent();
+        this.motes.field.drop();
+      }
+      this.motes = { kind, field: new Snow(kind) };
+    }
+    if (!this.motes) return;
+    if (!this.motes.field.mesh.parent) this.stage.add(this.motes.field.mesh);
+    this.motes.field.tick(this.seconds(), on, this.wide, this.stage, this.wind[0], heightPx);
+  }
+
   private showImpact(flight: Flight, on: "steel" | "paper" | "miss"): THREE.Vector3 | null {
     if (!this.env) return null;
     const place = this.placer(flight.rangeM);
@@ -572,12 +599,12 @@ export class RangeWorld {
     if (on === "paper") this.fx.burst("paper", at.clone().addScaledVector(back, 0.05), back, now, flight.rangeM);
     const early = on === "miss" ? this.groundStrike(flight) : null;
     if (early) {
-      this.fx.burst("dirt", early.at, back, now, -early.at.z);
+      this.fx.burst("dirt", early.at, back, now, -early.at.z, this.windAt(-early.at.z, flight.rangeM));
       return early.at;
     }
     // Paper does not stop a bullet. The dirt behind it does.
     const dirt = this.env.groundBehind(at, course.multiplyScalar(flight.impactMps));
-    this.fx.burst("dirt", dirt, back, now, -dirt.z);
+    this.fx.burst("dirt", dirt, back, now, -dirt.z, this.windAt(-dirt.z, flight.rangeM));
     // A miss is marked where it passes the target, the place its words tell. The dust rises far behind.
     return spot;
   }
@@ -863,6 +890,7 @@ export class RangeWorld {
     }
     this.rain.tick(this.seconds(), this.view.weather === "rain", this.wide, this.stage, this.wind[0]);
     this.snow.tick(this.seconds(), this.view.weather === "snow", this.wide, this.stage, this.wind[0], h * this.renderer.getPixelRatio());
+    this.floatMotes(h * this.renderer.getPixelRatio());
     if (this.clouds.mesh.visible) this.clouds.tick(this.seconds(), this.overLand());
     this.fx.tick(this.seconds());
     this.brass.tick(this.seconds(), !this.view.valley || (this.view.position ?? "bench") === "bench" ? BENCH_TOP : null, 0.02);
@@ -1058,6 +1086,9 @@ export class RangeWorld {
     // The glass looks downrange from ahead of the line, so nobody on it can be in the picture.
     if (this.life) this.life.group.visible = false;
     this.rain.mesh.visible = this.snow.mesh.visible = false;
+    const motes = this.motes?.field.mesh;
+    const floating = motes?.visible ?? false;
+    if (motes) motes.visible = false;
     // The magnified lane sees hundreds of metres of pasture. Wide-view haze would bleach that band.
     const fog = this.scene.fog;
     const fogNear = fog instanceof THREE.Fog ? fog.near : 0;
@@ -1094,6 +1125,7 @@ export class RangeWorld {
     if (this.life) this.life.group.visible = true;
     this.rain.mesh.visible = this.view.weather === "rain";
     this.snow.mesh.visible = this.view.weather === "snow";
+    if (motes) motes.visible = floating;
 
     if (!this.scopeDisc) {
       const material = new THREE.MeshBasicMaterial({

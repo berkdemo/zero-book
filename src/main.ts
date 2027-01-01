@@ -293,6 +293,7 @@ const hud = new RangeHud({
   barrelC: () => currentAir().temperatureC + barrel.riseC,
   breath: () => ({ left: Math.max(0, 1 - shooter.holdS / HOLD_S), holding: shooter.holding }),
   trigger: () => shooter.trigger,
+  meters: () => state.bodyMeters === "on" || (state.bodyMeters === "auto" && state.guided),
   reload: () => reload(),
   openAir: () => openSheet("air"),
   folded: () => state.windFolded,
@@ -862,6 +863,7 @@ function rememberRange(): void {
     windClicks: rifle.windClicks,
     windMps: wind.speedMps,
     windClock: wind.clock,
+    ...(session.shots.length && session.shots.length < state.groupSize && state.mapId !== "valley" && !match.on && guestDistanceM === null ? { group: { paper: activeTarget().id, shots: session.shots.map((s) => ({ ...s })) } } : {}),
   };
   persist();
 }
@@ -945,6 +947,11 @@ function startSandbox(): void {
     session.detail = "";
     rifle.parallaxM = rifle.profile.parallaxFixedM ?? matchDistanceM;
     match.sheet();
+  }
+  const half = left?.group;
+  if (half && !match.on && guestDistanceM === null && left.gear === gearKey() && session.distanceM === left.distanceM && half.paper === activeTarget().id) {
+    session.shots = half.shots as unknown as Shot[];
+    session.message = word(`Yarım kalan grubun duruyor: ${half.shots.length} / ${state.groupSize} atış. Kaldığın yerden sür.`, `Your unfinished group is still up: ${half.shots.length} of ${state.groupSize} shots. Carry on.`);
   }
   resetAim();
   render();
@@ -5267,7 +5274,8 @@ function settingsCard(): HTMLElement {
       flip(tr ? "Kare hızını göster (FPS)" : "Show frame rate (FPS)", "showFps"),
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
       flip(t("guided"), "guided"),
-      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "dark", "guided"),
+      choiceRow(tr ? "Nefes ve tetik çubukları" : "Breath and trigger bars", [["auto", tr ? "rehberli modda" : "in guided mode"], ["on", tr ? "hep açık" : "always"], ["off", tr ? "kapalı" : "off"]], state.bodyMeters, (v) => set(() => (state.bodyMeters = v as typeof state.bodyMeters))()),
+      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "dark", "guided", "bodyMeters"),
     ),
     group(
       tr ? "Ses" : "Sound",
@@ -5884,6 +5892,14 @@ function measureMachine(): void {
   syncRange();
 }
 
+/** What holds the rifle now, and what that does to the sway. */
+function supportLine(): string {
+  const { bipod, rearBag, sling } = supportGear();
+  const on = (yes: boolean) => (yes ? word("değiyor", "touching") : word("yok", "none"));
+  const low = ["bench", "prone", "barricade", "sitting"].includes(shooter.position);
+  return `${t(shooter.position)} · ${word("çatal ayak", "bipod")} ${on(bipod && low)} · ${word("arka torba", "rear bag")} ${on(rearBag && (shooter.position === "bench" || shooter.position === "prone"))}${sling ? word(" · kayış", " · sling") : ""} · ${word("salınım", "sway")} ×${currentSupport().toFixed(2)}`;
+}
+
 /** F3 goes round: off, numbers, numbers with the lines drawn over the range. */
 function cycleDebug(): void {
   const next = debugPanel.hidden ? 1 : debugLines ? 0 : 2;
@@ -5905,6 +5921,7 @@ window.setInterval(() => {
     `${r.width}×${r.height} px · ${state.quality}`,
     `${r.calls} draw calls · ${r.triangles.toLocaleString("en")} triangles`,
     `${r.textures} textures · ${r.geometries} geometries · ${r.heapMb} MB heap`,
+    supportLine(),
     ...(debugLines ? [word("sarı atış hattı · kırmızı hedef yerleri · mavi katı cisimler · yeşil rüzgâr bölgeleri", "yellow firing corridor · red target stands · blue solid bounds · green wind zones")] : []),
   ].join("\n");
 }, 500);

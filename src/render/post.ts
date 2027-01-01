@@ -66,6 +66,8 @@ export class Post {
         if (this.gone) return;
         this.smaa = new Pass();
         this.smaa.renderToScreen = true;
+      }, () => {
+        // The line broke or the page is leaving. The picture goes on without smoothed edges.
       });
     }
     const hdr = { type: THREE.HalfFloatType, depthBuffer: false };

@@ -1,5 +1,6 @@
 /** The instruments around the glass: compass, wind card, magazine and breath. They outlive the redraws of the page. */
 
+import { WALL } from "./game/shooter";
 import { pressureText, tempText, windNumber, windUnit } from "./game/readouts";
 import type { Atmosphere } from "./ballistics/atmosphere";
 import type { Magazine } from "./game/magazine";
@@ -18,6 +19,8 @@ interface Host {
   /** Air left while holding the breath, 0 to 1, and whether it is being held. */
   breath: () => { left: number; holding: boolean };
   trigger: () => number;
+  /** Whether the bars for air and trigger are wanted. */
+  meters: () => boolean;
   reload: () => void;
   openAir: () => void;
   folded: () => boolean;
@@ -82,7 +85,7 @@ export class RangeHud {
     this.ammo.addEventListener("click", (e) => {
       if ((e.target as HTMLElement).closest("button")) host.reload();
     });
-    this.body.innerHTML = `<label><span></span><i><b data-m="breath"></b></i></label><label><span></span><i><b data-m="trigger"></b></i></label>`;
+    this.body.innerHTML = `<label><span></span><i><b data-m="breath"></b></i></label><label><span></span><i><b data-m="trigger"></b><u style="left:${WALL * 100}%"></u></i></label>`;
   }
 
   /** Runs every frame. The meters follow every frame, the rest ten times a second. */
@@ -92,7 +95,10 @@ export class RangeHud {
     bar("breath").style.width = `${left * 100}%`;
     bar("breath").classList.toggle("low", left < 0.3);
     this.body.classList.toggle("holding", holding);
-    bar("trigger").style.width = `${this.host.trigger() * 100}%`;
+    const pull = this.host.trigger();
+    bar("trigger").style.width = `${pull * 100}%`;
+    bar("trigger").classList.toggle("wall", pull >= WALL);
+    this.body.hidden = !this.host.meters();
     if (now - this.painted < 100) return;
     this.painted = now;
     this.paintWords();
@@ -114,6 +120,7 @@ export class RangeHud {
     const [breath, trigger] = this.body.querySelectorAll("label > span");
     breath.textContent = tr ? "Nefes" : "Breath";
     trigger.textContent = tr ? "Tetik" : "Trigger";
+    this.body.title = tr ? "Tetikteki çizgi duvardır: öncesi boşluk, sonrası atış." : "The line on the trigger bar is the wall: slack before it, the shot after it.";
     const mean = zones.reduce((sum, z) => sum + z.speedMps, 0) / 3;
     this.wind.classList.toggle("folded", this.folded);
     this.wind.innerHTML = `

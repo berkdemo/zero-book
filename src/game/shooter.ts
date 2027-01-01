@@ -66,6 +66,9 @@ export function inRespiratoryPause(s: ShooterState): boolean {
   return s.breath >= 0.72 && s.breath <= 0.92;
 }
 
+/** Where the slack of the trigger ends and it stands against the wall, as a share of the press. From here a shot breaks clean. */
+export const WALL = 0.82;
+
 /** A full press takes this long. */
 const PULL_S = 0.55;
 
@@ -83,7 +86,7 @@ export function releasePress(s: ShooterState, now: number): { quality: number; b
   s.pressing = false;
   // A short click still fires. A rushed press is a poor shot, not a missed input.
   const broke = true;
-  const timing = s.trigger >= 0.82 ? 1 - Math.abs(s.trigger - 0.94) * 1.4 : 0.28 + s.trigger * 0.2;
+  const timing = s.trigger >= WALL ? 1 - Math.abs(s.trigger - 0.94) * 1.4 : 0.28 + s.trigger * 0.2;
   const pause = inRespiratoryPause(s) ? 1 : 0.45;
   const quality = Math.max(0.15, Math.min(1, timing * pause));
   s.trigger = 0;

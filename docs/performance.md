@@ -11,9 +11,17 @@ Draw calls and thousands of triangles. They do not depend on the graphics card, 
 | high | club | 392 / 1833k | 395 / 3031k | 496 / 1635k | 392 / 1807k | 513 / 1758k |
 | high | texas | 388 / 1609k | 395 / 2980k | 463 / 1520k | 374 / 1558k | 497 / 1596k |
 | high | wyoming | 364 / 1408k | 370 / 2751k | 457 / 1351k | 364 / 1369k | 483 / 1375k |
+| high | appalachia | 266 / 2378k | 346 / 4191k | 417 / 2233k | 347 / 2568k | 432 / 2501k |
+| high | arizona | 238 / 1160k | 314 / 1634k | 389 / 1335k | 318 / 1325k | 407 / 1423k |
+| high | carpathia | 262 / 1783k | 342 / 3410k | 413 / 1729k | 343 / 1975k | 429 / 1889k |
+| high | anatolia | 227 / 1000k | 313 / 1451k | 378 / 1245k | 304 / 1168k | 400 / 1282k |
+| high | coast | 231 / 949k | 298 / 1547k | 396 / 1158k | 309 / 1109k | 401 / 1221k |
+| high | snow | 242 / 1087k | 332 / 1670k | 407 / 1279k | 328 / 1259k | 426 / 1383k |
+| high | tunnel | 157 / 292k | 181 / 280k | 238 / 452k | 195 / 398k | 251 / 452k |
+| high | valley | 183 / 950k | 204 / 1341k | 182 / 884k | 195 / 971k | 197 / 1005k |
 | medium | club | 313 / 1360k | 392 / 2331k | 494 / 1485k | 375 / 1495k | 518 / 1619k |
 
-Measured on 1 January 2027, before the last change to how SMAA is loaded. Not measured yet: the other ranges. The shared machine was too busy and the run stopped at its time limit, which has since been raised.
+Measured on 1 January 2027, before the last change to how SMAA is loaded. The eight ranges below Wyoming were measured later the same day, at `97ba106`, before fluff and dust (one draw call more).
 
 ## Time, drawn by the processor
 

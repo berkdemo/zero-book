@@ -4217,3 +4217,20 @@ body:has([role="dialog"]:not([hidden])) .ask-bar {
 .mount-set .btn {
   justify-self: start;
 }
+
+.body-meters[hidden] {
+  display: none;
+}
+.body-meters i {
+  position: relative;
+}
+.body-meters u {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #14120e;
+}
+.body-meters b.wall {
+  background: var(--accent);
+}

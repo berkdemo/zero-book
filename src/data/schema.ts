@@ -149,6 +149,8 @@ export interface LastRange {
   windClicks: number;
   windMps: number;
   windClock: number;
+  /** The group that was being shot, while it still lacks shots, and the sheet it is on. */
+  group?: { paper: string; shots: { xM: number; yM: number; [more: string]: unknown }[] };
 }
 
 /** A range built in the editor or received as a link. */
@@ -169,6 +171,8 @@ export interface SavedState {
   readouts: Readouts;
   leftHanded: boolean;
   guided: boolean;
+  /** Bars for air and trigger beside the fire button. Auto: only in the guided mode. */
+  bodyMeters: "auto" | "on" | "off";
   dark: boolean;
   largeText: boolean;
   dominantEye: "right" | "left";

@@ -171,7 +171,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 8, 61, 64, 68, 69, 73, 76, 77, 81, 84–86, 88, 89 | already there, not rechecked against the wording | Covered by earlier work and its tests; the exact numbers in the tasks were not measured again. |
 | 23, 25, 26, 30–32, 34–38, 43, 51–56 | done | New title screen over the live range: own rifle on the bench, wordmark, menu, quick start, guest summary, language, mute, news. `e2e/title.cjs` checks five desktop sizes, two phone widths, the keyboard and the way back. First launch opens the bench itself instead of the Academy. |
 | 28, 29 | done, not measured | 26 second loop, one degree of mouse parallax, both off with reduced motion. |
-| 33 | part | Continue returns to the last lesson, stage or range with distance and turrets. An unfinished group is not kept. |
+| 33 | done | Continue returns to the last lesson, stage or range with distance, turrets and the unfinished group (`e2e/resume.cjs`). |
 | 39, 40 | done | Today's course with the best score. Together needs no server, and the menu says so. |
 | 41, 42 | open | No music. A track has to be chosen by ear. |
 | 44 | open | No menu sounds. |
@@ -354,7 +354,7 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 731 | done | The free camera stays within reach of the line and above the ground. |
 | 732, 733 | already there | Birds in the sound and the valley's animals; flags, plants and cloud move. |
 | 738, 739 | done | `e2e/maps.cjs n/4`, with `SHOT=dir` for pictures. |
-| 734–737, 740, 743, 747, 748, 753, 755 | open | |
+| 734–737, 743, 747, 748, 753, 755 | open | |
 
 ### Phase 10
 
@@ -615,7 +615,7 @@ How it works: `docs/backend.md`. Checks: `server/accounts.test.ts` (27), `server
 | 471, 487 | done | A gust walks down the lane from the side it comes from (`air.test.ts`), and the wind is heard as it changes. |
 | 473, 474 | part | Less wind at the bench than out on the lane. No height profile and no lee behind the house: the figures are for bullet height. |
 | 476–481 | done | Flag angle is the field rule of 15° for each m/s, not a measured table. Sock and flag at near, middle and far. |
-| 482, 483 | part | Snow and rain drift with the wind. No pollen. |
+| 482, 483 | done | Seed fluff or dust in dry air on High and Ultra, drifting with the near wind and never in the glass. The dust of a hit takes up the wind of its distance. |
 | 484–486 | done | Only in the glass, leaning with the wind, by hour and place. |
 | 488 | not changed | The card keeps its numbers: the owner uses them. |
 | 489–492 | not built | They belong to the wind-call tools that are on hold. |
@@ -655,7 +655,7 @@ Phase 14, checked again:
 | 728 | done | Looked at in yards on the club range: 27 yd, 55 yd. A leg that covered the last letter was moved behind the board. |
 | 734 | done | 5, 15 or 30 minutes from noon to dusk in the range settings; `e2e/bench.cjs` picks one and sees the sun under way. |
 | 735–737 | done | 20 targets, limits and overlap checked while typing, JSON file out and in. |
-| 740 | open | Three of eleven ranges measured at High, one at Medium (`docs/performance.md`). The machine was too busy for the rest. |
+| 740 | done | All eleven ranges on the same path at High, one at Medium (`docs/performance.md`). Counts only: times need a real card. |
 | 742–744, 747, 748 | done | Drains, gravel, lamps, clubhouse, snow tracks, duckboards. |
 | 753 | open | Built and tested as data (`src/data/ambience.ts`); nobody has listened to it. |
 | 755 | done | F3 twice: corridor, stands, solids, wind zones. |
@@ -718,7 +718,7 @@ Checked with `e2e/access.cjs`, `release.cjs`, `help.cjs`, `routes.cjs` and the u
 | 1530–1533 | part | `docs/investor.md`. No market figure is given because none was found. Ballastic's page could not be read. The demo route was not played through. |
 | 1534, 1535 | done | `docs/runbook.md`, `landing/maintenance.html`. |
 | 1536, 1537 | needs the owner | `scripts/uptime.mjs` is there; addresses and receivers are not. |
-| 1541 | part | Fresh start and offline return checked; old saves by unit tests, not on the built files. |
+| 1541 | done | `e2e/release.cjs` on the built files: clean profile, a save written by the code of the first release, and a return with no line. |
 | 1542 | left to the multiplayer work | |
 | 1543 | open | Needs a real graphics card. |
 | 1544 | part | Table in `docs/release-candidate.md`, several points open. |
@@ -745,7 +745,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 65, 67 | already there | `e2e/phase0.cjs`: no shot after losing the window, three window sizes. |
 | 87 | already there | Group figures take every shot of the list; nothing joins holes. |
 | 93 | already there | The 2D range is gone; unknown addresses open the title. |
-| 12, 24, 49, 58, 71, 83 | part | 12: lists checked, not every pair. 24: old saves load, no test for this case. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. 71: the zoom is checked, 0.2 MOA is not. 83: not clicked at every point. |
+| 24 | done | The save of the first release opens with zero, lessons, book and gear (`e2e/release.cjs`). |
+| 12, 49, 58, 71, 83 | part | 12: lists checked, not every pair. 49: 60 pictures a second needs a real Mac. 58: the lesson is a drawing, not a 3D turret. 71: the zoom is checked, 0.2 MOA is not. 83: not clicked at every point. |
 | 9–11 | waits for the owner | Body and hands belong to the animation work. |
 | 27, 48, 57, 59 | not built | 57: the menu works without WebGL, but without a picture. |
 | 41, 42, 44 | blocked | No licensed music or menu recordings. |
@@ -785,7 +786,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 302 | done | The panel shows the turret now and after ("0 → +6"); only the button turns it (`src/dialDesk.ts`). |
 | 311 | done | Button "Mount the scope" on the gear page: both rings, eye distance and lean of the cross, seen on the model and through the glass. `e2e/mount.cjs`. |
 | 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
-| 307, 310, 313, 314, 316 | not done | Tape, remount mark, bore tools and camera view. |
+| 310 | done | See 311: a remounted or replaced scope keeps its zero, shown as not confirmed. |
+| 307, 313, 314, 316 | not done | Tape, bore tools and camera view. |
 | 331 | done | The large picture of the hit (key I or a click) shows the sheet with every hole of the group. |
 
 ### Phase 4
@@ -795,7 +797,10 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 333, 334, 340, 350, 351, 371, 374–376, 378 | already there | Settings page, `feel.test.ts`, `controls.test.ts`. |
 | 335, 337, 344, 349, 352, 353, 355, 358, 360, 362–368, 382, 389 | already there | `aim.test.ts`, `feel.test.ts`, `handling.ts`, dry fire, lessons. |
 | 393, 395 | done | Breath pause and second shot in the exercises. |
-| 354, 359, 361, 372, 392 | part | 361: read from the trace, never added by chance. 372: five rounds and a reload everywhere. |
+| 354 | done | Bars for air and trigger beside the fire button: in the guided mode, always or never, as set. |
+| 359 | done | The trigger bar has a line at the wall and changes colour behind it. |
+| 392 | done | F3 names position, bipod, rear bag, sling and the sway they leave. |
+| 361, 372 | part | 361: read from the trace, never added by chance. 372: five rounds and a reload everywhere. |
 | 336, 348, 356, 357, 369, 370, 373, 386–388, 390 | not built | |
 | 381, 383, 385, 391, 394, 398 | not done | |
 

@@ -200,3 +200,6 @@
 - **First download:** the unpacker for packed pictures now comes only when a picture needs it, 588 to 550 KB.
 
 - **Mounting the scope (311):** optional, on the gear page. It never changes the ballistics. A scope that was taken off keeps its zero, shown as not confirmed until three shots are fired and the zero is saved. Eye relief is taken as about 90 mm for every scope and labelled approximate, because the catalogue holds no maker's figure.
+- **Bars for breath and trigger (354):** the guided mode shows them, otherwise they stay away unless the setting says "always". The wall sits at the share of the press from which a shot breaks clean.
+- **Unfinished group (33):** kept with the range, and put back only with the same gear, distance, sheet and group size still unfilled. Not in the valley, where the target is chosen anew, nor in matches.
+- **Fluff and dust (482):** on High and Ultra only, near the shooter, hidden in the glass so nothing covers a target.

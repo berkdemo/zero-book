@@ -75,6 +75,7 @@ export function loadState(): SavedState {
       tracerInk: parsed.tracerInk === "green" || parsed.tracerInk === "yellow" ? parsed.tracerInk : "red",
       flightPath: parsed.flightPath !== false,
       missMark: parsed.missMark !== false,
+      bodyMeters: parsed.bodyMeters === "on" || parsed.bodyMeters === "off" ? parsed.bodyMeters : "auto",
       flightPace: parsed.flightPace === "slowed" || parsed.flightPace === "real" ? parsed.flightPace : "auto",
       shotCard: parsed.shotCard === "offset" || parsed.shotCard === "hit" ? parsed.shotCard : "clicks",
       quality: ["low", "medium", "ultra"].includes(parsed.quality as string) ? parsed.quality! : "high",
@@ -129,6 +130,7 @@ export function freshState(): SavedState {
     readouts: { ...PRESETS[MARKET.units] },
     leftHanded: false,
     guided: true,
+    bodyMeters: "auto",
     dark: false,
     largeText: false,
     dominantEye: "right",
@@ -230,5 +232,6 @@ export function freshState(): SavedState {
 /** A half-written range state would put the camera nowhere. Every number has to be there. */
 function wholeRange(range: SavedState["lastRange"] | undefined): boolean {
   if (!range) return false;
+  if (range.group && !(Array.isArray(range.group.shots) && range.group.shots.every((s) => s && Number.isFinite(s.xM) && Number.isFinite(s.yM)))) delete range.group;
   return [range.distanceM, range.mag, range.elevClicks, range.windClicks, range.windMps, range.windClock].every(Number.isFinite);
 }

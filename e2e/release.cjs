@@ -91,6 +91,33 @@ const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swif
     check("and the old box is gone", await page.waitForFunction(async () => (await caches.keys()).filter((n) => n.startsWith("zerobook-shell-")).join() === "zerobook-shell-second", null, { polling: 300 }).then(() => true));
     await context.close();
 
+    // A player of the first release, 30 December 2026, comes back with what that release had saved.
+    const back = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await back.addInitScript((save) => localStorage.getItem("zerobook.v2") ?? localStorage.setItem("zerobook.v2", save), readFileSync(join(__dirname, "save-first.json"), "utf8"));
+    const again = await back.newPage();
+    again.setDefaultTimeout(60000 * SLOW);
+    const broke = [];
+    again.on("pageerror", (e) => broke.push(e.message));
+    await again.goto(`${HOME}#/sandbox`);
+    await again.waitForFunction(() => window.__zb?.progress().ready, null, { polling: 500 });
+    const kept = () => again.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("zerobook.v2"));
+      return { map: s.mapId, zero: s.zeroDistanceM, rounds: s.roundsFired, lessons: s.lessonsDone.length, dope: s.dope.length, language: s.language, left: s.leftHanded, ammo: s.loadout.ammoId, newer: Array.isArray(s.kits) && s.bodyMeters === "auto" };
+    });
+    const want = { map: "texas", zero: 100, rounds: 137, lessons: 2, dope: 1, language: "en", left: true, ammo: "sts-223-55", newer: true };
+    await again.evaluate(() => (location.hash = "#/dope"));
+    await again.locator(".dope-book").waitFor();
+    check("the book still holds the old entry", /Saint/.test(await again.locator(".dope-book").innerText()));
+    await again.reload();
+    await again.locator(".dope-book").waitFor();
+    // Any change writes the whole save in its new shape.
+    await again.evaluate(() => (location.hash = "#/settings"));
+    await again.evaluate(() => { for (let i = 0; i < 2; i++) document.querySelector("main [role=switch], main input[type=checkbox]").click(); });
+    const have = await kept();
+    check("a save of the first release opens with everything in it", JSON.stringify(have) === JSON.stringify(want), have);
+    check("without an error", !broke.length, broke);
+    await back.close();
+
     // Inside another page, as a game site shows it. That host sends no frame-ancestors line, so this server leaves it out.
     writeFileSync(join(site, "_headers"), "");
     const plain = spawn(process.execPath, ["scripts/serve-dist.mjs", site], { env: { ...process.env, PORT: String(PORT + 2) }, stdio: "ignore" });

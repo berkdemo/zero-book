@@ -70,6 +70,8 @@ interface Particle {
   color: [number, number, number, number];
   cover: number;
   streak: number;
+  /** Wind that takes fine dust along, metres a second. Heavy crumbs fall as they were thrown. */
+  carried?: THREE.Vector3;
 }
 
 export type Burst = "dirt" | "paper" | "steel";
@@ -129,7 +131,7 @@ export class FlightFx {
     this.shots = [];
   }
 
-  burst(kind: Burst, at: THREE.Vector3, back: THREE.Vector3, now: number, distanceM: number): void {
+  burst(kind: Burst, at: THREE.Vector3, back: THREE.Vector3, now: number, distanceM: number, air?: THREE.Vector3): void {
     const rnd = (s: number) => (Math.random() - 0.5) * s;
     // Far hits need a bigger puff, or the glass could not show them.
     const big = Math.max(1, distanceM / 120);
@@ -145,6 +147,7 @@ export class FlightFx {
           size: (0.05 + Math.random() * 0.09) * big,
           grow: 0.22 * big,
           weight: 0.35 * big,
+          carried: air,
           color: [0.6 * l, 0.47 * l, 0.31 * l, 0.5],
         });
       }
@@ -221,6 +224,8 @@ export class FlightFx {
       const t = now - p.born;
       const at = p.at.clone().addScaledVector(p.move, t);
       at.y -= 4.9 * p.weight * t * t;
+      // The cloud takes up the speed of the wind within about half a second.
+      if (p.carried) at.addScaledVector(p.carried, t - 0.4 * (1 - Math.exp(-t / 0.4)));
       const tail = p.streak ? at.clone().addScaledVector(p.move, -p.streak) : at;
       const fade = 1 - t / p.life;
       const [r, g, b, a] = p.color;
