@@ -33,6 +33,14 @@ describe("flight", () => {
     expect(buildFlight(steep, 300, 55, { xM: 0, yM: 0 }, { xM: there.zM, yM: there.yM }).dropM).toBeCloseTo(there.yM, 3);
   });
 
+  it("knows the way it would go without wind", () => {
+    const calm = buildFlight({ ...sts }, 300, 55, { xM: 0, yM: 0 }, { xM: 0, yM: 0 });
+    expect(flight.calmZ).toHaveLength(flight.points.length);
+    expect(flight.points.at(-1)!.z - flight.calmZ.at(-1)!).toBeCloseTo(flight.driftM, 4);
+    expect(calm.calmZ.at(-1)).toBeCloseTo(calm.points.at(-1)!.z, 6);
+    expect(flight.zones).toBe(false);
+  });
+
   it("slows down along the way", () => {
     const speeds = [0, 0.1, 0.2, 0.3].map((t) => flightAt(flight, t).speed);
     expect(speeds[0]).toBeCloseTo(940, 0);

@@ -1,6 +1,7 @@
 /** "Çevrimiçi": rooms, the match bar over the range, the board and the last matches. The server decides; this only shows. */
 import { mapById, RANGE_MAPS } from "./data/maps";
 import { btn, el, labeled, text } from "./dom";
+import type { OldMatch } from "./matchReplay";
 import { formatRangeM, type UnitSystem } from "./ballistics/units";
 import { num } from "./game/hitReport";
 import { extremeSpreadM } from "./game/dispersion";
@@ -8,7 +9,7 @@ import { lineShot, takeLine } from "./game/audio";
 import { account, api, regions } from "./net/api";
 import { Line } from "./net/line";
 import {
-  cleanKit, DEFAULT_MATCH, LANES, matchShot, matchTarget, matchWind, MODES, QUICK, ranking, teamScores,
+  cleanKit, DEFAULT_MATCH, LANES, matchShot, matchWind, MODES, QUICK, ranking, teamScores,
   type MatchKit, type MatchSettings, type Mode, type Quick, type Seat, type ShotOut, type ToGame, type ToServer,
 } from "./net/match";
 import type { WindState } from "./game/wind";
@@ -60,7 +61,7 @@ export class MatchDesk {
   private pings: (number | null)[] = [];
   private past: Past[] | null = null;
   private name = "";
-  private paper: { title: string; shots: Hole[] } | null = null;
+  private paper: HTMLElement | null = null;
 
   constructor(host: MatchHost) {
     this.host = host;
@@ -453,14 +454,14 @@ export class MatchDesk {
     const list = el("ol", "board");
     for (const p of this.past) {
       const li = text("li", "", `${new Date(p.at).toLocaleDateString(this.host.lang())} · ${this.modeName(p.settings.mode)} · ${formatRangeM(p.settings.distanceM, this.host.units())} · ${p.place}/${p.seats.length} · ${p.score} `);
-      li.append(btn(this.say("Atışlarım", "My shots"), () => void api<{ shots: Hole[] }>("GET", `matches/${p.id}`).then(({ shots }) => {
-        this.paper = { title: `${formatRangeM(p.settings.distanceM, this.host.units())} · ${shots.map((s) => s.value).join(" ")}`, shots };
+      li.append(btn(this.say("Atışlarım", "My shots"), () => void Promise.all([import("./matchReplay"), api<OldMatch>("GET", `matches/${p.id}`)]).then(([m, old]) => {
+        this.paper = m.matchReplay(old, this.host.lang(), this.host.units());
         this.repaint();
-      }), "quiet"));
+      }, () => {}), "quiet"));
       list.append(li);
     }
     card.append(list);
-    if (this.paper) card.append(text("p", "", this.paper.title), sheetOf(this.paper.shots, matchTarget(DEFAULT_MATCH).widthM));
+    if (this.paper) card.append(this.paper);
     return card;
   }
 
@@ -572,13 +573,3 @@ export class MatchDesk {
 }
 
 /** One player's holes on the sheet they were shot at. */
-function sheetOf(shots: Hole[], widthM: number): SVGElement {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  const far = Math.max(widthM / 2, ...shots.map((s) => Math.max(Math.abs(s.xM), Math.abs(s.yM)) * 1.1));
-  svg.setAttribute("viewBox", `${-far} ${-far} ${2 * far} ${2 * far}`);
-  svg.setAttribute("class", "match-sheet");
-  const ring = (r: number) => `<circle r="${r}" fill="none" stroke="currentColor" stroke-width="${far / 200}"/>`;
-  svg.innerHTML = matchTarget(DEFAULT_MATCH).rings.map((g) => ring(g.diameterM / 2)).join("") + shots.map((s) => `<circle cx="${s.xM}" cy="${-s.yM}" r="${far / 40}" fill="#b3271e"/>`).join("");
-  return svg;
-}

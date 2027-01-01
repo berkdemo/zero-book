@@ -71,11 +71,11 @@ export function makeApp(o: Options): App {
     "GET matches": ({ me }) =>
       all("SELECT m.id, m.settings, m.seats, m.at, p.pid, p.place, p.score FROM match_players p JOIN matches m ON m.id = p.match WHERE p.player = ? ORDER BY m.at DESC LIMIT 20", must(me).id).map((r) => ({ ...r, settings: JSON.parse(String(r.settings)), seats: JSON.parse(String(r.seats)) })),
     "GET matches/:": ({ me, path }) => {
-      const r = one("SELECT m.id, m.settings, m.seed, m.solver, m.seats, m.shots, m.at, p.pid FROM match_players p JOIN matches m ON m.id = p.match WHERE p.player = ? AND m.id = ?", must(me).id, path[1]);
+      const r = one("SELECT m.id, m.settings, m.seed, m.solver, m.seats, m.shots, m.inputs, m.at, p.pid FROM match_players p JOIN matches m ON m.id = p.match WHERE p.player = ? AND m.id = ?", must(me).id, path[1]);
       if (!r) throw new Refused(404, "match");
       // Everybody's points, but only your own holes.
-      const shots = (JSON.parse(String(r.shots)) as Record<string, unknown>)[String(r.pid)];
-      return { ...r, settings: JSON.parse(String(r.settings)), seats: JSON.parse(String(r.seats)), shots };
+      const own = (all: unknown) => (all ? ((JSON.parse(String(all)) as Record<string, unknown>)[String(r.pid)] ?? null) : null);
+      return { ...r, settings: JSON.parse(String(r.settings)), seats: JSON.parse(String(r.seats)), shots: own(r.shots) ?? [], inputs: own(r.inputs) };
     },
     ...peopleRoutes(k, c, o.mail, o.providers),
     ...boards.routes,

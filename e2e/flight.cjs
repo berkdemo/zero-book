@@ -19,7 +19,8 @@ run(async () => {
   check("the bullet is in the air", await until(flying));
   await page.waitForTimeout(400);
   check("nothing is told while it flies", !(await told()));
-  check("the button says so", /Flight/.test(await page.locator(".fire-btn").textContent()));
+  const says = () => page.locator(".fire-btn").textContent();
+  check("the button says so", await until(async () => /Flight/.test(await says())), await says());
   const left = await spent();
   await press();
   check("the trigger waits for a slowed bullet", (await spent()) === left);

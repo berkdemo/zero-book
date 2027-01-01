@@ -113,6 +113,14 @@ export interface Advice {
   note: string;
 }
 
+/** The cross was not even on the target and the shot missed. No turret mends that, so clicks are not named. */
+export function aimAdvice(aimM: { xM: number; yM: number }, units: UnitSystem, lang: Lang): Advice {
+  const where = missLine(aimM, units, lang);
+  return lang === "tr"
+    ? { line: "Önce artıyı hedefe getir", note: `Ateş ettiğinde artının yeri, merkeze göre: ${where}. Kuleyi çevirmek bunu düzeltmez.` }
+    : { line: "Bring the cross onto the target first", note: `When you fired, the cross was ${where} of the centre. Turning the turrets will not mend that.` };
+}
+
 /** What the group asks for, in one sentence. Null until there are enough holes to say. */
 export function groupVerdict(shots: { xM: number; yM: number }[], rangeM: number, lang: Lang): string | null {
   if (shots.length < SHOT_FEEL.shotsBeforeCorrection) return null;

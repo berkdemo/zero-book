@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { makeApp } from "./app";
 import { Bot } from "./bot";
 import { clean } from "./live";
+import { oldFlight, type OldMatch } from "../src/matchReplay";
 import { DEFAULT_MATCH, matchShot, matchWind, readToServer, cleanKit, type MatchSettings } from "../src/net/match";
 
 const FAST = { count: 60, round: 4000, turn: 2000, lost: 900, idle: 60000, silent: 4000, tick: 10, between: 30 };
@@ -220,8 +221,17 @@ describe("rooms", () => {
     await a.until(() => a.lastEnd);
     const mine = (await (await fetch(`http://${at}/v1/matches`, { headers: { Authorization: `Bearer ${grown.token}` } })).json()) as { id: string; seats: unknown[] }[];
     expect(mine[0]).toMatchObject({ id: a.lastEnd!.id, seats: [{}, {}] });
-    const one = (await (await fetch(`http://${at}/v1/matches/${mine[0].id}`, { headers: { Authorization: `Bearer ${grown.token}` } })).json()) as { shots: unknown[]; seed: number };
+    const one = (await (await fetch(`http://${at}/v1/matches/${mine[0].id}`, { headers: { Authorization: `Bearer ${grown.token}` } })).json()) as OldMatch;
     expect(one.shots).toHaveLength(3);
+    // The page can fly each of my shots again, and only mine are in the answer.
+    expect(one.inputs!.sent).toHaveLength(3);
+    expect(Object.keys(one.inputs!).sort()).toEqual(["kit", "sent"]);
+    const again = one.shots.map((_, i) => oldFlight(one, i)!);
+    again.forEach((f, i) => expect([f.hit.xM, f.hit.yM]).toEqual([one.shots[i].xM, one.shots[i].yM]));
+    const calc = matchShot(one.settings, one.inputs!.kit, one.seed, a.room!.me, 0, one.inputs!.sent[0].at, one.inputs!.sent[0]);
+    expect(calc.xM).toBeCloseTo(one.shots[0].xM, 3);
+    expect(again[0].timeS).toBeCloseTo(calc.timeS, 3);
+    expect(oldFlight({ ...one, inputs: null }, 0)).toBeNull();
   }, 15000);
 });
 

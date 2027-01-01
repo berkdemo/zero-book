@@ -77,7 +77,7 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
   // Sideways, right is drawn downward: the reader stands at the rifle and looks along the page.
   const flip = side ? 1 : -1;
   const half = Math.min((side ? o.paper.h : o.paper.w) / 2, Math.max(0.06, Math.abs(end) * 1.2));
-  const values = [...seen, centre - half, centre + half, 0.02, -0.02].map((v) => v * flip);
+  const values = [...seen, centre - half, centre + half, 0.02, -0.02, side ? 0 : f.calmZ[f.calmZ.length - 1] - f.aim.xM].map((v) => v * flip);
   let lo = Math.min(...values);
   let hi = Math.max(...values);
   const air = (hi - lo) * 0.08;
@@ -143,6 +143,13 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
   ctx.fillStyle = INK;
   ctx.fillRect(right, Y(centre) - 2, sheet, 4);
 
+  // Where the same bullet would have gone in still air, and where the three winds meet.
+  if (!side && Math.abs(f.driftM) > 0.002) {
+    const calm = f.points.map((p, i) => Y(f.calmZ[i] - (f.aim.xM * p.x) / f.rangeM));
+    if (f.zones) [1, 2].forEach((k) => line(X((f.rangeM * k) / 3), top, X((f.rangeM * k) / 3), bottom, SOFT, 1, [2, 4]));
+    for (let i = 4; i < calm.length; i += 4) if (i % 8) line(X(f.points[i - 4].x), calm[i - 4], X(f.points[i].x), calm[i], INK, 1.5);
+    text(tr ? "rüzgârsız" : "no wind", X(f.rangeM * 0.8), calm[Math.floor(calm.length * 0.8)] + (f.driftM > 0 ? -11 : 12), "center", INK, 600);
+  }
   // Line of sight, then the bullet.
   line(X(0), Y(0), right, Y(0), SIGHT, 2, [7, 5]);
   const upTo = o.upTo ?? f.rangeM;

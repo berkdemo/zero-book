@@ -43,6 +43,7 @@ run(async () => {
   await page.evaluate(() => window.__zbFly(null));
   check("the card comes", await until(() => shown(".hit-card")));
   check("a low bullet meets the ground", await page.locator(".hit-card .hit-short").count() === 1, await page.locator(".hit-card").innerText());
+  check("a cross off the target gets no clicks", !/\d+ tık/.test(await page.locator(".hit-card").innerText()), await page.locator(".hit-card").innerText());
   check("and the game still has the mouse", await locked());
   await page.keyboard.press("i");
   check("a key enlarges the picture and frees the mouse", await until(async () => (await shown(".shot-look")) && !(await locked())));

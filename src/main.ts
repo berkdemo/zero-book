@@ -143,7 +143,7 @@ import { afterFirstShots } from "./firstVisit";
 import { watchTips } from "./tips";
 import { escapeDoes, unlockPauses } from "./game/escape";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
-import { advice, groupVerdict, length, missLine, num, placeLine } from "./game/hitReport";
+import { advice, aimAdvice, groupVerdict, length, missLine, num, placeLine } from "./game/hitReport";
 import { leapFilter } from "./game/jump";
 import { scoreRing } from "./game/scoring";
 import type { Vector3 } from "three";
@@ -1197,7 +1197,10 @@ function breakShot(quality: number): void {
 function groupSays(): Pick<ShotRecord, "advice" | "verdict"> {
   const same = shotsOnThisDial();
   const rangeM = session!.distanceM;
-  return { advice: advice(turretError(same, rangeM), same.length, rifle.profile, rangeM, lang()), verdict: groupVerdict(same, rangeM, lang()) };
+  const last = session!.shots.at(-1);
+  const cross = last?.aimM;
+  const wide = cross && [last, cross].every((p) => !onFace(activeTarget(), p.xM, p.yM));
+  return { advice: wide ? aimAdvice(cross, state.units, lang()) : advice(turretError(same, rangeM), same.length, rifle.profile, rangeM, lang()), verdict: groupVerdict(same, rangeM, lang()) };
 }
 
 interface Landing {

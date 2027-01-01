@@ -35,6 +35,10 @@ export interface Flight {
   apex: { x: number; y: number };
   sightHeightM: number;
   windMps: { x: number; y: number; z: number };
+  /** The same shot with no wind, sideways at each point. */
+  calmZ: number[];
+  /** The wind differs between the near, middle and far third. */
+  zones: boolean;
 }
 
 const STEP_M = 1;
@@ -50,7 +54,8 @@ export function buildFlight(
   const windMps = shot.windMps ?? { x: 0, y: 0, z: 0 };
   const along = shot.windAt;
   const end = sampleAtRange(samples, rangeM);
-  const calm = sampleAtRange(trajectoryFromZero({ ...shot, windMps: { ...windMps, z: 0 }, windAt: along && ((x) => ({ ...along(x), z: 0 })) }, rangeM + 2).samples, rangeM);
+  const still = trajectoryFromZero({ ...shot, windMps: { ...windMps, z: 0 }, windAt: along && ((x) => ({ ...along(x), z: 0 })) }, rangeM + 2).samples;
+  const calm = sampleAtRange(still, rangeM);
   const turnY = (hit.yM - end.y) / rangeM;
   const turnZ = (hit.xM - end.z) / rangeM;
   const points: FlightPoint[] = [];
@@ -79,6 +84,8 @@ export function buildFlight(
     hit,
     dropM: end.y,
     driftM: end.z - calm.z,
+    calmZ: points.map((p) => sampleAtRange(still, p.x).z + turnZ * p.x),
+    zones: Boolean(along),
     apex,
     sightHeightM: shot.sightHeightM,
     windMps,

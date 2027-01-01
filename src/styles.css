@@ -3859,6 +3859,18 @@ input.room-code {
   padding: 0;
   list-style: none;
 }
+.match-replay canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  margin-top: var(--space-2);
+}
+.match-replay canvas[hidden] {
+  display: none;
+}
+.match-replay .chosen {
+  font-weight: 700;
+}
 .match-sheet {
   width: min(100%, 320px);
   background: #fdfbf3;

@@ -216,7 +216,9 @@ Read in full. Phases 0, 1, 2 and 3 are being marked number by number. The later 
 | 217 | done, was a bug | A leaned rifle was turned about the hit, so a dialled 300 m shot did not move at all, and the side was wrong. The bore now leans and gravity does not. C++ for Unreal has the same change. |
 | 222 | done | "Do your hits disagree?" in the ballistic computer. Moves the velocity by 8 % at most and refuses the rest. |
 | 223 | done | "BC from two distances" in the ballistic computer; the result stays with the load until another is chosen (`src/loadDesk.ts`). |
-| 242–245 | part | The range card takes rows every 25, 50 or 100 m and shows drift, speed and energy. |
+| 244 | done | 25 m rows to 300 m, then every 100 m; 50 m, 100 m and the distances of the range can be picked. |
+| 242, 243 | done | Less than half a click left: "leave the turrets". Before the third shot the clicks are marked as not final, after it they follow the centre of the group. A cross that was off the target gets no clicks at all. |
+| 245 | part | The range card takes rows every 25, 50 or 100 m and shows drift, speed and energy. |
 | 256 | done | Two loads of the same calibre side by side: drop and drift, two charts and a table (`e2e/instruments.cjs`). |
 | 236, 237 | done | Transonic distance, and how far a centre hold works on a 20 cm target. |
 | 250, 251 | done | `docs/ACCURACY.md`, worst gap at 274 m 0.3 cm. |
@@ -566,7 +568,7 @@ Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matc
 | 1209 | part | Two servers on one database file send players to each other. Several machines need a shared database. |
 | 1221 | part | The people on the next lanes fire and recoil when other players shoot. Nobody has a body of their own yet; animation waits for the owner. |
 | 1222 | done | Same distance fall-off and slider as the other shooters, one shot every 120 ms at most. |
-| 1232, 1233 | part | Last twenty matches and the holes of your own shots. The flight is not replayed. |
+| 1232, 1233 | done | Last twenty matches. "My shots" lists ring, clock and place of each shot and flies any of them again from what the server kept. |
 | 1235, 1236 | done | A replaced or closed code is refused; five wrong passwords shut the door. |
 | 1237 | done, not seen live | Picks the quickest of several addresses; only one server was ever running. |
 | 1246 | done | `/admin`. |
@@ -797,7 +799,9 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 423 | done | Ring on paper, diamond on steel, cross for a miss, besides the colour. The cross was looked at, the other two share its code. |
 | 434 | done | Under three shots the card says not to turn yet and how many more to fire. |
 | 435 | done | The large picture lists every shot of the group with its ring and clock. |
-| 413, 414, 441, 455, 460 | part | 455: the maker gives A2. |
+| 414 | done | At most the last 100 marks on a target, drawn with kept meshes. |
+| 441 | done | The top view shows the way without wind, and where the three winds meet when they differ. |
+| 413, 455, 460 | part | 455: the maker gives A2. |
 | 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
 | 412, 446, 461 | not built | |
 

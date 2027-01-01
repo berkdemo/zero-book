@@ -256,6 +256,8 @@ export class RangeWorld {
   /** Distance over the ground, metres. On a slope it is a little less than the line of sight. */
   private flatM = 100;
   private holes = new THREE.Group();
+  private pool: THREE.Mesh[] = [];
+  private lastRing: THREE.Mesh | null = null;
   private env: EnvHandles | null = null;
   private models: GLTFLoader | null = null;
   private mapId: MapId | null = null;
@@ -1769,10 +1771,9 @@ export class RangeWorld {
   }
 
   private rebuildHoles(): void {
-    for (const child of [...this.holes.children]) {
-      this.holes.remove(child);
-      if (child instanceof THREE.Mesh) child.geometry.dispose();
-    }
+    // The marks are kept and used again. Only the last hundred are on the target.
+    for (const child of this.holes.children) child.visible = false;
+    let used = 0;
     this.ring = null;
     if (!this.env) return;
     const { view } = this;
@@ -1790,18 +1791,24 @@ export class RangeWorld {
     // True 5.7 mm holes up close. Far lanes get a larger mark, or the glass could not show them at all.
     const r = Math.min(0.016, Math.max(0.005, view.distanceM * 0.00012));
     const target = targetById(view.paperKind);
+    const from = Math.max(0, view.shots.length - MARKS);
     view.shots.forEach((shot, i) => {
-      if (!onFace(target, shot.xM, shot.yM)) return;
+      if (i < from || !onFace(target, shot.xM, shot.yM)) return;
       const old = shot.dial !== undefined && shot.dial !== view.shots.at(-1)!.dial;
       const overlap = view.shots.slice(0, i).some((other) => Math.hypot(other.xM - shot.xM, other.yM - shot.yM) < r * 1.3);
       const size = steel ? 0.035 : r * (overlap ? 1.5 : 1);
-      const hole = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2), steel ? this.marks!.splash : old ? this.marks!.old : overlap ? this.marks!.torn : this.marks!.holes[i % 4]);
-      hole.position.set(shot.xM, shot.yM, 0.012 + i * 0.0004);
+      const hole = (this.pool[used++] ??= new THREE.Mesh(MARK));
+      hole.visible = true;
+      hole.scale.setScalar(size * 2);
+      hole.material = steel ? this.marks!.splash : old ? this.marks!.old : overlap ? this.marks!.torn : this.marks!.holes[i % 4];
+      hole.position.set(shot.xM, shot.yM, 0.012 + (i - from) * 0.0004);
       hole.rotation.z = i * 2.4;
       hole.renderOrder = 2;
       this.holes.add(hole);
       if (i < view.shots.length - 1) return;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(size * 1.3, size * 1.75, 28), this.marks!.last);
+      const ring = (this.lastRing ??= new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, 28), this.marks!.last));
+      ring.visible = true;
+      ring.scale.setScalar(size);
       ring.position.set(shot.xM, shot.yM, hole.position.z + 0.0002);
       ring.renderOrder = 3;
       this.holes.add(ring);
@@ -1809,6 +1816,10 @@ export class RangeWorld {
     });
   }
 }
+
+/** Marks on one target at a time, and the square they are all drawn on. */
+const MARKS = 100;
+const MARK = new THREE.PlaneGeometry();
 
 function mark(map: THREE.Texture, opacity = 1): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({ map, opacity, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24, fog: false });

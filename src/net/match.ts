@@ -88,23 +88,32 @@ export const matchTarget = (s: MatchSettings) => targetById(s.mode !== "steel" ?
 
 const flights = new Map<string, { y: number; z: number; t: number }>();
 
+/** What the solver is given for one shot: the kit, the dials and the wind of that moment. */
+export function matchSolve(s: MatchSettings, kit: MatchKit, seed: number, atMs: number, shot: ShotIn) {
+  const profile = profileFromLoadout({ ...defaultLoadout(), ...kit });
+  const w = windComponents(matchWind(seed, atMs, s.mapId));
+  return {
+    profile,
+    shot: {
+      load: { muzzleVelocityMps: profile.muzzleVelocityMps, bc: profile.bc, dragModel: profile.dragModel },
+      sightHeightM: profile.sightHeightIn * 0.0254,
+      zeroRangeM: 100,
+      dialElevationRad: dialRadians(profile.unit, profile.clickValue, shot.up),
+      dialWindageRad: dialRadians(profile.unit, profile.clickValue, shot.right),
+      windMps: { x: -w.headMps, y: 0, z: w.crossMps },
+      atmosphere: ICAO_SEA_LEVEL,
+    },
+  };
+}
+
 /** One bullet. `who` is the lane, `n` the shot of the match: nobody can draw a second time for a better spread. */
 export function matchShot(s: MatchSettings, kit: MatchKit, seed: number, who: number, n: number, atMs: number, shot: ShotIn): ShotOut {
-  const p = profileFromLoadout({ ...defaultLoadout(), ...kit });
-  const w = windComponents(matchWind(seed, atMs, s.mapId));
-  const wind = { x: -w.headMps, y: 0, z: w.crossMps };
+  const { profile: p, shot: solve } = matchSolve(s, kit, seed, atMs, shot);
+  const wind = solve.windMps;
   const key = [kit.rifleId, kit.ammoId, kit.suppressorId, s.distanceM, shot.up, shot.right, wind.x.toFixed(2), wind.z.toFixed(2)].join();
   let hit = flights.get(key);
   if (!hit) {
-    const at = impactFromZero({
-      load: { muzzleVelocityMps: p.muzzleVelocityMps, bc: p.bc, dragModel: p.dragModel },
-      sightHeightM: p.sightHeightIn * 0.0254,
-      zeroRangeM: 100,
-      dialElevationRad: dialRadians(p.unit, p.clickValue, shot.up),
-      dialWindageRad: dialRadians(p.unit, p.clickValue, shot.right),
-      windMps: wind,
-      atmosphere: ICAO_SEA_LEVEL,
-    }, s.distanceM);
+    const at = impactFromZero(solve, s.distanceM);
     hit = { y: at.yM, z: at.zM, t: at.timeS };
     if (flights.size > 2000) flights.clear();
     flights.set(key, hit);

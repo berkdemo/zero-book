@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STS_BOX_ATM } from "../data/defaults";
 import { impactFromZero } from "../ballistics/solver";
 import { buildFlight } from "./flight";
-import { advice, groupLine, missLine, placeLine, reasons } from "./hitReport";
+import { advice, aimAdvice, groupLine, missLine, placeLine, reasons } from "./hitReport";
 
 const scope = { unit: "MOA" as const, clickValue: 0.5 };
 const sts = { load: { muzzleVelocityMps: 940, bc: 0.243, dragModel: "G1" as const }, sightHeightM: 0.07, zeroRangeM: 100, atmosphere: STS_BOX_ATM };
@@ -28,6 +28,18 @@ describe("hit report", () => {
     const one = advice(low, 1, scope, 100, "tr");
     expect(one.line).toContain("Bu deliğe göre");
     expect(one.note).toContain("2 atış daha");
+  });
+
+  it("names no clicks when the cross was off the target", () => {
+    const a = aimAdvice({ xM: 1.03, yM: 0.38 }, "metric", "tr");
+    expect(a.line).not.toMatch(/tık/);
+    expect(a.note).toContain("38 cm yukarı, 103 cm sağ");
+  });
+
+  it("asks for nothing when less than half a click is left", () => {
+    const near = { xM: 0.006, yM: -0.006, heldOff: false };
+    expect(advice(near, 3, scope, 100, "tr").line).toContain("kuleye dokunma");
+    expect(advice({ ...near, xM: 0.008 }, 3, scope, 100, "tr").line).toContain("1 tık SOL");
   });
 
   it("names the drop first when a 100 m zero is used at 300 m", () => {
