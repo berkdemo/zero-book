@@ -44,6 +44,8 @@ export interface AmmoSpec {
   muzzleVelocityMps: number;
   bc: number;
   dragModel: DragModel;
+  /** The maker's figure for the other drag model, when both are printed. */
+  bcAlt?: { bc: number; dragModel: DragModel };
   source?: SourceNote;
   /** Fields without a published figure. */
   unverified?: string[];

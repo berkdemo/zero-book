@@ -1073,5 +1073,521 @@
     "kind": "maker",
     "checked": "2026-12-31",
     "note": "Older dealer pages say 27,600 candela and 332 m."
+  },
+  "ruger-harrier-28600": {
+    "url": "https://ruger.com/products/harrier/specSheets/28600.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-harrier-28601": {
+    "url": "https://ruger.com/products/harrier/specSheets/28601.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-m15-16": {
+    "url": "https://armalite.com/product/m15-tactical-rifles/m-15-16-defensive-sporting-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-rec7-16": {
+    "url": "https://barrett.net/products/firearms/rec7-di/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-rec7-18": {
+    "url": "https://barrett.net/products/firearms/rec7-di/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar10-16": {
+    "url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-16-tactical-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar10-18": {
+    "url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-18-tactical-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar10-20": {
+    "url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-20-tactical-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar10-22-65": {
+    "url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-22-6-5cm-tactical-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-supersass2": {
+    "url": "https://armalite.com/product/ar10-tactical-rifles/ar-10-a-series-supersass-gen-ii/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar10-comp18": {
+    "url": "https://armalite.com/product/ar10-competition-rifles/ar-10-18-competition-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-rec10-308": {
+    "url": "https://barrett.net/products/firearms/rec10/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-rec10-65": {
+    "url": "https://barrett.net/products/firearms/rec10/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-ridge-308": {
+    "url": "https://www.bergara.online/us/rifles/b14/ridge-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-sierra-65": {
+    "url": "https://www.bergara.online/us/rifles/b14wilderness/sierra/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-mountain2-308": {
+    "url": "https://www.bergara.online/us/rifles/premier/mountain-2-0-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-hawkeye-ftw-308": {
+    "url": "https://ruger.com/products/HawkeyeFTWHunter/specSheets/57154.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-hawkeye-hunter-65": {
+    "url": "https://ruger.com/products/HawkeyeHunter/specSheets/57104.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-competition-65": {
+    "url": "https://www.bergara.online/us/rifles/premier/competition-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-hmr-pro-65": {
+    "url": "https://www.bergara.online/us/rifles/premier/hmr-pro-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-terrain-65": {
+    "url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-terrain-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-elite-65": {
+    "url": "https://savagearms.com/firearms/sku/56152",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-precision-65": {
+    "url": "https://savagearms.com/firearms/sku/56082",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-precision-308": {
+    "url": "https://ruger.com/products/precisionRifle/specSheets/18104.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-hmr-300": {
+    "url": "https://www.bergara.online/us/rifles/b14/hmr-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-hunter-300": {
+    "url": "https://www.bergara.online/us/rifles/b14/hunter-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-ridge-300": {
+    "url": "https://www.bergara.online/us/rifles/b14/ridge-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-sierra-300": {
+    "url": "https://www.bergara.online/us/rifles/b14wilderness/sierra/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-hmr-cf-300": {
+    "url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-hmr-carbon-fiber-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-terrain-300": {
+    "url": "https://www.bergara.online/us/rifles/b14wilderness/wilderness-terrain-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-crest-300": {
+    "url": "https://www.bergara.online/us/rifles/b-14squared/crest/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-hmr-pro-300": {
+    "url": "https://www.bergara.online/us/rifles/premier/hmr-pro-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-mountain2-300": {
+    "url": "https://www.bergara.online/us/rifles/premier/mountain-2-0-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-precision-300": {
+    "url": "https://ruger.com/products/precisionRifle/specSheets/18106.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-hawkeye-hunter-300": {
+    "url": "https://ruger.com/products/HawkeyeHunter/specSheets/57109.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-hawkeye-ftw-300": {
+    "url": "https://ruger.com/products/HawkeyeFTWHunter/specSheets/57155.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-tac-300": {
+    "url": "https://savagearms.com/firearms/sku/32679",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-precision-300": {
+    "url": "https://savagearms.com/firearms/sku/56146",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-mrad-300": {
+    "url": "https://barrett.net/products/firearms/mrad-standard/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "mcmillan-tac300": {
+    "url": "https://mcmillanfirearms.com/product/uncategorized/tac-300/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-precision-338": {
+    "url": "https://ruger.com/products/precisionRifle/specSheets/18096.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-elite-338": {
+    "url": "https://savagearms.com/firearms/sku/56080",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-tac-338": {
+    "url": "https://savagearms.com/firearms/sku/32681",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-magtarget-338": {
+    "url": "https://savagearms.com/firearms/sku/33057",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-112-magtarget-338": {
+    "url": "https://savagearms.com/firearms/sku/22448",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110-precision-338": {
+    "url": "https://savagearms.com/firearms/sku/56084",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-impulse-elite-338": {
+    "url": "https://savagearms.com/firearms/sku/57893",
+    "kind": "maker",
+    "checked": "2027-01-01",
+    "note": "Savage Impulse is a straight-pull rifle."
+  },
+  "barrett-mrad-smr-338": {
+    "url": "https://barrett.net/products/firearms/mrad-smr/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-mk22-26-338": {
+    "url": "https://barrett.net/products/firearms/mrad-mk22/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-mk22-20-338": {
+    "url": "https://barrett.net/products/firearms/mrad-mk22/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-m82a1-20": {
+    "url": "https://barrett.net/products/firearms/model-82a1/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-m107a1-20": {
+    "url": "https://barrett.net/products/firearms/m107a1/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-m99-32": {
+    "url": "https://barrett.net/products/firearms/model-99/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "barrett-m95": {
+    "url": "https://barrett.net/products/firearms/model-95/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "armalite-ar50a1": {
+    "url": "https://armalite.com/product/bolt-action/ar-50-a1/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "serbu-bfg50-22": {
+    "url": "https://serbu.com/bfg-50-22-barrel/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "serbu-bfg50-29": {
+    "url": "https://serbu.com/bfg-50-w-29-5-barrel/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "serbu-bfg50-36": {
+    "url": "https://serbu.com/bfg-50-36-barrel/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "serbu-bfg50a": {
+    "url": "https://serbu.com/bfg-50a/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "noreen-ulr2": {
+    "url": "https://onlylongrange.com/ulr-2-0-50-bmg/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "noreen-ulr2-scout": {
+    "url": "https://onlylongrange.com/ulr-2-0-scout-50-bmg/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "noreen-ulr-mini": {
+    "url": "https://onlylongrange.com/ulr-mini-50-bmg-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-b14r-carbon": {
+    "url": "https://www.bergara.online/us/rifles/rimfire/b-14r-carbon/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-b14r-crest": {
+    "url": "https://www.bergara.online/us/rifles/rimfire/b-14r-crest-cf/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-bmr-steel": {
+    "url": "https://www.bergara.online/us/rifles/rimfire/bmr-steel-rifle/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-bmr-x-steel": {
+    "url": "https://www.bergara.online/us/rifles/rimfire/bmr-x-steel/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "bergara-bxr-steel": {
+    "url": "https://www.bergara.online/us/rifles/rimfire/bxrsteel/",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-precision-rimfire": {
+    "url": "https://ruger.com/products/precisionRimfire/specSheets/8400.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-american-rf-target": {
+    "url": "https://ruger.com/products/americanRimfireTarget/specSheets/8348.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-american-rf-predator": {
+    "url": "https://ruger.com/products/americanRimfirePredator/specSheets/18309.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "ruger-1022-competition": {
+    "url": "https://ruger.com/products/1022Competition/specSheets/31110.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110rf-tactical": {
+    "url": "https://savagearms.com/firearms/sku/33069",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-110rf-elite": {
+    "url": "https://savagearms.com/firearms/sku/33071",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "savage-64-precision": {
+    "url": "https://savagearms.com/firearms/sku/45114",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm223m-69": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM223M.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm223bh-73": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM223BH73.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm223otm-77": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-centerstrike/11-GM223OTM3.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm308bh-185": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM308BH185.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm308otm-175": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-centerstrike/11-GM308OTM2.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm65bh-130": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-berger/11-GM65CRDBH130.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm300wm-190": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM300WM.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm338-250": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM338LM.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-gm338-300": {
+    "url": "https://www.federalpremium.com/rifle/gold-medal/gold-medal-sierra-matchking/11-GM338LM2.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ae223g-50": {
+    "url": "https://www.federalpremium.com/rifle/american-eagle/american-eagle-varmint/11-AE223G.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-223a-55": {
+    "url": "https://www.federalpremium.com/rifle/power-shok/11-223A.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ae308-150": {
+    "url": "https://www.federalpremium.com/rifle/american-eagle/american-eagle-rifle/11-AE308D.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-fusion308-165": {
+    "url": "https://www.federalpremium.com/rifle/fusion/11-F308FS2.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-fusion308-180": {
+    "url": "https://www.federalpremium.com/rifle/fusion/11-F308FS3.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ta308-175": {
+    "url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P308TA1.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-fusion65-140": {
+    "url": "https://www.federalpremium.com/rifle/fusion/11-F65CRDFS1.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ta65-130": {
+    "url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P65CRDTA1.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ps300-150": {
+    "url": "https://www.federalpremium.com/rifle/power-shok/11-300WGS.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-ta300-200": {
+    "url": "https://www.federalpremium.com/rifle/terminal-ascent/11-P300WTA1.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-223-75": {
+    "url": "https://www.hornady.com/ammunition/rifle/223-rem-75-gr-bthp-match",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-308-168": {
+    "url": "https://www.hornady.com/ammunition/rifle/308-win-168-gr-eld-match",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-308-178": {
+    "url": "https://www.hornady.com/ammunition/rifle/308-win-178-gr-eld-x-precision-hunter",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-65-143": {
+    "url": "https://www.hornady.com/ammunition/rifle/6-5-creedmoor-143-gr-eld-x-precision-hunter",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-300-178": {
+    "url": "https://www.hornady.com/ammunition/rifle/300-win-mag-178-gr-eld-match",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-300-195": {
+    "url": "https://www.hornady.com/ammunition/rifle/300-win-mag-195-gr-eld-match",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "hornady-338-285": {
+    "url": "https://www.hornady.com/ammunition/rifle/338-lapua-285-gr-eld-match",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "cci-22-minimag": {
+    "url": "https://www.cci-ammunition.com/rimfire/cci/mini-mag/6-31.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-22-510": {
+    "url": "https://www.federalpremium.com/rimfire/champion/champion-training---rimfire/11-510.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
+  },
+  "federal-22-ae38": {
+    "url": "https://www.federalpremium.com/rimfire/american-eagle/11-AE+22.html",
+    "kind": "maker",
+    "checked": "2027-01-01"
   }
 }

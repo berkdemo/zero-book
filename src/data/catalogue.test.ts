@@ -16,6 +16,25 @@ describe("catalogue", () => {
     }
   });
 
+  it("has fifteen sourced rifles in each class and forty factory loads", () => {
+    const count: Record<string, number> = {};
+    for (const r of GEAR.rifles) if (r.stock !== "bullpup" || r.category === "bmg50") count[r.category === "spr" ? "carbine" : r.category!] = (count[r.category === "spr" ? "carbine" : r.category!] ?? 0) + 1;
+    for (const c of ["carbine", "battle", "hunting", "precision", "magnum", "lapua338", "bmg50", "rimfire"]) expect(count[c], c).toBeGreaterThanOrEqual(15);
+    const factory = AMMO_CATALOG.filter((a) => !a.unverified?.length && ["maker", "site"].includes(GEAR_SOURCES[a.id].kind));
+    expect(factory.length).toBeGreaterThanOrEqual(40);
+    for (const r of GEAR.rifles) expect(factory.some((a) => a.caliber === r.caliber), r.id).toBe(true);
+  });
+
+  it("uses the G7 figure wherever the maker prints both", () => {
+    const both = AMMO_CATALOG.filter((a) => a.bcAlt);
+    expect(both.length).toBeGreaterThan(5);
+    for (const a of both) {
+      expect([a.dragModel, a.bcAlt!.dragModel], a.id).toEqual(["G7", "G1"]);
+      expect(a.bcAlt!.bc / a.bc, a.id).toBeGreaterThan(1.9);
+      expect(a.bcAlt!.bc / a.bc, a.id).toBeLessThan(2.1);
+    }
+  });
+
   it("gives every part and load a source entry", () => {
     for (const { id } of [...parts, ...LEVELS, ...AMMO_CATALOG]) {
       const src = GEAR_SOURCES[id];
