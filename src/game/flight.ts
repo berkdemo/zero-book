@@ -107,6 +107,20 @@ export function flightAt(f: Flight, t: number): FlightPoint {
   return { t, x: mix(p[lo].x, p[hi].x), y: mix(p[lo].y, p[hi].y), z: mix(p[lo].z, p[hi].z), speed: mix(p[lo].speed, p[hi].speed) };
 }
 
+/** Where the bullet crosses the line the player looked along, metres. At most a near and a far one. */
+export function sightCrossings(f: Flight): { near: number | null; far: number | null } {
+  const off = f.points.map((p) => p.y - (f.aim.yM * p.x) / f.rangeM);
+  const out: { near: number | null; far: number | null } = { near: null, far: null };
+  for (let i = 1; i < off.length; i++) {
+    const [a, b] = [off[i - 1], off[i]];
+    if (a < 0 === b < 0) continue;
+    const x = f.points[i - 1].x + (a / (a - b)) * (f.points[i].x - f.points[i - 1].x);
+    if (a < 0) out.near ??= x;
+    else out.far ??= x;
+  }
+  return out;
+}
+
 /** Turret clicks that move a hit to the centre. + is up and right. */
 export function clicksToCentre(offset: { xM: number; yM: number }, unit: "MOA" | "MRAD", clickValue: number, rangeM: number): { up: number; right: number } {
   const size = clickSizeM(unit, clickValue, rangeM);

@@ -149,6 +149,8 @@ Shot path: hold the left mouse button, Space, the fire button or the gamepad tri
 | `src/render/rangeEnv.ts` | Terrain height, ground mesh, paths, benches, fence, berm, target stands. |
 | `src/render/foliage.ts` | Instanced grass, shrubs, rocks and trees with three detail levels and wind. |
 | `src/render/rifleModel.ts` | The rifle with scope, suppressor and bipod, in metres. Shared by the bench and the gear page. |
+| `src/game/shotClock.ts` | Shared time of a shot in the air: how long it is shown, where the bullet is, when it lands. No timers. `breakShot` in `main.ts` starts it, `landShot` ends it. |
+| `src/data/shotFeel.ts` | Every number of the shot feel. F4 in the game changes them live. |
 | `src/game/aim.ts` | Free aim: limits, sensitivity, sway, recoil. |
 | `scripts/fetch-range-assets.mjs`, `range-assets.json` | Media download with pinned hashes. |
 | `src/render/fov.ts` | Scope field of view and pixels per metre. |

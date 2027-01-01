@@ -34,6 +34,8 @@ const KICK_MOA: Record<Position, number> = {
 };
 
 const SPRING = 9;
+/** What the kick below comes to for the owner's kit on the bench, MOA. The slowed showing scales from it. */
+const OWN_KICK_MOA = 28.2;
 
 export interface AimState {
   /** Where the player holds the rifle. */
@@ -48,6 +50,8 @@ export interface AimState {
   kickVelYaw: number;
   kickVelPitch: number;
   time: number;
+  /** Stiffness of the recoil, 1/s. Each shot sets its own. */
+  spring: number;
   /** After a shot the rifle settles upright on its rest. The player's own lean ends this. */
   levelling: boolean;
 }
@@ -72,6 +76,7 @@ export function freshAim(yaw = 0, pitch = 0): AimState {
     kickVelYaw: 0,
     kickVelPitch: 0,
     time: 0,
+    spring: SPRING,
     levelling: false,
   };
 }
@@ -185,8 +190,8 @@ export function tickAim(a: AimState, s: ShooterState, support: number, dt: numbe
   // Critically damped return from recoil, in small steps so a slow frame cannot blow it up.
   for (let left = dt; left > 0; left -= 0.01) {
     const h = Math.min(0.01, left);
-    a.kickVelYaw += (-2 * SPRING * a.kickVelYaw - SPRING * SPRING * a.kickYaw) * h;
-    a.kickVelPitch += (-2 * SPRING * a.kickVelPitch - SPRING * SPRING * a.kickPitch) * h;
+    a.kickVelYaw += (-2 * a.spring * a.kickVelYaw - a.spring * a.spring * a.kickYaw) * h;
+    a.kickVelPitch += (-2 * a.spring * a.kickVelPitch - a.spring * a.spring * a.kickPitch) * h;
     a.kickYaw += a.kickVelYaw * h;
     a.kickPitch += a.kickVelPitch * h;
   }
@@ -201,6 +206,8 @@ export interface KickContext {
   recoil?: number;
   /** 0–1. Reduced-motion players get a small jump. */
   jump?: number;
+  /** The short jump of a slowed shot: top in MOA for the owner's kit, and stiffness in 1/s². */
+  soft?: { peakMoa: number; stiffness: number };
 }
 
 /** Throw the view. It springs back to where the player held, and the rifle settles level. */
@@ -209,9 +216,10 @@ export function kickAim(a: AimState, ctx: KickContext, rng: () => number = Math.
   const peak =
     KICK_MOA[ctx.position] * steadied * (ctx.suppressed ? 0.72 : 1) * (ctx.bipodLoaded ? 0.85 : 1.1) * (ctx.recoil ?? 1) * (0.85 + rng() * 0.3) * MOA;
   const side = (rng() - 0.35) * 0.7 * peak;
-  const jump = ctx.jump ?? 1;
-  a.kickVelPitch += peak * SPRING * Math.E * jump;
-  a.kickVelYaw += side * SPRING * Math.E * jump;
+  a.spring = ctx.soft ? Math.sqrt(ctx.soft.stiffness) : SPRING;
+  const jump = (ctx.jump ?? 1) * (ctx.soft ? ctx.soft.peakMoa / OWN_KICK_MOA : 1) * a.spring * Math.E;
+  a.kickVelPitch += peak * jump;
+  a.kickVelYaw += side * jump;
   a.levelling = true;
 }
 

@@ -28,18 +28,22 @@ import { Snow, setCover, setMist, takeWeather } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
+import { SHOT_FEEL, type TracerInk } from "../data/shotFeel";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
+import { trueTime, type Airborne } from "../game/shotClock";
 import { bulletMesh, FlightFx } from "./flightFx";
 import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics, type ReticleInk } from "./reticleArt";
 import { SCALE_CROSS, publishedReticle } from "../data/reticles";
 import { moaToMeters } from "../game/focal";
 import { paintScopeGlass, type GlassTier } from "./scopeOptics";
 import { BIPOD_HEAD, loadRifleModel } from "./rifleModel";
-import { SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre, useTrueField } from "./fov";
+import { glassSide, SCOPE_AHEAD_M, SCOPE_RADIUS, scopeFovDeg, scopePixelsPerMetre, useTrueField } from "./fov";
 
 export interface RangeShot {
   xM: number;
   yM: number;
+  /** Turret setting at the break. Holes of an earlier setting are drawn faint. */
+  dial?: string;
 }
 
 export type QualityPreset = "low" | "medium" | "high" | "ultra";
@@ -157,7 +161,6 @@ const CALM: WindState = { speedMps: 0, clock: 3 };
 const SCOPE_Y = 1.34;
 const UP = new THREE.Vector3(0, 1, 0);
 /** Length of the slow replay, whatever the distance. */
-const WATCH_S = 6;
 
 export interface RangeView {
   mapId: MapId;
@@ -215,14 +218,16 @@ export class RangeWorld {
   private fx = new FlightFx();
   private bullet = bulletMesh();
   /** Shots on their way. Their holes are not there yet. */
-  private airborne = new Set<RangeShot>();
+  /** When the last hole was made, for its ring and the shiver of the sheet. */
+  private holedAt = -1e9;
+  private ring: THREE.Mesh | null = null;
   private watching: { flight: Flight; path: THREE.Vector3[]; t: number; at: number; slow: number; playing: boolean; landed: boolean } | null = null;
   private lifeKey = "";
   private wind: WindZones = [CALM, CALM, CALM];
   private body: BodyState = { ...STILL };
   private reloadAt = -9;
   private lastTick = 0;
-  private marks: Record<"hole" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> | null = null;
+  private marks: (Record<"old" | "torn" | "splash" | "last", THREE.MeshBasicMaterial> & { holes: THREE.MeshBasicMaterial[] }) | null = null;
   private skyFor = "";
   private sky: SkyInfo | null = null;
   private photo: THREE.DataTexture | null = null;
@@ -424,27 +429,51 @@ export class RangeWorld {
   }
 
   /** Recoil goes through the body, which rocks back and returns. The bullet leaves in the same instant. */
-  shotFired(shot: RangeShot, flight: Flight, tracer: boolean, suppressed = false, brass?: { caliber: string; manual: boolean }): void {
+  shotFired(flight: Flight, air: Airborne, tracer: { ink: TracerInk; path: boolean } | null, suppressed = false, brass?: { caliber: string; manual: boolean }): void {
     this.body.recoil = 1;
     const out = new THREE.Vector3(Math.sin(this.aimYaw), Math.sin(this.aimPitch), -1).normalize();
     const at = this.rifle && !this.view.scoped
       ? this.stage.worldToLocal(this.rifle.localToWorld(this.muzzleAt.clone()))
       : new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2);
     this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds());
-    this.airborne.add(shot);
     if (this.rifle && brass) {
       this.brass.cap = (this.view.quality ?? "high") === "low" ? 20 : 100;
       this.brass.eject(brass.caliber, this.stage.worldToLocal(this.rifle.localToWorld(PORT.clone().sub(BIPOD_HEAD))), brass.manual, this.seconds());
     }
-    if (tracer) this.fx.fire(flight, this.placer(flight.rangeM), this.seconds());
-    this.rebuildHoles();
+    if (tracer) this.fx.fire(flight, this.placer(flight.rangeM), air, tracer.ink, tracer.path);
   }
 
   /** The bullet arrives: hole, dust, paper or sparks at the exact spot. */
-  landed(shot: RangeShot, flight: Flight, on: "steel" | "paper" | "miss"): void {
-    this.airborne.delete(shot);
-    this.rebuildHoles();
+  landed(flight: Flight, on: "steel" | "paper" | "miss"): void {
+    if (on !== "miss") this.holedAt = this.seconds();
     this.showImpact(flight, on);
+  }
+
+  /** Nothing in the air any more: the lane was changed or cleared. */
+  dropFlights(): void {
+    this.fx.drop();
+  }
+
+  /** On open ground a low bullet may meet a rise long before it is level with the target. */
+  groundStrike(flight: Flight): { timeS: number; rangeM: number; at: THREE.Vector3 } | null {
+    if (!this.env?.aimAt) return null;
+    const place = this.placer(flight.rangeM);
+    for (const p of flight.points) {
+      const at = place(p);
+      if (p.x > 2 && at.y < this.env.ground(at.x, at.z)) return { timeS: p.t, rangeM: p.x, at };
+    }
+    return null;
+  }
+
+  /** The bullet as the glass sees it, -1 to 1 across the picture. */
+  bulletInGlass(flight: Flight, air: Airborne): { x: number; y: number; rangeM: number; timeS: number } {
+    const point = flightAt(flight, trueTime(air));
+    this.scope.updateMatrixWorld();
+    const at = this.stage.localToWorld(this.placer(flight.rangeM)(point)).applyMatrix4(this.scope.matrixWorldInverse);
+    // Beside the glass and behind it the projection turns over, so only the direction is kept there.
+    const depth = Math.max(0.3, -at.z);
+    const k = this.scope.projectionMatrix.elements[5] / depth;
+    return { x: at.x * k, y: at.y * k, rangeM: point.x, timeS: point.t };
   }
 
   private showImpact(flight: Flight, on: "steel" | "paper" | "miss"): void {
@@ -461,13 +490,10 @@ export class RangeWorld {
       return;
     }
     if (on === "paper") this.fx.burst("paper", at.clone().addScaledVector(back, 0.05), back, now, flight.rangeM);
-    if (on === "miss" && this.env.aimAt) {
-      // On open ground the bullet may meet a rise long before it is level with the target.
-      const early = flight.points.map(place).find((p) => p.y < this.env!.ground(p.x, p.z));
-      if (early) {
-        this.fx.burst("dirt", early, back, now, -early.z);
-        return;
-      }
+    const early = on === "miss" ? this.groundStrike(flight) : null;
+    if (early) {
+      this.fx.burst("dirt", early.at, back, now, -early.at.z);
+      return;
     }
     // Paper does not stop a bullet. The dirt behind it does.
     const dirt = this.env.groundBehind(at, course.multiplyScalar(flight.impactMps));
@@ -489,7 +515,7 @@ export class RangeWorld {
   /** Follow one bullet downrange in slow motion. Null goes back to the player. */
   watch(flight: Flight | null): void {
     this.watching = flight
-      ? { flight, path: flight.points.map(this.placer(flight.rangeM)), t: 0, at: this.seconds(), slow: WATCH_S / flight.timeS, playing: true, landed: false }
+      ? { flight, path: flight.points.map(this.placer(flight.rangeM)), t: 0, at: this.seconds(), slow: SHOT_FEEL.replayS / flight.timeS, playing: true, landed: false }
       : null;
     this.bullet.visible = Boolean(flight);
     if (!flight) this.fx.setReplay(null);
@@ -510,7 +536,7 @@ export class RangeWorld {
     const now = this.watched()!;
     w.t = o.t ?? (now.done ? w.flight.timeS : now.point.t);
     w.at = this.seconds();
-    if (o.slow !== undefined) w.slow = o.slow ?? WATCH_S / w.flight.timeS;
+    if (o.slow !== undefined) w.slow = o.slow ?? SHOT_FEEL.replayS / w.flight.timeS;
     if (o.playing !== undefined) w.playing = o.playing;
     if (w.t < w.flight.timeS) w.landed = false;
   }
@@ -612,6 +638,12 @@ export class RangeWorld {
     const t = (performance.now() - this.started) / 1000;
     this.keepPace(performance.now());
     this.env.tick(t, this.wind, map.gust);
+    const holed = this.seconds() - this.holedAt;
+    if (this.ring) this.ring.visible = holed < SHOT_FEEL.highlightS;
+    // The sheet shivers on its board for a moment. Holes hang on it and move along.
+    const shiver = SHOT_FEEL.paperRippleS;
+    if (holed < shiver * 3) this.env.paper.rotation.x = 0.05 * Math.exp((-3 * holed) / shiver) * Math.sin((holed / shiver) * Math.PI * 4);
+    else this.env.paper.rotation.x = 0;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
     if (w < 2 || h < 2) return;
@@ -869,7 +901,7 @@ export class RangeWorld {
     const camera = scoped ? this.scope : this.wide;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
-    const side = scoped ? Math.min(w, h) * SCOPE_RADIUS * 2 : 0;
+    const side = scoped ? glassSide(w, h) * SCOPE_RADIUS * 2 : 0;
     const at = new THREE.Vector3();
     camera.updateMatrixWorld();
     return targetsOf(valley.stand).flatMap((t) => {
@@ -883,7 +915,7 @@ export class RangeWorld {
   pointerToTarget(clientX: number, clientY: number): { xM: number; yM: number } | null {
     if (!this.env || this.view.laneView || this.view.scoped === false || isSteel(this.view.paperKind)) return null;
     const rect = this.canvas.getBoundingClientRect();
-    const radius = Math.min(rect.width, rect.height) * SCOPE_RADIUS;
+    const radius = glassSide(rect.width, rect.height) * SCOPE_RADIUS;
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const ndc = new THREE.Vector2((clientX - cx) / radius, -((clientY - cy) / radius));
@@ -911,7 +943,7 @@ export class RangeWorld {
   /** Draw the magnified lane as a circle so the range stays visible around the glass. */
   private paintScopeCircle(w: number, h: number): void {
     if (!this.renderer) return;
-    const size = Math.min(w, h) * SCOPE_RADIUS * 2;
+    const size = glassSide(w, h) * SCOPE_RADIUS * 2;
     const x = (w - size) / 2;
     const y = (h - size) / 2;
     this.placeScope();
@@ -1459,6 +1491,7 @@ export class RangeWorld {
       this.holes.remove(child);
       if (child instanceof THREE.Mesh) child.geometry.dispose();
     }
+    this.ring = null;
     if (!this.env) return;
     const { view } = this;
     const steel = isSteel(view.paperKind);
@@ -1466,7 +1499,8 @@ export class RangeWorld {
     // The paper mesh is stretched to its size. Undo that here so marks are placed in metres and stay round.
     this.holes.scale.set(steel ? 1 : 1 / view.paperW, steel ? 1 : 1 / view.paperH, 1);
     this.marks ??= {
-      hole: mark(holeTexture(false)),
+      holes: [17, 29, 53, 71].map((seed) => mark(holeTexture(false, seed))),
+      old: mark(holeTexture(false), 0.4),
       torn: mark(holeTexture(true)),
       splash: mark(splashTexture()),
       last: new THREE.MeshBasicMaterial({ color: "#ff5a1f", side: THREE.DoubleSide, fog: false }),
@@ -1475,10 +1509,11 @@ export class RangeWorld {
     const r = Math.min(0.016, Math.max(0.005, view.distanceM * 0.00012));
     const target = targetById(view.paperKind);
     view.shots.forEach((shot, i) => {
-      if (this.airborne.has(shot) || !onFace(target, shot.xM, shot.yM)) return;
+      if (!onFace(target, shot.xM, shot.yM)) return;
+      const old = shot.dial !== undefined && shot.dial !== view.shots.at(-1)!.dial;
       const overlap = view.shots.slice(0, i).some((other) => Math.hypot(other.xM - shot.xM, other.yM - shot.yM) < r * 1.3);
       const size = steel ? 0.035 : r * (overlap ? 1.5 : 1);
-      const hole = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2), steel ? this.marks!.splash : overlap ? this.marks!.torn : this.marks!.hole);
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2), steel ? this.marks!.splash : old ? this.marks!.old : overlap ? this.marks!.torn : this.marks!.holes[i % 4]);
       hole.position.set(shot.xM, shot.yM, 0.012 + i * 0.0004);
       hole.rotation.z = i * 2.4;
       hole.renderOrder = 2;
@@ -1488,12 +1523,13 @@ export class RangeWorld {
       ring.position.set(shot.xM, shot.yM, hole.position.z + 0.0002);
       ring.renderOrder = 3;
       this.holes.add(ring);
+      this.ring = ring;
     });
   }
 }
 
-function mark(map: THREE.Texture): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24, fog: false });
+function mark(map: THREE.Texture, opacity = 1): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({ map, opacity, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -24, fog: false });
 }
 
 export function drawReticle(
@@ -1556,7 +1592,7 @@ export function drawReticle(
     }
     return;
   }
-  const radius = Math.min(w, h) * SCOPE_RADIUS;
+  const radius = glassSide(w, h) * SCOPE_RADIUS;
   if (radius < 8) return;
 
   ctx.save();
@@ -1593,7 +1629,7 @@ export function drawReticle(
   drawTurret(ctx, cx, cy - tube, radius * 0.4, Math.max(12, radius * 0.07), 0);
   drawTurret(ctx, cx + tube, cy, radius * 0.4, Math.max(12, radius * 0.07), Math.PI / 2);
 
-  const pxPerM = scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, mag);
+  const pxPerM = scopePixelsPerMetre(glassSide(w, h), distanceM, paperSizeM, mag);
 
   if (marker) {
     const mx = cx + (marker.xM - aimM.xM) * pxPerM;
@@ -1627,7 +1663,7 @@ export function drawReticle(
   const art = optics?.scale ? null : publishedReticle(reticle);
   // A second-plane cross never changes size on the glass, so its marks are cut for one power.
   const cutFor = optics?.focalPlane === "SFP" ? (magTrue ?? optics.magMax) : mag;
-  const pxPerMAtCut = scopePixelsPerMetre(Math.min(w, h), distanceM, paperSizeM, cutFor);
+  const pxPerMAtCut = scopePixelsPerMetre(glassSide(w, h), distanceM, paperSizeM, cutFor);
   const mrad = unit === "MRAD";
   if (art) {
     const metres = art.unit === "MOA" ? moaToMeters(1, distanceM) : distanceM * Math.tan(0.001);

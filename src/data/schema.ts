@@ -1,3 +1,5 @@
+import type { PaceChoice } from "../game/shotClock";
+import type { TracerInk } from "./shotFeel";
 import type { MapId } from "./maps";
 import type { Readouts } from "../game/readouts";
 import type { Weather } from "../game/valley";
@@ -253,6 +255,12 @@ export interface SavedState {
   reticleStyle: "scale" | "factory";
   /** The glowing dot that shows the bullet in flight. */
   tracer: boolean;
+  tracerInk: TracerInk;
+  /** Dashed path that stays for a moment after the hit. */
+  flightPath: boolean;
+  flightPace: PaceChoice;
+  /** How much the card after a shot gives away. */
+  shotCard: "clicks" | "offset" | "hit";
   quality: "low" | "medium" | "high" | "ultra";
   /** Frames per second in the corner. */
   showFps?: boolean;

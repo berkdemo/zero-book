@@ -33,10 +33,12 @@ run(async () => {
       }, d);
       check(`${id} ${d} m: nothing in the line of sight`, near.low > 0.3 && near.high > 0.9 && near.high < 2.2, near);
       const left = () => page.evaluate(() => document.querySelectorAll(".shell:not(.spent)").length);
-      if (!(await left())) {
+      // A last round would start a reload of its own in the middle of the check.
+      if ((await left()) < 2) {
         await page.keyboard.press("KeyR");
-        await until(async () => (await left()) > 0);
+        await until(async () => (await left()) > 1);
       }
+      await until(() => page.evaluate(() => window.__zb.progress().ready));
       const before = await left();
       await shoot(d > 600 ? 3200 : 1400);
       check(`${id} ${d} m: the shot is counted`, await until(async () => (await left()) === before - 1), [before, await left()]);

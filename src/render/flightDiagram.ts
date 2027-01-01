@@ -2,7 +2,7 @@
 
 import type { UnitSystem } from "../ballistics/units";
 import { offsetToMoa } from "../ballistics/units";
-import type { Flight, FlightPoint } from "../game/flight";
+import { sightCrossings, type Flight, type FlightPoint } from "../game/flight";
 import { length, num } from "../game/hitReport";
 
 const PAPER = "#f7f1e3";
@@ -183,6 +183,18 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
       "center",
       INK,
     );
+  }
+  if (side) {
+    const cross = sightCrossings(f);
+    // Two marks on top of each other would only blot the line.
+    const marks = [[cross.near, tr ? "yakın sıfır" : "near zero"], [cross.far, tr ? "uzak sıfır" : "far zero"]] as const;
+    marks.forEach(([x, name], i) => {
+      if (x === null || upTo < x) return;
+      dot(X(x), Y(0), 4, SIGHT);
+      text(`${name} ${Math.round(x)} m`, Math.min(right - 44, Math.max(left + 44, X(x))), Y(0) + (i ? 15 : 28), "center", INK, 600);
+    });
+    const scale = (bottom - top) / (hi - lo) / ((right - left) / f.rangeM);
+    text(`${tr ? "dikey" : "vertical"} ×${Math.round(scale)}`, right - 2, top - 10, "right", SOFT, 600, font - 1);
   }
   if (upTo >= f.rangeM) {
     dot(right, Y(end), 5, BULLET);

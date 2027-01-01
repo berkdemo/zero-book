@@ -578,6 +578,14 @@ export function playShot(shot: ShotSound): void {
   a.mix.shot(shot, a.ac.currentTime);
 }
 
+/** The bullet has just been seen to land. Its sound still has to come back. */
+export function playImpact(kind: ImpactKind, distanceM: number, speedOfSoundMps: number, plateM?: number): void {
+  const back = distanceM / speedOfSoundMps;
+  if (kind === "steel") window.setTimeout(() => told("steel"), back * 1000);
+  const a = audio();
+  a?.mix.impact(a.ac.currentTime + back, kind, distanceM, plateM);
+}
+
 /** The same shot with bare ears, passive muffs and electronic muffs, one after the other. */
 export function compareEars(): void {
   const a = audio();

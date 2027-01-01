@@ -53,6 +53,9 @@ async function open(path, { save = {}, width = 1280, height = 800, touch = false
     await page.waitForTimeout(650);
     await page.keyboard.up("Space");
     await page.waitForTimeout(settle);
+    // The result belongs to the landing, and a slowed bullet takes a second to get there.
+    await page.waitForFunction(() => !document.body.classList.contains("flying"), null, { timeout: 30000 });
+    if (settle >= 400) await page.waitForTimeout(350);
   };
   /** Asks again until the answer is yes, for up to five seconds. A busy runner is late, not wrong. */
   const until = async (ask) => {

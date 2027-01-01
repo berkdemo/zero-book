@@ -42,11 +42,18 @@ run(async () => {
     aim(Math.atan2(-(x - eye.x), -(zz - eye.z)), Math.atan2(y - eye.y, Math.hypot(x - eye.x, zz - eye.z)));
     window.__hunt.scope(true);
   });
-  await aim();
-  await page.waitForTimeout(300);
+  // The eye is still going down to the knee on a slow machine. Aim again until it stands still.
+  const eye = () => page.evaluate(() => Object.values(window.__zb.scouting.at).slice(0, 3).join());
+  for (let i = 0, was = ""; i < 40; i++) {
+    await aim();
+    await page.waitForTimeout(300);
+    const now = await eye();
+    if (now === was) break;
+    was = now;
+  }
   await shot("aim");
   await page.keyboard.press("Space");
-  await page.waitForTimeout(330);
+  for (let i = 0; i < 60 && !(await page.evaluate(() => window.__hunt.hunt.hits.length)); i++) await page.waitForTimeout(110);
   await shot("hit");
   const hit = await page.evaluate(() => window.__hunt.hunt.hits.map((h) => h.zone));
   check("the shot goes through the chest", ["lungs", "heart"].includes(hit[0]), hit);

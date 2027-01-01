@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { riverX, VALLEY, valleyHeight, woodAt } from "../data/valley";
 import { btn, el, text } from "../dom";
 import { num } from "../game/hitReport";
-import { SCOPE_RADIUS } from "../render/fov";
+import { glassSide, SCOPE_RADIUS } from "../render/fov";
 import type { RangeWorld } from "../render/range3d";
 import { paintReticle } from "../render/reticleArt";
 import { BUILDS, type P, type Species } from "./anatomy";
@@ -292,7 +292,7 @@ export function startHunt(world: RangeWorld, host: HuntHost): void {
     ctx.clearRect(0, 0, w, h);
     const [cx, cy] = [box.left + box.width / 2, box.top + box.height / 2];
     if (scoped) {
-      const r = Math.min(box.width, box.height) * SCOPE_RADIUS;
+      const r = glassSide(box.width, box.height) * SCOPE_RADIUS;
       ctx.fillStyle = "#050505";
       ctx.beginPath();
       ctx.rect(0, 0, w, h);

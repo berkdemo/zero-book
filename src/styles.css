@@ -1592,6 +1592,7 @@ body[data-area="range"] .lefty .coach {
 /* Upright phones and tablets: free space is above and below the glass. */
 @media (max-aspect-ratio: 1/1) {
   body[data-area="range"] {
+    --tube: calc(min(100vw, max(55vw, (100dvh - 480px) / 0.81)) * 0.4032 + 26px);
     --col: calc(100vw - 16px);
   }
   body[data-area="range"] .turret-col {
@@ -3486,4 +3487,138 @@ body[data-area="range"] :is(input, textarea) {
 .map-card > span {
   flex: 1;
   color: #c9c0ab;
+}
+
+/* While a slowed bullet flies the trigger waits: the button goes dark and a ring fills around it. */
+.fire-btn.waits {
+  border-color: transparent;
+  background:
+    radial-gradient(closest-side, #2b2620 91%, transparent 92%),
+    conic-gradient(#ffd79a calc(var(--flown, 0) * 1turn), rgba(255, 215, 154, 0.22) 0);
+  background-origin: border-box;
+  color: #e9dcc3;
+}
+.flying .turret-col,
+.flying .side-slider,
+.flying .stage-bar {
+  opacity: 0.4;
+}
+.turret-col,
+.side-slider,
+.stage-bar {
+  transition: opacity 0.2s;
+}
+.hit-pin {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 600 0.8rem var(--font-ui);
+  opacity: 0.75;
+}
+.hit-pin[aria-pressed="true"] {
+  background: var(--accent);
+  color: #16120c;
+  opacity: 1;
+}
+.hit-short,
+.hit-verdict {
+  margin: 4px 0;
+  font-weight: 600;
+}
+.hit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feel-panel {
+  position: fixed;
+  z-index: 90;
+  top: 8px;
+  left: 8px;
+  bottom: 8px;
+  width: 340px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: rgba(20, 18, 15, 0.94);
+  color: #f3ead7;
+  font: 500 0.85rem var(--font-ui);
+}
+.feel-panel h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.feel-panel label {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  gap: 0 8px;
+  margin-bottom: 7px;
+}
+.feel-panel input {
+  grid-row: 2;
+}
+.feel-panel output {
+  grid-row: 2;
+  text-align: right;
+}
+
+.hit-card .hit-pin {
+  min-height: 0;
+  height: 28px;
+}
+.hit-actions .btn {
+  flex: 1 1 100%;
+}
+@media (max-width: 959px) {
+  .hit-card header strong {
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+  .hit-card .hit-short,
+  .hit-card .hit-actions {
+    grid-column: 2;
+    margin: 0;
+  }
+  .hit-card .hit-body {
+    grid-row: 1 / span 6;
+  }
+  .hit-card .hit-trace,
+  .hit-card .hit-verdict {
+    display: none;
+  }
+  .hit-card .hit-actions {
+    flex-wrap: nowrap;
+  }
+  .hit-actions .btn {
+    flex: 1 1 0;
+    padding: 4px 6px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .hit-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+  }
+  .hit-card header,
+  .hit-card .hit-place,
+  .hit-card .hit-short,
+  .hit-card .hit-fix,
+  .hit-card .hit-actions,
+  .hit-card .hit-body {
+    grid-area: auto / 1;
+  }
+  .hit-card .hit-body {
+    order: 1;
+    zoom: 0.8;
+  }
+  .hit-card .hit-actions {
+    flex-direction: column;
+  }
 }

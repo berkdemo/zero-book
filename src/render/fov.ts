@@ -2,6 +2,11 @@
 
 export const SCOPE_RADIUS = 0.36;
 
+/** Side of the square the glass is cut for. In an upright window it leaves the panels above and below their room. The `--tube` of the style sheet follows the same rule. */
+export function glassSide(w: number, h: number): number {
+  return w > h ? h : Math.min(w, Math.max(w * 0.55, (h - 480) / 0.81));
+}
+
 /** The scope camera sits this far ahead of the firing line, so the glass does not look through the receiver. */
 export const SCOPE_AHEAD_M = 0.85;
 

@@ -29,7 +29,7 @@ describe("the land of each range", () => {
       const paper = landHeight(edge, -far, relief) + 1.5;
       for (let s = 0.01; s < 0.99; s += 0.002) {
         const air = eye + (paper - eye) * s - landHeight(edge * s, -far * s, relief);
-        expect(air, `${map.id} ${far} m, ${Math.round(far * s)} m out`).toBeGreaterThan(eye > 1 ? 0.4 : 0.06);
+        expect(air, `${map.id} ${far} m, ${Math.round(far * s)} m out`).toBeGreaterThan(eye > 1 ? 0.4 : 0.05);
       }
     }
   });

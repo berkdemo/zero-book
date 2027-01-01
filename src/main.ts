@@ -23,7 +23,7 @@ import type { DopeEntry, SavedState } from "./data/schema";
 import { analyzeGroup } from "./game/analysis";
 import { barrelHaze, chrono, cleanBarrel, coolBarrel, freshBarrel, velocitySdMps, walkMoa, type BarrelState } from "./game/barrel";
 import { extremeSpreadM, groupStats, gauss, groupCentre, seeded, turretError } from "./game/dispersion";
-import { breathDebrief, TraceRecorder, type AirState } from "./game/trace";
+import { type ShotTrace, breathDebrief, TraceRecorder, type AirState } from "./game/trace";
 import { dialDesk } from "./dialDesk";
 import { bcTruing, comparison, type NamedLoad } from "./loadDesk";
 import { groupBook } from "./groupBook";
@@ -99,9 +99,9 @@ import { buildDopeCard } from "./dope/card";
 import { canvasPdf, saveFile } from "./dope/picturePdf";
 import { changes } from "./game/kits";
 import { kitCard, marksCard, ownCard, type KitHost } from "./kitDesk";
-import { onFace, TARGETS, targetById, type TargetId } from "./data/targets";
+import { type TargetPaper, onFace, TARGETS, targetById, type TargetId } from "./data/targets";
 import { mapById, type RangeMap } from "./data/maps";
-import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playMove, pauseAudio, playPress, playDone, playSample, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
+import { compareEars, leaveRange, onSoundNote, playClick, playSignal, playDryFire, playThud, playMagInsert, playMagRelease, playMagRing, playMove, pauseAudio, playPress, playDone, playSample, playImpact, playShot, playSide, preloadAudio, setAudioScene, unlockAudio } from "./game/audio";
 import { sfpHoldError } from "./game/focal";
 import { glassTier } from "./render/scopeOptics";
 import { paintReticle } from "./render/reticleArt";
@@ -110,11 +110,15 @@ import { airDensity, speedOfSound, type Atmosphere } from "./ballistics/atmosphe
 import { explainSession } from "./game/explain";
 import { drawTrajectory } from "./render/diagram";
 import { drawFlight, probeFlight } from "./render/flightDiagram";
+import { paceFor as flightPaceFor, ShotClock, slowness } from "./game/shotClock";
+import { SHOT_FEEL } from "./data/shotFeel";
+import { toggleFeelPanel } from "./feelPanel";
+import { paintFlightHud } from "./render/flightHud";
 import { buildFlight, clicksToCentre, flightTable, type Flight } from "./game/flight";
-import { advice, length, num } from "./game/hitReport";
+import { advice, groupVerdict, length, num } from "./game/hitReport";
 import { desktop } from "./desktop";
 import { frameDue, paceFor, presetFor, trackpadGain } from "./game/pace";
-import { ShotUi } from "./shotUi";
+import { type ShotRecord, ShotUi } from "./shotUi";
 import { ICONS, RangeHud } from "./rangeHud";
 import { actionFor, canBind, CONTROLS, keyFor, keyName, rebind, type Action } from "./game/controls";
 import { firstTarget, headingDeg as headingOf, isOpen, laserReading, markerFade, meanAltitudeM, nextTarget, rebase, shelter, soundLimits, valleyTarget, valleyWind, weatherAir, type Weather } from "./game/valley";
@@ -135,7 +139,7 @@ import { paintLessonVisual, type LessonPicture } from "./render/lessonVisual";
 import { paintReticleCard } from "./render/reticleArt";
 import { TurretCutaway } from "./render/turretCutaway";
 import { residualCantDeg, supportFactor, type SupportGear } from "./game/support";
-import { SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
+import { glassSide, SCOPE_RADIUS, scopeFovDeg } from "./render/fov";
 import { compareCard, filterChoices, filterGear, fitCard, freshFilter, kitFacts } from "./gearDesk";
 import { SCALE_CROSS, publishedReticle } from "./data/reticles";
 import { mountGearPreview } from "./render/gearPreview";
@@ -176,6 +180,8 @@ interface Shot {
   air?: AirState;
   /** What a chronograph at the muzzle would read. */
   speedMps?: number;
+  /** The player called it a bad shot. It stays on the paper and out of the sums. */
+  flyer?: boolean;
 }
 
 interface Session {
@@ -210,7 +216,7 @@ let gearFilter = freshFilter();
 let looseMount = false;
 let eyesShut = false;
 let cutaway: TurretCutaway | null = null;
-const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world });
+const shotUi = new ShotUi({ lang: () => lang(), units: () => state.units, world: () => world, detail: () => state.shotCard });
 let replay: ShotReplay = emptyReplay();
 let replaying = false;
 let replayT = 0;
@@ -234,7 +240,6 @@ let heldRangeCanvas: HTMLCanvasElement | null = null;
 let holdTimer: number | null = null;
 let lastFrame = performance.now();
 let lastBreakAt = 0;
-let splitS = 0;
 let showTrace = false;
 let boxNote = "";
 let padPrev: boolean[] = [];
@@ -368,7 +373,14 @@ function coverOf(target: ValleyTarget): [number, number, number] {
 
 /** Holes stay on the target they were shot into while the shooter works another one. */
 const valleyShots = new Map<string, Shot[]>();
-let inFlight = 0;
+interface Fired {
+  shot: Shot;
+  /** The list it belongs to. A new group or a new lane starts a new list, and the bullet is then forgotten. */
+  into: Shot[];
+  flight: Flight;
+}
+const flights = new ShotClock<Fired>();
+let firedAt = -1e9;
 
 function pickTarget(target: ValleyTarget, keepAim = false): void {
   const from = openTarget();
@@ -414,7 +426,7 @@ function goToStand(id: Stand["id"]): void {
 /** Swinging the rifle onto another target makes it the one in use. */
 function followAim(): void {
   const now = openTarget();
-  if (guestDistanceM !== null || !now || inFlight || shotUi.watching || shooter.pressing) return;
+  if (guestDistanceM !== null || !now || flights.count || shotUi.watching || shooter.pressing) return;
   const next = nextTarget(aim, now, (t) => isOpen(t, rifle.profile));
   if (next !== now) pickTarget(next, true);
 }
@@ -686,9 +698,12 @@ const together = new Together({
   showShot: (m) => {
     if (!session) return;
     const seen = { xM: m.xM, yM: m.yM, timeS: m.timeS, aimM: { xM: m.aimX, yM: m.aimY }, dial: "", shooterMoa: 0, cold: false } as unknown as Shot;
-    session.shots.push(seen);
     const flight = buildFlight(solverShot(), session.distanceM, rifle.profile.bulletWeightGr, { xM: m.aimX, yM: m.aimY }, { xM: m.xM, yM: m.yM });
-    world?.shotFired(seen, flight, true);
+    const air = flights.fire(m.timeS, "real", { shot: seen, into: session.shots, flight }, () => {
+      session?.shots.push(seen);
+      syncRange();
+    });
+    world?.shotFired(flight, air, { ink: state.tracerInk, path: state.flightPath });
     playShot({
       suppressed: false, blastDb: rifle.profile.blastDb, caliber: rifle.profile.caliber, manualAction: rifle.profile.manualAction,
       distanceM: session.distanceM, timeOfFlightS: m.timeS, speedOfSoundMps: speedOfSound(currentAir()), muzzleVelocityMps: rifle.profile.muzzleVelocityMps, impact: "none",
@@ -921,7 +936,7 @@ function explainShot(shooterMoa: number, triggerQuality: number, aimM: { xM: num
 function shotsOnThisDial(): Shot[] {
   const shots = session?.shots ?? [];
   const dial = shots.at(-1)?.dial;
-  return shots.filter((s) => s.dial === dial);
+  return shots.filter((s) => s.dial === dial && !s.flyer);
 }
 
 function currentGroupLine(): string {
@@ -995,28 +1010,30 @@ function breakShot(quality: number): void {
   rumble();
   state.roundsFired += 1;
   const nowMs = performance.now();
-  splitS = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
+  const split = lastBreakAt ? (nowMs - lastBreakAt) / 1000 : 0;
   lastBreakAt = nowMs;
   const trace = tracer.fire(lastFrame / 1000, airState(), (nowMs - pressedAt) / 1000);
   const shot = { ...fired, aimM, air: trace.air, dial: `${rifle.elevClicks}/${rifle.windClicks}`, speedMps: solved.load.muzzleVelocityMps };
   if (session.kind === "sandbox") state.sinceClean = barrel.dirty;
-  session.shots.push(shot);
   if (session.stage) fireShot(session.stage);
   together.shot(shot, aimM);
   const flight = buildFlight(solved, session.distanceM, rifle.profile.bulletWeightGr, aimM, { xM: shot.xM, yM: shot.yM });
-  world?.shotFired(shot, flight, state.tracer, Boolean(rifle.profile.suppressorPoiMoa), { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
+  const paper = activeTarget();
+  const steel = paper.kind === "steel";
+  const on = onFace(paper, shot.xM, shot.yM) ? (steel ? "steel" : "paper") : "miss";
+  const suppressed = Boolean(rifle.profile.suppressorPoiMoa);
+  const pace = flightPaceFor(state.flightPace, { kind: session.kind, distanceM: session.distanceM });
+  const strike = on === "miss" ? world?.groundStrike(flight) : null;
+  const into = session.shots;
+  const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split }));
+  world?.shotFired(flight, air, state.tracer ? { ink: state.tracerInk, path: state.flightPath } : null, suppressed, { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
+  firedAt = nowMs;
   shotUi.hide();
-  if (session.shots.length >= 2) rememberBestGroup();
   replay = { samples: replay.samples.slice(-40), quality, xM: shot.xM, yM: shot.yM, cold: shot.cold };
   replaying = true;
   replayT = 0;
-  session.flash = 1;
-  const paper = activeTarget();
-  const steel = paper.kind === "steel";
-  const onSteel = steel && onFace(paper, shot.xM, shot.yM);
-  const onPaper = !steel && onFace(paper, shot.xM, shot.yM);
   playShot({
-    suppressed: Boolean(rifle.profile.suppressorPoiMoa),
+    suppressed,
     blastDb: rifle.profile.blastDb,
     caliber: rifle.profile.caliber,
     manualAction: rifle.profile.manualAction,
@@ -1024,31 +1041,67 @@ function breakShot(quality: number): void {
     timeOfFlightS: shot.timeS,
     speedOfSoundMps: speedOfSound(currentAir()),
     muzzleVelocityMps: rifle.profile.muzzleVelocityMps,
-    impact: steel && onSteel ? "steel" : steel || !onPaper ? "dirt" : "paper",
-    plateM: steel ? paper.widthM : undefined,
+    impact: "none",
   });
-  if (steel && onSteel) {
-    session.lastHit = t("steelHit");
-  } else if (steel) {
-    session.lastHit = t("steelMiss");
-  } else if (onPaper) {
-    session.lastHit = "";
-  } else {
-    session.lastHit = t("offPaper");
-  }
-  const sameDial = shotsOnThisDial();
-  const record = {
+  kickAim(aim, {
+    position: shooter.position,
+    support,
+    suppressed,
+    bipodLoaded: state.loadout.bipodLoaded,
+    recoil: rifle.profile.kickFactor,
+    jump: lessMotion.matches ? 0.15 : 1,
+    soft: pace === "slowed" ? { peakMoa: SHOT_FEEL.recoilPeakMoa, stiffness: SHOT_FEEL.recoilStiffness } : undefined,
+  });
+}
+
+/** What the holes of this turret setting say together. Shots called bad stay out. */
+function groupSays(): Pick<ShotRecord, "advice" | "verdict"> {
+  const same = shotsOnThisDial();
+  const rangeM = session!.distanceM;
+  return { advice: advice(turretError(same, rangeM), same.length, rifle.profile, rangeM, lang()), verdict: groupVerdict(same, rangeM, lang()) };
+}
+
+interface Landing {
+  shot: Shot & Omit<ReturnType<typeof fireRound>, "solved">;
+  flight: Flight;
+  trace: ShotTrace;
+  quality: number;
+  paper: TargetPaper;
+  on: "steel" | "paper" | "miss";
+  /** Where a low bullet met the ground, metres out. */
+  strikeM: number | null;
+  firedMs: number;
+  splitS: number;
+}
+
+/** The bullet arrives. Nobody knows the result before this. */
+function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, splitS }: Landing): void {
+  if (!session) return;
+  const steel = paper.kind === "steel";
+  session.shots.push(shot);
+  syncRange();
+  world?.landed(flight, on);
+  playImpact(on === "miss" ? "dirt" : on, strikeM ?? session.distanceM, speedOfSound(currentAir()), steel ? paper.widthM : undefined);
+  if (on === "steel") buzz([30, 60, 30]);
+  if (session.shots.length >= 2) rememberBestGroup();
+  session.lastHit = on === "steel" ? t("steelHit") : on === "paper" ? "" : steel ? t("steelMiss") : t("offPaper");
+  const record: ShotRecord = {
     flight,
     trace,
     target: paper,
     holeRadiusM: (rifle.profile.diameterIn * 0.0254) / 2,
-    before: session.shots.slice(0, -1),
+    before: session.shots.slice(0, -1).filter((s) => !s.flyer),
     zeroM: rifle.zeroDistanceM,
-    advice: advice(turretError(sameDial, session.distanceM), sameDial.length, rifle.profile, session.distanceM, lang()),
+    strikeM,
+    ...groupSays(),
+    flyer: session.stage ? undefined : { on: false, turn: () => {
+      shot.flyer = !shot.flyer;
+      Object.assign(record, groupSays(), { flyer: { ...record.flyer, on: shot.flyer } });
+    } },
   };
   if (session.kind === "lesson") afterLessonShot();
   if (!session.stage) {
-    const note = explainShot(shot.shooterMoa, quality, aimM);
+    const note = explainShot(shot.shooterMoa, quality, shot.aimM!);
     session.message = note.short;
     session.detail = note.detail;
   }
@@ -1069,35 +1122,12 @@ function breakShot(quality: number): void {
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
   }
-  kickAim(
-    aim,
-    {
-      position: shooter.position,
-      support,
-      suppressed: Boolean(rifle.profile.suppressorPoiMoa),
-      bipodLoaded: state.loadout.bipodLoaded,
-      recoil: rifle.profile.kickFactor,
-      jump: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.15 : 1,
-    },
-  );
-  syncRange();
-  window.setTimeout(() => {
-    if (session) session.flash = 0;
-  }, 140);
-  // Nobody knows the result before the bullet gets there.
-  const played = session;
-  inFlight += 1;
-  window.setTimeout(() => {
-    inFlight -= 1;
-    if (session !== played) return;
-    world?.landed(shot, flight, onSteel ? "steel" : onPaper ? "paper" : "miss");
-    if (session.stage) stageLanded(session.stage, shot, nowMs);
-    // In the lost-turn mission the player has to work out from the dust where the shots go.
-    if (session.stage?.spec.scoring !== "repair" || onPaper) shotUi.show(record, Boolean(session.stage?.spec.parS));
-    if (pairMoa !== null) pairGroup(pairMoa);
-    render();
-    paintHitCard();
-  }, shot.timeS * 1000);
+  if (session.stage) stageLanded(session.stage, shot, firedMs);
+  // In the lost-turn mission the player has to work out from the dust where the shots go.
+  if (session.stage?.spec.scoring !== "repair" || on === "paper") shotUi.show(record, Boolean(session.stage?.spec.parS));
+  if (pairMoa !== null) pairGroup(pairMoa);
+  render();
+  paintHitCard();
 }
 
 let visitGroups = 0;
@@ -1182,7 +1212,7 @@ function resetAim(): void {
 /** Current picture angle and its size on screen. Sensitivity follows both. */
 function viewScale(): { fovDeg: number; px: number } {
   const box = world?.canvas.getBoundingClientRect();
-  const short = Math.min(box?.width ?? 700, box?.height ?? 700);
+  const short = glassSide(box?.width ?? 700, box?.height ?? 700);
   const fovDeg = world?.fovDeg() ?? 2;
   return scopedIn && !laneView ? { fovDeg, px: short * SCOPE_RADIUS * 2 } : { fovDeg, px: box?.height ?? 700 };
 }
@@ -1234,6 +1264,7 @@ function pressTrigger(): void {
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
   if (run && !mayFire(run, performance.now())) return;
+  if (flights.locked) return playDryFire();
   if (!canFire(magazine)) {
     // An empty rifle only clicks. The next press should not do the same, so the magazine is changed.
     playDryFire();
@@ -4700,7 +4731,7 @@ function settingsCard(): HTMLElement {
     box.append(h, ...rows);
     return box;
   };
-  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
+  const flip = (label: string, key: "guided" | "leftHanded" | "colorblind" | "dark" | "largeText" | "showFps" | "tracer" | "flightPath" | "reticleGrid" | "reticleOutline" | "rumble" | "captions" | "invertX" | "invertY") =>
     switchRow(label, Boolean(state[key]), (on) => set(() => (state[key] = on))());
   const slide = (label: string, min: number, max: number, step: number, value: number, show: (v: number) => string, change: (v: number) => void) => {
     const input = document.createElement("input");
@@ -4762,16 +4793,20 @@ function settingsCard(): HTMLElement {
       slide(tr ? "Hassasiyet, çıplak gözle" : "Sensitivity, bare eye", 0.2, 3, 0.1, state.wideSensitivity, (v) => num(v, 1, lang()), (v) => (state.wideSensitivity = v)),
       flip(tr ? "Yukarı aşağı ters" : "Invert up and down", "invertY"),
       flip(tr ? "Sağ sol ters" : "Invert left and right", "invertX"),
-      flip(tr ? "Oyun kolu titreşimi" : "Gamepad rumble", "rumble"),
+      flip(tr ? "Titreşim: oyun kolu ve telefon" : "Vibration: gamepad and phone", "rumble"),
       choiceRow(tr ? "Artı" : "Reticle", RETICLES[tr ? "tr" : "en"], state.reticleStyle, (v) => set(() => (state.reticleStyle = v as "scale" | "factory"))()),
       flip(tr ? "Gelişmiş artı: nokta ızgarası ve 1 m çubukları" : "Advanced reticle: dot grid and 1 m bars", "reticleGrid"),
       choiceRow(tr ? "Numaralı artının rengi" : "Colour of the numbered cross", [["white", tr ? "Beyaz" : "White"], ["black", tr ? "Siyah" : "Black"], ["yellow", tr ? "Sarı" : "Yellow"]], state.reticleInk, (v) => set(() => (state.reticleInk = v as typeof state.reticleInk))()),
       slide(tr ? "Numaralı artının koyuluğu" : "Strength of the numbered cross", 0.3, 1, 0.05, state.reticleOpacity, percent, (v) => (state.reticleOpacity = v)),
       flip(tr ? "Numaralı artıya kenar çizgisi" : "Outline on the numbered cross", "reticleOutline"),
       flip(tr ? "Mermi izi" : "Tracer", "tracer"),
+      choiceRow(tr ? "İzin rengi" : "Tracer colour", [["red", tr ? "Kırmızı" : "Red"], ["green", tr ? "Yeşil" : "Green"], ["yellow", tr ? "Sarı" : "Yellow"]], state.tracerInk, (v) => set(() => (state.tracerInk = v as typeof state.tracerInk))()),
+      flip(tr ? "Vuruştan sonra mermi yolu" : "Path of the bullet after the hit", "flightPath"),
+      choiceRow(tr ? "Mermi uçuşu" : "Bullet flight", [["auto", tr ? "yakında yavaş" : "slow up close"], ["slowed", tr ? "hep yavaş" : "always slow"], ["real", tr ? "gerçek hız" : "real time"]], state.flightPace, (v) => set(() => (state.flightPace = v as typeof state.flightPace))()),
+      choiceRow(tr ? "Atış kartı" : "Shot card", [["clicks", tr ? "sapma ve tık" : "miss and clicks"], ["offset", tr ? "yalnız sapma" : "miss only"], ["hit", tr ? "yalnız vuruş" : "hit only"]], state.shotCard, (v) => set(() => (state.shotCard = v as typeof state.shotCard))()),
       ...markerRows(),
       choiceRow(tr ? "Ölçüm aletleri" : "Instruments", [["good", tr ? "iyi" : "good"], ["cheap", tr ? "ucuz" : "cheap"]], state.instrumentTier, (v) => set(() => (state.instrumentTier = v as "good" | "cheap"))()),
-      defaults("position", "dominantEye", "leftHanded", "pointer", "sensitivity", "wideSensitivity", "invertX", "invertY", "rumble", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "markers", "instrumentTier"),
+      defaults("position", "dominantEye", "leftHanded", "pointer", "sensitivity", "wideSensitivity", "invertX", "invertY", "rumble", "reticleStyle", "reticleGrid", "reticleInk", "reticleOpacity", "reticleOutline", "tracer", "tracerInk", "flightPath", "flightPace", "shotCard", "markers", "instrumentTier"),
     ),
     group(
       tr ? "Görüntü ve ses" : "Picture and sound",
@@ -5060,7 +5095,13 @@ function drawTrace(canvas: HTMLCanvasElement): void {
 let padHolding = false;
 
 /** Recoil in the hands: a hard kick, then the buzz of the action closing. */
+/** A phone in the hand answers too. Where there is no motor nothing happens. */
+function buzz(pattern: number | number[]): void {
+  if (state.rumble) navigator.vibrate?.(pattern);
+}
+
 function rumble(): void {
+  buzz(70);
   const motor = navigator.getGamepads?.()[0]?.vibrationActuator;
   if (state.rumble) motor?.playEffect("dual-rumble", { duration: 160, strongMagnitude: 1, weakMagnitude: 0.6 }).catch(() => undefined);
 }
@@ -5216,10 +5257,33 @@ window.setInterval(() => {
   ].join("\n");
 }, 500);
 
+/** For pictures and checks: holds the bullet at a share of its flight. Null lets it go. */
+let heldAt: number | null = null;
+(window as unknown as { __zbFly: (share: number | null) => void }).__zbFly = (share) => (heldAt = share);
+
+/** Bullets move only while the game does. A slow machine may take big steps: where a bullet lands was settled long ago. */
+function tickFlights(dt: number): void {
+  const last = flights.latest;
+  if (last && last.what.into !== session?.shots) {
+    flights.clear();
+    world?.dropFlights();
+  } else if (last && heldAt !== null) last.a.elapsed = last.a.delayS + last.a.shownS * heldAt;
+  else if (!menuOpen && sheet !== "pause") flights.tick(dt);
+  document.body.classList.toggle("flying", flights.count > 0);
+  const fire = document.querySelector<HTMLElement>(".fire-btn");
+  if (!fire) return;
+  const waits = flights.locked;
+  fire.style.setProperty("--flown", waits ? flights.share.toFixed(3) : "0");
+  if (fire.classList.contains("waits") === waits) return;
+  fire.classList.toggle("waits", waits);
+  fire.querySelector("em")!.textContent = waits ? word("Uçuşta", "Flight") : t("fire");
+}
+
 function frame(now: number): void {
   showPace();
   paintLoading();
-  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  const past = (now - lastFrame) / 1000;
+  const dt = Math.min(0.05, past);
   lastFrame = now;
   tickShooter(shooter, dt, now);
   coolBarrel(barrel, dt);
@@ -5300,6 +5364,16 @@ function frame(now: number): void {
         },
       );
     }
+    if (overlay && !laneView && !shotUi.watching && !world.scouting) {
+      const last = flights.latest;
+      paintFlightHud(overlay, {
+        bullet: last && state.tracer && scopedIn ? { ...world.bulletInGlass(last.what.flight, last.a), slow: slowness(last.a), on: last.a.elapsed > last.a.delayS } : null,
+        targetM: session.distanceM,
+        sinceShotS: scopedIn ? (now - firedAt) / 1000 : 9,
+        calm: lessMotion.matches,
+        lang: lang(),
+      });
+    }
     const open = openTarget();
     const ink = open && !shotUi.watching && !world.scouting ? overlay?.getContext("2d") : null;
     if (open && ink) {
@@ -5312,6 +5386,7 @@ function frame(now: number): void {
     if (overlay && session) overlay.style.filter = diopter ? `blur(${Math.min(2.4, Math.abs(diopter) * 0.8).toFixed(2)}px)` : "none";
     paintFocalLesson();
   }
+  tickFlights(Math.min(0.25, past));
   if (session?.stage) {
     if (tickStage(session.stage, now)) {
       stageOver(session.stage);
@@ -5380,6 +5455,10 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     debugPanel.hidden = !debugPanel.hidden;
     return;
+  }
+  if (e.key === "F4") {
+    e.preventDefault();
+    return toggleFeelPanel(lang());
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const action = actionFor(e.code, state.keys);

@@ -1,5 +1,6 @@
 /** Plain words for one shot: where it went, why, and what to turn. */
 
+import { SHOT_FEEL } from "../data/shotFeel";
 import { formatLengthM, offsetToMoa, type UnitSystem } from "../ballistics/units";
 import { extremeSpreadM, groupCentre } from "./dispersion";
 import { clicksToCentre, type Flight } from "./flight";
@@ -112,8 +113,16 @@ export interface Advice {
   note: string;
 }
 
-/** Shots a turret advice needs. One hole says too little about the zero. */
-export const ADVICE_SHOTS = 3;
+/** What the group asks for, in one sentence. Null until there are enough holes to say. */
+export function groupVerdict(shots: { xM: number; yM: number }[], rangeM: number, lang: Lang): string | null {
+  if (shots.length < SHOT_FEEL.shotsBeforeCorrection) return null;
+  const tr = lang === "tr";
+  const centre = groupCentre(shots);
+  if (offsetToMoa(extremeSpreadM(shots), rangeM) > SHOT_FEEL.tightGroupMoa) return tr ? "Grup geniş. Ayara dokunmadan önce atışı sabitle." : "Group is wide. Work on a steady shot before adjusting.";
+  if (offsetToMoa(Math.hypot(centre.xM, centre.yM), rangeM) > SHOT_FEEL.zeroToleranceMoa) return tr ? "İyi grup. Şimdi merkeze taşı." : "Good group. Now move it to the centre.";
+  return shots.length >= 5 ? (tr ? "Sıfırlandı." : "Zeroed.") : tr ? "Grup yerinde. Beş atışla doğrula." : "The group is where it belongs. Confirm it with five shots.";
+}
+
 
 /** `error` is the mean miss with the hold error already taken out, over `count` shots. */
 export function advice(
@@ -128,13 +137,15 @@ export function advice(
   const words = clickWords(up, right, lang);
   const per = `(${num(scope.clickValue, 2, lang).replace(/0$/, "")} ${scope.unit}/${tr ? "tık" : "click"})`;
   const held = error.heldOff ? (tr ? " Nişan payı çıkarıldı." : " The hold error is left out.") : "";
-  if (count >= ADVICE_SHOTS) {
+  // One hole says too little about the zero.
+  const needed = SHOT_FEEL.shotsBeforeCorrection;
+  if (count >= needed) {
     return {
       line: `${tr ? "Düzeltme" : "Correction"}: ${words} ${per}`,
       note: (tr ? `${count} atışın ortasına göre.` : `From the centre of ${count} shots.`) + held,
     };
   }
-  const left = ADVICE_SHOTS - count;
+  const left = needed - count;
   return {
     line: `${tr ? "Bu deliğe göre" : "For this hole"}: ${words} ${per}`,
     note: (tr ? `Henüz çevirme. ${left} atış daha at, gruba göre çevir.` : `Do not turn yet. Fire ${left} more and correct the group.`) + held,

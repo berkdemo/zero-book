@@ -5,7 +5,9 @@
  */
 
 import * as THREE from "three";
+import { SHOT_FEEL, TRACER_INK, type TracerInk } from "../data/shotFeel";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
+import { trueTime, type Airborne } from "../game/shotClock";
 
 const MAX = 520;
 
@@ -88,7 +90,7 @@ export class FlightFx {
   private geometry = new THREE.InstancedBufferGeometry();
   private used = 0;
   private particles: Particle[] = [];
-  private shot: { flight: Flight; place: (p: FlightPoint) => THREE.Vector3; at: number } | null = null;
+  private shots: { flight: Flight; place: (p: FlightPoint) => THREE.Vector3; air: Airborne; ink: TracerInk; path: boolean; landed: number | null }[] = [];
 
   constructor() {
     const g = this.geometry;
@@ -117,9 +119,14 @@ export class FlightFx {
     this.mesh.renderOrder = 6;
   }
 
-  /** Start the glowing dot. Time runs as it really does. */
-  fire(flight: Flight, place: (p: FlightPoint) => THREE.Vector3, now: number): void {
-    this.shot = { flight, place, at: now };
+  /** Start the glowing dot. Where it is comes from the game's own clock, never from this drawing. */
+  fire(flight: Flight, place: (p: FlightPoint) => THREE.Vector3, air: Airborne, ink: TracerInk, path: boolean): void {
+    this.shots.push({ flight, place, air, ink, path, landed: null });
+  }
+
+  /** The lane was changed or cleared: nothing is in the air any more. */
+  drop(): void {
+    this.shots = [];
   }
 
   burst(kind: Burst, at: THREE.Vector3, back: THREE.Vector3, now: number, distanceM: number): void {
@@ -208,7 +215,7 @@ export class FlightFx {
   tick(now: number): void {
     this.used = 0;
     if (this.replay) this.drawReplay(this.replay);
-    else if (this.shot) this.drawShot(now);
+    else this.shots = this.shots.filter((s) => this.drawShot(s, now));
     this.particles = this.particles.filter((p) => now - p.born < p.life);
     for (const p of this.particles) {
       const t = now - p.born;
@@ -226,29 +233,48 @@ export class FlightFx {
     for (const name of ["iA", "iB", "iShape", "iColor", "iCover"]) g.getAttribute(name).needsUpdate = true;
   }
 
-  private drawShot(now: number): void {
-    const { flight, place, at } = this.shot!;
-    const t = now - at;
-    if (t > flight.timeS + TRAIL_S * 4) {
-      this.shot = null;
-      return;
-    }
+  /** False once there is nothing left to draw of it. */
+  private drawShot(shot: (typeof this.shots)[number], now: number): boolean {
+    const { flight, place, air, ink, path } = shot;
+    const t = trueTime(air);
+    const [hr, hg, hb] = TRACER_INK[ink].halo;
+    if (t >= air.realS) shot.landed ??= now;
+    const since = shot.landed === null ? 0 : now - shot.landed;
     // From the muzzle, about a metre ahead of the scope's own line.
     const born = flight.timeS * (1.2 / flight.rangeM);
-    const head = Math.min(t, flight.timeS);
-    const from = Math.max(born, t - TRAIL_S * 4);
-    let last = place(flightAt(flight, from));
-    for (let i = 1; i <= TRAIL_PARTS && from < head; i++) {
-      const when = from + ((head - from) * i) / TRAIL_PARTS;
-      const next = place(flightAt(flight, when));
-      const heat = Math.exp(-(t - when) / TRAIL_S);
-      const wide = -(0.0022 + 0.0052 * heat);
-      this.stroke(last, next, wide, wide, 0, 5.5, 0.95, 0.16, heat * 0.85, 0.75);
-      last = next;
+    if (shot.landed !== null && path && since < SHOT_FEEL.pathLingerS) {
+      const fade = 0.5 * (1 - since / SHOT_FEEL.pathLingerS);
+      const dashes = 46;
+      for (let i = 0; i < dashes; i++) {
+        const at = (k: number) => place(flightAt(flight, born + ((air.realS - born) * k) / dashes));
+        this.stroke(at(i), at(i + 0.5), -0.0016, -0.0016, 0, hr, hg, hb, fade, 1);
+      }
     }
-    if (t < born || t > flight.timeS) return;
-    this.stroke(last, last, -0.036, -0.036, 1, 5, 0.6, 0.08, 0.5, 0.5);
-    this.stroke(last, last, -0.0135, -0.0135, 1, 12, 5.2, 1.6, 1, 1);
+    const slowed = air.pace === "slowed";
+    const fades = slowed ? (SHOT_FEEL.tail * air.realS) / 2 : TRAIL_S;
+    // The clock stops at the target, and the tail of a real flight goes on fading there.
+    const late = t + (slowed ? 0 : since);
+    const head = Math.min(t, air.realS);
+    const from = Math.max(born, late - fades * 4);
+    if (from < head && !(slowed && since > 0)) {
+      let last = place(flightAt(flight, from));
+      for (let i = 1; i <= TRAIL_PARTS; i++) {
+        const when = from + ((head - from) * i) / TRAIL_PARTS;
+        const next = place(flightAt(flight, when));
+        const heat = Math.exp(-(late - when) / fades);
+        const wide = -(SHOT_FEEL.haloRatio * (0.05 + 0.2 * heat));
+        this.stroke(last, next, wide, wide, 0, hr, hg, hb, heat * 0.85, 1);
+        last = next;
+      }
+      if (shot.landed === null && t >= born) {
+        // Plain blending, not added light: a glow that only adds cannot be seen on white paper.
+        this.stroke(last, last, -SHOT_FEEL.haloRatio, -SHOT_FEEL.haloRatio, 1, hr, hg, hb, 0.95, 1);
+        const [cr, cg, cb] = TRACER_INK[ink].core;
+        const core = SHOT_FEEL.haloRatio * SHOT_FEEL.coreRatio;
+        this.stroke(last, last, -core, -core, 1, cr, cg, cb, 1, 1);
+      }
+    }
+    return shot.landed === null || since < Math.max(path ? SHOT_FEEL.pathLingerS : 0, TRAIL_S * 4);
   }
 
   private drawReplay({ path, sight, upTo }: NonNullable<typeof this.replay>): void {

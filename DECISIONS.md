@@ -101,3 +101,13 @@
 - **Ranges are named after regions**, not after real clubs, and claim no real address.
 - **The owner's own range stays hidden** until there are photographs of it.
 - **The size of the first download was put on record again**: 11% more in code since the last time, from challenges, pistols, sounds and ranges. The Mac app has it on disk.
+
+## Shot feel
+
+- **The plan was not put up for approval.** The file asks for it, the owner then asked for everything without questions.
+- **The bullet plays slowed in lessons and up to 300 m, in real time beyond and on every course.** A course is timed, so nothing may hold its trigger.
+- **A slow frame may move the bullet up to 0.25 s**, not 0.05 s. Where it lands is settled at the trigger, so big steps cost nothing, and a weak machine does not stretch a second into ten.
+- **The stretch of the side view fits the shot** and is written beside it. A fixed 20 times would run off the page at 600 m and show nothing at 25 m.
+- **Hunting is unchanged.** "No animals, no blood" in the file is about the zeroing range; the hunt stays as the owner asked before.
+- **The solver was not touched.** The port vectors are the check: the same twenty shots give the same numbers.
+- **Two pictures on a miss** became one drawing and the spotting scope, which already shows the place for two seconds.

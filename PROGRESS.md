@@ -113,6 +113,18 @@ Open: F11 (live weather), left out for now.
 | 52 | done | Мішень №4 V on every stand, holes on the paper. |
 | 54, 55 | done, not listened to | Recorded shots and ambience. Levels measured in the files, never heard on speakers by us. |
 
+## Shot feel (the owner's file of 1 January 2027)
+
+| Stage | State | Note |
+|---|---|---|
+| 1 Shot in two halves | done | `breakShot` settles the result and sends the bullet off, `landShot` shows it. No timer: `src/game/shotClock.ts` runs on the game's clock, stops in the pause menu and forgets the bullet when the lane or the group changes. |
+| 2 Bullet to be seen | done | Glowing dot with a tail in the 3D scene, label with the true distance and time, arrow at the rim, "x times slowed". Near lanes and lessons play over 0.9 s, courses and far lanes in real time. Narrow windows: no panel over the picture. |
+| 3 Feel of the shot | done | Recoil 15 MOA and back in under half a second when slowed, eye shadow, button ring, phone vibration. Flash, smoke, brass and three sound layers were there already. |
+| 4 Impact | done | Hole only on landing, four shapes, sheet shivers, ring for 1.5 s, holes of an old turret setting faint. Impact sound starts at the landing and comes back at the speed of sound. Swinging steel, sparks and dust were there. |
+| 5 Card | done | Opens after 0.25 s, closes after 6 s, can be pinned, numbers the holes, one sentence about the group, a shot can be called a flyer, three levels of detail. |
+| 6 Side view | done | Near and far zero marked, the stretch of the height written. In "Mermiyi izle". |
+| 7 Polish | part | F4 panel for every number, tracer colour. The frame rate on a phone and the sounds have not been judged on real devices. |
+
 ## 50 MVP tasks
 
 | Task | State | Note |

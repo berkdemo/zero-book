@@ -1,6 +1,8 @@
 /** What the player sees after a shot: the hit card, and the slow replay with both drawings. */
 
 import { bulletText } from "./game/readouts";
+import { offsetToMoa } from "./ballistics/units";
+import { SHOT_FEEL } from "./data/shotFeel";
 import { onFace, type TargetPaper } from "./data/targets";
 import type { UnitSystem } from "./ballistics/units";
 import { flightAt, type Flight } from "./game/flight";
@@ -20,6 +22,11 @@ export interface ShotRecord {
   before: { xM: number; yM: number }[];
   zeroM: number | null;
   advice: Advice;
+  /** One sentence about the group, once there is one. */
+  verdict: string | null;
+  /** Where a low bullet met the ground before the target, metres out. */
+  strikeM?: number | null;
+  flyer?: { on: boolean; turn: () => void };
   trace?: ShotTrace;
 }
 
@@ -27,9 +34,9 @@ interface Host {
   lang: () => "tr" | "en";
   units: () => UnitSystem;
   world: () => RangeWorld | null;
+  detail: () => "clicks" | "offset" | "hit";
 }
 
-const SHOW_MS = 9000;
 /** The close look at the target lasts this long. */
 const SPOT_MS = 2000;
 
@@ -39,6 +46,7 @@ export class ShotUi {
   private panel = document.createElement("section");
   private inset = document.createElement("div");
   private timer = 0;
+  private pinned = false;
   private spotUntil = 0;
   private probe: number | null = null;
   private face: { kind: string; canvas: HTMLCanvasElement } | null = null;
@@ -71,7 +79,11 @@ export class ShotUi {
   /** @param quiet Against the clock only the spotting scope shows. The card waits behind its button. */
   show(record: ShotRecord, quiet = false): void {
     this.last = record;
-    if (!quiet) this.reopen();
+    if (!quiet) {
+      // The hit is seen first, then read.
+      window.clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => this.reopen(), SHOT_FEEL.cardDelayS * 1000);
+    }
     this.inset.innerHTML = `<span>${this.host.lang() === "tr" ? "Gözlemci dürbünü" : "Spotting scope"}</span>`;
     this.inset.hidden = false;
     this.spotUntil = performance.now() + SPOT_MS;
@@ -88,17 +100,18 @@ export class ShotUi {
 
   hide(): void {
     window.clearTimeout(this.timer);
+    this.pinned = false;
     this.card.hidden = true;
     document.body.classList.remove("hit-open");
   }
 
   private fadeSoon(): void {
     window.clearTimeout(this.timer);
-    if (this.card.querySelector("details[open]")) return;
+    if (this.pinned || this.card.querySelector("details[open]")) return;
     this.timer = window.setTimeout(() => {
       this.card.classList.add("leaving");
       this.timer = window.setTimeout(() => this.hide(), 450);
-    }, SHOW_MS);
+    }, SHOT_FEEL.cardAutoCloseS * 1000);
   }
 
   private fillCard(r: ShotRecord): void {
@@ -115,20 +128,29 @@ export class ShotUi {
     const drop = `${length(f.dropM, units, lang)} ${f.dropM < 0 ? (tr ? "altta" : "low") : tr ? "üstte" : "high"}`;
     const drift = Math.abs(f.driftM) < 0.0005 ? (tr ? "yok" : "none") : `${length(f.driftM, units, lang)} ${f.driftM > 0 ? (tr ? "sağa" : "right") : tr ? "sola" : "left"}`;
     const why = reasons(f, r.zeroM, units, lang);
-    const group = groupLine([...r.before, f.hit], f.rangeM, units, lang);
+    const detail = this.host.detail();
+    const offMoa = detail === "offset" ? ` · ${num(offsetToMoa(Math.hypot(f.hit.xM, f.hit.yM), f.rangeM), 1, lang)} MOA` : "";
+    const short = r.strikeM ? `<p class="hit-short">${tr ? `Hedeften ${Math.max(1, Math.round(f.rangeM - r.strikeM))} m önce yere çarptı.` : `Hit the ground ${Math.max(1, Math.round(f.rangeM - r.strikeM))} m before the target.`}</p>` : "";
+    const group = groupLine(r.flyer?.on ? r.before : [...r.before, f.hit], f.rangeM, units, lang);
     this.card.innerHTML = `
-      <header><strong class="${on ? "on" : "off"}">${title}</strong><button type="button" class="hit-close" aria-label="${tr ? "Kapat" : "Close"}">×</button></header>
-      <p class="hit-place">${on ? placeLine(f.hit, units, lang) : missLine(f.hit, units, lang)} · ${range}</p>
+      <header><strong class="${on ? "on" : "off"}">${title}</strong><button type="button" class="hit-pin" aria-pressed="${this.pinned}" title="${tr ? "Kartı açık tut" : "Keep this card open"}">${tr ? "Sabitle" : "Pin"}</button><button type="button" class="hit-close" aria-label="${tr ? "Kapat" : "Close"}">×</button></header>
+      <p class="hit-place">${on ? placeLine(f.hit, units, lang) : missLine(f.hit, units, lang)} · ${range}${offMoa}</p>${short}
       <div class="hit-body"><canvas></canvas><dl>
-        ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, 2, lang)} s`)}
+        ${row(tr ? "Uçuş" : "Flight", `${num(f.timeS, f.rangeM > 300 ? 2 : 3, lang)} s`)}
         ${row(tr ? "Nişan hattına göre" : "From line of sight", drop)}
         ${row(tr ? "Rüzgâr" : "Wind", document.body.classList.contains("blind") ? (tr ? "gözcün söyler" : "ask your spotter") : drift)}
         ${row(tr ? "Çarpma hızı" : "Impact speed", `${bulletText(f.impactMps)}`)}
         ${row(tr ? "Enerji" : "Energy", `${Math.round(f.energyJ)} J`)}
       </dl></div>
-      <p class="hit-why">${why.length ? why.join(" ") : tr ? "Nişan, kule ve rüzgâr yerinde." : "Hold, turret and wind were right."}</p>
-      ${group ? `<p class="hit-group">${group}</p>` : ""}
-      <p class="hit-fix"><strong>${r.advice.line}</strong><span>${r.advice.note}</span></p>`;
+      ${detail === "hit" ? "" : `<p class="hit-why">${why.length ? why.join(" ") : tr ? "Nişan, kule ve rüzgâr yerinde." : "Hold, turret and wind were right."}</p>`}
+      ${group && detail !== "hit" ? `<p class="hit-group">${group}</p>` : ""}
+      ${r.verdict && detail !== "hit" ? `<p class="hit-verdict">${r.verdict}</p>` : ""}
+      ${detail === "clicks" ? `<p class="hit-fix"><strong>${r.advice.line}</strong><span>${r.advice.note}</span></p>` : ""}`;
+    this.card.querySelector(".hit-pin")!.addEventListener("click", (e) => {
+      this.pinned = !this.pinned;
+      (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(this.pinned));
+      this.fadeSoon();
+    });
     if (r.trace) {
       const trace = r.trace;
       const fold = document.createElement("details");
@@ -150,7 +172,22 @@ export class ShotUi {
     watch.className = "btn";
     watch.textContent = tr ? "Mermiyi izle (M)" : "Watch the bullet (M)";
     watch.addEventListener("click", () => this.watch());
-    this.card.append(watch);
+    const row2 = document.createElement("div");
+    row2.className = "hit-actions";
+    row2.append(watch);
+    if (r.flyer) {
+      const flyer = document.createElement("button");
+      flyer.type = "button";
+      flyer.className = "btn quiet hit-flyer";
+      flyer.textContent = r.flyer.on ? (tr ? "Hesaba kat" : "Count it again") : tr ? "Kaçak say" : "Call it a flyer";
+      flyer.title = tr ? "Kötü atışı hesaptan çıkarır. Delik kâğıtta kalır." : "Leaves a bad shot out of the sums. The hole stays on the paper.";
+      flyer.addEventListener("click", () => {
+        r.flyer!.turn();
+        this.fillCard(r);
+      });
+      row2.append(flyer);
+    }
+    this.card.append(row2);
     this.card.querySelector(".hit-close")!.addEventListener("click", () => this.hide());
     this.drawTarget(this.card.querySelector("canvas")!, r);
   }
@@ -200,7 +237,18 @@ export class ShotUi {
       ctx.fill();
     };
     for (const s of before) dot(s, 3, "#6f6f6f");
-    dot(flight.hit, 4.5, "#e3261b");
+    dot(flight.hit, 4.5, r.flyer?.on ? "#b9b4a8" : "#e3261b");
+    ctx.font = '700 11px "Source Sans 3", sans-serif';
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = "#1d1a15";
+    [...before, flight.hit].forEach((s, i) => {
+      const [x, y] = [w / 2 + s.xM * scale, h / 2 - s.yM * scale];
+      if (x < 0 || y < 0 || x > w - 12 || y > h) return;
+      ctx.strokeText(String(i + 1), x + 6, y - 5);
+      ctx.fillText(String(i + 1), x + 6, y - 5);
+    });
   }
 
   /** Slow motion behind the bullet, with the side and top drawings running along. */

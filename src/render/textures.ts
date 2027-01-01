@@ -353,10 +353,10 @@ function drawBull(ctx: CanvasRenderingContext2D, s: number): void {
 }
 
 /** One bullet hole in stapled paper: backer showing, grey wipe ring, torn white lip. Overlaps tear wider. */
-export function holeTexture(torn: boolean): THREE.CanvasTexture {
+export function holeTexture(torn: boolean, start = 17): THREE.CanvasTexture {
   const tex = canvasTexture((ctx, w) => {
     const c = w / 2;
-    let seed = torn ? 91 : 17;
+    let seed = torn ? 91 : start;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const blob = (r: number, rough: number, color: string) => {
       ctx.fillStyle = color;
