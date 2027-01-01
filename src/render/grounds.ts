@@ -1,5 +1,6 @@
 /** Builds what data/grounds.ts describes: shed, rack, mats, drains, clubhouse, paths. Small shapes, joined afterwards. */
 
+import { photographed } from "./materials";
 import * as THREE from "three";
 import type { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Ground, Plot } from "../data/grounds";
@@ -155,9 +156,9 @@ function spares(backers: number, frames: number, kit: GroundKit): THREE.Group {
 /** One lying place: a thin padded mat, a low front edge of wood and its plate. */
 function mats(xs: number[], kit: GroundKit): THREE.Group {
   const g = new THREE.Group();
-  const cloth = new THREE.MeshStandardMaterial({ color: "#3f4a3c", roughness: 0.96 });
+  const cloth = photographed("fabric", "#77866f", 0.9);
   const seam = new THREE.MeshStandardMaterial({ color: "#2a3029", roughness: 0.96 });
-  const bag = kit.photo("hessian_230", "#b39a72", 1.2);
+  const bag = photographed("fabric", "#b39a72");
   xs.forEach((x, i) => {
     const y = kit.height(x, 0.9) + 0.03;
     g.add(box(0.95, 0.03, 2.3, cloth, x, y, 0.95));

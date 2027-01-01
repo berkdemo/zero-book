@@ -11,7 +11,8 @@ import { setFiringLine, type Calibre } from "../game/audio";
 import { headGear, Person, Shooter, STILL, type BodyState, type PersonId } from "./people";
 import { BIPOD_HEAD, BORE_ABOVE_FEET_M } from "./rifleModel";
 import { joinStill } from "./batch";
-import { LANE, pillowGeometry } from "./rangeEnv";
+import { photographed } from "./materials";
+import { LANE, pillowGeometry, squeezed } from "./rangeEnv";
 import { labelTexture, paperTexture } from "./textures";
 
 /** Height of the bipod head over a bench whose boards top out at 0.82 m. */
@@ -55,6 +56,8 @@ export class RangeLife {
   private self: Shooter | null = null;
   private selfParts: THREE.Object3D[] = [];
   private rearBag: THREE.Mesh | null = null;
+  private bagRest = new Float32Array();
+  private bagSqueeze = -1;
   private line: Neighbour[] = [];
   private walkers: Person[] = [];
   private officer: { person: Person; dir: 1 | -1; pause: number } | null = null;
@@ -103,6 +106,7 @@ export class RangeLife {
       this.self.update(own);
       // The stool goes with him sideways; the mat stays where it lies.
       if (this.rearBag) this.rearBag.position.set(Math.sin(this.rifle.rotation.y) * 0.61, this.prone ? 0.14 : 0.915, -0.14 + Math.cos(this.rifle.rotation.y) * 0.61);
+      this.squeezeBag(own, dt);
       if (!this.prone) this.selfParts[1].position.set(this.self.scoot.x, 0, this.self.scoot.z);
     }
     for (const n of this.line) {
@@ -116,6 +120,19 @@ export class RangeLife {
     }
     for (const walker of this.walkers) walker.mixer.update(dt);
     this.walk(dt);
+  }
+
+  /** The left hand closes round the bag to lift the stock: narrower in the middle, higher, with folds in the cloth. */
+  private squeezeBag(own: BodyState, dt: number): void {
+    if (!this.rearBag?.visible) return;
+    const want = own.holding ? 1 : 0.3 + 0.12 * Math.sin(own.breath * Math.PI * 2);
+    const now = this.bagSqueeze < 0 ? want : this.bagSqueeze + (want - this.bagSqueeze) * Math.min(1, dt * 5);
+    if (Math.abs(now - this.bagSqueeze) < 0.004) return;
+    this.bagSqueeze = now;
+    const at = this.rearBag.geometry.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < at.count; i++) at.setXYZ(i, ...squeezed(this.bagRest[i * 3], this.bagRest[i * 3 + 1], this.bagRest[i * 3 + 2], now));
+    at.needsUpdate = true;
+    this.rearBag.geometry.computeVertexNormals();
   }
 
   private walk(dt: number): void {
@@ -148,7 +165,9 @@ export class RangeLife {
       this.rifle.updateWorldMatrix(true, false);
       this.self = new Shooter(person, this.rifle, this.prone, this.alone && this.pose === "kneeling");
     });
-    this.rearBag = new THREE.Mesh(pillowGeometry(), new THREE.MeshStandardMaterial({ color: "#8d7a57", roughness: 0.95 }));
+    this.rearBag = new THREE.Mesh(pillowGeometry(), photographed("fabric"));
+    this.bagRest = Float32Array.from(this.rearBag.geometry.getAttribute("position").array);
+    this.bagSqueeze = -1;
     this.rearBag.scale.set(0.07, this.prone ? 0.09 : 0.1, 0.075);
     this.rearBag.castShadow = this.rearBag.receiveShadow = true;
     this.group.add(this.rearBag);
@@ -161,7 +180,7 @@ export class RangeLife {
   /** Padded mat for the prone position. */
   private mat(): THREE.Group {
     const g = new THREE.Group();
-    const cloth = new THREE.MeshStandardMaterial({ color: "#4b5140", roughness: 0.95 });
+    const cloth = photographed("fabric", "#8a9478", 0.9);
     const pad = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 2.5), cloth);
     pad.position.set(0, 0.035, 0.95);
     g.add(pad);

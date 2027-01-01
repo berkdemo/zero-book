@@ -58,6 +58,11 @@
    "#7d9250",
    1
   ],
+  "ridge": [
+   1,
+   0.15,
+   16
+  ],
   "relief": 1,
   "boulders": [
    "limestone-boulder-large",
@@ -144,6 +149,11 @@
    "#a59a62",
    0.62
   ],
+  "ridge": [
+   0.4,
+   0.5,
+   8
+  ],
   "relief": 1,
   "boulders": [
    "limestone-boulder-large",
@@ -229,6 +239,11 @@
    "#6b6a45",
    "#a89a66",
    1.25
+  ],
+  "ridge": [
+   0.5,
+   1,
+   15
   ],
   "relief": 0.8,
   "boulders": [
@@ -322,6 +337,11 @@
    "#7a5a2c",
    "#8c8a48",
    1.1
+  ],
+  "ridge": [
+   1,
+   0.1,
+   20
   ],
   "relief": 1.7,
   "boulders": [
@@ -422,6 +442,11 @@
    "#7a5a42",
    "#b08a62",
    1.7
+  ],
+  "ridge": [
+   0.12,
+   0.7,
+   6
   ],
   "relief": 1.2,
   "boulders": [
@@ -532,6 +557,11 @@
    "#6b8a4c",
    2.6
   ],
+  "ridge": [
+   1,
+   0.95,
+   26
+  ],
   "relief": 2.3,
   "boulders": [
    "limestone-boulder-large",
@@ -639,6 +669,11 @@
    "#b7a06a",
    1.6
   ],
+  "ridge": [
+   0.16,
+   0.5,
+   7
+  ],
   "relief": 1.5,
   "boulders": [
    "limestone-boulder-large",
@@ -732,6 +767,11 @@
    "#a39a70",
    0.7
   ],
+  "ridge": [
+   0.5,
+   0.25,
+   10
+  ],
   "relief": 0.7,
   "boulders": [
    "limestone-boulder-large",
@@ -823,6 +863,11 @@
    "#3c4c50",
    "#d6dde2",
    2.8
+  ],
+  "ridge": [
+   1,
+   1,
+   24
   ],
   "relief": 2,
   "boulders": [

@@ -12,6 +12,7 @@ import { buildGrounds } from "./grounds";
 import { formatRangeM, type UnitSystem } from "../ballistics/units";
 import { buildLitter } from "./litter";
 import { joinStill } from "./batch";
+import { photographed } from "./materials";
 import type { PlantLists } from "./plants";
 import { Foliage, type FoliageQuality } from "./foliage";
 import {
@@ -431,11 +432,8 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   for (const lane of built.benches) makeBench(lane === 0 ? ownBench : root, lane);
 
   // Bench kit on lane 3.
-  const bagMap = photo("hessian_230_diff.jpg", 1.6, true);
-  const bagNor = photo("hessian_230_nor_gl.jpg", 1.6, false);
-  const bagRough = photo("hessian_230_rough.jpg", 1.6, false);
-  const bag = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#cbb892", roughness: 0.92, metalness: 0 });
-  const bagDark = new THREE.MeshStandardMaterial({ map: bagMap, normalMap: bagNor, roughnessMap: bagRough, color: "#b39a72", roughness: 0.94, metalness: 0 });
+  const bag = photographed("fabric");
+  const bagDark = photographed("fabric", "#b39a72");
   const pillow = pillowGeometry();
   const sandbag = (material: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
     const mesh = new THREE.Mesh(pillow, material);
@@ -684,6 +682,15 @@ export function pillowGeometry(): THREE.BufferGeometry {
   }
   pillow.computeVertexNormals();
   return pillow;
+}
+
+/** A point of the bag, -1 to 1 on each axis, when a hand closes round it. Its foot stays where it stands. */
+export function squeezed(x: number, y: number, z: number, amount: number): [number, number, number] {
+  const waist = 1 - Math.min(1, y * y);
+  const fold = 0.035 * amount * waist * Math.sin(y * 13 + z * 4);
+  // The stock lies in a groove along the top.
+  const groove = y > 0 ? 0.16 * y * Math.exp(-((x / 0.3) ** 2)) : 0;
+  return [x * (1 - 0.3 * amount * waist) + Math.sign(x) * fold, -1 + (y + 1) * (1 + 0.1 * amount) - groove, z * (1 - 0.06 * amount * waist)];
 }
 
 /** Height of the backstop at a local point. The shooter stands toward +Z. */

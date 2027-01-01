@@ -53,11 +53,11 @@ export interface RangeShot {
 export type QualityPreset = "low" | "medium" | "high" | "ultra";
 
 /** msaa 0 means the plain path: no glow, contact shade, focus or grade. */
-const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number }> = {
+const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number; smaa?: boolean }> = {
   low: { pixels: 0.75, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
   medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 0, msaa: 2 },
-  high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4 },
-  ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8 },
+  high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4, smaa: true },
+  ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8, smaa: true },
 };
 
 type TimeOfDay = "morning" | "midday" | "evening" | "night";
@@ -831,7 +831,12 @@ export class RangeWorld {
     this.listPlants(LAYER.wide, this.wide, h * pr * (scoped ? 0.5 : 1));
     if (this.shadows) this.shadows.fit("wide", this.wide, null, this.widePace());
     if (this.post) {
-      this.post.render(this.scene, this.wide, w * pr, h * pr, { scoped, focusM: this.view.laneView && !this.watching ? 2.7 : 40 });
+      this.post.render(this.scene, this.wide, w * pr, h * pr, {
+        scoped,
+        focusM: this.view.laneView && !this.watching ? 2.7 : 40,
+        // The far side goes soft only in pictures of the place. Whoever aims, spots or walks sees the targets sharp.
+        far: Boolean(this.scouting?.title || (this.view.laneView && !this.watching)),
+      });
     } else this.renderer.render(this.scene, this.wide);
 
   }
@@ -1163,7 +1168,7 @@ export class RangeWorld {
     this.setResolution();
     this.renderer.shadowMap.enabled = q.cascades > 0;
     this.post?.dispose();
-    this.post = q.msaa ? new Post(this.renderer, { ao: q.ao, msaa: q.msaa }) : null;
+    this.post = q.msaa ? new Post(this.renderer, { ao: q.ao, msaa: q.msaa, smaa: q.smaa }) : null;
     this.scopeTarget?.dispose();
     this.scopeTarget = null;
     this.buildShadows();
@@ -1285,7 +1290,7 @@ export class RangeWorld {
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
-    this.hills = new Hills(landOf(map.id).hills, valley);
+    this.hills = new Hills(landOf(map.id).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1));
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
     this.stage.add(benchFill);
@@ -1726,7 +1731,7 @@ export class RangeWorld {
     }
     // The glass magnifies the pasture behind the paper. Haze starts past that band.
     fog.near = distanceM + 280;
-    fog.far = distanceM + 1400;
+    fog.far = distanceM + 3600;
   }
 
   private rebuildHoles(): void {
