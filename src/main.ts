@@ -456,6 +456,7 @@ function pickTarget(target: ValleyTarget, keepAim = false): void {
     if (read) read.textContent = rangeLabel(target.rangeM);
     const list = document.querySelector<HTMLSelectElement>("#valley-target");
     if (list) list.value = target.id;
+    persist();
     return;
   }
   resetAim();
@@ -1155,6 +1156,8 @@ function breakShot(quality: number): void {
   const strike = on === "miss" ? world?.groundStrike(flight) : null;
   const into = session.shots;
   const air = flights.fire(strike?.timeS ?? shot.timeS, pace, { shot, into, flight }, () => landShot({ shot, flight, trace, quality, paper, on, strikeM: strike?.rangeM ?? null, firedMs: nowMs, splitS: split, lungs }));
+  // The page says so at once, not with the next picture: a slow machine draws seldom.
+  document.body.classList.add("flying");
   world?.shotFired(flight, air, state.tracer ? { ink: state.tracerInk, path: state.flightPath } : null, suppressed, { caliber: rifle.profile.caliber, manual: Boolean(rifle.profile.manualAction) });
   firedAt = nowMs;
   shotUi.hide();

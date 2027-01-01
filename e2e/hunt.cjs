@@ -13,6 +13,7 @@ run(async () => {
   await page.getByRole("button", { name: `Av: ${kind}` }).click();
   await page.waitForFunction(() => window.__hunt, null, { timeout: 12000 });
   check("hoof prints lead somewhere", await page.evaluate(() => window.__hunt.hunt.trail.length > 100));
+  await page.waitForFunction(() => window.__zb.scouting, null, { timeout: 60000 });
   // Bring the animal into the open, side on, and look at it.
   await page.evaluate(() => {
     const { hunt, me } = window.__hunt;
