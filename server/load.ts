@@ -96,18 +96,29 @@ const ask = async () => {
 const probe = setInterval(ask, 5000);
 
 const jobs: Promise<void>[] = [];
-const quarter = Math.floor(inside.length / 4);
+const oneRoom = process.argv.includes("--one-room");
+const quarter = oneRoom ? 0 : Math.floor(inside.length / 4);
+// Bytes each player got in every second, for the worst second of the worst line.
+let peak = 0;
+const before = new Map<Bot, number>();
+const meter = setInterval(() => {
+  for (const b of inside) {
+    peak = Math.max(peak, b.bytes - (before.get(b) ?? b.bytes));
+    before.set(b, b.bytes);
+  }
+}, 1000);
 const shooters = inside.slice(quarter);
 for (const b of inside.slice(0, quarter)) jobs.push(stroll(b));
 const modes: Mode[] = ["precision", "steel", "team"];
 for (let i = 0, n = 0; i < shooters.length; n++) {
-  const size = [2, 4, 8][n % 3];
+  const size = oneRoom ? 8 : [2, 4, 8][n % 3];
   const crew = shooters.slice(i, i + size);
   i += size;
   jobs.push(crew.length > 1 ? table(crew, modes[n % 3]) : stroll(crew[0]));
 }
 await Promise.all(jobs);
 clearInterval(beat);
+clearInterval(meter);
 clearInterval(probe);
 await ask();
 
@@ -119,6 +130,8 @@ console.log(JSON.stringify({
   bots: BOTS, minutes: MINUTES, inside: inside.length, waiting, matchesStarted: tries, matchesFinished: matches, resultsSeen: kept, failed,
   shots: lat.length, latencyMs: { median: q(0.5), p95: q(0.95), p99: q(0.99), worst: q(0.9999) },
   bytesPerSecondPerPlayer: Math.round(bots.reduce((n, b) => n + b.bytes, 0) / bots.length / (MINUTES * 60)),
+  worstSecondBytes: peak,
+  cpuSecondsPerMinute: Math.round(((last.cpuS - (samples[0]?.cpuS ?? 0)) / MINUTES) * 100) / 100,
   serverErrors: last.errors, messages: last.messages, refused: last.refused, errorRate: last.messages ? last.errors / last.messages : null,
   tickMs: last.tickMs, worstTickMs: last.worstTickMs, memoryMb: Math.max(...samples.map((s) => s.memoryMb)), memoryFirstMb: samples[0]?.memoryMb, mostRooms: Math.max(...samples.map((s) => s.rooms)), finishedOnServer: last.finished,
 }, null, 2));

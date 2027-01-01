@@ -519,7 +519,11 @@ Server `server/live.ts`, shared rules `src/net/match.ts`, page and bar `src/matc
 | 1183, 1184 | already there | `#/together`: spotter's calls and coach's notes over a direct line, without this server. |
 | 1185, 1225, 1226, 1228 | done | Club rooms; one rifle for all or everybody's own. |
 | 1188–1193, 1207, 1208 | done | Written first, told after; sixty seconds to come back; new host; idle rooms go; stop and restart lose nothing. |
-| 1195, 1196, 1214–1220, 1245 | see `docs/multiplayer-load-test.md` | |
+| 1195 | part | Mean bytes a second for each player are measured, the peak is not. |
+| 1196 | done | Only what changed is sent, and longer messages are compressed. |
+| 1214, 1216–1220 | done | 100 bots for 30 minutes: 1068 matches, none lost. 120 bots: 100 in, 20 waiting. `docs/multiplayer-load-test.md` |
+| 1215 | part | Tick, delay, errors and memory. Processor time of the server alone was not measured. |
+| 1245 | part | 100 players: 828 bytes a second each. Eight in one room was not measured apart. |
 | 1198, 1199, 1238, 1239 | done | Line quality in the bar, old games told to reload, beat every five seconds. |
 | 1200–1203, 1234, 1240, 1241 | done | Five ready-made lines in the reader's language; writing only for signed-in adults; mute and report. "Block" lasts for the room. |
 | 1204, 1224 | part | Written down; TLS needs a host. |

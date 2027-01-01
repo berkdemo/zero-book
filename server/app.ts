@@ -107,7 +107,7 @@ export function makeApp(o: Options): App {
       run("INSERT OR IGNORE INTO waitlist VALUES (?, ?)", text(body.email, 5, 200, "email").toLowerCase(), now());
       return { ok: true };
     },
-    ...adminRoutes(k, c, boards, pay, () => ({ ...live.numbers, memoryMb: Math.round(process.memoryUsage().rss / 1048576), upS: Math.round(process.uptime()) })),
+    ...adminRoutes(k, c, boards, pay, () => ({ ...live.numbers, cpuS: Math.round((process.cpuUsage().user + process.cpuUsage().system) / 1e4) / 100, memoryMb: Math.round(process.memoryUsage().rss / 1048576), upS: Math.round(process.uptime()) })),
   };
 
   const readBody = async (req: IncomingMessage): Promise<string> => {
