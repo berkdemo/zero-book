@@ -69,6 +69,8 @@ run(async () => {
   await page.locator(".flight-actions select").selectOption("10");
   check("the speed can be chosen", (await page.evaluate(() => window.__zb.watched().slow)) === 10);
   await pic("replay");
+  await page.getByRole("button", { name: /^(Gerçek oran|True proportions)$/ }).click();
+  check("the replay shows the true proportions and back", await page.getByRole("button", { name: /^(Yüksekliği büyüt|Stretch the height)$/ }).count() === 1);
   await page.keyboard.press("KeyM");
   const [file] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("KeyP")]);
   const png = require("fs").readFileSync(await file.path());

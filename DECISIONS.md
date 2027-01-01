@@ -189,3 +189,4 @@
 - On the club range a low bullet now stops at the ground too, not only in the valley.
 - When the glass looks past the target, an arrow shows which way it is.
 - A held mouse sometimes reports one false leap of hundreds of pixels. `src/game/jump.ts` drops a move of more than 200 px that did not grow out of the moves before it. A real flick loses at most its first report.
+- The bubble level touches its end at a lean of 5 degrees. Makers give no figure. The bubble climbs to the high side; the sentence in the coach had it the wrong way round.

@@ -58,6 +58,8 @@ export class ShotUi {
   private pinned = false;
   private spotUntil = 0;
   private probe: number | null = null;
+  /** The drawings under the replay at one scale for height and distance. */
+  private trueScale = false;
   private look: ShotLook;
   /** The mouse was in the game when the big picture opened, and goes back there. */
   private giveBack = false;
@@ -379,6 +381,12 @@ export class ShotUi {
     speed.addEventListener("change", () => world.watchControl({ slow: speed.value ? Number(speed.value) : null }));
     actions.prepend(line);
     actions.append(speed);
+    const scale = button("", true, () => {
+      this.trueScale = !this.trueScale;
+      sayScale();
+    });
+    const sayScale = () => (scale.textContent = this.trueScale ? (tr ? "Yüksekliği büyüt" : "Stretch the height") : tr ? "Gerçek oran" : "True proportions");
+    sayScale();
     const type = videoType();
     if (type) {
       const save = button(tr ? "Videoyu kaydet" : "Save as video", true, () => {
@@ -439,6 +447,7 @@ export class ShotUi {
         units: this.host.units(),
         paper: { w: this.last.target.widthM, h: this.last.target.heightM },
         upTo: x,
+        trueScale: this.trueScale,
         probe: this.probe,
       });
     }

@@ -18,6 +18,8 @@ export interface FlightHud {
   target: { x: number; y: number } | null;
   targetM: number;
   sinceShotS: number;
+  /** Lean of the rifle, degrees, clockwise. Null without a bubble level on the scope. */
+  leanDeg: number | null;
   /** Less movement asked for. */
   calm: boolean;
   lang: "tr" | "en";
@@ -35,6 +37,37 @@ export function labelPlace(x: number, y: number, r: number, wide: number): { x: 
   // Near the middle the numbers of the cross have the room, so the words step out past them.
   if (Math.abs(x) < 46 && lx > 0) lx = Math.max(lx, 50);
   return { x: lx, y: Math.abs(ly) < 30 ? 30 : ly };
+}
+
+/** Degrees at which the bubble touches the end of its glass. Makers give no figure, so this is a choice. */
+const LEVEL_FULL_DEG = 5;
+
+/** How far the bubble stands from the middle, -1 to 1. It climbs to the high side: a rifle leaning right sends it left. */
+export const bubbleAt = (leanDeg: number): number => Math.max(-1, Math.min(1, -leanDeg / LEVEL_FULL_DEG));
+
+/** The bubble level, on the dark rim under the glass. */
+function paintLevel(ctx: CanvasRenderingContext2D, cx: number, y: number, r: number, leanDeg: number): void {
+  const wide = Math.max(26, r * 0.15);
+  const high = Math.max(5, r * 0.026);
+  const bubble = wide * 0.2;
+  ctx.save();
+  ctx.translate(cx, y);
+  ctx.beginPath();
+  ctx.roundRect(-wide, -high, wide * 2, high * 2, high);
+  ctx.fillStyle = "#b9cf3a";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#0b0c0a";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(bubbleAt(leanDeg) * (wide - bubble - 2), 0, bubble, high * 0.72, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#f4f8d8";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "#0b0c0a";
+  for (const side of [-1, 1]) ctx.fillRect(side * (bubble + 3) - 1, -high, 2, high * 2);
+  ctx.restore();
 }
 
 export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void {
@@ -64,6 +97,8 @@ export function paintFlightHud(canvas: HTMLCanvasElement, hud: FlightHud): void 
     ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
     ctx.restore();
   }
+
+  if (hud.scoped && hud.leanDeg !== null) paintLevel(ctx, cx, cy + r * 1.055, r, hud.leanDeg);
 
   const b = hud.bullet?.on ? hud.bullet : null;
   if (!b && !hud.path.length && !hud.hit && !hud.target) return;

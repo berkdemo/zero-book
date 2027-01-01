@@ -766,10 +766,12 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 |---|---|---|
 | 257–265 | already there | `reticleArt.test.ts` counts pixels at several sizes. |
 | 267–273, 276–279, 283, 299, 300, 308, 317, 321, 323, 326, 327 | already there | 308 is a sentence, not a drawing. 327: the drums are drawn, the caps cannot be taken off. |
-| 280, 281, 285–289, 293–295, 297, 315, 319 | part | 285: one scope's night reticle, no brightness. 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. 319: reticles are counted in pixels, not compared as pictures. |
+| 285 | done | The one scope with a lit reticle has a brightness from 0 to 100. |
+| 280, 281, 286–289, 293–295, 297, 315, 319 | part | 293–295 live in lessons and the turret note. 315: a spotter's box after a hit. 319: reticles are counted in pixels, not compared as pictures. |
 | 304 | done | Scopes track true. Only the worn example scope in the exercises does not. |
 | 305, 306 | done | Box test and tall target in the exercises (`drills.test.ts`). |
-| 302, 311, 312 | part | 312: the level changes the lean; no bubble was found on the screen. |
+| 312 | done | The bubble stands on the rim under the glass when a level is mounted, and nowhere else. Looked at. |
+| 302, 311 | part | |
 | 266, 274, 275, 282, 284, 290, 291, 296, 328–330 | unclear | |
 | 307, 310, 313, 314, 316, 331 | not done | Tape, remount mark, bore tools, camera view and inset. |
 
@@ -791,7 +793,8 @@ These rows replace "not marked yet" and "not rechecked" above for the same numbe
 | 400, 401, 403–408, 415–419, 421, 422, 425, 428, 432, 433, 436, 437, 439, 440, 452–454, 462, 466 | already there | `flight.test.ts`, `hitReport.test.ts`, `analysis.test.ts`, `paperScan.test.ts`, `e2e/flight.cjs`. |
 | 399, 402, 409–411, 420, 424, 429, 430, 438, 443, 447, 456–459, 463–465 | already there | Seen in the code or on the screen. |
 | 431 | done | Two drawings side by side on the group card, same scale. |
-| 413, 414, 423, 434, 435, 441, 445, 455, 460 | part | 445: the stretch is written, it cannot be switched. 455: the maker gives A2. |
+| 445 | done | The replay switches between a stretched height and the true proportions, and names the factor. |
+| 413, 414, 423, 434, 435, 441, 455, 460 | part | 455: the maker gives A2. |
 | 449 | done | "Save as video" in the slow replay, WebM or MP4 by what the browser can write; hidden where it can write neither (`e2e/film.cjs`). The film is the 3D view, without the numbers. |
 | 412, 446, 461 | not built | |
 

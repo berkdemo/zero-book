@@ -2513,8 +2513,8 @@ function rangePage(): HTMLElement {
     const cant = residualCantDeg(state.loadout);
     bubble.textContent =
       lang() === "tr"
-        ? `Su terazisi: ${Math.abs(cant) < 0.6 ? "kabarcık ortada" : `kabarcık ${cant > 0 ? "sağa" : "sola"} kaçmış`}. Yatık tüfek uzakta vuruşu yana taşır.`
-        : `Bubble level: ${Math.abs(cant) < 0.6 ? "bubble centred" : `bubble off to the ${cant > 0 ? "right" : "left"}`}. A canted rifle walks the hit sideways at distance.`;
+        ? `Su terazisi: ${Math.abs(cant) < 0.6 ? "kabarcık ortada" : `kabarcık ${cant > 0 ? "sola" : "sağa"} kaçmış, tüfek ${cant > 0 ? "sağa" : "sola"} yatık`}. Yatık tüfek uzakta vuruşu yana taşır.`
+        : `Bubble level: ${Math.abs(cant) < 0.6 ? "bubble centred" : `bubble off to the ${cant > 0 ? "left" : "right"}, the rifle leans ${cant > 0 ? "right" : "left"}`}. A canted rifle walks the hit sideways at distance.`;
     coach.append(bubble);
   }
   if (session?.lessonId === "suppressor") {
@@ -5989,6 +5989,7 @@ function frame(now: number): void {
         hit: hitMark ? { ...world.pointInGlass(hitMark.spot), on: hitMark.on, sinceS: markedS, text: hitWords(hitMark) } : null,
         target: world.scouting || session.stage?.spec.scoring === "repair" ? null : world.targetInGlass(),
         targetM: session.distanceM,
+        leanDeg: state.loadout.levelId ? rifle.cantDeg : null,
         sinceShotS: scopedIn ? (now - firedAt) / 1000 : 9,
         calm: calmNow(state.access, lessMotion.matches),
         lang: lang(),

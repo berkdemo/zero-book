@@ -1,4 +1,4 @@
-/** Side and top drawings of one bullet's path. Heights are stretched, distance is not. */
+/** Side and top drawings of one bullet's path. Heights are stretched, distance is not, unless the true proportions are asked for. */
 
 import type { UnitSystem } from "../ballistics/units";
 import { offsetToMoa } from "../ballistics/units";
@@ -20,6 +20,8 @@ export interface DiagramOptions {
   paper: { w: number; h: number };
   /** Draw the path only up to here and put the bullet there, metres. */
   upTo?: number;
+  /** Height and distance at one scale, as the path really looks. */
+  trueScale?: boolean;
   /** Distance under the mouse, metres. */
   probe?: number | null;
 }
@@ -81,6 +83,13 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
   const air = (hi - lo) * 0.08;
   lo -= air;
   hi += air;
+  const flat = Boolean(o.trueScale);
+  if (flat) {
+    const reach = ((bottom - top) / (right - left)) * f.rangeM;
+    const middle = (hi + lo) / 2;
+    lo = middle - reach / 2;
+    hi = middle + reach / 2;
+  }
   const X = (m: number) => left + (m / f.rangeM) * (right - left);
   const Y = (v: number) => top + ((hi - v * flip) / (hi - lo)) * (bottom - top);
   const text = (value: string, x: number, y: number, align: CanvasTextAlign = "left", color = SOFT, weight = 500, size = font) => {
@@ -119,7 +128,8 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
   }
   line(left, bottom, right, bottom, SOFT);
   text(side ? (tr ? "YANDAN" : "FROM THE SIDE") : tr ? "ÜSTTEN" : "FROM ABOVE", 10, 13, "left", INK, 700);
-  if (!small) text(side ? (tr ? `${unitName}, yükseklik büyütülmüş` : `${unitName}, height stretched`) : tr ? `${unitName}, yan kayma büyütülmüş` : `${unitName}, sideways stretched`, tr ? 78 : side ? 118 : 100, 13);
+  if (!small && flat) text(tr ? `${unitName}, gerçek oran` : `${unitName}, true proportions`, tr ? 78 : side ? 118 : 100, 13);
+  else if (!small) text(side ? (tr ? `${unitName}, yükseklik büyütülmüş` : `${unitName}, height stretched`) : tr ? `${unitName}, yan kayma büyütülmüş` : `${unitName}, sideways stretched`, tr ? 78 : side ? 118 : 100, 13);
 
   // The sheet at the far end, seen edge-on, with its bull.
   const sheet = 7;
@@ -174,7 +184,8 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
   const lift = gapHere > 0 ? -12 : 13;
   text(tr ? "nişan hattı" : "line of sight", X(at), Y(0) + lift, "center", SIGHT, 600);
 
-  if (side && f.apex.y > 0.004 && f.apex.x > f.rangeM * 0.04 && f.apex.x < f.rangeM * 0.97 && upTo >= f.apex.x) {
+  // At one scale the peak and the zeros lie on the line of sight, and their names would lie on each other.
+  if (!flat && side && f.apex.y > 0.004 && f.apex.x > f.rangeM * 0.04 && f.apex.x < f.rangeM * 0.97 && upTo >= f.apex.x) {
     dot(X(f.apex.x), Y(f.apex.y), 4, BULLET);
     text(
       `${tr ? "tepe" : "peak"} ${length(f.apex.y, o.units, o.lang)} · ${Math.round(f.apex.x)} m`,
@@ -184,7 +195,7 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
       INK,
     );
   }
-  if (side) {
+  if (side && !flat) {
     const cross = sightCrossings(f);
     // Two marks on top of each other would only blot the line.
     const marks = [[cross.near, tr ? "yakın sıfır" : "near zero"], [cross.far, tr ? "uzak sıfır" : "far zero"]] as const;
@@ -193,6 +204,8 @@ export function drawFlight(canvas: HTMLCanvasElement, f: Flight, o: DiagramOptio
       dot(X(x), Y(0), 4, SIGHT);
       text(`${name} ${Math.round(x)} m`, Math.min(right - 44, Math.max(left + 44, X(x))), Y(0) + (i ? 15 : 28), "center", INK, 600);
     });
+  }
+  if (side) {
     const scale = (bottom - top) / (hi - lo) / ((right - left) / f.rangeM);
     text(`${tr ? "dikey" : "vertical"} ×${Math.round(scale)}`, right - 2, top - 10, "right", SOFT, 600, font - 1);
   }
