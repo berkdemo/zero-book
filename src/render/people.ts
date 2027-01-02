@@ -3,6 +3,7 @@
  * points on the rifle, so hands, cheek and shoulder stay on it wherever it is aimed.
  */
 
+import { snap } from "../game/feel";
 import * as THREE from "three";
 import { joinStill } from "./batch";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -353,8 +354,10 @@ export class Shooter {
 
     // The left hand holds the handguard and leaves it only for a magazine change.
     const left = on(RIFLE.guardWrist);
-    const grab = Math.sin(Math.PI * Math.min(1, Math.max(0, state.reload ?? 0)));
-    left.lerp(on(RIFLE.magWrist), Math.min(1, grab * 1.6));
+    // Out to the magazine and back: two strokes, each a little too far before it settles.
+    const k = Math.min(1, Math.max(0, state.reload ?? 0));
+    const grab = k <= 0 || k >= 1 ? 0 : k < 0.3 ? snap(k / 0.3) : k < 0.65 ? 1 : 1 - snap((k - 0.65) / 0.35);
+    left.lerp(on(RIFLE.magWrist), grab);
     person.limb("L UpperArm", "L Forearm", "L Hand", left, v1.set(-0.5, -1, 0).clone());
     person.hand("L", dir(0.14, -0.06, -1), dir(-0.15, 1, 0));
     for (const finger of [1, 2, 3, 4]) person.curl("L", finger, [0.55, 0.8, 0.5]);

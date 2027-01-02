@@ -18,8 +18,9 @@ import { restDrop, STANDS, TARGET_M, targetsOf, VALLEY, valleyHeight, type Stand
 import { AIM_Y, isSteel } from "./targetStand";
 import type { Position } from "../data/schema";
 import { FreshSheet } from "./freshSheet";
+import { AIR_FROM_M, CLEAR_M } from "./air";
 import { Hills } from "./hills";
-import { GRADE_GLSL, Post } from "./post";
+import { GRADE, GRADE_GLSL, Post } from "./post";
 import { WEAPON_LIGHT, type NightDevice } from "../data/night";
 import { lampLux, moonLux, rowsShown } from "../game/night";
 import { LAYER, type Sight } from "./plants";
@@ -32,7 +33,7 @@ import { Rain } from "./rain";
 import { Clouds } from "./clouds";
 import { SkyBlend, type SkySide } from "./skyBlend";
 import { buildDebugView, dropDebugView } from "./debugView";
-import { DUST, LAMP_DUST, POLLEN, Snow, setCover, setMist, takeWeather, type Flake } from "./snow";
+import { DUST, LAMP_DUST, POLLEN, Snow, setCover, setMist, setPools, takeWeather, type Flake } from "./snow";
 import { STILL, type BodyState } from "./people";
 import { onFace, targetById } from "../data/targets";
 import { holeTexture, splashTexture, type PaperKind } from "./textures";
@@ -40,6 +41,8 @@ import { SHOT_FEEL, type TracerInk } from "../data/shotFeel";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
 import { trueTime, type Airborne } from "../game/shotClock";
 import { FlashGate } from "../game/access";
+import { nextResolution } from "../game/speedTest";
+import { easeLens, HitStop, Trauma, type Weight } from "../game/feel";
 import { bulletMesh, FlightFx } from "./flightFx";
 import { MIL_STEP, paintPublished, paintReticle, paintScaleReticle, reticleId, scaleSteps, type ReticleOptics, type ReticleInk } from "./reticleArt";
 import { SCALE_CROSS, publishedReticle } from "../data/reticles";
@@ -60,7 +63,7 @@ export type QualityPreset = "low" | "medium" | "high" | "ultra";
 /** msaa 0 means the plain path: no glow, contact shade, focus or grade. */
 const QUALITY: Record<QualityPreset, { pixels: number; cascades: number; shadowMap: number; ao: number; msaa: number; smaa?: boolean }> = {
   low: { pixels: 0.75, cascades: 0, shadowMap: 0, ao: 0, msaa: 0 },
-  medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 0, msaa: 2 },
+  medium: { pixels: 1.25, cascades: 2, shadowMap: 1024, ao: 6, msaa: 2 },
   high: { pixels: 1.5, cascades: 3, shadowMap: 2048, ao: 12, msaa: 4, smaa: true },
   ultra: { pixels: 2, cascades: 4, shadowMap: 3072, ao: 20, msaa: 8, smaa: true },
 };
@@ -82,9 +85,9 @@ const PORT = new THREE.Vector3(0.032, 0.004, 0.47);
 
 const SKIES: Record<TimeOfDay, string> = { morning: "morning_1k", midday: "texas_2k", evening: "evening_1k", night: "evening_1k" };
 const DAY: Record<TimeOfDay, { sun: string; power: number; fill: number; sky: number; exposure: number }> = {
-  morning: { sun: "#ffdcb0", power: 1.7, fill: 0.5, sky: 1, exposure: 0.95 },
-  midday: { sun: "#fff1d6", power: 1.95, fill: 0.52, sky: 1.02, exposure: 0.95 },
-  evening: { sun: "#ffb070", power: 1.45, fill: 0.34, sky: 0.55, exposure: 0.95 },
+  morning: { sun: "#ffcf96", power: 2.9, fill: 0.7, sky: 1, exposure: 1 },
+  midday: { sun: "#fff1d6", power: 2.2, fill: 0.6, sky: 1.02, exposure: 1 },
+  evening: { sun: "#ffa155", power: 5.2, fill: 0.64, sky: 0.58, exposure: 1.1 },
   night: { sun: "#b9c9ee", power: 0.16, fill: 0.03, sky: 0, exposure: 0.95 },
 };
 
@@ -101,7 +104,6 @@ interface HourLight {
   height: number;
   color: THREE.Color;
   power: number;
-  room: number;
   lamps: number;
   fx: number;
   mist: number;
@@ -117,7 +119,7 @@ function mixLight(a: HourLight, b: HourLight, k: number): HourLight {
   return {
     tod: k < 0.5 ? a.tod : b.tod,
     exposure: mix(a.exposure, b.exposure), side: a.side + way * k, height: mix(a.height, b.height),
-    color: a.color.clone().lerp(b.color, k), power: mix(a.power, b.power), room: mix(a.room, b.room),
+    color: a.color.clone().lerp(b.color, k), power: mix(a.power, b.power),
     // The lamps come on when it is already getting dark.
     lamps: mix(a.lamps, b.lamps) > 0.6 ? (mix(a.lamps, b.lamps) - 0.6) / 0.4 : 0,
     fx: mix(a.fx, b.fx), mist: mix(a.mist, b.mist), paper: mix(a.paper, b.paper), air: a.air.clone().lerp(b.air, k), sky: k < 0.5 ? a.sky : b.sky,
@@ -207,6 +209,8 @@ function starField(): THREE.Points {
 
 const CALM: WindState = { speedMps: 0, clock: 3 };
 
+/** A flight over the land at this speed has the lens fully open. */
+const FREE_TOP_MPS = 40;
 /** Height of the scope over the firing point. */
 const SCOPE_Y = 1.34;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -235,7 +239,9 @@ export interface RangeView {
   /** False when the player looks over the scope with the bare eye. */
   scoped?: boolean;
   /** What the player turned down: flash at a muzzle, unsharp surroundings, spilling light. */
-  effects?: { flash: number; depth: boolean; glow: boolean };
+  effects?: { flash: number; depth: boolean; glow: boolean; shake: number; stop: boolean };
+  /** How bright light is bent into what a screen can show. */
+  curve?: "aces" | "agx";
   /** Heat shimmer in the glass, MOA. */
   mirage?: number;
   timeOfDay?: TimeOfDay;
@@ -389,6 +395,8 @@ export class RangeWorld {
     const qualityChanged = (view.quality ?? "high") !== (this.view.quality ?? "high");
     const bareChanged = Boolean(view.bare) !== Boolean(this.view.bare);
     this.view = view;
+    if (this.renderer) this.renderer.toneMapping = view.curve === "agx" ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
+    GRADE.uSoftCurve.value = view.curve === "agx" ? 1 : 0;
     if (qualityChanged) this.applyQuality(view.quality ?? "high");
     // Planting density belongs to the preset, so a new preset replants the map.
     if (view.mapId !== this.mapId || qualityChanged || bareChanged) this.loadMap(view.mapId);
@@ -400,7 +408,7 @@ export class RangeWorld {
     this.env.setUnits?.(view.units ?? "metric");
     if (paperChanged) this.env.setPaper(view.paperKind, view.paperW, view.paperH);
     if (distChanged || paperChanged || spotChanged) this.toTarget();
-    this.syncFog(view.distanceM);
+    this.syncFog();
     this.rebuildHoles();
   }
 
@@ -507,7 +515,12 @@ export class RangeWorld {
     const at = this.rifle && !this.view.scoped
       ? this.stage.worldToLocal(this.rifle.localToWorld(this.muzzleAt.clone()))
       : new THREE.Vector3(0, this.scopeY() - 0.07, 0).addScaledVector(out, suppressed ? 1.35 : 1.2);
-    this.fx.muzzle(at, out, new THREE.Vector3(windComponents(this.wind[0]).crossMps * 0.5, 0, windComponents(this.wind[0]).headMps * 0.5), suppressed, this.seconds(), (this.life?.flashes ?? this.ownFlashes).open(performance.now() / 1000) ? this.view.effects?.flash ?? 1 : 0);
+    const flash = (this.life?.flashes ?? this.ownFlashes).open(performance.now() / 1000) ? this.view.effects?.flash ?? 1 : 0;
+    const floor = this.env && (this.view.position ?? "bench") !== "bench" ? this.env.ground(at.x, at.z) : BENCH_TOP.topM;
+    this.fx.muzzle(at, out, this.windAt(0, 1).multiplyScalar(0.5), suppressed, this.seconds(), flash, floor + 0.02);
+    // The can keeps nearly all of the light and most of the blow.
+    if (flash) this.lightUp(at, suppressed ? 0.6 * flash : 26 * flash);
+    this.trauma.add(suppressed ? SHOT_FEEL.knockTrauma : SHOT_FEEL.blastTrauma);
     if (this.rifle && brass) {
       this.brass.cap = (this.view.quality ?? "high") === "low" ? 20 : 100;
       this.brass.eject(brass.caliber, this.stage.worldToLocal(this.rifle.localToWorld(PORT.clone().sub(BIPOD_HEAD))), brass.manual, this.seconds());
@@ -602,7 +615,9 @@ export class RangeWorld {
     const now = this.seconds();
     const spot = at.clone();
     if (on === "steel") {
-      this.fx.burst("steel", at.addScaledVector(back, 0.05), back, now, flight.rangeM);
+      this.fx.burst("steel", at.addScaledVector(back, 0.05), back, now, flight.rangeM, this.windAt(flight.rangeM, flight.rangeM));
+      if (this.view.effects?.flash !== 0) this.lightUp(at, 6 * (this.view.effects?.flash ?? 1));
+      if (this.watching || flight.rangeM <= 25) this.trauma.add(SHOT_FEEL.knockTrauma);
       this.env.swing(flight.hit.xM, flight.hit.yM);
       return spot;
     }
@@ -687,9 +702,11 @@ export class RangeWorld {
       this.showImpact(flight, this.watchLands(flight));
     }
     // Behind and above the bullet, stopping short of the target so the hole can be seen.
-    const camera = Math.min(point.x - 1.25, flight.rangeM - 2.2);
+    // At full speed the camera falls back a little and comes down to the bullet.
+    const fast = Math.max(0, (this.lens.deg - SHOT_FEEL.lensStillDeg) / Math.max(1, SHOT_FEEL.lensFastDeg - SHOT_FEEL.lensStillDeg));
+    const camera = Math.min(point.x - 1.25 - 0.5 * fast, flight.rangeM - 2.2);
     const line = place({ ...point, x: Math.max(point.x, 0.01), y: 0, z: 0 });
-    this.wide.position.set(at.x + 0.42, Math.max(at.y, line.y) + 0.26, -camera);
+    this.wide.position.set(at.x + 0.42, Math.max(at.y, line.y) + 0.26 - 0.12 * fast, -camera);
     this.look(this.wide, at.x, at.y - 0.02, -Math.max(point.x + 3, camera + 2.2));
   }
 
@@ -729,6 +746,7 @@ export class RangeWorld {
     this.life = new RangeLife(this.models, this.rifle, this.env.ground, crowd, this.view.position ?? "bench", alone, (sums) => this.atBench(sums), this.mapId === "tunnel" ? TUNNEL.halfM : undefined, this.mapId === "tunnel" ? undefined : groundOf(this.mapId).benches);
     this.rifle.rotation.set(x, y, z);
     this.stage.add(this.life.group);
+    this.taught = -1;
   }
 
   /** Eye to target plane. The reticle, the hole and the aim point all use this length. */
@@ -757,7 +775,11 @@ export class RangeWorld {
   render(): void {
     if (!this.renderer || !this.env) return;
     const map = mapById(this.view.mapId);
-    const t = (performance.now() - this.started) / 1000;
+    // At a hit the picture of shooter and target stands still for a moment. Dust and sound go on, and so does the match clock.
+    const clock = (performance.now() - this.started) / 1000;
+    if (this.stop.holds(this.seconds())) this.stoodS = clock - this.shownS;
+    const t = (this.shownS = clock - this.stoodS);
+    this.tremble();
     this.keepPace(performance.now());
     this.passHours();
     this.drawDebug();
@@ -793,6 +815,30 @@ export class RangeWorld {
     // Drawing behind the loading screen only slows the downloads down.
     if (!this.progress().ready) return;
     this.paint(w, h, scoped);
+  }
+
+  private stoodS = 0;
+  private shownS = 0;
+  private trembledM = 0;
+  /** True while the stop at a hit lasts: the hands stand still too. */
+  get stands(): boolean {
+    return this.stop.holds(this.seconds());
+  }
+
+  /** The struck sheet or plate moves a few pixels to and fro, holes and all. */
+  private tremble(): void {
+    if (!this.env) return;
+    const side = this.view.scoped === false ? this.canvas.clientHeight : glassSide(this.canvas.clientWidth, this.canvas.clientHeight) * SCOPE_RADIUS * 2;
+    const metre = (2 * this.view.distanceM * Math.tan((this.fovDeg() * Math.PI) / 360)) / Math.max(1, side);
+    const to = this.stop.tremble(this.seconds(), SHOT_FEEL.tremblePx) * metre;
+    for (const part of [this.env.active, this.env.plate]) part.position.x += to - this.trembledM;
+    this.trembledM = to;
+  }
+
+  /** The weight of a hit, felt by whoever sees it. */
+  struck(weight: Weight): void {
+    if (this.view.effects?.stop === false) return;
+    this.stop.hit(Math.round({ light: SHOT_FEEL.stopLight, normal: SHOT_FEEL.stopNormal, heavy: SHOT_FEEL.stopHeavy }[weight]), this.seconds());
   }
 
   /** Lists what one camera can see, again only when it has turned, moved or zoomed past the spare room of the last list. */
@@ -855,10 +901,56 @@ export class RangeWorld {
     this.drawSpotter();
   }
 
+  private trauma = new Trauma();
+  private stop = new HitStop();
+  private lens = { deg: 50, at: 0, from: new THREE.Vector3() };
+  /** The lens opens with the speed of the camera: a walk or flight over the land, or the ride behind a bullet. */
+  private openLens(free: boolean): void {
+    const now = this.seconds();
+    const dt = Math.min(0.1, Math.max(0, now - this.lens.at));
+    const { lensStillDeg: still, lensFastDeg: fast, lensS } = SHOT_FEEL;
+    // After a pause or in another view it starts with the still field.
+    if (now - this.lens.at > 0.5 || (!free && !this.watching)) this.lens.deg = still;
+    let speed = 0;
+    if (free) {
+      const at = this.scouting!.at;
+      if (dt > 0) speed = Math.min(1, at.distanceTo(this.lens.from) / dt / FREE_TOP_MPS);
+      this.lens.from.copy(at);
+    } else if (this.watching?.playing && !this.watched()!.done) speed = 1;
+    this.lens.at = now;
+    // Who asked for less movement keeps one field.
+    this.lens.deg = this.view.effects?.shake === 0 ? still : easeLens(this.lens.deg, still + (fast - still) * speed, dt, lensS);
+  }
+
+  /** Turns the finished camera a little. Aim, holes and what the glass shows are not touched. */
+  private shakeCamera(): void {
+    const now = this.seconds();
+    this.trauma.tick(Math.min(0.1, Math.max(0, now - this.shookAt)), SHOT_FEEL.traumaPerS);
+    this.shookAt = now;
+    const size = ((this.view.effects?.shake ?? 1) * SHOT_FEEL.shakeDeg * Math.PI) / 180;
+    const [turn, tilt, roll] = this.trauma.shake(now);
+    if (!size || !this.trauma.value || this.scouting) return;
+    this.wide.rotateY(turn * size);
+    this.wide.rotateX(tilt * size);
+    this.wide.rotateZ(roll * size * 0.6);
+  }
+  private shookAt = 0;
+
+  /** Every surface takes weather and an uneven shine. Models keep arriving while the map opens. */
+  private teach(): void {
+    if (!this.env || this.taught === traffic.done) return;
+    this.taught = traffic.done;
+    takeWeather(this.env.root);
+    if (this.life) takeWeather(this.life.group, true);
+    if (this.rifle) takeWeather(this.rifle, true);
+  }
+
   private drawWide(w: number, h: number, scoped: boolean): void {
     if (!this.renderer || !this.env) return;
 
-    this.wide.fov = this.scouting?.fov ?? (this.scouting?.title ? 42 : this.watching ? 46 : this.view.laneView ? 40 : 52);
+    const free = Boolean(this.scouting && !this.scouting.title && !this.scouting.fov);
+    this.openLens(free);
+    this.wide.fov = this.scouting?.fov ?? (this.scouting?.title ? 42 : this.watching || free ? this.lens.deg : this.view.laneView ? 40 : 52);
     this.wide.aspect = w / h;
     this.wide.updateProjectionMatrix();
     if (this.scouting) {
@@ -896,11 +988,10 @@ export class RangeWorld {
       );
     }
 
-    // Only falling weather needs it, and models keep arriving while the map opens.
-    if (this.env && (landOf(this.view.mapId).snow || this.view.weather === "snow" || this.view.weather === "rain" || (this.view.mapId in MORNING_MIST && this.view.timeOfDay === "morning")) && this.taught !== traffic.done) {
-      this.taught = traffic.done;
-      takeWeather(this.env.root);
-    }
+    this.shakeCamera();
+    const flash = this.seconds() - this.flashed.at;
+    this.flashLight.intensity = flash < 0.05 ? this.flashed.power : this.flashed.power * Math.max(0, 1 - (flash - 0.05) / 0.12) * 0.4;
+    this.teach();
     this.rain.tick(this.seconds(), this.view.weather === "rain", this.wide, this.stage, this.wind[0]);
     this.snow.tick(this.seconds(), this.view.weather === "snow", this.wide, this.stage, this.wind[0], h * this.renderer.getPixelRatio());
     this.floatMotes(h * this.renderer.getPixelRatio());
@@ -919,6 +1010,7 @@ export class RangeWorld {
       this.post.render(this.scene, this.wide, w * pr, h * pr, {
         scoped,
         ...this.view.effects,
+        water: this.pools() > 0,
         focusM: this.view.laneView && !this.watching ? 2.7 : 40,
         // The far side goes soft only in pictures of the place. Whoever aims, spots or walks sees the targets sharp.
         far: Boolean(this.scouting?.title || (this.view.laneView && !this.watching)),
@@ -1174,7 +1266,7 @@ export class RangeWorld {
         toneMapped: true,
       });
       material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, this.shimmer, this.sensor);
+        Object.assign(shader.uniforms, this.shimmer, this.sensor, GRADE);
         // Boiling air bends the picture. Its waves run with the crosswind, which is how a shooter reads them.
         shader.fragmentShader = shader.fragmentShader
           .replace("#include <common>", "#include <common>\nuniform float uShimmer;\nuniform float uShimmerTime;\nuniform float uShimmerDrift;\nuniform float uShimmerLean;\nuniform float uSensor;\nuniform float uFringe;\nuniform float uRows;\nuniform float uFrame;\nfloat grain(vec2 p) { return fract(sin(dot(p + uFrame * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }")
@@ -1261,7 +1353,7 @@ export class RangeWorld {
       fog.color.setScalar(thermal ? 0.14 : 0.004);
       fog.near = thermal ? this.view.distanceM : 0;
       // The illuminator runs out where the maker says a man is no longer noticed.
-      fog.far = thermal ? 6000 : (device.detectM ?? 500) * 1.15;
+      fog.far = thermal ? 6000 : ((device.detectM ?? 500) * 1.15) / 2.5;
     }
     if (thermal) this.onHeat?.(true);
     if (thermal) this.env?.setHeat(true);
@@ -1332,6 +1424,37 @@ export class RangeWorld {
     return times.sort((a, b) => a - b)[Math.floor((times.length - 1) / 2)];
   }
 
+  /**
+   * What the dearest parts of a picture cost, ms, the dearest first: the picture with each part left out, held against the whole.
+   * Parts share work, so the numbers do not add up to the picture.
+   */
+  costs(): { part: string; ms: number }[] {
+    const { env, post, life, hills } = this;
+    if (!env || !this.renderer) return [];
+    const plants = env.root.children.filter((c) => c.name.startsWith("foliage"));
+    const hide = (things: (THREE.Object3D | undefined)[]) => {
+      const was = things.map((t) => t?.layers.mask ?? 0);
+      for (const t of things) t?.traverse((n) => n.layers.disableAll());
+      return () => things.forEach((t, i) => t?.traverse((n) => (n.layers.mask = was[i])));
+    };
+    const parts: [string, (() => () => void) | null][] = [
+      ["plants", plants.length ? () => hide(plants) : null],
+      ["people and props", life ? () => hide([life.group]) : null],
+      ["hills", hills?.group.visible ? () => hide([hills.group]) : null],
+      ["contact shadows", post?.hasShade ? () => post.skip("shade") : null],
+      ["bloom", post ? () => post.skip("glow") : null],
+      ["ground", env.root.getObjectByName("ground") ? () => hide([env.root.getObjectByName("ground")]) : null],
+    ];
+    const whole = this.measure(7);
+    return parts.flatMap(([part, off]) => {
+      const on = off?.();
+      if (!on) return [];
+      const ms = Math.max(0, whole - this.measure(7));
+      on();
+      return [{ part, ms }];
+    }).sort((a, b) => b.ms - a.ms);
+  }
+
   /** What is drawing, and how hard it works. */
   report() {
     const gl = this.renderer?.getContext();
@@ -1367,14 +1490,11 @@ export class RangeWorld {
     this.counted += 1;
     if (dt > 250) return;
     this.frames.push(dt);
-    if (this.frames.length < 90) return;
-    const mean = this.frames.reduce((a, b) => a + b, 0) / this.frames.length;
+    if (this.frames.length < 60) return;
+    const next = nextResolution(this.resolution, this.frames, this.budget.target);
     this.frames.length = 0;
-    const rate = 1000 / mean;
-    const next = rate < this.budget.target * 0.83 ? this.resolution * 0.88 : rate > this.budget.target * 0.975 ? this.resolution * 1.06 : this.resolution;
-    const clamped = Math.min(1, Math.max(0.6, next));
-    if (Math.abs(clamped - this.resolution) < 0.02) return;
-    this.resolution = clamped;
+    if (next === this.resolution) return;
+    this.resolution = next;
     this.setResolution();
   }
 
@@ -1402,24 +1522,28 @@ export class RangeWorld {
     for (const part of [...this.stage.children]) if (!(part instanceof THREE.Camera)) part.removeFromParent();
     this.scene.background = new THREE.Color(map.sky);
     this.scene.fog = new THREE.Fog(map.fog, map.fogNear, map.fogFar);
-    const hemi = new THREE.HemisphereLight(map.hemiSky, map.hemiGround, 0.5);
-    const benchFill = new THREE.PointLight("#fff4dc", map.coveredLine ? 1.6 : 0.7, 16, 1.05);
-    benchFill.position.set(0.35, 2.15, 1.35);
-    const rifleKey = new THREE.DirectionalLight("#fff6e8", map.coveredLine ? 0.5 : 0.3);
-    rifleKey.position.set(1.4, 2.6, 2.2);
+    // Outside there is the sky photo and one sun, nothing else. Lamps hang only where the place has lamps.
+    const inside = map.id === "tunnel";
+    const hemi = new THREE.HemisphereLight(map.hemiSky, map.hemiGround, 1.7);
+    const overBench = new THREE.PointLight("#ffe2b4", map.coveredLine ? 4 : 0, 16, 1.05);
+    overBench.position.set(0.35, 2.15, 1.35);
     this.plainSun = new THREE.DirectionalLight(map.sun, map.sunIntensity);
     const valley = map.id === "valley";
     useTrueField(valley);
     this.hills = new Hills(landOf(map.id, this.view.bare).hills, landOf(map.id).ridge, valley, map.distancesM.at(-1), landOf(map.id).seaFromM !== undefined);
     // The ridges stand around the middle of the valley.
     if (valley) this.hills.group.position.set(0, 20, -1400);
-    this.stage.add(benchFill);
-    this.scene.add(hemi, rifleKey, this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars, this.clouds.mesh);
+    if (inside || map.coveredLine) this.stage.add(overBench);
+    if (inside) this.scene.add(hemi);
+    this.flashLight.intensity = 0;
+    this.stage.add(this.flashLight);
+    this.scene.add(this.plainSun, this.plainSun.target, this.hills.group, this.stage, this.stars, this.clouds.mesh);
     // Indoors every light is one of the lamps on the ceiling, so it has their colour.
-    if (map.id === "tunnel") for (const light of [hemi, rifleKey, benchFill, this.plainSun]) light.color.copy(LAMP_LIGHT);
-    this.roomLights = [hemi, rifleKey, benchFill].map((l) => [l, l.intensity]);
+    if (inside) for (const light of [hemi, overBench, this.plainSun]) light.color.copy(LAMP_LIGHT);
+    this.lamps = { inside: inside ? hemi : null, overBench };
     this.buildShadows();
     this.env?.dispose();
+    this.trembledM = 0;
     const quality = this.view.quality ?? "high";
     this.env = valley ? buildValley(this.models, this.renderer!, quality) : map.id === "tunnel" ? buildTunnel(map) : buildRange(map, this.models, quality, this.view.bare);
     this.listed.clear();
@@ -1434,7 +1558,7 @@ export class RangeWorld {
     this.env.paper.add(this.holes);
     this.env.setPaper(this.view.paperKind, this.view.paperW, this.view.paperH);
     this.toTarget();
-    this.syncFog(this.view.distanceM);
+    this.syncFog();
     this.lifeKey = "";
     if (keepRifle) {
       this.rifle = keepRifle;
@@ -1531,7 +1655,6 @@ export class RangeWorld {
       height: sky?.info.elevation ?? 0.8,
       color: new THREE.Color(day.sun),
       power: map.sunIntensity * day.power * veil * moon,
-      room: night ? 0.05 : 1,
       // Somebody switches the lamps on at dusk. At night the line stays dark, or the eye could not get used to it.
       lamps: tod === "evening" ? 1 : 0,
       fx: tod === "evening" ? 0.45 : tod === "morning" ? 0.75 : 1,
@@ -1586,7 +1709,7 @@ export class RangeWorld {
     this.shadows?.setSun(new THREE.Vector3(0.25, 1, 0.5), new THREE.Color("#ffe9c8"), 0.5);
     if (this.plainSun) this.plainSun.intensity = 0.4;
     this.scene.environmentIntensity = 0.42;
-    if (this.roomLights.length) this.roomLights[0][0].intensity = 1.7;
+    if (this.lamps) this.lamps.overBench.intensity = 1.6;
     this.air.setRGB(0.09, 0.087, 0.078);
     this.scene.background = this.air.clone();
     this.clouds.show(false, this.air);
@@ -1596,11 +1719,10 @@ export class RangeWorld {
   /** The numbers of one hour on every lamp, without the sky behind them. */
   private cast(l: HourLight): void {
     const map = mapById(this.view.mapId);
-    this.renderer!.toneMappingExposure = l.exposure * 2 ** (this.view.exposureEv ?? 0);
+    this.renderer!.toneMappingExposure = l.exposure * (this.view.curve === "agx" ? 1.3 : 1) * 2 ** (this.view.exposureEv ?? 0);
     const from = new THREE.Vector3(Math.cos(l.side) * Math.cos(l.height), Math.sin(l.height), Math.sin(l.side) * Math.cos(l.height));
-    for (const [light, full] of this.roomLights) light.intensity = full * l.room;
     this.env?.setLamps?.(l.lamps);
-    if (map.coveredLine && this.roomLights[2]) this.roomLights[2][0].intensity *= 1 + l.lamps * 1.6;
+    if (this.lamps) this.lamps.overBench.intensity = map.coveredLine ? 4 * l.lamps : 0;
     this.fx.light = l.fx;
     this.env?.setLight(l.paper);
     this.shadows?.setSun(from, l.color, l.power);
@@ -1614,9 +1736,17 @@ export class RangeWorld {
     const weather = this.view.weather ?? "clear";
     this.clouds.show(l.tod !== "night" && weather !== "clear" && weather !== "fog", this.air);
     setMist(l.mist, this.air, this.view.mapId === "valley");
+    setPools(this.pools());
     this.taught = -1;
     if (this.scene.fog) this.scene.fog.color.copy(this.air);
     this.hills?.setLight(from, l.color, l.power, this.air);
+  }
+
+  /** Rain fills the hollows. Without it they stay empty: a lone puddle on a dry day reads as snow. */
+  private pools(): number {
+    const { mapId, weather } = this.view;
+    if (mapId === "tunnel" || landOf(mapId).snow || weather === "snow") return 0;
+    return weather === "rain" ? 1 : 0;
   }
 
   /** One hour as it is, with its own photo. */
@@ -1740,7 +1870,15 @@ export class RangeWorld {
     return new THREE.Vector3(crossMps, 0, headMps).applyQuaternion(this.stage.quaternion);
   }
 
-  private roomLights: [THREE.Light, number][] = [];
+  /** The ceiling of the tunnel, and the lamp over the bench of a covered line, which is lit at dusk. */
+  private lamps: { inside: THREE.HemisphereLight | null; overBench: THREE.PointLight } | null = null;
+  /** A flash at the muzzle or on a plate lights what stands around it. */
+  private flashLight = new THREE.PointLight("#ffb56b", 0, 16, 1.8);
+  private flashed = { at: -9, power: 0 };
+  private lightUp(at: THREE.Vector3, power: number): void {
+    this.flashLight.position.copy(at);
+    this.flashed = { at: this.seconds(), power };
+  }
   /** Beam of the lamp under the barrel. A lux of it weighs as much as a lux of moon. */
   private lamp = new THREE.SpotLight("#f2f5ff", WEAPON_LIGHT.candela * LUX, 0, 0.13, 1, 2);
   private stars = starField();
@@ -1793,6 +1931,7 @@ export class RangeWorld {
       this.paint(w, h, true);
       this.built = "done";
     };
+    this.teach();
     this.placeScope();
     this.listPlants(LAYER.wide, this.wide, h);
     this.listPlants(LAYER.glass, this.scope, h);
@@ -1840,20 +1979,15 @@ export class RangeWorld {
       });
   }
 
-  /** Keep the pasture behind the paper green. Haze belongs on the far ridge, not in the glass. */
-  private syncFog(distanceM: number): void {
+  /** How thick the air is. The glass thins it out for its own picture, see paintScopeCircle. */
+  private syncFog(): void {
     const fog = this.scene.fog;
     if (!(fog instanceof THREE.Fog)) return;
     const weather = this.view.weather ?? "clear";
     const open = weather === "clear" || weather === "overcast";
-    if (!open || this.view.valley) {
-      fog.near = open ? 500 : 0;
-      fog.far = visibilityM(weather);
-      return;
-    }
-    // The glass magnifies the pasture behind the paper. Haze starts past that band.
-    fog.near = distanceM + 280;
-    fog.far = distanceM + 3600;
+    // Zero as the start means closed air, as thick above as below. See air.ts.
+    fog.near = open ? AIR_FROM_M : 0;
+    fog.far = !open ? visibilityM(weather) / 2.5 : this.mapId === "tunnel" ? 1e5 : weather === "overcast" ? CLEAR_M * 0.7 : CLEAR_M;
   }
 
   /** The range puts up a new sheet. Call it before the shots are cleared. */

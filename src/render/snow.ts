@@ -97,7 +97,17 @@ export class Snow {
 }
 
 /** Shared by every surface of the land. uRoof: the covered firing point as x from, x to, z front, z back. */
-const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() }, uMist: { value: 0 }, uMistColor: { value: new THREE.Color() }, uMistBed: { value: new THREE.Vector3(...RIVER) }, uMistSize: { value: new THREE.Vector2(5, 420) } };
+const cover = { uSnow: { value: 0 }, uWet: { value: 0 }, uRoof: { value: new THREE.Vector4() }, uMist: { value: 0 }, uMistColor: { value: new THREE.Color() }, uMistBed: { value: new THREE.Vector3(...RIVER) }, uMistSize: { value: new THREE.Vector2(5, 420) }, uPool: { value: 0 }, uMirror: { value: 0 } };
+
+/** Water standing in the hollows, 0 to 1. Rain fills them; on soft ground a little of it is there on a dry day too. */
+export function setPools(share: number): void {
+  cover.uPool.value = share;
+}
+
+/** While this is on, water writes its share into the alpha of the picture, for the pass that lays the mirrored scene into it. */
+export function markWater(on: boolean): void {
+  cover.uMirror.value = on ? 1 : 0;
+}
 
 export function setCover(weather: Weather, roof: [number, number, number, number]): void {
   cover.uSnow.value = weather === "snow" ? 1 : 0;
@@ -116,22 +126,32 @@ export function setMist(amount: number, air: THREE.Color, river = true): void {
 
 const covered = new WeakSet<THREE.Material>();
 
-/** Teaches the materials under `root` to take snow and water. Runs again as models arrive; each one is taught once. */
-export function takeWeather(root: THREE.Object3D): void {
+/**
+ * Teaches the materials under `root` to take snow and water, and gives every surface an uneven shine and tone.
+ * Runs again as models arrive; each one is taught once. `own`: the grain sticks to the thing, for whatever moves.
+ */
+export function takeWeather(root: THREE.Object3D, own = false): void {
   root.traverse((node) => {
     const mesh = node as THREE.Mesh;
     if (!mesh.isMesh) return;
     for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       if (!(material instanceof THREE.MeshStandardMaterial) || covered.has(material)) continue;
       covered.add(material);
-      const own = material.onBeforeCompile;
-      const key = material.customProgramCacheKey.bind(material);
+      const before = material.onBeforeCompile;
+      // Taken now: asked later, the plain key would be the text of the wrapper below, the same for every material.
+      const key = material.customProgramCacheKey();
+      const leaf = material.alphaTest > 0;
+      const pool = Boolean(material.userData.pools) && !own;
+      material.defines = { ...material.defines, ...(own ? { ZB_OWN: 1 } : {}), ...(leaf || own ? {} : { ZB_BLOTCH: 1 }), ...(pool ? { ZB_POOL: 1 } : {}), ...(material.userData.accent ? {} : { ZB_QUIET: 1 }) };
       material.onBeforeCompile = function (shader, renderer) {
-        own.call(material, shader, renderer);
+        before.call(material, shader, renderer);
         Object.assign(shader.uniforms, cover);
         shader.vertexShader = shader.vertexShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;")
+          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\n#ifdef ZB_OWN\nvarying vec3 vOwnAt;\n#endif")
           .replace("#include <project_vertex>", `#include <project_vertex>
+          #ifdef ZB_OWN
+          vOwnAt = position;
+          #endif
           {
             vec4 openAt = vec4(transformed, 1.0);
             #ifdef USE_INSTANCING
@@ -140,8 +160,49 @@ export function takeWeather(root: THREE.Object3D): void {
             vOpenAt = (modelMatrix * openAt).xyz;
           }`);
         shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\nuniform float uSnow, uWet, uMist;\nuniform vec3 uMistColor, uMistBed;\nuniform vec2 uMistSize;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
+          .replace("#include <common>", "#include <common>\nvarying vec3 vOpenAt;\n#ifdef ZB_OWN\nvarying vec3 vOwnAt;\n#endif\nfloat zbWater = 0.0;\nuniform float uSnow, uWet, uMist, uPool, uMirror;\nuniform vec3 uMistColor, uMistBed;\nuniform vec2 uMistSize;\nuniform vec4 uRoof;\nfloat oHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }\nfloat oNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(oHash(i), oHash(i + vec2(1.0, 0.0)), f.x), mix(oHash(i + vec2(0.0, 1.0)), oHash(i + vec2(1.0, 1.0)), f.x), f.y); }")
           .replace("#include <lights_physical_fragment>", /* glsl */ `
+          {
+            // No surface shines the same all over: hands, dust and weather see to that.
+            #ifdef ZB_OWN
+            vec2 worn = vOwnAt.xy * 31.0 + vOwnAt.z * 23.0;
+            #else
+            vec2 worn = vOpenAt.xz * 5.3 + vOpenAt.y * 7.1;
+            #endif
+            roughnessFactor = clamp(roughnessFactor * (0.84 + 0.32 * oNoise(worn)), 0.03, 1.0);
+            #ifdef ZB_QUIET
+            {
+              // Three colours carry the picture: the land, the sky, and one accent for what a shooter must find.
+              // Strong reds, oranges and blues on anything else step back. Greens are the land.
+              float hi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+              float lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+              float strong = (hi - lo) / max(hi, 1e-4);
+              float notGreen = 1.0 - smoothstep(0.72, 0.95, diffuseColor.g / max(hi, 1e-4));
+              float keep = mix(1.0, min(1.0, 0.56 / max(strong, 1e-4)), notGreen);
+              diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, keep);
+            }
+            #endif
+            #ifdef ZB_BLOTCH
+            // Wide stains over the picture of the material, so its tiles cannot be counted.
+            diffuseColor.rgb *= 0.9 + 0.2 * oNoise(vOpenAt.xz * 0.37 + vOpenAt.y * 0.61 + 40.0);
+            #endif
+          }
+          #ifdef ZB_POOL
+          if (uPool > 0.0 && uSnow < 0.5) {
+            float deep = oNoise(vOpenAt.xz * vec2(0.55, 0.34) + 61.0) * 0.72 + oNoise(vOpenAt.xz * 1.9 + 17.0) * 0.28;
+            float under = min(min(vOpenAt.x - uRoof.x, uRoof.y - vOpenAt.x), min(vOpenAt.z - uRoof.z, uRoof.w - vOpenAt.z));
+            float flat_ = smoothstep(0.985, 0.997, inverseTransformDirection(nonPerturbedNormal, viewMatrix).y);
+            float level = mix(0.16, 0.37, uPool);
+            float damp = (1.0 - smoothstep(level, level + 0.14, deep)) * flat_ * (1.0 - step(-0.3, under));
+            zbWater = (1.0 - smoothstep(level - 0.035, level, deep)) * flat_ * (1.0 - step(-0.3, under)) * (1.0 - smoothstep(60.0, 140.0, length(vViewPosition)));
+            diffuseColor.rgb *= 1.0 - 0.4 * damp;
+            roughnessFactor = mix(roughnessFactor * (1.0 - 0.3 * damp), 0.05, zbWater);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.35, zbWater);
+            normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), zbWater));
+            // A strip that lies over the ground lets the water of the ground show through.
+            diffuseColor.a *= 1.0 - zbWater;
+          }
+          #endif
           if (uSnow + uWet > 0.0) {
             float rough = oNoise(vOpenAt.xz * 1.9);
             // Wind carries some of it in under the edge of the roof.
@@ -171,9 +232,12 @@ export function takeWeather(root: THREE.Object3D): void {
             float bank = 0.55 + 0.45 * oNoise(vOpenAt.xz * 0.011);
             float mist = uMist * bank * exp(-max(0.0, over) / uMistSize.x) * (1.0 - exp(-away / uMistSize.y));
             gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, min(0.62, mist));
-          }`);
+          }
+          #if defined( ZB_POOL ) && defined( OPAQUE )
+          gl_FragColor.a = 1.0 - 0.95 * zbWater * uMirror;
+          #endif`);
       };
-      material.customProgramCacheKey = () => `${key()}|open`;
+      material.customProgramCacheKey = () => `${key}|open`;
       material.needsUpdate = true;
     }
   });

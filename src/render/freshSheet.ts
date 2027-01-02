@@ -1,10 +1,10 @@
 /** A new sheet on the stand: outside the old one drops and the next comes up, in the tunnel the rail brings the stand to the line and back. */
 import type * as THREE from "three";
+import { strike } from "../game/feel";
 
 const SECONDS = { stand: 1.1, rail: 2.6 };
 /** The rail stops this far in front of the shooter, metres. */
 const REACH_M = 4;
-const ease = (t: number) => t * t * (3 - 2 * t);
 
 export class FreshSheet {
   private from = 0;
@@ -25,7 +25,8 @@ export class FreshSheet {
     if (!a) return false;
     const t = (now - this.from) / (a.rail ? SECONDS.rail : SECONDS.stand);
     if (t >= 1) return this.end();
-    const away = ease(1 - Math.abs(t * 2 - 1));
+    // Each way is one move with a wind-up, a quick stroke and a little too far.
+    const away = t < 0.5 ? strike(t * 2) : 1 - strike(t * 2 - 1);
     if (a.rail) a.stand.position.z = a.z + (Math.min(-REACH_M, a.z) * -1 - REACH_M) * away;
     else a.paper.position.y = a.y - 1.9 * away;
     if (t < 0.5 || !this.old) return false;

@@ -4390,3 +4390,31 @@ body:has([role="dialog"]:not([hidden])) .ask-bar {
 .click-sheets circle {
   fill: var(--marker);
 }
+
+/* Readings that only show when they change. Wind and rounds have no rule here: they stay. */
+body[data-quiet] .turret,
+body[data-quiet] .compass,
+body[data-quiet] .body-meters,
+body[data-quiet] .fire-btn {
+  transition: opacity 0.35s;
+}
+body[data-quiet~="turret"] .turret:not(:focus-within),
+body[data-quiet~="zoom"] .side-slider.zoom:not(:focus-within),
+body[data-quiet~="parallax"] .side-slider.parallax:not(:focus-within),
+body[data-quiet~="compass"] .compass,
+body[data-quiet~="meters"] .body-meters,
+body[data-quiet~="bar"] .stage-bar:not(:focus-within),
+body[data-quiet~="fire"] .fire-btn:not(:focus-visible) {
+  opacity: 0;
+}
+
+/* A panel moves in: a hair the other way, a quick stroke, a tenth too far, rest. */
+@keyframes arrive {
+  0% { opacity: 0; transform: translateY(18px); }
+  15% { opacity: 0.35; transform: translateY(19px); }
+  55% { opacity: 1; transform: translateY(-1.8px); }
+  100% { opacity: 1; transform: none; }
+}
+.arrives {
+  animation: arrive 0.26s cubic-bezier(0.2, 0.7, 0.3, 1);
+}

@@ -13,6 +13,10 @@ export interface Access {
   kick: number;
   /** Strength of the flash at a muzzle, 0 to 1. */
   flash: number;
+  /** Shake of the picture after a blast, 0 to 1. */
+  shake: number;
+  /** Shooter and target stand still for a moment at a hit. */
+  hitStop: boolean;
   mirage: boolean;
   /** Unsharp surroundings. */
   depth: boolean;
@@ -31,7 +35,7 @@ export interface Access {
 }
 
 export const FRESH_ACCESS: Access = {
-  scale: 1, contrast: false, vision: "off", calm: "system", kick: 1, flash: 1, mirage: true, depth: true, glow: true,
+  scale: 1, contrast: false, vision: "off", calm: "system", kick: 1, flash: 1, shake: 1, hitStop: true, mirage: true, depth: true, glow: true,
   speak: false, captionSize: "normal", breathToggle: false, fineToggle: false, easyTrigger: false, untimed: false,
 };
 
@@ -39,13 +43,14 @@ export const FRESH_ACCESS: Access = {
 export function readAccess(saved: unknown, colorblind = false): Access {
   const s = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
   const out: Record<string, unknown> = { ...FRESH_ACCESS, ...(colorblind ? { vision: "deutan" } : {}) };
-  const between = (key: "scale" | "kick" | "flash", lo: number, hi: number) => {
+  const between = (key: "scale" | "kick" | "flash" | "shake", lo: number, hi: number) => {
     const v = s[key];
     if (typeof v === "number" && Number.isFinite(v)) out[key] = Math.min(hi, Math.max(lo, v));
   };
   between("scale", 0.9, 1.5);
   between("kick", 0, 1);
   between("flash", 0, 1);
+  between("shake", 0, 1);
   const oneOf = (key: "vision" | "calm" | "captionSize", all: string[]) => {
     if (all.includes(s[key] as string)) out[key] = s[key];
   };

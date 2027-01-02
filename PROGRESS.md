@@ -125,6 +125,33 @@ Open: F11 (live weather), left out for now.
 | 6 Side view | done | Near and far zero marked, the stretch of the height written. In "Mermiyi izle". |
 | 7 Polish | part | F4 panel for every number, tracer colour. The frame rate on a phone and the sounds have not been judged on real devices. |
 
+## Twenty cards (the owner's pictures of 2 January 2027)
+
+Check: `e2e/feel.cjs`.
+
+| Card | State | Note |
+|---|---|---|
+| 1 Light first | done | One sun where the photo has it, 6.3° high in the evening, which is now the first hour. The other lamps outdoors are gone; the tunnel keeps its own. |
+| 2 Eyes | done | Three rounds against a photo from Poly Haven (CC0). The three largest differences of each round are in DECISIONS.md. |
+| 3 Shadow that touches | done | Contact shadow 0.5 m, at most 70 %, now on Medium too. Cascades start with 10 m. |
+| 4 Uneven shine | done | Every surface has uneven roughness. In rain puddles fill, roughness 0.05, and mirror the scene. None on dry days. |
+| 5 Far fades | done | Fog by height in the colour of the horizon, warmer toward the sun, nothing in the first 20 m (`src/render/air.ts`). |
+| 6 Whites | done | AgX by default, ACES in the settings. |
+| 7 Three colours | done | Earth, green, sky. Strong colours are capped, except wind cloth and the red flag. Strong orange and red fell from 13.2 % to 0.2 % of the evening picture. |
+| 8 Glow | done | Threshold above 1. Off costs nothing. Neither picture can be told from the other at a glance. |
+| 9 Repeats | done | Two scales and wide blotches; plants turn, and differ in size and tint. |
+| 10 Real size | done | 1.80 m box in the drawing for developers. Cars 4.65 to 5.30 m, people 1.6 to 1.9 m. Clubhouse was wrong: storey 2.5 → 3 m, door 2.05 → 2.10 m. |
+| 11 Camera gives speed | done, adapted | The free camera: 50° at rest, 75° at full speed, 0.4 s, lower and further back. Pegs every 10 m. The view along the rifle does not change. |
+| 12 Stop at the hit | done | 2, 4 or 6 frames by weight; target trembles 2 px; sound and particles go on. Misses do not stop. |
+| 13 Shake squared | done | 0.3 for a shot, 0.8 for a large blast, one per second back to rest, Perlin noise. Switch in the settings; off with less movement. |
+| 14 Three steps | part | Fresh sheets, reloading hands and windows. Character animation waits for the owner. |
+| 15 Blast in parts | done | Flash, ball of fire, ring on the ground, sparks, smoke, and light on the surroundings. Without a suppressor only. |
+| 16 Four layers | done, adapted | Click, body, bass, tail; pitch and level vary. The owner's rifle has one free recording, so that one is varied and not replaced. |
+| 17 Sound has a place | done | HRTF, duller with distance, 800 Hz behind a wall within 0.2 s. Sounds of the menu stay flat. |
+| 18 Readings into the scene | done | Wind and rounds stay. The others show for 2 s when they change, or with the free mouse. A setting brings all back. |
+| 19 Forgiving keys | done, adapted | There is no jump. A press up to 0.1 s too early counts, and the held breath outlives a slip of 0.1 s. Ballistics unchanged. |
+| 20 Even frames | part | p95 and p99 in the speed test, the dearest parts with their time, resolution follows the slow frames. 16.6 ms has not been measured on a real graphics card. |
+
 ## 50 MVP tasks
 
 | Task | State | Note |

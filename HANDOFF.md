@@ -356,3 +356,5 @@ New range "Etap sahası" (`field`) with the stage "Numaralı hedefler": props in
 Lesson "Klik hesabı" has a turret and two sheets (`src/clickBench.ts`). The rifle loads first (`src/render/loadOrder.ts`). `e2e/contrast.cjs [light|dark|"high contrast"]` measures every control in every state.
 
 `VITE_DEMO=1 npm run build` makes the trial version: nine lessons, two ranges, two stages (`src/data/demo.ts`, `e2e/demo.cjs`). `npm run release` packs game, trial, notices and pictures into `release/` with check sums and sends nothing anywhere. `e2e/tour.cjs` plays the fifteen minutes of `docs/investor.md`.
+
+Twenty cards (`PROGRESS.md`): fog `src/render/air.ts`, uneven shine, blotches and puddles `snow.ts`, mirror and tone curve `post.ts`, shake, stop and easing `src/game/feel.ts` with its numbers in `src/data/shotFeel.ts`, readings that leave `src/quietHud.ts`. `world.costs()` names the dearest parts of a picture. Check: `e2e/feel.cjs`.

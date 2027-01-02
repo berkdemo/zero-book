@@ -220,7 +220,7 @@ function scope(): THREE.Group {
   const body = worn("anodized", { color: "#17191b", roughness: 0.42 });
   const dark = worn("anodized", { color: "#0d0e0f", roughness: 0.6, metalness: 0.4 });
   // Coated lens: a dark mirror that shows the sky and the line, violet to green as the eye moves round it.
-  const glass = new THREE.MeshPhysicalMaterial({ color: "#5a4a8c", roughness: 0.03, metalness: 0.85, envMapIntensity: 1.7, iridescence: 0.8, iridescenceIOR: 1.38, iridescenceThicknessMaximum: 180 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#4a4f66", roughness: 0.03, metalness: 0.85, envMapIntensity: 1.5, iridescence: 0.35, iridescenceIOR: 1.38, iridescenceThicknessMaximum: 180 });
   // A flat disc mirrors a single point of the sky. A lens is curved and holds the whole scene.
   const lens = (r: number) => new THREE.SphereGeometry(r * 2.2, 32, 10, 0, Math.PI * 2, 0, Math.asin(1 / 2.2)).translate(0, -r * 2.2 * Math.cos(Math.asin(1 / 2.2)), 0).rotateX(Math.PI / 2);
   g.add(

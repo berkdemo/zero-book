@@ -223,6 +223,10 @@ export interface SavedState {
   nightListening: boolean;
   /** Brighter or darker picture, stops. */
   exposureEv: number;
+  /** How bright light is bent into what a screen can show. */
+  filmCurve: "aces" | "agx";
+  /** Only the wind and the rounds stay on screen, the rest shows when it changes. Or everything, always. */
+  gauges: "brief" | "all";
   reticleOpacity: number;
   reticleOutline: boolean;
   /** Dot grid and 1 m bars on the numbered cross. Off unless asked for. */

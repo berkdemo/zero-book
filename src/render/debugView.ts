@@ -19,7 +19,8 @@ export interface DebugScene {
   solids: THREE.Box3[];
 }
 
-const COLOR = { corridor: "#ffd34d", target: "#ff5a4d", solid: "#4db8ff", wind: "#7dff8a" };
+const COLOR = { corridor: "#ffd34d", target: "#ff5a4d", solid: "#4db8ff", wind: "#7dff8a", man: "#ffffff" };
+export const MAN_M = 1.8;
 
 export function buildDebugView(s: DebugScene): THREE.Group {
   const group = new THREE.Group();
@@ -60,6 +61,12 @@ export function buildDebugView(s: DebugScene): THREE.Group {
     for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) bounds.push(...at(i), ...at(i | bit));
   }
   lines("solids", COLOR.solid, bounds);
+
+  // Everything here is in metres. A box as tall as a man, 1.80 m, stands beside the bench to hold things against.
+  const man: number[] = [];
+  const floor = s.ground(1.9, -1.5);
+  for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) for (const k of [i, i | bit]) man.push(1.9 + (k & 1 ? 0.25 : -0.25), floor + (k & 2 ? MAN_M : 0), -1.5 + (k & 4 ? 0.15 : -0.15));
+  lines("man", COLOR.man, man);
 
   // The solver splits every flight into thirds, whatever its length.
   const wind: number[] = [];

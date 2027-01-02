@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import type { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
+import { markWater } from "./snow";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
 export interface PostOptions {
@@ -15,12 +16,16 @@ export interface PostOptions {
   smaa?: boolean;
 }
 
+export const GRADE = { uSoftCurve: { value: 0 } };
+
 /** Film-like finish after tone mapping: a little contrast, warm lights, cool shade. */
 export const GRADE_GLSL = /* glsl */ `
+/** 1 with AgX: it keeps colour in bright places but hands over a flat picture, like a film scan before its print. */
+uniform float uSoftCurve;
 vec3 zbGrade(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(l), c, 1.08);
-  c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);
+  c = max(vec3(0.0), mix(vec3(l), c, mix(1.08, 1.3, uSoftCurve)));
+  c = mix(c, c * c * (3.0 - 2.0 * c), mix(0.22, 0.62, uSoftCurve));
   c *= mix(vec3(0.965, 0.99, 1.04), vec3(1.025, 1.0, 0.96), smoothstep(0.05, 0.75, l));
   return clamp(c, 0.0, 1.0);
 }`;
@@ -92,7 +97,8 @@ export class Post {
         vec3 dx = abs(l.z - p.z) < abs(r.z - p.z) ? p - l : r - p;
         vec3 dy = abs(d.z - p.z) < abs(u.z - p.z) ? p - d : u - p;
         vec3 n = normalize(cross(dx, dy));
-        float radius = 0.42;
+        // Half a metre: corners and the places where things stand on each other, nothing wider.
+        float radius = 0.5;
         vec2 reach = min(radius * uProject / -p.z, vec2(0.12));
         float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
         float sum = 0.0;
@@ -103,7 +109,7 @@ export class Post {
           float vv = dot(v, v);
           sum += max(0.0, dot(v, n) - 0.012 - 0.0012 * -p.z) / (vv + 0.006) * max(0.0, 1.0 - vv / (radius * radius)) * t;
         }
-        float ao = 1.0 - min(0.85, sum * 0.62 / float(SAMPLES));
+        float ao = 1.0 - min(0.7, sum * 0.62 / float(SAMPLES));
         gl_FragColor = vec4(vec3(mix(ao, 1.0, smoothstep(35.0, 70.0, -p.z))), 1.0);
       }`,
       { ...depth, uTexel: { value: new THREE.Vector2() }, uProject: { value: new THREE.Vector2() } },
@@ -163,6 +169,10 @@ export class Post {
       uniform float uSoftFar;
       uniform float uFocus;
       uniform float uGlow;
+      uniform mat4 uProjection;
+      /** Up, as this camera has it, and whether there is water to mirror in. */
+      uniform vec3 uUp;
+      uniform float uWater;
       ${DEPTH_GLSL}
       ${GRADE_GLSL}
       vec3 lit(vec2 uv) {
@@ -172,11 +182,37 @@ export class Post {
         #endif
         return c;
       }
+      // The scene itself in standing water. Where the ray leaves the picture the sky in the material stays.
+      vec3 mirrored(vec3 c, float water) {
+        vec3 p = viewAt(vUv);
+        vec3 look = normalize(p);
+        vec3 ray = reflect(look, uUp);
+        float step_ = 0.12 * -p.z + 0.1;
+        vec3 at = p;
+        for (int i = 0; i < 22; i++) {
+          at += ray * step_;
+          step_ *= 1.28;
+          vec4 on = uProjection * vec4(at, 1.0);
+          vec2 uv = on.xy / on.w * 0.5 + 0.5;
+          if (on.w <= 0.0 || uv.x < 0.0 || uv.x > 1.0 || uv.y > 1.0 || uv.y < 0.0) break;
+          float gap = viewAt(uv).z - at.z;
+          if (gap > 0.0 && gap < step_ * 2.5) {
+            float glance = pow(1.0 - clamp(-dot(look, uUp), 0.0, 1.0), 5.0);
+            float edge = smoothstep(0.0, 0.08, uv.x) * smoothstep(1.0, 0.92, uv.x);
+            return mix(c, lit(uv), water * edge * (0.04 + 0.96 * glance) * 0.9);
+          }
+        }
+        return c;
+      }
       void main() {
         float z = -viewAt(vUv).z;
         // Circle of confusion in pixels. Through the scope the eye lets go of everything around the tube.
         float coc = uSoftAll + uSoftNear * clamp((uFocus * 0.6 - z) / uFocus, 0.0, 1.0) + uSoftFar * smoothstep(uFocus * 2.0, uFocus * 14.0, z);
         vec3 c = lit(vUv);
+        if (uWater > 0.5) {
+          float water = 1.0 - texture2D(tMap, vUv).a;
+          if (water > 0.04) c = mirrored(c, min(1.0, water * 1.05));
+        }
         if (coc > 0.35) {
           float total = 1.0;
           for (int i = 1; i < 22; i++) {
@@ -212,6 +248,10 @@ export class Post {
         uSoftFar: { value: 0 },
         uFocus: { value: 2 },
         uGlow: { value: 1 },
+        uSoftCurve: GRADE.uSoftCurve,
+        uProjection: { value: new THREE.Matrix4() },
+        uUp: { value: new THREE.Vector3(0, 1, 0) },
+        uWater: { value: 0 },
       },
       opt.ao ? { WITH_AO: 1 } : {},
     );
@@ -227,7 +267,7 @@ export class Post {
    * `width` and `height` are device pixels on the canvas.
    * Looking through the scope the surround is out of focus, so half its pixels are enough.
    */
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number; far?: boolean; depth?: boolean; glow?: boolean }): void {
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, width: number, height: number, look: { scoped: boolean; focusM: number; far?: boolean; depth?: boolean; glow?: boolean; water?: boolean }): void {
     const { renderer } = this;
     const w = Math.max(2, Math.round(width * (look.scoped && look.depth !== false ? 0.5 : 1)));
     const h = Math.max(2, Math.round(height * (look.scoped && look.depth !== false ? 0.5 : 1)));
@@ -238,10 +278,12 @@ export class Post {
 
     renderer.setRenderTarget(this.main);
     renderer.clear();
+    markWater(Boolean(look.water) && !look.scoped);
     renderer.render(scene, camera);
+    markWater(false);
 
     for (const m of [this.aoMat, this.aoBlur, this.finish]) m.uniforms.uInverse.value.copy(camera.projectionMatrixInverse);
-    if (this.opt.ao) {
+    if (this.opt.ao && !this.skipped.has("shade")) {
       this.aoMat.uniforms.uTexel.value.set(1 / w, 1 / h);
       this.aoMat.uniforms.uProject.value.set(camera.projectionMatrix.elements[0] / 2, camera.projectionMatrix.elements[5] / 2);
       this.draw(this.aoMat, this.shade[1]);
@@ -250,11 +292,15 @@ export class Post {
       this.draw(this.aoBlur, this.shade[0]);
     }
 
-    this.bright.uniforms.tMap.value = this.main.texture;
-    this.bright.uniforms.uTexel.value.set(1 / w, 1 / h);
-    this.draw(this.bright, this.glow[0]);
-    this.soften(this.glow[0], this.glow[1], this.glow[0]);
-    this.soften(this.glow[0], this.glow[3], this.glow[2]);
+    // Nobody pays for a glow that is switched off.
+    const glows = look.glow !== false && !this.skipped.has("glow");
+    if (glows) {
+      this.bright.uniforms.tMap.value = this.main.texture;
+      this.bright.uniforms.uTexel.value.set(1 / w, 1 / h);
+      this.draw(this.bright, this.glow[0]);
+      this.soften(this.glow[0], this.glow[1], this.glow[0]);
+      this.soften(this.glow[0], this.glow[3], this.glow[2]);
+    }
 
     const u = this.finish.uniforms;
     // Blur is set for a 1080-line picture and grows with the real one.
@@ -263,12 +309,25 @@ export class Post {
     u.uSoftAll.value = look.scoped && look.depth !== false ? 9 * px : 0;
     u.uSoftNear.value = look.scoped || look.depth === false ? 0 : 5 * px;
     u.uSoftFar.value = look.far && !look.scoped && look.depth !== false ? 2.6 * px : 0;
-    u.uGlow.value = look.glow === false ? 0 : 1;
+    u.uGlow.value = glows ? 1 : 0;
     u.uFocus.value = look.focusM;
+    u.uWater.value = look.water && !look.scoped ? 1 : 0;
+    u.uProjection.value.copy(camera.projectionMatrix);
+    u.uUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
     renderer.setViewport(0, 0, renderer.domElement.clientWidth, renderer.domElement.clientHeight);
     this.draw(this.finish, null);
     // Around the glass everything is soft already.
     if (this.smaa && !look.scoped) this.smooth(Math.round(width), Math.round(height));
+  }
+
+  private skipped = new Set<"shade" | "glow">();
+  get hasShade(): boolean {
+    return this.opt.ao > 0;
+  }
+  /** Leaves a pass out, to see what it costs. Hands back the way in again. */
+  skip(pass: "shade" | "glow"): () => void {
+    this.skipped.add(pass);
+    return () => this.skipped.delete(pass);
   }
 
   private smooth(width: number, height: number): void {

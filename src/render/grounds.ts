@@ -237,11 +237,12 @@ function clubhouse(w: number, d: number, kit: GroundKit, lit: THREE.MeshStandard
   glow.push(plaster);
   const tin = new THREE.MeshStandardMaterial({ color: "#7c8276", roughness: 0.6, metalness: 0.35 });
   const glass = new THREE.MeshStandardMaterial({ color: "#9fb4b8", roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
-  const h = 2.5;
+  // Floor to ceiling 3 m, the door 2.10 m.
+  const h = 3;
   const front = -d / 2;
   g.add(box(w + 0.3, 1.4, d + 0.3, kit.photo("gravel_concrete_03", "#9f9a8f", 2), 0, -0.72, 0));
   // Front: panes left and right of the door, so wall stands only between, under and over them.
-  const gaps: [number, number, number, number][] = [[-w * 0.3, 2.1, 0.85, 1.95], [w * 0.3, 2.1, 0.85, 1.95], [0, 1, 0, 2.05]];
+  const gaps: [number, number, number, number][] = [[-w * 0.3, 2.1, 0.85, 1.95], [w * 0.3, 2.1, 0.85, 1.95], [0, 1, 0, 2.1]];
   const edges = [-w / 2, ...gaps.flatMap(([x, gw]) => [x - gw / 2, x + gw / 2]).sort((a, b) => a - b), w / 2];
   for (let i = 0; i < edges.length - 1; i += 2) g.add(box(edges[i + 1] - edges[i], h, 0.12, wall, (edges[i] + edges[i + 1]) / 2, h / 2, front));
   for (const [x, gw, y0, y1] of gaps) {
@@ -255,7 +256,7 @@ function clubhouse(w: number, d: number, kit: GroundKit, lit: THREE.MeshStandard
     pane.position.set(x, (y0 + y1) / 2, front - 0.01);
     g.add(pane);
   }
-  g.add(box(0.94, 2, 0.05, kit.timberDark, 0, 1, front + 0.03));
+  g.add(box(0.94, 2.06, 0.05, kit.timberDark, 0, 1.03, front + 0.03));
   for (const side of [-1, 1]) g.add(box(0.12, h, d, wall, (side * w) / 2, h / 2, 0));
   g.add(box(w, h, 0.12, wall, 0, h / 2, d / 2));
   const room = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, h - 0.02, d - 0.14), plaster);
@@ -287,10 +288,10 @@ function clubhouse(w: number, d: number, kit: GroundKit, lit: THREE.MeshStandard
       for (const lx of [-0.18, 0.18]) for (const lz of [-0.18, 0.18]) g.add(box(0.03, 0.45, 0.03, kit.timberDark, x + cx + lx, 0.22, cz + lz, false));
     }
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.2, 0.16, 20, 1, true), tin);
-    lamp.position.set(x, 1.85, -0.5);
+    lamp.position.set(x, 2.15, -0.5);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), lit);
-    bulb.position.set(x, 1.8, -0.5);
-    g.add(lamp, bulb, box(0.01, 0.6, 0.01, kit.timberDark, x, 2.2, -0.5, false));
+    bulb.position.set(x, 2.1, -0.5);
+    g.add(lamp, bulb, box(0.01, 0.8, 0.01, kit.timberDark, x, 2.6, -0.5, false));
   }
   const back = d / 2 - 0.09;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.594).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map: paperTexture("mishen4", true), roughness: 0.9 }));

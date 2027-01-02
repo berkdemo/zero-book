@@ -14,6 +14,8 @@ it("draws the corridor, the stands, the solids and the thirds of the wind where 
   expect([...new Set(points("wind").map((p) => Math.round(p.z) + 0))]).toEqual([0, -100, -200, -300]);
   expect(points("solids")).toHaveLength(24);
   expect(new THREE.Box3().setFromPoints(points("solids")).max).toEqual(new THREE.Vector3(2, 3, 4));
+  const man = new THREE.Box3().setFromPoints(points("man"));
+  expect(man.max.y - man.min.y).toBeCloseTo(1.8);
   expect(points("targets").some((p) => p.z === -50)).toBe(true);
   expect(Math.max(...points("corridor").map((p) => Math.abs(p.x)))).toBeCloseTo(1.6);
 });

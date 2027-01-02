@@ -35,6 +35,22 @@ export const SHOT_FEEL = {
   tightGroupMoa: 2.5,
 
   replayS: 2.5,
+
+  /** Shooter and target stand still at a hit, in pictures at 60 a second: paper, a plate, a centre hit or an animal. */
+  stopLight: 2,
+  stopNormal: 4,
+  stopHeavy: 6,
+  /** The struck thing trembles by this many pixels meanwhile. */
+  tremblePx: 2,
+  /** What a knock and a blast add to the shake, how fast it dies down, and its largest turn in degrees. */
+  knockTrauma: 0.3,
+  blastTrauma: 0.8,
+  traumaPerS: 1,
+  shakeDeg: 1.6,
+  /** Lens of a moving camera: standing still, at full speed, and how long it takes to get there. */
+  lensStillDeg: 50,
+  lensFastDeg: 75,
+  lensS: 0.4,
 };
 
 export type ShotFeel = typeof SHOT_FEEL;
@@ -61,6 +77,17 @@ export const FEEL_RANGE: Record<keyof ShotFeel, [low: number, high: number, step
   zeroToleranceMoa: [0.25, 3, 0.25],
   tightGroupMoa: [1, 6, 0.25],
   replayS: [1, 10, 0.5],
+  stopLight: [0, 10, 1],
+  stopNormal: [0, 10, 1],
+  stopHeavy: [0, 12, 1],
+  tremblePx: [0, 6, 0.5],
+  knockTrauma: [0, 1, 0.05],
+  blastTrauma: [0, 1, 0.05],
+  traumaPerS: [0.5, 4, 0.1],
+  shakeDeg: [0, 5, 0.1],
+  lensStillDeg: [35, 60, 1],
+  lensFastDeg: [50, 90, 1],
+  lensS: [0.1, 1.5, 0.05],
 };
 
 /** Halo and core of the bullet, linear light. */

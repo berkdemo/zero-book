@@ -331,6 +331,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     land,
   );
   if (quality === "high" || quality === "ultra") groundMat.defines = { ...groundMat.defines, GROUND_NORMALS: 1 };
+  groundMat.userData.pools = true;
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.name = "ground";
   ground.receiveShadow = true;
@@ -343,7 +344,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     const dirt = pbr("dry_ground_rocks", 1, land.laneTint, 1);
     dirt.normalMap = null;
     dirt.roughnessMap = null;
-    dirt.envMapIntensity = 0.2;
+    dirt.userData.pools = true;
     // The edges fade into the grass through the vertex alpha.
     dirt.vertexColors = true;
     dirt.transparent = true;
@@ -358,7 +359,9 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   root.add(pad);
 
   // Car park behind the line, on the same gravel.
-  const park = new THREE.Mesh(new THREE.PlaneGeometry(33, 9.5), pbr("gravel_concrete_03", 13, "#bdb6a8", 4));
+  const gravel = pbr("gravel_concrete_03", 13, "#bdb6a8", 4);
+  gravel.userData.pools = true;
+  const park = new THREE.Mesh(new THREE.PlaneGeometry(33, 9.5), gravel);
   park.rotation.x = -Math.PI / 2;
   park.position.set(1, 0.015, 11.2);
   park.receiveShadow = true;
@@ -373,7 +376,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const rails: THREE.Mesh[] = [];
   const fenceEnd = dry ? farM + 30 : 330;
   for (const side of [-1, 1]) {
-    const step = dry ? 12 : 4;
+    const step = dry ? 10 : 4;
     const fx = side * 16.4;
     let prevZ = 4;
     let prevY = groundHeight(fx, prevZ);
@@ -394,7 +397,13 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
       prevY = y;
     }
   }
-  root.add(mergeStatic(posts, timberDark), mergeStatic(rails, timber));
+  // A low peg on both sides of the lane every ten metres: what runs past them shows how fast a bullet or a walker is.
+  const pegs: THREE.Mesh[] = [];
+  for (let d = 10; d <= farM; d += 10) for (const side of [-1, 1]) {
+    const px = side * (land.laneHalfM + 0.25);
+    pegs.push(box(0.05, 0.3, 0.05, timberDark, px, groundHeight(px, -d) + 0.11, -d, false));
+  }
+  root.add(mergeStatic(posts, timberDark), mergeStatic(rails, timber), mergeStatic(pegs, timberDark));
 
   if (map.coveredLine) {
     const long = padTo - padFrom - 0.5;
@@ -491,6 +500,7 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
     new THREE.PlaneGeometry(0.9, 0.55).translate(0.45, 0, 0),
     new THREE.MeshStandardMaterial({ color: "#b4332a", side: THREE.DoubleSide, roughness: 0.7 }),
   );
+  redFlag.material.userData.accent = true;
   redFlag.position.set(-8.37, 3.05, 0.2);
   root.add(redFlag);
 
@@ -594,10 +604,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
   const target = buildTarget({ steel: steelMat, wood: timber, woodDark: timberDark });
   root.add(target.active, target.steel);
 
-  const fill = new THREE.PointLight("#fff6e4", 1.4, 8, 1.6);
-  fill.position.set(0.4, 1.8, -98);
-  root.add(fill);
-
   let clock = 0;
 
   const handles: EnvHandles = {
@@ -629,7 +635,6 @@ export function buildRange(map: RangeMap, plantLoader: GLTFLoader, quality: Foli
         const z = -Math.max(6 + i * 4, distanceM * [0.14, 0.5, 0.97][i]);
         mark.root.position.set(4.8, groundHeight(4.8, z), z);
       });
-      fill.position.set(0.3, groundY + 1.9, -distanceM + 1.6);
     },
     tick(time, wind, gust) {
       const dt = Math.min(0.1, Math.max(0, time - clock));

@@ -28,6 +28,8 @@ export interface AudioScene {
   indoor: boolean;
   tunnel: boolean;
   /** Rain drums, and birds keep quiet in it. Snow swallows the birds and most of the echo. */
+  /** Something solid stands between the shooter and the people beside: partitions of the tunnel, or the boards when lying down. */
+  walled?: boolean;
   weather?: "clear" | "overcast" | "fog" | "rain" | "snow";
   /** The place and the hour: birds, wind and insects. */
   ambience?: Ambience;
@@ -120,11 +122,11 @@ export const CLIPS = {
   rifleFar: { file: "ar15_50yd.mp3", at: [[0.4, 3.8]] },
   suppressed: { file: "rifle_suppressed.mp3", at: [[0, 0.33]] },
   crack: { file: "bullet_crack.mp3", at: [[0, 0.39]] },
-  r308: { file: "rifle_308.mp3", at: [[2.28, 3.02]] },
+  r308: { file: "rifle_308.mp3", at: [[2.28, 3.02], [12.05, 12.8]] },
   r22: { file: "rifle_22.mp3", at: [[0.55, 2.05], [3.25, 4.7], [6.1, 7.8]] },
   pistol9: { file: "pistol_9mm.mp3", at: [[0, 1.66]] },
   shotgun: { file: "shotgun_12ga.mp3", at: [[0, 1.2]] },
-  bolt: { file: "ar15_action.mp3", at: [[3.4, 3.95]] },
+  bolt: { file: "ar15_action.mp3", at: [[3.4, 3.95], [2.82, 3.4], [1.52, 2.1]] },
   magOut: { file: "rifle_reload.mp3", at: [[0.4, 1.0]] },
   magIn: { file: "rifle_reload.mp3", at: [[2.2, 2.9]] },
   charge: { file: "rifle_reload.mp3", at: [[4.05, 5.1]] },
@@ -187,6 +189,13 @@ interface PlayOptions {
   loop?: boolean;
   /** Send to the room or field reflections, 0 to 1. */
   tail?: number;
+  /** A short hard click on top of the recording, and a push near 60 Hz under it, both as a share of `gain`. */
+  click?: number;
+  bass?: number;
+  /** Comes from beside the shooter, where a wall may stand between. */
+  beside?: boolean;
+  /** Not in the world: buttons of a page. */
+  flat?: boolean;
 }
 
 /** The limiter lets the first millisecond through. This bends anything over 0.8 so that it never reaches full scale. */
@@ -206,6 +215,21 @@ function softCeiling(ac: BaseAudioContext, from: AudioNode): AudioNode {
   return shaper;
 }
 
+/** No two hits sound the same: up to 5 % in pitch and 2 dB in loudness, either way. */
+export function vary(random: () => number = Math.random): { rate: number; gain: number } {
+  return { rate: 0.95 + random() * 0.1, gain: dbToGain(random() * 4 - 2) };
+}
+
+/** Another take than the last one of this recording, as long as there is another. */
+export function nextTake(count: number, last: number | undefined, random: () => number = Math.random): number {
+  if (count < 2 || last === undefined) return Math.floor(random() * count);
+  return (last + 1 + Math.floor(random() * (count - 1))) % count;
+}
+
+/** What gets through a wall, and how long the ear takes to notice that one has come between. */
+export const WALL_HZ = 800;
+const WALL_S = 0.2;
+
 /** Recordings that may sound at once. */
 export const MAX_VOICES = 32;
 
@@ -222,7 +246,8 @@ export class RangeMix {
   private parts: Record<AudioPart, GainNode>;
   private squeeze: DynamicsCompressorNode;
   private tailKind = "";
-  private last = -1;
+  private last = new Map<ClipName, number>();
+  private walls: Record<"others" | "ambience", BiquadFilterNode>;
 
   constructor(readonly ac: BaseAudioContext) {
     this.guns = ac.createGain();
@@ -250,6 +275,14 @@ export class RangeMix {
       return node;
     };
     this.parts = { own: part(this.guns), others: part(this.guns), impacts: part(this.room), ambience: part(this.room), tools: part(this.room), ui: part(this.room) };
+    const wall = (to: AudioNode) => {
+      const node = ac.createBiquadFilter();
+      node.type = "lowpass";
+      node.frequency.value = 20000;
+      node.connect(to);
+      return node;
+    };
+    this.walls = { others: wall(this.parts.others), ambience: wall(this.parts.ambience) };
     this.tail.connect(this.guns);
     this.guns.connect(this.gunComp).connect(this.gunEar).connect(this.master);
     this.room.connect(this.roomEar).connect(this.master);
@@ -308,6 +341,15 @@ export class RangeMix {
     if (at === 0) {
       for (const [p, v] of this.sceneValues(scene)) p.value = v;
     } else for (const [p, v] of this.sceneValues(scene)) set(p, v);
+    for (const { frequency } of Object.values(this.walls)) {
+      const to = scene.walled ? WALL_HZ : 20000;
+      if (at === 0) frequency.value = to;
+      else {
+        frequency.cancelScheduledValues(at);
+        frequency.setValueAtTime(Math.max(1, frequency.value), at);
+        frequency.exponentialRampToValueAtTime(to, at + WALL_S);
+      }
+    }
     const kind = scene.tunnel ? "tunnel" : scene.indoor ? "roof" : scene.weather === "snow" ? "snow" : "open";
     if (kind !== this.tailKind) {
       this.tailKind = kind;
@@ -380,15 +422,15 @@ export class RangeMix {
     const takes = this.clips.get(name);
     if (!takes?.length) return null;
     const { ac } = this;
-    let pick = Math.floor(Math.random() * takes.length);
-    if (takes.length > 1 && pick === this.last) pick = (pick + 1) % takes.length;
-    this.last = pick;
+    const pick = nextTake(takes.length, this.last.get(name));
+    this.last.set(name, pick);
+    const change = o.loop ? { rate: 1, gain: 1 } : vary();
     const src = ac.createBufferSource();
     src.buffer = takes[pick];
     src.loop = Boolean(o.loop);
-    src.playbackRate.value = o.rate ?? 1;
+    src.playbackRate.value = (o.rate ?? 1) * change.rate;
     const gain = ac.createGain();
-    gain.gain.value = o.gain;
+    gain.gain.value = o.gain * change.gain;
     o.hold?.(gain);
     let node: AudioNode = src;
     for (const [type, hz] of [["lowpass", o.lowpassHz], ["highpass", o.highpassHz]] as const) {
@@ -398,8 +440,11 @@ export class RangeMix {
       filter.frequency.value = Math.min(hz, 20000);
       node = node.connect(filter);
     }
-    const pan = placed(ac, o.pan ?? 0);
-    node.connect(gain).connect(pan).connect(this.parts[part]);
+    const pan = o.flat ? ac.createGain() : placed(ac, o.pan ?? 0);
+    const out = o.beside && (part === "others" || part === "ambience") ? this.walls[part] : this.parts[part];
+    node.connect(gain).connect(pan).connect(out);
+    if (o.click) this.click(o.when, o.click, gain, o.lowpassHz);
+    if (o.bass) this.push(o.when, o.bass, change.rate, gain);
     if (o.tail) {
       const send = ac.createGain();
       send.gain.value = o.tail * this.parts[part].gain.value;
@@ -410,8 +455,76 @@ export class RangeMix {
     return src;
   }
 
+  private snapNoise: AudioBuffer | null = null;
+  /** Six thousandths of a second of noise: the hard edge of a hit. */
+  private click(when: number, level: number, to: AudioNode, lowpassHz = 20000): void {
+    const { ac } = this;
+    if (!this.snapNoise) {
+      const n = Math.floor(ac.sampleRate * 0.006);
+      this.snapNoise = ac.createBuffer(1, n, ac.sampleRate);
+      const data = this.snapNoise.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    }
+    const src = ac.createBufferSource();
+    src.buffer = this.snapNoise;
+    const dull = ac.createBiquadFilter();
+    dull.type = "lowpass";
+    dull.frequency.value = Math.min(20000, lowpassHz);
+    const gain = ac.createGain();
+    gain.gain.value = level;
+    src.connect(dull).connect(gain).connect(to);
+    src.start(when);
+  }
+
+  /** A push of air that falls to about 60 Hz and is gone in a fifth of a second. */
+  private push(when: number, level: number, rate: number, to: AudioNode): void {
+    const { ac } = this;
+    const tone = ac.createOscillator();
+    tone.frequency.setValueAtTime(95 * rate, when);
+    tone.frequency.exponentialRampToValueAtTime(58 * rate, when + 0.05);
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(level, when + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.2);
+    tone.connect(gain).connect(to);
+    tone.start(when);
+    tone.stop(when + 0.21);
+  }
+
+  /** The zoom ring, the headphone check, the hammer on nothing: tiny ticks made here, each from its own side. */
+  tick(freq: number, seconds: number, peak: number, pan: number, when: number): void {
+    const { ac } = this;
+    const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-6 * i) / data.length);
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    const filter = ac.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = freq;
+    filter.Q.value = 2.5;
+    const gain = ac.createGain();
+    gain.gain.value = peak * this.parts.tools.gain.value;
+    src.connect(filter).connect(gain).connect(placed(ac, pan)).connect(this.master);
+    src.start(when);
+  }
+
+  /** The shot timer, on the bench to the right. */
+  beep(when: number): void {
+    const { ac } = this;
+    const tone = ac.createOscillator();
+    tone.type = "square";
+    tone.frequency.value = 2600;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.07, when);
+    gain.gain.setValueAtTime(0.07, when + 0.28);
+    gain.gain.linearRampToValueAtTime(0, when + 0.3);
+    tone.connect(gain).connect(placed(ac, 0.25)).connect(this.master);
+    tone.start(when);
+    tone.stop(when + 0.3);
+  }
+
   shot(shot: ShotSound, t: number): void {
-    const jitter = 0.98 + Math.random() * 0.04;
     const supersonic = shot.muzzleVelocityMps > shot.speedOfSoundMps;
     const crack = dbToGain(CRACK_DB - UNSUPPRESSED_DB);
     const blast = blastGain(shot.suppressed, shot.blastDb);
@@ -421,37 +534,37 @@ export class RangeMix {
     const heavy = shot.caliber === ".50 BMG" ? 0.78 : shot.caliber === ".338 Lapua" || shot.caliber === ".300 Win Mag" ? 0.9 : 1;
     if (shot.suppressed) {
       // A dull low thump from the can. What stings is the bullet's own crack, thin and high.
-      this.play("suppressed", "own", { when: t, gain: blast * 1.4, rate: jitter * heavy, lowpassHz: 1500, tail: 0.25 });
-      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.5 });
+      this.play("suppressed", "own", { when: t, gain: blast * 1.4, rate: heavy, lowpassHz: 1500, tail: 0.25, click: 0.12, bass: 0.5 });
+      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25, highpassHz: 1300, tail: 0.5 });
     } else {
       const wide = shot.caliber === ".45 ACP" ? 0.86 : shot.caliber === ".40 S&W" || shot.caliber === "10mm Auto" ? 0.93 : 1;
-      this.play(rim ? "r22" : shot.pistol ? "pistol9" : big ? "r308" : "rifle", "own", { when: t, gain: rim ? 0.2 : blast * (shot.pistol ? 0.75 : 1), rate: jitter * (shot.pistol ? wide : heavy), tail: 0.5 });
-      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25 * jitter, highpassHz: 1300, tail: 0.3 });
+      this.play(rim ? "r22" : shot.pistol ? "pistol9" : big ? "r308" : "rifle", "own", { when: t, gain: rim ? 0.2 : blast * (shot.pistol ? 0.75 : 1), rate: shot.pistol ? wide : heavy, tail: 0.5, click: 0.25, bass: rim ? 0.15 : shot.pistol ? 0.35 : 0.6 });
+      if (supersonic) this.play("crack", "own", { when: t + 0.004, gain: crack, rate: 1.25, highpassHz: 1300, tail: 0.3 });
     }
     // The action works at the same level either way, so a can lets the shooter hear it.
     const eject = shot.manualAction ? 1.15 : 0;
     if (shot.manualAction) this.play("charge", "own", { when: t + 0.7, gain: dbToGain(-24), pan: 0.15 });
     else this.play("bolt", "own", { when: t + 0.045, gain: dbToGain(-27), pan: 0.15 });
-    this.play("brass", "own", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55, rate: 0.97 + Math.random() * 0.06 });
+    this.play("brass", "own", { when: t + eject + 0.42 + Math.random() * 0.12, gain: dbToGain(-29), pan: 0.55 });
     const slap = scene.indoor || scene.tunnel ? null : bermEcho(shot.distanceM, shot.speedOfSoundMps);
     if (slap) this.play("rifleFar", "own", { when: t + slap.delayS, gain: blast * slap.gain, lowpassHz: 900 });
     if (shot.impact !== "none") this.impact(t + impactDelayS(shot.timeOfFlightS, shot.distanceM, shot.speedOfSoundMps), shot.impact, shot.distanceM, shot.plateM);
   }
 
   thud(distanceM: number): void {
-    this.play("dirt", "impacts", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520 });
+    this.play("dirt", "impacts", { when: this.ac.currentTime + distanceM / 340, gain: 0.7 / (1 + distanceM / 120), rate: 0.62, lowpassHz: 520, click: 0.1, bass: 0.7, tail: 0.2 });
   }
 
   impact(when: number, kind: ImpactKind, distanceM: number, plateM?: number): void {
     const far = 1 / (1 + distanceM / 90);
     const lowpassHz = 16000 / (1 + distanceM / 160);
     if (kind === "steel") {
-      this.play("plate", "impacts", { when, gain: 0.32 * far, lowpassHz });
-      this.play("ping", "impacts", { when, gain: 0.3 * far, rate: plateRate(plateM), lowpassHz });
+      this.play("plate", "impacts", { when, gain: 0.32 * far, lowpassHz, click: 0.5, bass: 0.35, tail: 0.3 });
+      this.play("ping", "impacts", { when, gain: 0.3 * far, rate: plateRate(plateM), lowpassHz, tail: 0.2 });
       // The plate swings back on its chains a moment later.
       this.play("chain", "impacts", { when: when + 0.28, gain: 0.1 * far, lowpassHz });
-    } else if (kind === "paper") this.play("paper", "impacts", { when, gain: 0.16 * far, highpassHz: 90 });
-    else if (kind === "dirt") this.play("dirt", "impacts", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400) });
+    } else if (kind === "paper") this.play("paper", "impacts", { when, gain: 0.16 * far, lowpassHz, click: 0.4, bass: 0.25, tail: 0.15 });
+    else if (kind === "dirt") this.play("dirt", "impacts", { when, gain: 0.3 * far, lowpassHz: Math.min(lowpassHz, 2400), click: 0.15, bass: 0.6, tail: 0.25 });
   }
 
   neighbour(shot: NeighbourShot, t: number): void {
@@ -459,35 +572,37 @@ export class RangeMix {
       when: t + shot.distanceM / 343,
       gain: neighbourGain(shot.calibre, shot.distanceM),
       pan: shot.x / Math.max(4, shot.distanceM * 0.8),
-      rate: 0.97 + Math.random() * 0.06,
       lowpassHz: 15000 / (1 + shot.distanceM / 14),
       tail: 0.5,
+      beside: true,
+      click: 0.15,
+      bass: 0.4,
     });
   }
 
   windVoice: GainNode | null = null;
 
   /** Field crickets, made here: three short pulses near 4.6 kHz about twice a second, from two places in the grass. */
-  private crickets(when: number, gain: number): AudioBufferSourceNode {
+  private crickets(when: number, level: number): AudioBufferSourceNode[] {
     const { ac } = this;
     const seconds = 4;
-    const buffer = ac.createBuffer(2, ac.sampleRate * seconds, ac.sampleRate);
-    for (const [side, hz, every, first] of [[0, 4620, 0.5, 0.05], [1, 4380, 0.8, 0.21]] as const) {
-      const out = buffer.getChannelData(side);
+    return ([[-0.8, 4620, 0.5, 0.05], [0.65, 4380, 0.8, 0.21]] as const).map(([pan, hz, every, first]) => {
+      const buffer = ac.createBuffer(1, ac.sampleRate * seconds, ac.sampleRate);
+      const out = buffer.getChannelData(0);
       for (let chirp = first; chirp < seconds - 0.1; chirp += every) for (let p = 0; p < 3; p++) {
         const from = Math.floor((chirp + p * 0.026) * ac.sampleRate);
         const len = Math.floor(0.017 * ac.sampleRate);
         for (let i = 0; i < len; i++) out[from + i] += Math.sin((i / ac.sampleRate) * hz * 2 * Math.PI) * Math.sin((i / len) * Math.PI) ** 2;
       }
-    }
-    const src = ac.createBufferSource();
-    src.buffer = buffer;
-    src.loop = true;
-    const level = ac.createGain();
-    level.gain.value = gain;
-    src.connect(level).connect(this.parts.ambience);
-    src.start(when);
-    return src;
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      const gain = ac.createGain();
+      gain.gain.value = level;
+      src.connect(gain).connect(placed(ac, pan)).connect(this.parts.ambience);
+      src.start(when);
+      return src;
+    });
   }
 
   bed(scene: AudioScene): AudioBufferSourceNode[] {
@@ -498,9 +613,9 @@ export class RangeMix {
       this.play("wind", "ambience", { when: t, gain: windGain(scene), loop: true, lowpassHz: air.windHz, hold: (g) => (this.windVoice = g) }),
       wet ? this.play("rain", "ambience", { when: t, gain: scene.indoor ? 0.16 : 0.11, loop: true, lowpassHz: scene.indoor ? 5200 : 9000 }) : null,
       scene.tunnel || wet || scene.weather === "snow" || !air.birds ? null : this.play("birds", "ambience", { when: t, gain: 0.034 * air.birds, loop: true, pan: -0.3, rate: air.birdRate }),
-      scene.tunnel || !air.insects ? null : this.crickets(t, 0.012 * air.insects),
+      ...(scene.tunnel || !air.insects ? [] : this.crickets(t, 0.012 * air.insects)),
       // People further down the line. The low-pass keeps it a murmur: no word can be made out.
-      this.play("chatter", "ambience", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900 }),
+      this.play("chatter", "ambience", { when: t, gain: 0.075, loop: true, pan: 0.35, lowpassHz: 900, beside: true }),
     ];
     return beds.filter((b) => b !== null);
   }
@@ -629,7 +744,7 @@ function scheduleSteps(): void {
       const now = live.ac.currentTime;
       if (scene.weather === "snow") {
         for (let i = 0; i < 12; i++) live.mix.play(SNOW[(i * 2) % 5], "ambience", { when: now + i * 0.58 + Math.random() * 0.03, gain: 0.08, pan: pan * (1 - i / 14) });
-      } else live.mix.play("steps", "ambience", { when: now, gain: 0.07, pan })?.stop(now + 7.6);
+      } else live.mix.play("steps", "ambience", { when: now, gain: 0.07, pan, beside: true })?.stop(now + 7.6);
     }
     scheduleSteps();
   }, 14000 + Math.random() * 26000);
@@ -672,26 +787,9 @@ export function compareEars(): void {
   void a.ready.then(() => window.setTimeout(() => a.mix.setScene(scene), 3 * 2600));
 }
 
-/** The zoom ring, the headphone check and the hammer on nothing are tiny ticks, still synthesised. */
 function tick(freq: number, seconds: number, peak: number, pan: number, after = 0): void {
   const a = audio();
-  if (!a) return;
-  const { ac } = a;
-  const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-6 * i) / data.length);
-  const src = ac.createBufferSource();
-  src.buffer = buffer;
-  const filter = ac.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = freq;
-  filter.Q.value = 2.5;
-  const gain = ac.createGain();
-  gain.gain.value = peak * scene.volume * (scene.levels?.tools ?? 1);
-  const panner = ac.createStereoPanner();
-  panner.pan.value = pan;
-  src.connect(filter).connect(gain).connect(panner).connect(ac.destination);
-  src.start(ac.currentTime + after);
+  a?.mix.tick(freq, seconds, peak, pan, a.ac.currentTime + after);
 }
 
 /** A bullet into a body: the dull slap that comes back a moment later. */
@@ -715,13 +813,13 @@ export function playMove(from: string, to: string): void {
 /** A button on a page. Quieter than anything on the range. */
 export function playPress(): void {
   const a = audio();
-  a?.mix.play("uiClick", "ui", { when: a.ac.currentTime, gain: 0.1 });
+  a?.mix.play("uiClick", "ui", { when: a.ac.currentTime, gain: 0.1, flat: true });
 }
 
 /** A lesson or a stage is through. */
 export function playDone(): void {
   const a = audio();
-  a?.mix.play("uiDone", "ui", { when: a.ac.currentTime, gain: 0.16 });
+  a?.mix.play("uiDone", "ui", { when: a.ac.currentTime, gain: 0.16, flat: true });
 }
 
 /** Turret detents: one sound per click, at the pace of a turning hand. A long turn is cut to what the ear can follow. */
@@ -734,19 +832,7 @@ export function playClick(clicks = 1): void {
 export function playSignal(): void {
   told("signal");
   const a = audio();
-  if (!a) return;
-  const { ac } = a;
-  const tone = ac.createOscillator();
-  tone.type = "square";
-  tone.frequency.value = 2600;
-  const gain = ac.createGain();
-  const at = ac.currentTime;
-  gain.gain.setValueAtTime(0.07 * scene.volume, at);
-  gain.gain.setValueAtTime(0.07 * scene.volume, at + 0.28);
-  gain.gain.linearRampToValueAtTime(0, at + 0.3);
-  tone.connect(gain).connect(ac.destination);
-  tone.start(at);
-  tone.stop(at + 0.3);
+  a?.mix.beep(a.ac.currentTime);
 }
 
 /** Hammer on an empty chamber. */

@@ -32,6 +32,17 @@ const NAMES: Record<keyof ShotFeel, [tr: string, en: string]> = {
   zeroToleranceMoa: ["Sıfır sayılan sapma, MOA", "Counts as zeroed, MOA"],
   tightGroupMoa: ["Dar sayılan grup, MOA", "Counts as tight, MOA"],
   replayS: ["Yavaş izleme süresi, s", "Slow replay, s"],
+  stopLight: ["Kâğıtta duruş, kare", "Stop on paper, frames"],
+  stopNormal: ["Çelikte duruş, kare", "Stop on steel, frames"],
+  stopHeavy: ["Tam ortada ve avda duruş, kare", "Stop on a centre or an animal, frames"],
+  tremblePx: ["Duruşta titreme, piksel", "Tremble at the stop, pixels"],
+  knockTrauma: ["Küçük darbenin sarsıntısı", "Shake of a knock"],
+  blastTrauma: ["Namlu patlamasının sarsıntısı", "Shake of a blast"],
+  traumaPerS: ["Sarsıntı saniyede azalır", "Shake dies down, per second"],
+  shakeDeg: ["En büyük sarsıntı, derece", "Largest shake, degrees"],
+  lensStillDeg: ["Duran kameranın açısı, derece", "Lens standing still, degrees"],
+  lensFastDeg: ["Tam hızda kameranın açısı, derece", "Lens at full speed, degrees"],
+  lensS: ["Açının değişme süresi, s", "Lens takes, s"],
 };
 
 let panel: HTMLElement | null = null;

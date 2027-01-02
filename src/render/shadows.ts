@@ -11,7 +11,7 @@ import { LAYER, type ShadeBox } from "./plants";
  * Through the scope the sharp slice sits on the target, where the player is looking.
  */
 export function shadowEnds(cascades: number, targetM: number | null): number[] {
-  if (targetM === null) return cascades >= 4 ? [6, 18, 60, 220] : cascades === 3 ? [8, 40, 220] : [16, 160];
+  if (targetM === null) return cascades >= 4 ? [10, 26, 70, 220] : cascades === 3 ? [10, 45, 220] : [10, 160];
   const near = Math.max(2, targetM - 8);
   const at = targetM + 8;
   return cascades >= 4 ? [near, at, targetM + 60, targetM + 420] : cascades === 3 ? [near, at, targetM + 240] : [at, targetM + 200];

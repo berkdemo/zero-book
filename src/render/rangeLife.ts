@@ -54,6 +54,8 @@ const PLACED: Record<string, [number, number, number, number?][]> = {
 };
 
 export class RangeLife {
+  /** Width, height and length of every prop as it stands here, metres. For the check against real ones. */
+  readonly sizes: Record<string, number[]> = {};
   /** Strength of the flashes along the line, and never more than three in a second. */
   flash = 1;
   flashes = new FlashGate();
@@ -279,7 +281,7 @@ export class RangeLife {
     }
     const person = await Person.load(this.loader, "man_officer");
     if (this.gone) return;
-    headGear(person, { cap: "#b3271e", muffs: "#1c1e20", glasses: true });
+    headGear(person, { cap: "#5a4632", muffs: "#1c1e20", glasses: true });
     person.root.position.set(3.4, 0.02, 2.95);
     person.root.rotation.y = -Math.PI / 2;
     person.play("walk", 0);
@@ -304,7 +306,9 @@ export class RangeLife {
         if (this.gone) return;
         if (file === "camera-tripod") this.group.add(...this.onTripods);
         scene.updateMatrixWorld(true);
-        const lift = new THREE.Box3().setFromObject(scene).min.y;
+        const bounds = new THREE.Box3().setFromObject(scene);
+        const lift = bounds.min.y;
+        this.sizes[file] = bounds.getSize(new THREE.Vector3()).toArray();
         scene.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
           for (const m of [node.material].flat()) {

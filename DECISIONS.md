@@ -236,3 +236,15 @@
 - In practice an empty magazine is changed at once. A stage or a match still counts 1.8 s, or the clock would mean nothing.
 - The trial is tested as the built site. Vite allows one dev server per project, and the built site is what a player gets.
 - The game says "artı" everywhere, not "retikül"; "gözlem dürbünü", not "spotter".
+
+## Twenty cards: light, weight, readings (2 January 2027)
+
+- The cards ask for a camera shake and a stop at the hit. That replaces the older rule "no screen shake". Both have a switch, both are off with less movement, and neither touches time of flight or point of impact.
+- Evening is the first hour, because the card asks for a sun 5° to 15° high. A save from before this change that stood on midday moves to evening once.
+- The photo held against the game is "qwantani sunset" from Poly Haven. Round 1: no warm sun on the grass, grey sky, dark foreground. Round 2: wood and earth too red, blue lens, pale sky. Round 3: closer in light; the grass of the game is still greener than the dry grass of the photo.
+- AgX was chosen over ACES: the sky keeps its blue and shadows keep their detail.
+- No puddles on dry days. The first try had a few, and they read as snow.
+- Two readings stay on the screen: wind and rounds. The turret, zoom, distance and compass come when they change.
+- The owner's rifle has one free recording. Pitch moves by 5 % and level by 2 dB; no second recording was made up.
+- No jump was added. Forgiveness went to the trigger and the breath.
+- Times of the dearest parts come from leaving each part out. Parts share work, so they do not add up. Numbers from this machine are software drawing and say nothing about a Mac.

@@ -140,6 +140,7 @@ import { drawFlight, probeFlight } from "./render/flightDiagram";
 import { paceFor as flightPaceFor, ShotClock, slowness, trueTime } from "./game/shotClock";
 import { SHOT_FEEL } from "./data/shotFeel";
 import { toggleFeelPanel } from "./feelPanel";
+import { tickGauges, wakeGauges } from "./quietHud";
 import { paintFlightHud } from "./render/flightHud";
 import { MARKET } from "./data/market";
 import { ASK_BUTTONS, askByPad, afterFirstShots } from "./firstVisit";
@@ -413,6 +414,8 @@ function tuneAudio(): void {
   setAudioScene({
     indoor: map.coveredLine,
     tunnel: map.id === "tunnel",
+    // The partitions of the tunnel reach the ceiling. The boards of a covered line only hide who lies down.
+    walled: map.id === "tunnel" || (map.coveredLine && shooter.position === "prone"),
     earPro: state.earPro,
     windMps: wind.speedMps,
     volume: state.volume,
@@ -1354,6 +1357,8 @@ function landShot({ shot, flight, trace, quality, paper, on, strikeM, firedMs, s
     persist();
     afterGroup();
   }
+  if (on === "steel") world?.struck("normal");
+  else if (on === "paper") world?.struck(paper.rings.length && Math.hypot(shot.xM, shot.yM) <= paper.rings[0].diameterM / 2 ? "heavy" : "light");
   firstQuestion();
   if (splitS > 0) {
     session.detail = `${session.detail} ${lang() === "tr" ? "Atış aralığı" : "Split"} ${splitS.toFixed(2)} s.`;
@@ -1511,7 +1516,12 @@ function pressTrigger(): void {
   const run = session.stage;
   if (run?.state === "ready") return beginStage();
   if (run && !mayFire(run, performance.now())) return;
-  if (flights.locked) return playDryFire();
+  // A press that comes a blink too early is kept until the rifle is ready.
+  if (flights.locked || magazine.readyAt !== null) {
+    early = performance.now();
+    return;
+  }
+  early = 0;
   if (!canFire(magazine)) {
     // An empty rifle only clicks. The next press should not do the same, so the magazine is changed.
     playDryFire();
@@ -1526,9 +1536,36 @@ function pressTrigger(): void {
 }
 
 let squeezing = false;
+/** When the trigger was pressed on a rifle that was not ready yet. 0: nothing waits. */
+let early = 0;
+const EARLY_MS = 100;
+/** The kept press goes off once the rifle is ready. After a tenth of a second it was an empty click. */
+function keptPress(now: number): void {
+  if (!early) return;
+  if (!flights.locked && magazine.readyAt === null) return pressTrigger();
+  if (now - early <= EARLY_MS) return;
+  early = 0;
+  playDryFire();
+}
+
+/** A finger that slips off the breath key for a tenth of a second has not let go. */
+let breathSlip = 0;
+function dropBreath(): void {
+  window.clearTimeout(breathSlip);
+  breathSlip = window.setTimeout(() => (shooter.holding = false), EARLY_MS);
+}
+function takeBreath(): void {
+  window.clearTimeout(breathSlip);
+  shooter.holding = true;
+}
 
 let pressedAt = 0;
 function releaseTrigger(): void {
+  // The easy trigger needs no finger on it, so a short early press still counts.
+  if (early && !state.access.easyTrigger) {
+    early = 0;
+    playDryFire();
+  }
   if (!shooter.pressing || squeezing) return;
   if (shooter.trigger < 0.82) catchUp(shooter, (performance.now() - pressedAt) / 1000);
   const result = releasePress(shooter, performance.now());
@@ -1539,6 +1576,8 @@ function releaseTrigger(): void {
 
 /** Losing the window or the pointer must not fire the rifle. */
 function dropTrigger(): void {
+  early = 0;
+  window.clearTimeout(breathSlip);
   squeezing = false;
   shooter.pressing = false;
   shooter.trigger = 0;
@@ -1990,6 +2029,8 @@ function drawPage(): void {
     if (bar) app.append(bar);
   }
   const main = app.querySelector<HTMLElement>("main.page");
+  if (main && location.hash !== paintedHash) main.classList.add("arrives");
+  paintedHash = location.hash;
   if (main && (route.name === "together" || route.name === "account" || route.name === "pro")) {
     const notice = lineNotice(word);
     if (notice) main.querySelector("h1")?.after(notice);
@@ -2098,13 +2139,13 @@ function homePage(): HTMLElement {
   return page;
 }
 
-/** The bench in morning light behind the menu. */
+/** The bench in the last sun behind the menu. */
 function titleView(): void {
   if (!world) return;
   world.setView({
     mapId: state.mapId === "texas" ? "texas" : "club", distanceM: 100, mag: 4, shots: [], marker: null, cantDeg: 0, flash: 0,
     paperW: targetById("mishen4").widthM, paperH: targetById("mishen4").heightM, paperKind: "mishen4",
-    eyeOffsetM: 0, laneView: false, scoped: false, timeOfDay: "morning", quality: state.quality,
+    eyeOffsetM: 0, laneView: false, scoped: false, timeOfDay: "evening", quality: state.quality, curve: state.filmCurve,
   });
   world.setAim(0, 0, 0);
 }
@@ -2941,7 +2982,8 @@ function fireRow(): HTMLElement {
 
 function sheetPanel(): HTMLElement | null {
   if (!sheet) return null;
-  const box = el("aside", `sheet sheet-${sheet}`);
+  const box = el("aside", `sheet sheet-${sheet}${arrives ? " arrives" : ""}`);
+  arrives = false;
   box.setAttribute("role", "dialog");
   const titles = {
     training: word("Antrenman", "Training"),
@@ -2979,9 +3021,13 @@ function sheetPanel(): HTMLElement | null {
 const READ_WHILE_SHOOTING = new Set<Sheet>(["dope", "computer"]);
 /** The control that opened the panel, to go back to. */
 let openedBy: string | null = null;
+let paintedHash = "";
+/** Only a panel or page that has just been opened moves in. Painting it again does not. */
+let arrives = false;
 function openSheet(next: Sheet): void {
   if (!sheet) openedBy = nameOf(document.activeElement);
   sheet = sheet === next ? null : next;
+  arrives = sheet !== null;
   if (aimLocked() && sheet) freeMouse();
   // The hit card lies over the same corner. It comes back with the last-shot key.
   if (sheet) shotUi.hide();
@@ -4512,7 +4558,8 @@ function syncRange(): void {
     position: shooter.position,
     scoped: scopedIn,
     mirage: !state.access.mirage ? 0 : session.lessonId === "mirage" ? 0.22 : airMirage(),
-    effects: { flash: state.access.flash, depth: state.access.depth, glow: state.access.glow },
+    effects: { flash: state.access.flash, depth: state.access.depth, glow: state.access.glow, shake: calmNow(state.access, lessMotion.matches) ? 0 : state.access.shake, stop: state.access.hitStop && !calmNow(state.access, lessMotion.matches) && !match.on },
+    curve: state.filmCurve,
     timeOfDay: hourNow(),
     dusk: hourNow() === "midday" ? duskNow() : undefined,
     night: hourNow() === "night" ? { moon: moonShare(state.night.moon), light: state.night.light, device: nightDevice(state.night.device), black: state.night.palette === "black" } : undefined,
@@ -5377,6 +5424,8 @@ function settingsCard(): HTMLElement {
       slide(tr ? "3B çözünürlük" : "3D resolution", 0, 100, 5, Math.round(state.renderScale * 100), (v) => (v < 30 ? (tr ? "kendi ayarlar" : "automatic") : percent(v / 100)), (v) => (state.renderScale = v < 30 ? 0 : v / 100)),
       choiceRow(tr ? "En çok kare" : "Frame rate limit", [["30", "30"], ["60", "60"], ["120", "120"], ["0", tr ? "sınırsız" : "unlimited"]], String(state.fpsCap), (v) => set(() => (state.fpsCap = Number(v)))()),
       slide(tr ? "Parlaklık" : "Brightness", -1, 1, 0.1, state.exposureEv, (v) => `${v > 0 ? "+" : ""}${num(v, 1, lang())}`, (v) => (state.exposureEv = v)),
+      choiceRow(tr ? "Renk eğrisi" : "Colour curve", [["agx", tr ? "AgX, yumuşak" : "AgX, soft"], ["aces", tr ? "ACES, sert" : "ACES, hard"]], state.filmCurve, (v) => set(() => (state.filmCurve = v as typeof state.filmCurve))()),
+      choiceRow(tr ? "Göstergeler" : "Gauges", [["brief", tr ? "sade: değişince görünür" : "plain: shown when they change"], ["all", tr ? "hepsi hep açık" : "all, always"]], state.gauges, (v) => set(() => (state.gauges = v as typeof state.gauges))()),
       ...(desktop ? [] : [btn(tr ? "Görüntüyü bu cihaza göre seç" : "Choose the picture for this machine", () => {
         measureSoon = true;
         state.quality = "high";
@@ -5387,7 +5436,7 @@ function settingsCard(): HTMLElement {
       flip(tr ? "Koyu mod" : "Dark mode", "dark"),
       flip(t("guided"), "guided"),
       choiceRow(tr ? "Nefes ve tetik çubukları" : "Breath and trigger bars", [["auto", tr ? "rehberli modda" : "in guided mode"], ["on", tr ? "hep açık" : "always"], ["off", tr ? "kapalı" : "off"]], state.bodyMeters, (v) => set(() => (state.bodyMeters = v as typeof state.bodyMeters))()),
-      defaults("quality", "renderScale", "exposureEv", "fpsCap", "showFps", "dark", "guided", "bodyMeters"),
+      defaults("quality", "renderScale", "exposureEv", "filmCurve", "gauges", "fpsCap", "showFps", "dark", "guided", "bodyMeters"),
     ),
     group(
       tr ? "Ses" : "Sound",
@@ -5444,6 +5493,8 @@ function accessRows(set: (change: () => void) => () => void, slide: Slide): HTML
       if (a.calm === "on") state.rumble = false;
     })()),
     slide(word("Atışta görüntünün sıçraması", "Jump of the picture with the shot"), 0, 1, 0.05, a.kick, percent, (v) => (a.kick = v)),
+    slide(word("Patlamada sarsıntı", "Shake from a blast"), 0, 1, 0.05, a.shake, percent, (v) => (a.shake = v)),
+    flip(word("Vuruşta kısa duruş", "Short stop at a hit"), "hitStop"),
     slide(word("Namlu alevi", "Muzzle flash"), 0, 1, 0.05, a.flash, percent, (v) => (a.flash = v)),
     flip(word("Camda hava titremesi", "Heat shimmer in the glass"), "mirage"),
     flip(word("Çevre bulanıklığı", "Unsharp surroundings"), "depth"),
@@ -5965,7 +6016,7 @@ function tickSpeedTest(now: number): void {
   s.last = now;
   if (now - s.from < 1500 + SPEED_TEST_S * 1000) return;
   const r = world.report()!;
-  s.rows.push({ preset: s.rows.length ? "high" : "medium", ...speedOf(s.frames), resolution: world.pace().resolution, pictureMs: world.measure(), width: r.width, height: r.height });
+  s.rows.push({ preset: s.rows.length ? "high" : "medium", ...speedOf(s.frames), resolution: world.pace().resolution, pictureMs: world.measure(), costs: world.costs(), width: r.width, height: r.height });
   s.from = 0;
   if (s.rows.length === 2) return endSpeedTest(true);
   state.quality = "high";
@@ -6067,6 +6118,7 @@ function frame(now: number): void {
   const dt = Math.min(0.05, past);
   lastFrame = now;
   tickShooter(shooter, dt, now);
+  keptPress(now);
   if (squeezing && (!shooter.pressing || shooter.trigger >= 0.94)) {
     squeezing = false;
     releaseTrigger();
@@ -6076,7 +6128,8 @@ function frame(now: number): void {
   applyHeldKeys(dt);
   if (session) {
     followAim();
-    if (guestDistanceM === null) tickAim(aim, shooter, currentSupport(), dt);
+    // The hands stand still with the picture at a hit.
+    if (guestDistanceM === null && !world?.stands) tickAim(aim, shooter, currentSupport(), dt);
     const led = match.guided() ?? together.guided(aim.yaw, aim.pitch);
     if (led) Object.assign(aim, led);
     rifle.cantDeg = baseCantDeg + aim.cantDeg;
@@ -6202,6 +6255,15 @@ function frame(now: number): void {
     visitAt = now;
   }
   paintHud();
+  tickGauges({
+    turret: `${rifle.elevClicks}/${rifle.windClicks}`,
+    zoom: `${rifle.mag}`,
+    parallax: `${rifle.parallaxM}`,
+    // The compass turns with the view. A hand that only trembles does not count.
+    compass: `${Math.round(aim.yaw * 90)}`,
+    meters: shooter.holding || shooter.pressing ? String(now) : "",
+    bar: `${session?.distanceM}`,
+  }, state.gauges === "all" || !session || Boolean(sheet) || state.access.contrast || (state.guided && session.kind === "lesson"));
 }
 
 window.addEventListener("pagehide", () => {
@@ -6294,7 +6356,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   held.add(action);
-  if (action === "breath") shooter.holding = true;
+  if (action === "breath") takeBreath();
   if (action === "fire" && !e.repeat) pressTrigger();
   const turns = ["elevUp", "elevDown", "windRight", "windLeft"].includes(action);
   if (!e.repeat || turns) run(action);
@@ -6304,7 +6366,7 @@ window.addEventListener("keyup", (e) => {
   if (!action) return;
   if ((action === "breath" && state.access.breathToggle) || (action === "fine" && state.access.fineToggle)) return;
   held.delete(action);
-  if (action === "breath") shooter.holding = false;
+  if (action === "breath") dropBreath();
   if (action === "fire") {
     if (shooter.pressing) e.preventDefault();
     releaseTrigger();
@@ -6312,6 +6374,7 @@ window.addEventListener("keyup", (e) => {
 });
 const byHand = leapFilter();
 document.addEventListener("mousemove", (e) => {
+  if (!aimLocked()) wakeGauges();
   if (aimLocked() && byHand(e.movementX, e.movementY, e.timeStamp)) aimByPixels(e.movementX, e.movementY);
 });
 document.addEventListener("mousedown", (e) => {

@@ -9,7 +9,7 @@ import { SHOT_FEEL, TRACER_INK, type TracerInk } from "../data/shotFeel";
 import { flightAt, type Flight, type FlightPoint } from "../game/flight";
 import { trueTime, type Airborne } from "../game/shotClock";
 
-const MAX = 520;
+const MAX = 760;
 
 const VERT = /* glsl */ `
 attribute vec3 iA;
@@ -74,6 +74,17 @@ interface Particle {
   carried?: THREE.Vector3;
 }
 
+/** A ring of dust running out over a floor. */
+interface Ring {
+  at: THREE.Vector3;
+  born: number;
+  life: number;
+  reach: number;
+  high: number;
+  color: [number, number, number, number];
+}
+const RING_PARTS = 28;
+
 export type Burst = "dirt" | "paper" | "steel";
 
 /** Seconds until a stretch of trail has mostly faded. */
@@ -92,6 +103,7 @@ export class FlightFx {
   private geometry = new THREE.InstancedBufferGeometry();
   private used = 0;
   private particles: Particle[] = [];
+  private rings: Ring[] = [];
   private shots: { flight: Flight; place: (p: FlightPoint) => THREE.Vector3; air: Airborne; ink: TracerInk; path: boolean; landed: number | null }[] = [];
 
   constructor() {
@@ -184,24 +196,35 @@ export class FlightFx {
           streak: 0.035,
         });
       }
-      push({ life: 0.1, size: 0.12 * big, weight: 0, color: [12, 8, 4, 1], cover: 0.3 });
-      push({ life: 0.8, size: 0.05 * big, grow: 0.3 * big, weight: -0.05, color: [0.6 * l, 0.62 * l, 0.62 * l, 0.4] });
+      // Flash, a last glow of hot lead, sparks that fall, and paint dust that the wind takes away over three seconds.
+      push({ life: 0.05, size: 0.16 * big, weight: 0, color: [12, 8, 4, 1], cover: 0.3 });
+      push({ life: 0.4, size: 0.05 * big, grow: 0.12 * big, weight: 0, color: [2.6, 0.8, 0.16, 0.55], cover: 0.5 });
+      for (let i = 0; i < 9; i++) push({ move: new THREE.Vector3(rnd(3), 0.6 + Math.random() * 1.6, 0).addScaledVector(back, Math.random() * 2), life: 0.7 + Math.random() * 0.5, size: 0.004 * big, color: [7, 2.6, 0.6, 1], cover: 0.4, streak: 0.02 });
+      for (let i = 0; i < 5; i++) push({ move: new THREE.Vector3(rnd(0.3), rnd(0.25), rnd(0.2)), life: 1.8 + Math.random() * 1.2, size: 0.05 * big, grow: 0.16 * big, weight: -0.01, carried: air, color: [0.6 * l, 0.62 * l, 0.62 * l, 0.16] });
     }
   }
 
   /** Gas at the muzzle. A suppressor leaves a slow little cloud, a bare or braked muzzle a flash and a fast one. */
-  muzzle(at: THREE.Vector3, out: THREE.Vector3, air: THREE.Vector3, suppressed: boolean, now: number, flash = 1): void {
+  muzzle(at: THREE.Vector3, out: THREE.Vector3, air: THREE.Vector3, suppressed: boolean, now: number, flash = 1, floorY: number | null = null): void {
     const l = this.light;
     const rnd = (s: number) => (Math.random() - 0.5) * s;
     const add = (p: Partial<Particle> & Pick<Particle, "color" | "life" | "size">) =>
       this.particles.push({ at: at.clone(), move: new THREE.Vector3(), born: now, grow: 0, weight: 0, cover: 1, streak: 0, ...p });
     if (!suppressed && flash > 0) add({ life: 0.05, size: 0.05, grow: 1.2 * flash, color: [14 * flash, 8 * flash, 3 * flash, 0.8 * flash], cover: 0.3 });
+    if (!suppressed && flash > 0) {
+      // Gas that still burns in front of the muzzle, out within four tenths of a second.
+      for (let i = 0; i < 5; i++) add({ move: out.clone().multiplyScalar(1.2 + Math.random() * 2.4).add(new THREE.Vector3(rnd(0.5), rnd(0.4), 0)), life: 0.14 + Math.random() * 0.26, size: 0.022, grow: 0.24, color: [3.4 * flash, 1.05 * flash, 0.18 * flash, 0.5 * flash], cover: 0.55 });
+      // Grains of powder that burn as they fall.
+      for (let i = 0; i < 16; i++) add({ move: out.clone().multiplyScalar(3 + Math.random() * 7).add(new THREE.Vector3(rnd(3), rnd(2.4) + 0.6, 0)), life: 0.25 + Math.random() * 0.5, size: 0.0035, weight: 1, color: [8 * flash, 3.4 * flash, 0.8 * flash, 1], cover: 0.4, streak: 0.012 });
+    }
+    // The blow runs out over whatever lies under the muzzle.
+    if (!suppressed && floorY !== null) this.rings.push({ at: new THREE.Vector3(at.x, floorY, at.z), born: now, life: 0.45, reach: 0.8, high: 0.05, color: [0.62 * l, 0.56 * l, 0.46 * l, 0.3] });
     const count = suppressed ? 7 : 12;
     for (let i = 0; i < count; i++) {
       const push = suppressed ? 0.15 + Math.random() * 0.35 : 0.5 + Math.random() * 1.6;
       add({
         move: out.clone().multiplyScalar(push).add(air).add(new THREE.Vector3(rnd(0.12), 0.05 + Math.random() * 0.14, rnd(0.1))),
-        life: suppressed ? 0.9 + Math.random() * 0.8 : 0.5 + Math.random() * 0.5,
+        life: suppressed ? 0.9 + Math.random() * 0.8 : i % 2 ? 0.5 + Math.random() * 0.5 : 1.8 + Math.random() * 1.2,
         size: suppressed ? 0.012 : 0.02,
         grow: suppressed ? 0.07 : 0.2,
         color: [0.72 * l, 0.73 * l, 0.74 * l, suppressed ? 0.13 : 0.1],
@@ -230,6 +253,15 @@ export class FlightFx {
       const fade = 1 - t / p.life;
       const [r, g, b, a] = p.color;
       this.stroke(tail, at, p.size + p.grow * t, p.size + p.grow * t, 1, r, g, b, a * Math.min(1, fade * 1.6), p.cover);
+    }
+    this.rings = this.rings.filter((r) => now - r.born < r.life);
+    for (const r of this.rings) {
+      const k = (now - r.born) / r.life;
+      // Fast at first and then spent.
+      const out = r.reach * (1 - (1 - k) ** 3);
+      const [cr, cg, cb, a] = r.color;
+      const on = (i: number) => new THREE.Vector3(r.at.x + Math.cos((i / RING_PARTS) * Math.PI * 2) * out, r.at.y + r.high * k, r.at.z + Math.sin((i / RING_PARTS) * Math.PI * 2) * out);
+      for (let i = 0; i < RING_PARTS; i++) this.stroke(on(i), on(i + 1), r.high * (0.4 + k), r.high * (0.4 + k), 0, cr, cg, cb, a * (1 - k), 1);
     }
     const g = this.geometry;
     g.instanceCount = this.used;

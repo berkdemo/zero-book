@@ -36,6 +36,8 @@ export class WindMark {
   private phase = Math.random() * 9;
 
   constructor(pole: THREE.Material, sockMat: THREE.Material, clothMat: THREE.Material | null) {
+    // One of the few things a shooter has to find at once: it keeps its full colour. See takeWeather().
+    for (const m of [sockMat, clothMat]) if (m) m.userData.accent = true;
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 2.7, 8), pole);
     post.position.y = 1.35;
     // Mouth of the sock at the pole, tail downwind.

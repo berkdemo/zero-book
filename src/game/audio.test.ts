@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error node modules carry no types in this project
 import { readFileSync } from "node:fs";
-import { bermEcho, CLIPS, plateRate, blastGain, impactDelayS, neighbourGain } from "./audio";
+import { bermEcho, nextTake, vary, CLIPS, plateRate, blastGain, impactDelayS, neighbourGain } from "./audio";
 
 describe("impact timing", () => {
   it("waits for time of flight plus the sound trip back to the bench", () => {
@@ -45,4 +45,21 @@ it("every recording is downloaded by the asset script and named with its licence
     expect(listed, file).toContain(`snd/${file}`);
     expect(credits, file).toContain(`\`${file}\``);
   }
+});
+
+describe("no two hits alike", () => {
+  it("moves pitch by at most 5 % and loudness by at most 2 dB", () => {
+    const [low, high] = [vary(() => 0), vary(() => 1)];
+    expect([low.rate, high.rate]).toEqual([0.95, 1.05]);
+    expect(20 * Math.log10(low.gain)).toBeCloseTo(-2);
+    expect(20 * Math.log10(high.gain)).toBeCloseTo(2);
+  });
+  it("never plays one take twice in a row when there are others", () => {
+    for (const count of [2, 3, 5]) for (let last = 0; last < count; last++) for (const at of [0, 0.3, 0.6, 0.999]) {
+      const next = nextTake(count, last, () => at);
+      expect(next).not.toBe(last);
+      expect(next).toBeLessThan(count);
+    }
+    expect(nextTake(1, 0)).toBe(0);
+  });
 });

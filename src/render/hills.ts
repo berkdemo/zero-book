@@ -1,6 +1,7 @@
 /** Wooded hills all around the range, paler with distance the way real air makes them. */
 
 import * as THREE from "three";
+import { SUN_AIR_GLSL } from "./air";
 import type { Land } from "../data/lands";
 
 const NOISE = /* glsl */ `
@@ -120,7 +121,7 @@ export class Hills {
         alphaToCoverage: true,
         vertexShader: /* glsl */ `
           attribute vec4 aPlace; attribute vec3 aKind;
-          varying vec2 vAcross; varying vec3 vKind; varying float vUp;
+          varying vec2 vAcross; varying vec3 vKind; varying float vUp; varying vec3 vWay;
           void main() {
             // Turned to the middle of the range. The far ridges are never seen from the side.
             vec2 away = normalize(aPlace.xz);
@@ -129,11 +130,13 @@ export class Hills {
             vAcross = vec2(position.x * 2.0, position.y);
             vKind = aKind;
             vUp = at.y;
+            vWay = (modelMatrix * vec4(at, 1.0)).xyz - cameraPosition;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
           }`,
         fragmentShader: /* glsl */ `
-          varying vec2 vAcross; varying vec3 vKind; varying float vUp;
+          varying vec2 vAcross; varying vec3 vKind; varying float vUp; varying vec3 vWay;
           uniform vec3 uSun, uSunColor, uAir, uWoods;
+          ${SUN_AIR_GLSL}
           ${NOISE}
           void main() {
             float h = vAcross.y, side = abs(vAcross.x);
@@ -155,7 +158,7 @@ export class Hills {
             float sun = 0.25 + 0.55 * max(0.0, uSun.y) + 0.25 * n.y;
             vec3 c = uWoods * (0.5 + 0.55 * h + rag * 0.5 + 0.25 * (vKind.y - 0.5)) * (uSunColor * sun + uAir * 0.5);
             float air = clamp(vKind.z * 0.92 + 0.16 * exp(-max(0.0, vUp) / 60.0), 0.0, 0.96);
-            gl_FragColor = vec4(mix(c, uAir, air), cover);
+            gl_FragColor = vec4(mix(c, zbSunAir(uAir, normalize(vWay), uSun, uSunColor + 1e-4), air), cover);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }`,
@@ -194,10 +197,11 @@ export class Hills {
         side: THREE.DoubleSide,
         uniforms: { ...this.uniforms, uAirAmount: { value: ridge.air }, uRound: { value: ridge.radius + ridge.depth / 2 } },
         vertexShader: /* glsl */ `
-          varying vec3 vAt; varying vec3 vN;
-          void main() { vAt = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          varying vec3 vAt; varying vec3 vN; varying vec3 vWay;
+          void main() { vAt = position; vWay = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         fragmentShader: /* glsl */ `
-          varying vec3 vAt; varying vec3 vN;
+          varying vec3 vAt; varying vec3 vN; varying vec3 vWay;
+          ${SUN_AIR_GLSL}
           uniform vec3 uSun, uSunColor, uAir, uWoods, uMeadow;
           uniform float uAirAmount, uRound;
           ${NOISE}
@@ -216,7 +220,7 @@ export class Hills {
             vec3 c = base * (uSunColor * sun + uAir * 0.55);
             // More air in the valleys than on the tops.
             float air = clamp(uAirAmount + 0.16 * exp(-max(0.0, vAt.y) / 60.0), 0.0, 0.96);
-            gl_FragColor = vec4(mix(c, uAir, air), 1.0);
+            gl_FragColor = vec4(mix(c, zbSunAir(uAir, normalize(vWay), uSun, uSunColor + 1e-4), air), 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }`,
