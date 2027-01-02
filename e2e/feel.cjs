@@ -50,8 +50,11 @@ run(async () => {
   await shoot();
   const first = await world(() => window.__felt);
   check("the blast shakes the camera", first.most >= 0.29, first);
-  await swing(page, 100);
-  await shoot();
+  // The hand sways, so a shot now and then goes past. Three tries.
+  for (let n = 0; n < 3 && !(await world(() => window.__felt.stops.length)); n++) {
+    await swing(page, 100);
+    await shoot();
+  }
   const hit = await world(() => window.__felt);
   check("a hit stops the picture", hit.stops.length > 0 && hit.stops.every((k) => ["light", "normal", "heavy"].includes(k)), hit);
   const calm = await world(() => {

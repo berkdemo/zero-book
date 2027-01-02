@@ -33,7 +33,8 @@ jobs:
           - maps:1/2
           - maps:2/2
           - flight film
-          - look feel
+          - look
+          - feel
           - speed repeat packs reticles padstart
           - soak
           - online account

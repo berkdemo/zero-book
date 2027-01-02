@@ -19,6 +19,8 @@ run(async () => {
       const scan = async (name) => {
         if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ content: AXE });
         const found = await page.evaluate(async () => {
+          // A window that is still fading in has the contrast of glass. What counts is how it stands.
+          for (const moving of document.getAnimations()) if (moving.effect?.getComputedTiming().endTime !== Infinity) moving.finish();
           const r = await window.axe.run(document, { resultTypes: ["violations"], runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] });
           return r.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(" ")} ${v.id === "color-contrast" ? (/contrast of [\d.]+/.exec(n.failureSummary) ?? [""])[0] : ""}`).join(" | ")} (${v.nodes.length})`);
         });
